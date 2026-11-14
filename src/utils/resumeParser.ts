@@ -713,7 +713,7 @@ export async function parseResumeFile(file: File): Promise<ParseResult> {
     const lines = await extractPdfLines(file)
     if (!lines.some((line) => line.trim())) {
       throw new Error(
-        'This PDF contains no selectable text — it is an image-only export (screenshot or flattened design). Upload a text-based PDF or DOCX, or import a Dossier JSON backup instead.',
+        'This PDF contains no selectable text — it is an image-only export (screenshot or flattened design). Upload a text-based PDF or DOCX, or import a cv-builder JSON backup instead.',
       )
     }
     return parseResumeText(lines, 'pdf')
@@ -745,7 +745,7 @@ export function normalizeResumeData(input: unknown): ResumeData {
     return fromJsonResume(record)
   }
 
-  throw new Error('Unrecognised resume format. Import a Dossier JSON export or a JSON Resume file.')
+  throw new Error('Unrecognised resume format. Import a cv-builder JSON export or a JSON Resume file.')
 }
 
 function normalizeNative(record: Record<string, unknown>): ResumeData {

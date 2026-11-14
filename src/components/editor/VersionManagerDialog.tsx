@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState } from "react";
 import {
   Check,
   Copy,
@@ -9,73 +9,79 @@ import {
   Sparkles,
   Trash2,
   X,
-} from 'lucide-react'
-import { Dialog, DialogContent } from '@/components/ui/dialog'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/field'
-import { saveSnapshot, useResumeStore } from '@/store/useResumeStore'
-import { useUiStore } from '@/store/useUiStore'
-import { downloadFile, relativeTime, safeFilename } from '@/lib/utils'
-import { toast } from '@/components/ui/toast'
-import type { ImportSource } from '@/types/resume'
+} from "lucide-react";
+import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/field";
+import { saveSnapshot, useResumeStore } from "@/store/useResumeStore";
+import { useUiStore } from "@/store/useUiStore";
+import { downloadFile, relativeTime, safeFilename } from "@/lib/utils";
+import { toast } from "@/components/ui/toast";
+import type { ImportSource } from "@/types/resume";
 
 const SOURCE_LABELS: Record<ImportSource, string> = {
-  pdf: 'PDF',
-  docx: 'DOCX',
-  json: 'JSON',
-  text: 'TXT',
-  manual: 'Manual',
-}
+  pdf: "PDF",
+  docx: "DOCX",
+  json: "JSON",
+  text: "TXT",
+  manual: "Manual",
+};
 
 export function VersionManagerDialog({
   open,
   onOpenChange,
   onOpenImport,
 }: {
-  open: boolean
-  onOpenChange: (open: boolean) => void
-  onOpenImport: () => void
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  onOpenImport: () => void;
 }) {
-  const versions = useResumeStore((state) => state.versions)
-  const activeVersionId = useResumeStore((state) => state.activeVersionId)
-  const data = useResumeStore((state) => state.data)
-  const theme = useResumeStore((state) => state.theme)
-  const switchVersion = useResumeStore((state) => state.switchVersion)
-  const duplicateVersion = useResumeStore((state) => state.duplicateVersion)
-  const renameVersion = useResumeStore((state) => state.renameVersion)
-  const deleteVersion = useResumeStore((state) => state.deleteVersion)
-  const createVersion = useResumeStore((state) => state.createVersion)
-  const lastSavedAt = useUiStore((state) => state.lastSavedAt)
+  const versions = useResumeStore((state) => state.versions);
+  const activeVersionId = useResumeStore((state) => state.activeVersionId);
+  const data = useResumeStore((state) => state.data);
+  const theme = useResumeStore((state) => state.theme);
+  const switchVersion = useResumeStore((state) => state.switchVersion);
+  const duplicateVersion = useResumeStore((state) => state.duplicateVersion);
+  const renameVersion = useResumeStore((state) => state.renameVersion);
+  const deleteVersion = useResumeStore((state) => state.deleteVersion);
+  const createVersion = useResumeStore((state) => state.createVersion);
+  const lastSavedAt = useUiStore((state) => state.lastSavedAt);
 
-  const [editingId, setEditingId] = useState<string | null>(null)
-  const [draft, setDraft] = useState('')
-  const [confirmId, setConfirmId] = useState<string | null>(null)
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [draft, setDraft] = useState("");
+  const [confirmId, setConfirmId] = useState<string | null>(null);
 
   const editedAt = (version: (typeof versions)[number]) =>
-    version.id === activeVersionId ? (lastSavedAt ?? version.updatedAt) : version.updatedAt
-  const orderedVersions = [...versions].sort((a, b) => editedAt(b) - editedAt(a))
+    version.id === activeVersionId
+      ? (lastSavedAt ?? version.updatedAt)
+      : version.updatedAt;
+  const orderedVersions = [...versions].sort(
+    (a, b) => editedAt(b) - editedAt(a),
+  );
 
   const commitRename = () => {
-    if (editingId) renameVersion(editingId, draft)
-    setEditingId(null)
-  }
+    if (editingId) renameVersion(editingId, draft);
+    setEditingId(null);
+  };
 
   const exportJson = () => {
     const payload = {
-      app: 'Dossier',
+      app: "cv-builder",
       schemaVersion: 1,
       exportedAt: new Date().toISOString(),
       personal: data.personal,
       sections: data.sections,
       theme,
-    }
-    const name = versions.find((version) => version.id === activeVersionId)?.name ?? 'resume'
+    };
+    const name =
+      versions.find((version) => version.id === activeVersionId)?.name ??
+      "resume";
     downloadFile(
-      `${safeFilename(data.personal.fullName).replace(/_Resume_.*$/, '')}_${name.replace(/\s+/g, '-').toLowerCase()}.json`,
+      `${safeFilename(data.personal.fullName).replace(/_Resume_.*$/, "")}_${name.replace(/\s+/g, "-").toLowerCase()}.json`,
       JSON.stringify(payload, null, 2),
-    )
-    toast('JSON backup downloaded.')
-  }
+    );
+    toast("JSON backup downloaded.");
+  };
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -90,13 +96,13 @@ export function VersionManagerDialog({
                 variant="secondary"
                 size="sm"
                 onClick={() => {
-                  const ok = saveSnapshot()
+                  const ok = saveSnapshot();
                   toast(
                     ok
-                      ? 'Draft saved locally.'
-                      : 'Draft could not be saved — browser storage may be full.',
-                    ok ? 'success' : 'danger',
-                  )
+                      ? "Draft saved locally."
+                      : "Draft could not be saved — browser storage may be full.",
+                    ok ? "success" : "danger",
+                  );
                 }}
               >
                 <Save size={13} aria-hidden="true" />
@@ -115,8 +121,8 @@ export function VersionManagerDialog({
                 variant="ghost"
                 size="sm"
                 onClick={() => {
-                  createVersion('sample')
-                  toast('Sample resume added.')
+                  createVersion("sample");
+                  toast("Sample resume added.");
                 }}
               >
                 <Sparkles size={13} aria-hidden="true" />
@@ -126,8 +132,8 @@ export function VersionManagerDialog({
                 variant="secondary"
                 size="sm"
                 onClick={() => {
-                  createVersion('blank')
-                  toast('Blank resume added.')
+                  createVersion("blank");
+                  toast("Blank resume added.");
                 }}
               >
                 <FilePlus2 size={13} aria-hidden="true" />
@@ -139,17 +145,23 @@ export function VersionManagerDialog({
       >
         <div className="flex flex-col gap-2">
           {orderedVersions.map((version) => {
-            const active = version.id === activeVersionId
-            const versionData = active ? data : version.data
+            const active = version.id === activeVersionId;
+            const versionData = active ? data : version.data;
             const itemCount = versionData.sections.reduce(
               (total, section) => total + section.items.length,
               0,
-            )
+            );
             return (
-              <div className="version-row" key={version.id} data-active={active}>
+              <div
+                className="version-row"
+                key={version.id}
+                data-active={active}
+              >
                 <span
                   className={`grid size-6 shrink-0 place-items-center rounded-md ${
-                    active ? 'bg-brand text-on-brand' : 'bg-surface-3 text-ink-3'
+                    active
+                      ? "bg-brand text-on-brand"
+                      : "bg-surface-3 text-ink-3"
                   }`}
                   aria-hidden="true"
                 >
@@ -164,14 +176,22 @@ export function VersionManagerDialog({
                       aria-label="Version name"
                       onChange={(event) => setDraft(event.target.value)}
                       onKeyDown={(event) => {
-                        if (event.key === 'Enter') commitRename()
-                        if (event.key === 'Escape') setEditingId(null)
+                        if (event.key === "Enter") commitRename();
+                        if (event.key === "Escape") setEditingId(null);
                       }}
                     />
-                    <button className="icon-btn" aria-label="Save name" onClick={commitRename}>
+                    <button
+                      className="icon-btn"
+                      aria-label="Save name"
+                      onClick={commitRename}
+                    >
                       <Check size={14} aria-hidden="true" />
                     </button>
-                    <button className="icon-btn" aria-label="Cancel rename" onClick={() => setEditingId(null)}>
+                    <button
+                      className="icon-btn"
+                      aria-label="Cancel rename"
+                      onClick={() => setEditingId(null)}
+                    >
                       <X size={14} aria-hidden="true" />
                     </button>
                   </div>
@@ -179,14 +199,16 @@ export function VersionManagerDialog({
                   <button
                     type="button"
                     className="version-row__main"
-                    title={active ? 'Currently open' : `Restore ${version.name}`}
+                    title={
+                      active ? "Currently open" : `Restore ${version.name}`
+                    }
                     onClick={() => {
-                      if (active) return
-                      switchVersion(version.id)
-                      toast(`Restored “${version.name}”.`)
-                      onOpenChange(false)
+                      if (active) return;
+                      switchVersion(version.id);
+                      toast(`Restored “${version.name}”.`);
+                      onOpenChange(false);
                     }}
-                    aria-current={active ? 'true' : undefined}
+                    aria-current={active ? "true" : undefined}
                   >
                     <span className="version-row__name">
                       {version.name}
@@ -200,7 +222,7 @@ export function VersionManagerDialog({
                       {active
                         ? lastSavedAt
                           ? `Draft saved ${relativeTime(lastSavedAt)}`
-                          : 'Open now'
+                          : "Open now"
                         : `Last edited ${relativeTime(version.updatedAt)}`}
                       <span aria-hidden="true">·</span>
                       {versionData.sections.length} sections
@@ -209,7 +231,9 @@ export function VersionManagerDialog({
                       {version.sourceFileName ? (
                         <>
                           <span aria-hidden="true">·</span>
-                          <span className="version-row__file">{version.sourceFileName}</span>
+                          <span className="version-row__file">
+                            {version.sourceFileName}
+                          </span>
                         </>
                       ) : null}
                     </span>
@@ -223,14 +247,18 @@ export function VersionManagerDialog({
                       variant="danger"
                       size="sm"
                       onClick={() => {
-                        deleteVersion(version.id)
-                        setConfirmId(null)
-                        toast('Version deleted.', 'info')
+                        deleteVersion(version.id);
+                        setConfirmId(null);
+                        toast("Version deleted.", "info");
                       }}
                     >
                       Delete
                     </Button>
-                    <Button variant="ghost" size="sm" onClick={() => setConfirmId(null)}>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => setConfirmId(null)}
+                    >
                       Cancel
                     </Button>
                   </div>
@@ -241,8 +269,8 @@ export function VersionManagerDialog({
                       className="icon-btn icon-btn--sm"
                       aria-label={`Rename ${version.name}`}
                       onClick={() => {
-                        setEditingId(version.id)
-                        setDraft(version.name)
+                        setEditingId(version.id);
+                        setDraft(version.name);
                       }}
                     >
                       <Pencil size={12} aria-hidden="true" />
@@ -252,8 +280,8 @@ export function VersionManagerDialog({
                       className="icon-btn icon-btn--sm"
                       aria-label={`Duplicate ${version.name}`}
                       onClick={() => {
-                        duplicateVersion(version.id)
-                        toast('Version duplicated.')
+                        duplicateVersion(version.id);
+                        toast("Version duplicated.");
                       }}
                     >
                       <Copy size={12} aria-hidden="true" />
@@ -270,15 +298,16 @@ export function VersionManagerDialog({
                   </div>
                 )}
               </div>
-            )
+            );
           })}
         </div>
 
         <p className="mt-4 text-[11px] leading-relaxed text-ink-3">
-          Undo history is per version and resets when you switch. Export a JSON backup before
-          clearing site data — Dossier does not sync to a server.
+          Undo history is per version and resets when you switch. Export a JSON
+          backup before clearing site data — cv-builder does not sync to a
+          server.
         </p>
       </DialogContent>
     </Dialog>
-  )
+  );
 }

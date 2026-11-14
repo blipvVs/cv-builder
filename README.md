@@ -1,7 +1,7 @@
-# Dossier — Commercial Resume Builder & CV Editor
+# cv-builder — Commercial Resume Builder & CV Editor
 
 A private, deterministic resume editor in the spirit of Reactive Resume, FlowCV and
-OpenResume. Dossier ships eight document templates, a live A4/Letter canvas, a rule-based
+OpenResume. cv-builder ships eight document templates, a live A4/Letter canvas, a rule-based
 PDF/DOCX importer, multi-version management and direct PDF downloads.
 
 It is built around a **one-page target**: the live canvas warns as soon as the CV spills
@@ -68,7 +68,7 @@ Requires Node 20+ (developed on Node 22).
 - **Same-name protection** — uploading a file whose name (or derived draft name) already
   exists prompts **Replace** or **Discard new import**. Replace overwrites only that draft;
   other drafts are untouched.
-- **JSON backup** — `personal + sections + theme` with a schema version. Native Dossier
+- **JSON backup** — `personal + sections + theme` with a schema version. Native cv-builder
   JSON and JSON Resume documents are both accepted.
 - **Scanned PDFs** are reported honestly: there is no OCR.
 

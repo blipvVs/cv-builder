@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react'
-import { useStore } from 'zustand'
+import { useEffect, useState } from "react";
+import { useStore } from "zustand";
 import {
   ChevronDown,
   Download,
@@ -13,49 +13,59 @@ import {
   SlidersHorizontal,
   Sun,
   Undo2,
-} from 'lucide-react'
-import { saveSnapshot, useResumeStore, redo, undo } from '@/store/useResumeStore'
-import { useUiStore } from '@/store/useUiStore'
-import { Button } from '@/components/ui/button'
+} from "lucide-react";
+import {
+  saveSnapshot,
+  useResumeStore,
+  redo,
+  undo,
+} from "@/store/useResumeStore";
+import { useUiStore } from "@/store/useUiStore";
+import { Button } from "@/components/ui/button";
 import {
   Dropdown,
   DropdownContent,
   DropdownItem,
   DropdownSeparator,
   DropdownTrigger,
-} from '@/components/ui/dropdown'
-import { relativeTime } from '@/lib/utils'
-import { toast } from '@/components/ui/toast'
-import { triggerPdfDownload } from '@/components/preview/PreviewPane'
+} from "@/components/ui/dropdown";
+import { relativeTime } from "@/lib/utils";
+import { toast } from "@/components/ui/toast";
+import { triggerPdfDownload } from "@/components/preview/PreviewPane";
 
 function SaveState() {
-  const lastSavedAt = useUiStore((state) => state.lastSavedAt)
-  const saveState = useUiStore((state) => state.saveState)
-  const [, setTick] = useState(0)
+  const lastSavedAt = useUiStore((state) => state.lastSavedAt);
+  const saveState = useUiStore((state) => state.saveState);
+  const [, setTick] = useState(0);
 
   useEffect(() => {
-    const interval = window.setInterval(() => setTick((tick) => tick + 1), 30000)
-    return () => window.clearInterval(interval)
-  }, [])
+    const interval = window.setInterval(
+      () => setTick((tick) => tick + 1),
+      30000,
+    );
+    return () => window.clearInterval(interval);
+  }, []);
 
   const label =
-    saveState === 'saving'
-      ? 'Saving draft…'
-      : saveState === 'dirty'
-        ? 'Unsaved changes'
-        : saveState === 'error'
-          ? 'Could not save'
+    saveState === "saving"
+      ? "Saving draft…"
+      : saveState === "dirty"
+        ? "Unsaved changes"
+        : saveState === "error"
+          ? "Could not save"
           : lastSavedAt
             ? `Draft saved ${relativeTime(lastSavedAt)}`
-            : 'Saved locally'
+            : "Saved locally";
 
   const saveNow = () => {
-    const ok = saveSnapshot()
+    const ok = saveSnapshot();
     toast(
-      ok ? 'Draft saved locally.' : 'Draft could not be saved — browser storage may be full.',
-      ok ? 'success' : 'danger',
-    )
-  }
+      ok
+        ? "Draft saved locally."
+        : "Draft could not be saved — browser storage may be full.",
+      ok ? "success" : "danger",
+    );
+  };
 
   return (
     <button
@@ -69,32 +79,40 @@ function SaveState() {
       <span className="save-dot" data-state={saveState} aria-hidden="true" />
       <span>{label}</span>
     </button>
-  )
+  );
 }
 
 export function TopBar({
   onOpenVersions,
   onOpenImport,
 }: {
-  onOpenVersions: () => void
-  onOpenImport: () => void
+  onOpenVersions: () => void;
+  onOpenImport: () => void;
 }) {
   const versionName =
     useResumeStore(
-      (state) => state.versions.find((version) => version.id === state.activeVersionId)?.name,
-    ) ?? 'Untitled'
-  const canUndo = useStore(useResumeStore.temporal, (state) => state.pastStates.length > 0)
-  const canRedo = useStore(useResumeStore.temporal, (state) => state.futureStates.length > 0)
-  const theme = useUiStore((state) => state.theme)
-  const toggleTheme = useUiStore((state) => state.toggleTheme)
-  const designOpen = useUiStore((state) => state.designOpen)
-  const setDesignOpen = useUiStore((state) => state.setDesignOpen)
-  const mobileView = useUiStore((state) => state.mobileView)
-  const setMobileView = useUiStore((state) => state.setMobileView)
+      (state) =>
+        state.versions.find((version) => version.id === state.activeVersionId)
+          ?.name,
+    ) ?? "Untitled";
+  const canUndo = useStore(
+    useResumeStore.temporal,
+    (state) => state.pastStates.length > 0,
+  );
+  const canRedo = useStore(
+    useResumeStore.temporal,
+    (state) => state.futureStates.length > 0,
+  );
+  const theme = useUiStore((state) => state.theme);
+  const toggleTheme = useUiStore((state) => state.toggleTheme);
+  const designOpen = useUiStore((state) => state.designOpen);
+  const setDesignOpen = useUiStore((state) => state.setDesignOpen);
+  const mobileView = useUiStore((state) => state.mobileView);
+  const setMobileView = useUiStore((state) => state.setMobileView);
 
   useEffect(() => {
-    document.documentElement.classList.toggle('dark', theme === 'dark')
-  }, [theme])
+    document.documentElement.classList.toggle("dark", theme === "dark");
+  }, [theme]);
 
   return (
     <header className="topbar">
@@ -103,12 +121,15 @@ export function TopBar({
           <FileText size={17} strokeWidth={2} />
         </span>
         <div className="brand-text">
-          <div className="brand-word">Dossier</div>
+          <div className="brand-word">cv-builder</div>
           <div className="brand-sub">CV Studio</div>
         </div>
       </div>
 
-      <span className="mx-1 hidden h-6 w-px bg-line sm:block" aria-hidden="true" />
+      <span
+        className="mx-1 hidden h-6 w-px bg-line sm:block"
+        aria-hidden="true"
+      />
 
       <button
         type="button"
@@ -129,11 +150,13 @@ export function TopBar({
           aria-label="Save draft now"
           title="Save draft (⌘S)"
           onClick={() => {
-            const ok = saveSnapshot()
+            const ok = saveSnapshot();
             toast(
-              ok ? 'Draft saved locally.' : 'Draft could not be saved — browser storage may be full.',
-              ok ? 'success' : 'danger',
-            )
+              ok
+                ? "Draft saved locally."
+                : "Draft could not be saved — browser storage may be full.",
+              ok ? "success" : "danger",
+            );
           }}
         >
           <Save size={15} aria-hidden="true" />
@@ -162,16 +185,23 @@ export function TopBar({
           </button>
         </div>
 
-        <span className="mx-1 hidden h-6 w-px bg-line md:block" aria-hidden="true" />
+        <span
+          className="mx-1 hidden h-6 w-px bg-line md:block"
+          aria-hidden="true"
+        />
 
-        <div className="mobile-switch seg !h-8 !py-0.5" role="group" aria-label="Editor view">
+        <div
+          className="mobile-switch seg !h-8 !py-0.5"
+          role="group"
+          aria-label="Editor view"
+        >
           <button
             type="button"
             className="seg__btn !h-6 gap-1 !text-[10.5px]"
-            data-active={mobileView === 'edit'}
-            aria-pressed={mobileView === 'edit'}
+            data-active={mobileView === "edit"}
+            aria-pressed={mobileView === "edit"}
             aria-label="Edit"
-            onClick={() => setMobileView('edit')}
+            onClick={() => setMobileView("edit")}
           >
             <Pencil size={11} aria-hidden="true" />
             <span className="switch-label">Edit</span>
@@ -179,10 +209,10 @@ export function TopBar({
           <button
             type="button"
             className="seg__btn !h-6 gap-1 !text-[10.5px]"
-            data-active={mobileView === 'preview'}
-            aria-pressed={mobileView === 'preview'}
+            data-active={mobileView === "preview"}
+            aria-pressed={mobileView === "preview"}
             aria-label="Preview"
-            onClick={() => setMobileView('preview')}
+            onClick={() => setMobileView("preview")}
           >
             <FileText size={11} aria-hidden="true" />
             <span className="switch-label">Preview</span>
@@ -192,11 +222,17 @@ export function TopBar({
         <button
           type="button"
           className="icon-btn hide-sm"
-          aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
-          title={theme === 'dark' ? 'Light theme' : 'Dark theme'}
+          aria-label={
+            theme === "dark" ? "Switch to light theme" : "Switch to dark theme"
+          }
+          title={theme === "dark" ? "Light theme" : "Dark theme"}
           onClick={toggleTheme}
         >
-          {theme === 'dark' ? <Sun size={15} aria-hidden="true" /> : <Moon size={15} aria-hidden="true" />}
+          {theme === "dark" ? (
+            <Sun size={15} aria-hidden="true" />
+          ) : (
+            <Moon size={15} aria-hidden="true" />
+          )}
         </button>
 
         <Button
@@ -211,7 +247,7 @@ export function TopBar({
         </Button>
 
         <Button
-          variant={designOpen ? 'secondary' : 'ghost'}
+          variant={designOpen ? "secondary" : "ghost"}
           size="sm"
           className="hide-sm"
           aria-pressed={designOpen}
@@ -232,7 +268,10 @@ export function TopBar({
             </button>
           </DropdownTrigger>
           <DropdownContent>
-            <DropdownItem className="menu__item" onSelect={() => setDesignOpen(true)}>
+            <DropdownItem
+              className="menu__item"
+              onSelect={() => setDesignOpen(true)}
+            >
               <SlidersHorizontal size={13} aria-hidden="true" />
               Design settings
             </DropdownItem>
@@ -243,28 +282,42 @@ export function TopBar({
             <DropdownItem
               className="menu__item"
               onSelect={() => {
-                const ok = saveSnapshot()
+                const ok = saveSnapshot();
                 toast(
-                  ok ? 'Draft saved locally.' : 'Draft could not be saved — browser storage may be full.',
-                  ok ? 'success' : 'danger',
-                )
+                  ok
+                    ? "Draft saved locally."
+                    : "Draft could not be saved — browser storage may be full.",
+                  ok ? "success" : "danger",
+                );
               }}
             >
               <Save size={13} aria-hidden="true" />
               Save draft now
             </DropdownItem>
             <DropdownSeparator className="menu__sep" />
-            <DropdownItem className="menu__item" disabled={!canUndo} onSelect={undo}>
+            <DropdownItem
+              className="menu__item"
+              disabled={!canUndo}
+              onSelect={undo}
+            >
               <Undo2 size={13} aria-hidden="true" />
               Undo
             </DropdownItem>
-            <DropdownItem className="menu__item" disabled={!canRedo} onSelect={redo}>
+            <DropdownItem
+              className="menu__item"
+              disabled={!canRedo}
+              onSelect={redo}
+            >
               <Redo2 size={13} aria-hidden="true" />
               Redo
             </DropdownItem>
             <DropdownItem className="menu__item" onSelect={toggleTheme}>
-              {theme === 'dark' ? <Sun size={13} aria-hidden="true" /> : <Moon size={13} aria-hidden="true" />}
-              {theme === 'dark' ? 'Light interface' : 'Dark interface'}
+              {theme === "dark" ? (
+                <Sun size={13} aria-hidden="true" />
+              ) : (
+                <Moon size={13} aria-hidden="true" />
+              )}
+              {theme === "dark" ? "Light interface" : "Dark interface"}
             </DropdownItem>
           </DropdownContent>
         </Dropdown>
@@ -280,5 +333,5 @@ export function TopBar({
         </Button>
       </div>
     </header>
-  )
+  );
 }
