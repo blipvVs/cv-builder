@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Dossier is a private, deterministic resume builder. Craft an ATS-ready CV with live preview and vector PDF export."
+    />
+    <meta name="theme-color" content="#1e3a5f" />
+    <title>Dossier — Resume Builder</title>
+    <script>
+      ;(() => {
+        try {
+          const stored = localStorage.getItem('dossier.ui.v1')
+          const theme = stored ? JSON.parse(stored)?.state?.theme : null
+          const dark = theme === 'dark' || (!theme && window.matchMedia('(prefers-color-scheme: dark)').matches)
+          if (dark) document.documentElement.classList.add('dark')
+        } catch (error) {
+          /* ignore */
+        }
+      })()
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

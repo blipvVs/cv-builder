@@ -1,0 +1,388 @@
+import { useRef, useState } from 'react'
+import {
+  SortableContext,
+  useSortable,
+  verticalListSortingStrategy,
+} from '@dnd-kit/sortable'
+import { CSS } from '@dnd-kit/utilities'
+import {
+  ChevronDown,
+  Copy,
+  Eye,
+  EyeOff,
+  GripVertical,
+  MoreHorizontal,
+  Plus,
+  RotateCcw,
+  Trash2,
+} from 'lucide-react'
+import type { ResumeSection } from '@/types/resume'
+import { useResumeStore } from '@/store/useResumeStore'
+import { Button } from '@/components/ui/button'
+import { Slider } from '@/components/ui/controls'
+import { Input } from '@/components/ui/field'
+import {
+  Dropdown,
+  DropdownContent,
+  DropdownItem,
+  DropdownSeparator,
+  DropdownTrigger,
+} from '@/components/ui/dropdown'
+import { ItemCard } from '@/components/editor/ItemCard'
+import { RichTextEditor } from '@/components/editor/RichTextEditor'
+import { toast } from '@/components/ui/toast'
+import { FONT_OPTIONS, SECTION_DENSITIES } from '@/lib/constants'
+
+export function SectionCard({ section, index }: { section: ResumeSection; index: number }) {
+  const [open, setOpen] = useState(
+    () =>
+      section.type === 'summary' ||
+      section.type === 'experience' ||
+      section.items.length === 0 ||
+      section.items.some((entry) => !entry.title.trim() && !entry.subtitle.trim() && !entry.description),
+  )
+  const titleRef = useRef<HTMLInputElement>(null)
+  const updateSection = useResumeStore((state) => state.updateSection)
+  const toggleSection = useResumeStore((state) => state.toggleSection)
+  const duplicateSection = useResumeStore((state) => state.duplicateSection)
+  const removeSection = useResumeStore((state) => state.removeSection)
+  const addItem = useResumeStore((state) => state.addItem)
+
+  const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } =
+    useSortable({ id: section.id, data: { type: 'section' } })
+
+  const style = {
+    transform: CSS.Transform.toString(transform),
+    transition,
+  }
+
+  const itemLabel = section.type === 'skills' ? 'group' : 'entry'
+  const density = section.density ?? 1
+  const headingScale = section.headingScale ?? 1
+  const fontScale = section.fontScale ?? 1
+  const hasTypoOverrides =
+    headingScale !== 1 ||
+    fontScale !== 1 ||
+    Boolean(section.fontFamily) ||
+    Boolean(section.headingFontFamily)
+
+  return (
+    <div
+      className="section-card"
+      ref={setNodeRef}
+      style={style}
+      data-dragging={isDragging}
+      data-hidden={!section.visible}
+    >
+      <div className="section-head">
+        <button
+          type="button"
+          className="drag-handle"
+          ref={setActivatorNodeRef}
+          aria-label={`Reorder ${section.title}`}
+          {...attributes}
+          {...listeners}
+        >
+          <GripVertical size={14} aria-hidden="true" />
+        </button>
+        <span className="ordinal" aria-hidden="true">
+          {String(index + 1).padStart(2, '0')}
+        </span>
+        <button
+          type="button"
+          className="section-title cursor-pointer border-0 bg-transparent p-0 text-left"
+          onClick={() => setOpen((value) => !value)}
+          aria-expanded={open}
+        >
+          {section.title}
+          {!section.visible ? (
+            <span className="ml-1.5 font-mono text-[9px] uppercase tracking-[0.08em] text-ink-3">
+              hidden
+            </span>
+          ) : null}
+        </button>
+        <span className="hidden font-mono text-[9.5px] text-ink-3 sm:inline">
+          {section.type === 'summary' ? 'text' : section.items.length}
+        </span>
+        <button
+          type="button"
+          className="icon-btn icon-btn--sm"
+          aria-label={section.visible ? `Hide ${section.title}` : `Show ${section.title}`}
+          aria-pressed={!section.visible}
+          onClick={() => toggleSection(section.id)}
+        >
+          {section.visible ? <Eye size={13} aria-hidden="true" /> : <EyeOff size={13} aria-hidden="true" />}
+        </button>
+        <Dropdown>
+          <DropdownTrigger asChild>
+            <button className="icon-btn icon-btn--sm" aria-label={`${section.title} options`}>
+              <MoreHorizontal size={15} aria-hidden="true" />
+            </button>
+          </DropdownTrigger>
+          <DropdownContent>
+            <DropdownItem
+              className="menu__item"
+              onSelect={() => {
+                setOpen(true)
+                window.setTimeout(() => {
+                  titleRef.current?.focus()
+                  titleRef.current?.select()
+                }, 60)
+              }}
+            >
+              Rename section
+            </DropdownItem>
+            {section.type !== 'summary' ? (
+              <DropdownItem
+                className="menu__item"
+                onSelect={() => {
+                  addItem(section.id)
+                  setOpen(true)
+                }}
+              >
+                Add {itemLabel}
+              </DropdownItem>
+            ) : null}
+            <DropdownItem
+              className="menu__item"
+              onSelect={() => {
+                duplicateSection(section.id)
+                toast('Section duplicated.')
+              }}
+            >
+              <Copy size={13} aria-hidden="true" />
+              Duplicate section
+            </DropdownItem>
+            <DropdownItem className="menu__item" onSelect={() => toggleSection(section.id)}>
+              {section.visible ? <EyeOff size={13} aria-hidden="true" /> : <Eye size={13} aria-hidden="true" />}
+              {section.visible ? 'Hide section' : 'Show section'}
+            </DropdownItem>
+            <DropdownSeparator className="menu__sep" />
+            <DropdownItem
+              className="menu__item"
+              data-tone="danger"
+              onSelect={() => {
+                removeSection(section.id)
+                toast('Section removed. Undo is available in the top bar.', 'info')
+              }}
+            >
+              <Trash2 size={13} aria-hidden="true" />
+              Delete section
+            </DropdownItem>
+          </DropdownContent>
+        </Dropdown>
+        <button
+          type="button"
+          className="icon-btn icon-btn--sm"
+          aria-label={open ? 'Collapse section' : 'Expand section'}
+          aria-expanded={open}
+          onClick={() => setOpen((value) => !value)}
+        >
+          <ChevronDown
+            size={14}
+            aria-hidden="true"
+            className={open ? 'rotate-180 transition-transform' : 'transition-transform'}
+          />
+        </button>
+      </div>
+
+      <div className="section-body" data-open={open}>
+        <div>
+          <div className="section-inner">
+            <div className="mb-3">
+              <label className="field-label" htmlFor={`${section.id}-title`}>
+                Section title
+              </label>
+              <Input
+                id={`${section.id}-title`}
+                ref={titleRef}
+                value={section.title}
+                onChange={(event) => updateSection(section.id, { title: event.target.value })}
+              />
+            </div>
+
+            <div className="section-tuning">
+              <div className="section-tuning__row">
+                <span className="section-tuning__label">Section height</span>
+                <div className="seg !flex-none" role="group" aria-label={`${section.title} height`}>
+                  {SECTION_DENSITIES.map((option) => (
+                    <button
+                      key={option.value}
+                      type="button"
+                      className="seg__btn !h-6 !px-2.5 !flex-none"
+                      data-active={Math.abs(density - option.value) < 0.01}
+                      aria-pressed={Math.abs(density - option.value) < 0.01}
+                      onClick={() => updateSection(section.id, { density: option.value })}
+                    >
+                      {option.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="section-tuning__row">
+                <span className="section-tuning__label">Heading size</span>
+                <div className="section-tuning__control">
+                  <Slider
+                    value={headingScale}
+                    min={0.7}
+                    max={2}
+                    step={0.05}
+                    label={`${section.title} heading size`}
+                    onValueChange={(value) =>
+                      updateSection(section.id, { headingScale: Number(value.toFixed(2)) })
+                    }
+                  />
+                  <span className="section-tuning__value">{Math.round(headingScale * 100)}%</span>
+                </div>
+              </div>
+
+              <div className="section-tuning__row">
+                <span className="section-tuning__label">Text size</span>
+                <div className="section-tuning__control">
+                  <Slider
+                    value={fontScale}
+                    min={0.85}
+                    max={1.35}
+                    step={0.05}
+                    label={`${section.title} text size`}
+                    onValueChange={(value) =>
+                      updateSection(section.id, { fontScale: Number(value.toFixed(2)) })
+                    }
+                  />
+                  <span className="section-tuning__value">{Math.round(fontScale * 100)}%</span>
+                </div>
+              </div>
+
+              <div className="section-tuning__row">
+                <span className="section-tuning__label">Section font</span>
+                <select
+                  className="select section-tuning__select"
+                  aria-label={`${section.title} font`}
+                  value={section.fontFamily ?? ''}
+                  onChange={(event) =>
+                    updateSection(section.id, { fontFamily: event.target.value || undefined })
+                  }
+                >
+                  <option value="">Inherit global</option>
+                  {FONT_OPTIONS.map((font) => (
+                    <option key={font.id} value={font.id}>
+                      {font.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="section-tuning__row">
+                <span className="section-tuning__label">Heading font</span>
+                <select
+                  className="select section-tuning__select"
+                  aria-label={`${section.title} heading font`}
+                  value={section.headingFontFamily ?? ''}
+                  onChange={(event) =>
+                    updateSection(section.id, {
+                      headingFontFamily: event.target.value || undefined,
+                    })
+                  }
+                >
+                  <option value="">Same as section</option>
+                  {FONT_OPTIONS.map((font) => (
+                    <option key={font.id} value={font.id}>
+                      {font.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              {hasTypoOverrides ? (
+                <button
+                  type="button"
+                  className="section-tuning__reset"
+                  onClick={() =>
+                    updateSection(section.id, {
+                      headingScale: 1,
+                      fontScale: 1,
+                      fontFamily: undefined,
+                      headingFontFamily: undefined,
+                    })
+                  }
+                >
+                  <RotateCcw size={11} aria-hidden="true" />
+                  Reset section typography
+                </button>
+              ) : null}
+            </div>
+
+            {section.type === 'custom' ? (
+              <div className="mb-3 flex items-center gap-2">
+                <span className="text-[11px] text-ink-2">Layout</span>
+                <div className="seg !flex-none" role="group" aria-label="Custom section layout">
+                  <button
+                    type="button"
+                    className="seg__btn !h-6 !px-2.5 !flex-none"
+                    data-active={section.layout !== 'timeline'}
+                    aria-pressed={section.layout !== 'timeline'}
+                    onClick={() => updateSection(section.id, { layout: 'bullets' })}
+                  >
+                    Bullets
+                  </button>
+                  <button
+                    type="button"
+                    className="seg__btn !h-6 !px-2.5 !flex-none"
+                    data-active={section.layout === 'timeline'}
+                    aria-pressed={section.layout === 'timeline'}
+                    onClick={() => updateSection(section.id, { layout: 'timeline' })}
+                  >
+                    Timeline
+                  </button>
+                </div>
+              </div>
+            ) : null}
+
+            {section.type === 'summary' ? (
+              <RichTextEditor
+                value={section.content}
+                onChange={(html) => updateSection(section.id, { content: html })}
+                ariaLabel="Professional summary"
+                placeholder="Two or three sentences on what you do, your strengths and the impact you create."
+              />
+            ) : (
+              <>
+                {section.items.length ? (
+                  <SortableContext
+                    items={section.items.map((item) => item.id)}
+                    strategy={verticalListSortingStrategy}
+                  >
+                    <div className="flex flex-col gap-1.5">
+                      {section.items.map((item, itemIndex) => (
+                        <ItemCard
+                          key={item.id}
+                          section={section}
+                          item={item}
+                          index={itemIndex}
+                        />
+                      ))}
+                    </div>
+                  </SortableContext>
+                ) : (
+                  <p className="empty-inline">No {itemLabel}s yet.</p>
+                )}
+
+                <Button
+                  variant="dashed"
+                  size="sm"
+                  block
+                  className="mt-2"
+                  onClick={() => addItem(section.id)}
+                >
+                  <Plus size={13} aria-hidden="true" />
+                  Add {itemLabel}
+                </Button>
+              </>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}
