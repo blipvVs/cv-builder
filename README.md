@@ -41,7 +41,9 @@ npm run typecheck  # strict TypeScript only
 npm run preview    # serve the production build
 ```
 
-Requires Node 20+ (developed on Node 22).
+Node 20 or newer builds locally; CI and Cloudflare Pages run Node 22
+(`.github/workflows/ci.yml`, `NODE_VERSION=22`). `package.json` does not pin an `engines`
+field, so the Node version is only enforced by CI and Pages.
 
 ---
 
@@ -51,6 +53,7 @@ Requires Node 20+ (developed on Node 22).
 | --- | --- |
 | `/` | Marketing site (hero, templates, privacy, FAQ, legal links) |
 | `/app` | The editor |
+| `/editor` | Alias of `/app` (same editor chunk) |
 | `/login` | Optional account, OAuth, email link and encrypted backup |
 | `/privacy` | Privacy policy |
 | `/terms` | Terms of service |
@@ -113,10 +116,13 @@ Register these for each provider (replace the production host):
 http://localhost:5173/api/auth/callback/google
 http://localhost:5173/api/auth/callback/github
 http://localhost:5173/api/auth/callback/linkedin
-https://cv-builder.app/api/auth/callback/google
-https://cv-builder.app/api/auth/callback/github
-https://cv-builder.app/api/auth/callback/linkedin
+https://<production-host>/api/auth/callback/google
+https://<production-host>/api/auth/callback/github
+https://<production-host>/api/auth/callback/linkedin
 ```
+
+The production host is not chosen yet (see `docs/PROJECT-BOARD.md` §4). Register the real
+host once the domain is bought; `wrangler.toml` still carries `cv-builder.app` placeholders.
 
 Set `GOOGLE_CLIENT_ID`, `GITHUB_CLIENT_ID`, `LINKEDIN_CLIENT_ID` and their secrets as
 Worker secrets. Providers without credentials are shown as disabled in the login UI.
@@ -134,7 +140,7 @@ The passphrase never leaves the tab. Forgetting it makes the backup unrecoverabl
 
 ### Production routing
 
-Route `https://cv-builder.app/api/*` to the Worker on the same zone so session cookies stay
+Route `https://<production-host>/api/*` to the Worker on the same zone so session cookies stay
 same-origin. If you split the frontend and Worker across different sites, set
 `VITE_AUTH_URL`, add the frontend origin to `TRUSTED_ORIGINS`, and configure cross-site
 cookie attributes and CSP `connect-src` deliberately.
@@ -188,7 +194,7 @@ cookie attributes and CSP `connect-src` deliberately.
 - **Inline emphasis** — summary and every description support bold, italic, underline,
   strike, bullets, numbered lists, links and clear-formatting. Entry titles can be toggled
   bold or italic directly beside the title field.
-- Center: paper canvas with zoom (50–150%), fit-to-screen, page count, dashed page-break
+- Center: paper canvas with zoom (30–150%; presets at 50/75/90/100%), fit-to-screen, page count, dashed page-break
   guides and page gutter labels.
 - **One-page target** — the preview warns when the document overflows, shows the millimetres
   over, and hatches the out-of-budget area. **Fill page** resizes all text, leading, section
@@ -267,8 +273,10 @@ src/
 │   ├── crypto.ts               # PBKDF2 + AES-GCM backup encryption
 │   ├── backup-client.ts        # encrypted upload / restore / delete
 │   ├── constants.ts            # templates, fonts, palettes, page geometry
+│   ├── pdfExport.ts            # canvas slices + invisible ATS text layer
 │   ├── sampleData.ts           # seeded demo resume(s)
 │   ├── completion.ts           # deterministic completeness score
+│   ├── tiptapFontSize.ts       # per-paragraph font-size extension
 │   └── utils.ts                # dates, sanitizing, files, image compression
 ├── hooks/useOptionalSession.ts # lightweight session badge without auth bundle
 └── components/
@@ -382,7 +390,9 @@ and removed after the new IndexedDB write succeeds.
 ## Privacy
 
 - All parsing is local (`pdfjs-dist` + `mammoth` run in the browser).
-- No analytics, telemetry, remote fonts at runtime, or document upload.
+- No analytics, telemetry, remote fonts at runtime, or document upload inside the editor.
+  The marketing pages set no cookies today; if cookieless analytics are enabled, the provider
+  is named in the Privacy Policy and the editor stays free of it.
 - The optional account stores only an identity plus, if you enable it, an encrypted backup.
   The Worker never receives the passphrase or plaintext CV.
 - Photos are downscaled to a 480px square JPEG data URL before storage; imported
