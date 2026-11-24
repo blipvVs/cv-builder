@@ -255,6 +255,153 @@ async function ensureAppTables() {
       updated_at INTEGER NOT NULL
     )`,
   ).run()
+  await env.DB.prepare(
+    `CREATE TABLE IF NOT EXISTS csp_reports (
+      directive TEXT NOT NULL,
+      blocked_origin TEXT NOT NULL,
+      count INTEGER NOT NULL DEFAULT 1,
+      first_seen INTEGER NOT NULL,
+      last_seen INTEGER NOT NULL,
+      PRIMARY KEY (directive, blocked_origin)
+    )`,
+  ).run()
+}
+
+/**
+ * CSP reports are telemetry, not content. The rules below are the whole point
+ * of the endpoint, so keep them in one place:
+ *
+ *   - only a directive token and scheme://host are kept
+ *   - blocked-uri is reduced to its origin; paths, queries and fragments drop
+ *   - data: and blob: are reduced to the scheme, because a blocked data: URI
+ *     can be a photo or a whole document
+ *   - script-sample, document-uri, referrer, source-file and line numbers are
+ *     never read, so page content cannot reach D1 through this path
+ *   - no IP, User-Agent or cookies are read or stored
+ */
+const CSP_REPORT_LIMIT_BYTES = 8 * 1024
+
+function readBodyWithinLimit(request: Request, limit: number): Promise<string | null> {
+  return (async () => {
+    if (!request.body) return null
+    const reader = request.body.getReader()
+    const decoder = new TextDecoder()
+    let text = ''
+    let total = 0
+    try {
+      while (true) {
+        const { done, value } = await reader.read()
+        if (done) break
+        if (!value) continue
+        total += value.byteLength
+        if (total > limit) {
+          await reader.cancel().catch(() => undefined)
+          return null
+        }
+        text += decoder.decode(value, { stream: true })
+      }
+      text += decoder.decode()
+      return text
+    } catch {
+      await reader.cancel().catch(() => undefined)
+      return null
+    }
+  })()
+}
+
+function asRecord(value: unknown): Record<string, unknown> | null {
+  return value && typeof value === 'object' && !Array.isArray(value)
+    ? (value as Record<string, unknown>)
+    : null
+}
+
+function pickString(source: Record<string, unknown>, keys: string[]): string | undefined {
+  for (const key of keys) {
+    const value = source[key]
+    if (typeof value === 'string' && value.length > 0) return value
+  }
+  return undefined
+}
+
+/** A directive name is a short lowercase token, nothing else. */
+function normalizeDirective(value: string | undefined): string {
+  if (!value) return 'unknown'
+  const token = value.trim().toLowerCase()
+  return /^[a-z][a-z0-9-]{0,63}$/.test(token) ? token : 'unknown'
+}
+
+/** scheme://host only; never a path, query, fragment or payload. */
+function normalizeBlockedOrigin(value: string | undefined): string {
+  if (!value) return 'unknown'
+  const raw = value.trim()
+  const lower = raw.toLowerCase()
+  if (['inline', 'eval', 'wasm-eval', 'self', 'none'].includes(lower)) return lower
+  if (lower.startsWith('data:')) return 'data:'
+  if (lower.startsWith('blob:')) return 'blob:'
+  try {
+    const parsed = new URL(raw)
+    return (parsed.host ? `${parsed.protocol}//${parsed.host}` : parsed.protocol).slice(0, 100)
+  } catch {
+    return 'unknown'
+  }
+}
+
+/**
+ * Accepts both shapes a browser can send: the legacy `{ "csp-report": {} }`
+ * wrapper used by `report-uri`, and the Reporting API array with a `body`.
+ */
+function parseCspReport(raw: string): { directive: string; blockedOrigin: string } | null {
+  let data: unknown
+  try {
+    data = JSON.parse(raw)
+  } catch {
+    return null
+  }
+
+  const entry = Array.isArray(data) ? data[0] : data
+  const top = asRecord(entry)
+  if (!top) return null
+  const body = asRecord(top['csp-report']) ?? asRecord(top.body) ?? top
+
+  const directive = pickString(body, ['effective-directive', 'effectiveDirective', 'violated-directive', 'violatedDirective'])
+  const blocked = pickString(body, ['blocked-uri', 'blockedURL', 'blockedUri'])
+  if (!directive && !blocked) return null
+
+  return {
+    directive: normalizeDirective(directive),
+    blockedOrigin: normalizeBlockedOrigin(blocked),
+  }
+}
+
+async function recordCspReport(report: { directive: string; blockedOrigin: string }) {
+  if (!env.DB) return
+  const now = Date.now()
+  try {
+    await env.DB.prepare(
+      `INSERT INTO csp_reports (directive, blocked_origin, count, first_seen, last_seen)
+       VALUES (?, ?, 1, ?, ?)
+       ON CONFLICT(directive, blocked_origin) DO UPDATE SET
+         count = csp_reports.count + 1,
+         last_seen = excluded.last_seen`,
+    )
+      .bind(report.directive, report.blockedOrigin, now, now)
+      .run()
+  } catch (error) {
+    // Missing table, quota, misconfigured binding: never surface it to the
+    // browser. The dry-run/report window can be empty; that is acceptable.
+    console.warn(
+      'csp report not recorded',
+      error instanceof Error ? error.name : 'unknown error',
+    )
+  }
+}
+
+async function handleCspReport(request: Request) {
+  const raw = await readBodyWithinLimit(request, CSP_REPORT_LIMIT_BYTES)
+  if (!raw) return
+  const report = parseCspReport(raw)
+  if (!report) return
+  await recordCspReport(report)
 }
 
 function json(data: unknown, status = 200) {
@@ -274,6 +421,23 @@ async function sessionFor(request: Request) {
 export default {
   async fetch(request: Request): Promise<Response> {
     const url = new URL(request.url)
+
+    // Fire-and-forget telemetry: this route must never answer 5xx, even when
+    // D1 is missing or the body is hostile. It is handled before the binding
+    // guard for exactly that reason.
+    if (url.pathname === '/api/csp-report') {
+      if (request.method === 'POST') {
+        try {
+          await handleCspReport(request)
+        } catch (error) {
+          console.warn(
+            'csp report dropped',
+            error instanceof Error ? error.name : 'unknown error',
+          )
+        }
+      }
+      return new Response(null, { status: 204 })
+    }
 
     // The Worker reads `env.DB`. A mismatched binding name in wrangler.toml
     // (for example `binding = "cv_builder_auth"`) would silently break every
