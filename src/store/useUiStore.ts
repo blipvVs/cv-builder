@@ -67,7 +67,7 @@ export const useUiStore = create<UiState>()(
       setSaveState: (saveState) => set({ saveState }),
     }),
     {
-      name: 'dossier.ui.v1',
+      name: 'cvbuilder.ui.v1',
       partialize: (state) => ({
         theme: state.theme,
         zoom: state.zoom,

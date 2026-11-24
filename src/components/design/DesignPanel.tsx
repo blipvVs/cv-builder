@@ -700,7 +700,7 @@ export function DesignPanel() {
                   useUiStore.getState().setMobileView("preview");
                 }
                 window.setTimeout(
-                  () => window.dispatchEvent(new Event("dossier:fit-page")),
+                  () => window.dispatchEvent(new Event("cvbuilder:fit-page")),
                   window.innerWidth <= 860 ? 120 : 0,
                 );
               }}

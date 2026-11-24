@@ -36,9 +36,9 @@ function sectionStyle(section: ResumeSection): CSSProperties {
   } as CSSProperties
 }
 
-const SECTION_DRAG_TYPE = 'text/x-dossier-section'
-const ITEM_DRAG_TYPE = 'text/x-dossier-item'
-const ITEM_SECTION_DRAG_TYPE = 'text/x-dossier-item-section'
+const SECTION_DRAG_TYPE = 'text/x-cvbuilder-section'
+const ITEM_DRAG_TYPE = 'text/x-cvbuilder-item'
+const ITEM_SECTION_DRAG_TYPE = 'text/x-cvbuilder-item-section'
 
 const ENTRY_SECTION_TYPES = new Set<ResumeSection['type']>([
   'experience',
