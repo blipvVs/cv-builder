@@ -15,7 +15,8 @@ import { inspectPdf } from '../support/pdf-text'
  *   - 沒有 rendering mode 3 的隱形文字（舊 fallback 的特徵）
  *   - PDF 頁數與畫面上的頁數標籤一致
  *
- * `page.pdf()` 只有 Chromium 支援，WebKit 這條略過。
+ * `page.pdf()` 只有 Chromium 支援，只有需要它的兩條略過；純 DOM/CSS 的
+ * 「列印時收起 App」與按鈕 wiring 在兩個引擎都跑。
  */
 
 // Executive 模板用 CSS 把姓名轉大寫，斷言一律不分大小寫。
@@ -77,20 +78,6 @@ test.describe('vector PDF text layer', () => {
     await guard.assertClean('列印檢視輸出向量 PDF')
   })
 
-  test('列印時只顯示列印面、App 收起', async ({ page }) => {
-    await openEditor(page)
-    const printRoot = page.locator('.print-root')
-    await expect(printRoot).toBeAttached()
-    await expect(printRoot).toBeHidden()
-
-    await page.emulateMedia({ media: 'print' })
-    await expect(printRoot).toBeVisible()
-    await expect(printRoot.getByText(SEED_HEADLINE).first()).toBeVisible()
-    await expect(page.locator('.app-shell')).toBeHidden()
-    await page.emulateMedia({ media: 'screen' })
-    await expect(printRoot).toBeHidden()
-  })
-
   test('八個模板都能匯出可抽取的文字', async ({ page }, testInfo) => {
     test.setTimeout(180_000)
     const guard = await attachConsoleGuard(page)
@@ -121,5 +108,76 @@ test.describe('vector PDF text layer', () => {
     }
 
     await guard.assertClean('八個模板列印匯出')
+  })
+})
+
+/**
+ * 這幾條不碰 `page.pdf()`，只是 DOM/CSS 與按鈕 wiring，所以在 chromium 與
+ * webkit 都要跑。`emulateMedia({ media: 'print' })` 那條正是唯一會抓到
+ * 「列印時沒收起 App → 印出兩份 CV」的回歸測試，之前跟著 `page.pdf()` 一起
+ * 被 skip 掉，等於沒有覆蓋。
+ */
+test.describe('print surface and entry point', () => {
+  test('列印時只顯示列印面、App 收起', async ({ page }) => {
+    await openEditor(page)
+    const printRoot = page.locator('.print-root')
+    await expect(printRoot).toBeAttached()
+    await expect(printRoot).toBeHidden()
+
+    await page.emulateMedia({ media: 'print' })
+    await expect(printRoot).toBeVisible()
+    await expect(printRoot.getByText(SEED_HEADLINE).first()).toBeVisible()
+    await expect(page.locator('.app-shell')).toBeHidden()
+    await expect(page.locator('#root')).toBeHidden()
+
+    await page.emulateMedia({ media: 'screen' })
+    await expect(printRoot).toBeHidden()
+    await expect(page.locator('.app-shell')).toBeVisible()
+  })
+
+  test('PDF 按鈕呼叫列印一次，檔名進標題後還原', async ({ page }) => {
+    const guard = await attachConsoleGuard(page)
+
+    // 真的列印會開原生對話框，headless 下沒有東西可按。stub 掉 window.print，
+    // 只驗「有沒有被呼叫、呼叫當下的標題是什麼」——真正產出 PDF 由上面
+    // page.pdf() 那幾條負責。
+    await page.addInitScript(() => {
+      const state = { calls: 0, titleAtPrint: '' }
+      Object.defineProperty(window, '__printProbe', { value: state, configurable: true })
+      window.print = () => {
+        state.calls += 1
+        state.titleAtPrint = document.title
+      }
+    })
+
+    await openEditor(page)
+    const originalTitle = await page.title()
+    expect(originalTitle).not.toMatch(/_Resume_/)
+
+    await page.getByRole('button', { name: 'PDF', exact: true }).click()
+
+    const probe = () =>
+      page.evaluate(
+        () =>
+          (window as unknown as { __printProbe: { calls: number; titleAtPrint: string } })
+            .__printProbe,
+      )
+
+    await expect.poll(async () => (await probe()).calls, '列印沒有被呼叫').toBe(1)
+    // 「Save as PDF」會拿 document.title 當預設檔名，所以列印時要是檔名。
+    expect((await probe()).titleAtPrint).toMatch(/^Elena_Marchetti_Resume_\d{4}-\d{2}-\d{2}$/)
+    // finally 會還原，避免列印後分頁標題一直停在檔名。
+    await expect.poll(() => page.title(), '標題沒有還原').toBe(originalTitle)
+
+    await guard.assertClean('PDF 按鈕列印 wiring')
+  })
+
+  test('匯出選單寫出列印設定', async ({ page }) => {
+    await openEditor(page)
+    await page.getByRole('button', { name: 'PDF export options' }).click()
+    await expect(page.getByText(/Print settings: A4 · Margins None · Headers off/)).toBeVisible()
+    await expect(
+      page.getByRole('menuitem', { name: /Download image PDF \(fallback\)/ }),
+    ).toBeVisible()
   })
 })
