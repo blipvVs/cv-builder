@@ -55,11 +55,17 @@ async function start() {
     )
 
     if (import.meta.env.PROD && 'serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
+      // `start()` awaits storage + a dynamic import, so on a fast load the
+      // `load` event can already have fired by the time this line runs; a bare
+      // addEventListener would then never register anything. Check readyState
+      // so the PWA shell exists on every load.
+      const register = () => {
         void navigator.serviceWorker.register('/sw.js').catch((error) => {
           console.warn('Service worker registration failed', error)
         })
-      })
+      }
+      if (document.readyState === 'complete') register()
+      else window.addEventListener('load', register, { once: true })
     }
   } catch (error) {
     console.error('Could not start cv-builder', error)
