@@ -87,8 +87,9 @@ const FAQS = [
 
 function ResumeMock() {
   return (
-    <div className="landing-paper-wrap" aria-hidden="true">
-      <div className="landing-paper">
+    <div className="landing-paper-wrap">
+      <div className="landing-paper" aria-hidden="true">
+        <span className="landing-paper__sample">Sample</span>
         <div className="landing-paper__top">
           <span>Curriculum Vitae</span>
           <span>2026</span>
@@ -144,6 +145,9 @@ function ResumeMock() {
         <LockKeyhole size={13} aria-hidden="true" />
         Stored on this device
       </div>
+      <p className="landing-paper__caption">
+        Sample resume — name, employers and figures are illustrative.
+      </p>
     </div>
   )
 }
