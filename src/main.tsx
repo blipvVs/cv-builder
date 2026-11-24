@@ -25,6 +25,10 @@ import '@fontsource/jetbrains-mono/500.css'
 // stays U+4E00–U+9FFF. Split into unicode-range subsets: a browser only
 // downloads the files covering the characters actually on the page.
 import '@fontsource-variable/noto-sans-tc'
+// Serif companion for the Lora / Merriweather templates: same rationale, same
+// unicode-range splitting. Han glyphs in a serif document no longer fall back
+// to a sans face.
+import '@fontsource-variable/noto-serif-tc'
 import '@/index.css'
 import { bootstrapStorage } from '@/lib/storage'
 

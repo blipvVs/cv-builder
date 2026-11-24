@@ -60,13 +60,18 @@ export const TEMPLATES: TemplateDefinition[] = [
 ]
 
 /**
- * Self-hosted Han fallback (see the import in `main.tsx`). Every document font
- * stack lists it *after* the Latin faces, so Latin text keeps its typeface and
- * only characters the Latin face lacks resolve to Noto — whose cmap has no
- * Kangxi-radical aliases, which is what keeps a printed PDF's text layer in
- * U+4E00–U+9FFF instead of U+2F00–U+2FDF.
+ * Self-hosted Han fallback (see the imports in `main.tsx`). Every document font
+ * stack lists one of these *after* the Latin faces, so Latin text keeps its
+ * typeface and only characters the Latin face lacks resolve to Noto — whose
+ * cmap has no Kangxi-radical aliases, which is what keeps a printed PDF's text
+ * layer in U+4E00–U+9FFF instead of U+2F00–U+2FDF.
+ *
+ * Two families, because a serif Latin face next to a sans Han face looks
+ * mismatched in the printed document. Both are split by `unicode-range`, so a
+ * browser downloads only the files covering the characters on the page.
  */
 export const CJK_FALLBACK = "'Noto Sans TC Variable'"
+export const CJK_SERIF_FALLBACK = "'Noto Serif TC Variable'"
 
 export const FONT_OPTIONS: FontOption[] = [
   {
@@ -87,12 +92,12 @@ export const FONT_OPTIONS: FontOption[] = [
   {
     id: 'merriweather',
     label: 'Merriweather',
-    stack: `'Merriweather', 'Iowan Old Style', Georgia, ${CJK_FALLBACK}, serif`,
+    stack: `'Merriweather', 'Iowan Old Style', Georgia, ${CJK_SERIF_FALLBACK}, serif`,
   },
   {
     id: 'lora',
     label: 'Lora',
-    stack: `'Lora', 'Iowan Old Style', Georgia, ${CJK_FALLBACK}, serif`,
+    stack: `'Lora', 'Iowan Old Style', Georgia, ${CJK_SERIF_FALLBACK}, serif`,
   },
   {
     id: 'jetbrains-mono',
