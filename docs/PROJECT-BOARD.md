@@ -1,6 +1,6 @@
 # cv-builder — 執行看板
 
-> 最後更新：2026-11-24（M1 ②④ 匯入驗證／備份上限落地並複審；repo 轉私有、CI 首跑；`d56dec3`）
+> 最後更新：2026-11-24（M1 ②④ 匯入驗證／備份上限落地並複審；repo 轉私有、CI run #1／#2 兩次實跑皆全綠；`d56dec3`）
 > 這份看板是「現在做什麼」；產品定位與完整規劃在 [launch-plan.md](./launch-plan.md)。
 > 每完成一項就把 `[ ]` 改成 `[x]`，並在下面補一行日期與 commit。
 
@@ -18,12 +18,12 @@
 | 生產建置 | `npm run build` 通過（`d56dec3`，32.2s）；`dist` 17.5 MB（磁碟 18 MB） |
 | 產物 | `App` chunk 675 kB（gzip 209.5 kB）、首頁 `index` 71.6 kB gzip；CJK 字型子集：無襯線 105 檔 4.07 MB ＋ 襯線 106 檔 5.56 MB，全部 `unicode-range` 切檔、按需下載、不進 SW precache（英文介面 0 檔）；`dist/og/cv-builder-og.png` 已產出 |
 | 測試 | Playwright **43 passed / 3 skipped / 0 failed**（46 條：chromium 23 過、webkit 20 過 3 略；MausBot 於 `d56dec3` 實跑 47.9s，組長本輪未重跑 E2E）。略過的 3 條都是 `page.pdf()` |
-| CI | run #1（`cf1f3ff`）2m49s **全綠**：quality 51s、chromium 12 過、webkit 9 過 3 略、5 個 artifact。run #2（`d56dec3`）quality 1m04s **綠**（actions v7 在真 runner 可跑、Node 20 警告消失）；chromium／webkit 兩個 matrix **待確認**（交棒時仍在跑，未看到結果） |
+| CI | run #1（`cf1f3ff`）2m49s **全綠**：quality 51s、chromium 12 過、webkit 9 過 3 略、5 個 artifact。run #2（`d56dec3`）**7m50s 全綠**：quality 1m04s（actions v7 在真 runner 可跑、Node 20 警告消失）、chromium **23 passed** 26.5s、webkit **20 passed / 3 skipped** 1.4m、5 個 artifact（dist zip 14.4 MB）；頁面無 warning annotation |
 | 已完成 | Sprint 0+1：Landing／legal／routes、IndexedDB、PDF 文字層、CSP、PWA、CI、`/app` 分包 |
 | 已完成 | Sprint 2：Better Auth + Worker + D1、Google/GitHub/LinkedIn OAuth、magic link、E2EE 備份、`/login` |
 | 已完成 | M1 ①：真向量 PDF（列印面為主匯出、`html2canvas` 降 fallback）＋八模板文字層測試；M1 ⑥：landing 三處文案 |
 | 已完成 | M1 ②：匯入 zod 驗證＋schema migration（`7db318d`）；M1 ④：雲端備份 1.2 MB 上限（`0dce59c`）；M1 ⑪：`docs/QA-STATUS.md` 定稿（`dbae5d9`）；CI 首次在 GitHub 真跑（run #1） |
-| 最大缺口 | M1 ③ CSP Report-Only、⑤ storage async 註記、⑦ 實機 Safari 列印、⑫ 前端 NotFound；CI matrix 待確認；正式網域與環境變數（M4，業主決策：所有 feature／bug 完成後才買） |
+| 最大缺口 | M1 ③ CSP Report-Only、⑤ storage async 註記、⑦ 實機 Safari 列印、⑫ 前端 NotFound；正式網域與環境變數（M4，業主決策：所有 feature／bug 完成後才買） |
 
 **結論：M0 收工，M1 已過半（①②④⑥⑪ 完成）。下一棒是 M1 ③ CSP Report-Only。上線前的四項設定（網域／OAuth 憑證／正式環境變數／D1 首次 migrate）已由業主定調「最後一次改完」，在那之前刻意不動 `wrangler.toml`；repo 已轉私有並完成第一次 GitHub 實跑，遠端備援成立。**
 
@@ -127,7 +127,7 @@
     驗收：故意在測試檔加一行型別錯誤，`npm run typecheck` 會紅。**實測通過**（加錯即紅、移除即綠）。
 11. [x] `docs/QA-STATUS.md` 更新：§4 還寫 HEAD `c5a4f1a`、§5 寫 8 顆 commit、§6 兩列說 Playwright 未進 repo — **測試上線**
     驗收：文件內不再出現 `c5a4f1a` 當現況、commit 數與 `package.json` 一致。
-    狀態（2026-11-24）：`dbae5d9`。以 repo 內版（`c5a5f38` 版）為底更新，未搬舊草稿；改 31→37 顆、受測 `6812d9e`、Playwright 43 過 3 略、build dist 17.5 MB、CI 首跑寫進 §4、CJK P1 關閉並保留根因與重現指令、新增匯入驗證與備份上限兩列、actions v7 記為「待實跑」（run #2 quality 已綠）、未驗清單補三項。
+    狀態（2026-11-24）：`dbae5d9`。以 repo 內版（`c5a5f38` 版）為底更新，未搬舊草稿；改 31→37 顆、受測 `6812d9e`、Playwright 43 過 3 略、build dist 17.5 MB、CI 首跑寫進 §4、CJK P1 關閉並保留根因與重現指令、新增匯入驗證與備份上限兩列、actions v7 記為「待實跑」（run #2 已全綠，見 §0）、未驗清單補三項。
 12. [ ] 前端 NotFound：亂打路徑目前回 **200 + 首頁**，不是 404 — **程式開發**
     驗收：亂路徑顯示可見的 NotFound 頁、`/app` hard refresh 仍進得去；真 HTTP 404（Pages Function catch-all）留 M4，不在這項。
 
@@ -155,9 +155,9 @@
 | `cf1f3ff` | `docs/QA-STATUS.md` 反映 CJK 修法 | 過（後被 `dbae5d9` 再更新，屬正常演進） |
 | `7db318d` | 匯入 zod 驗證＋schema migration | 過。順序正確（長度→深度→parse→版本→zod→normalize），深度掃描會忽略字串內括號且跑在 `JSON.parse` 之前；`looseObject` 保留未知欄位（向前相容）、sections 1–60、items ≤300、HTML ≤200 KB、photo ≤8 MB；`MIGRATIONS[0]` 只補版本標記與 `app`，內容不動。十種輸入實測皆回人話，且以 IndexedDB 紀錄＋姓名欄前後比對證明**沒寫入 store** |
 | `0dce59c` | 備份超限改回可行動訊息 | 過。`backupLimits.ts` 無框架依賴、Worker 以相對路徑 import（bundle +1.4 KiB，dry-run 過）；閘門先判超長（413 `backup_too_large`）再判格式（400 `invalid_payload`），fail-closed 未被放寬；前端在加密後、`fetch` 前量同一個數字，訊息與 Worker 同一句 |
-| `9673c82` | CI actions 升 v7 | 過（已由實跑佐證）。三個 action 皆確認存在 v7 tag、`action.yml` 為 `node24`；run #2 的 quality job 在真 runner 綠、Node 20 警告消失。E2E matrix 尚未看到結果 |
+| `9673c82` | CI actions 升 v7 | 過（已由實跑佐證）。三個 action 皆確認存在 v7 tag、`action.yml` 為 `node24`；run #2 的 quality job 在真 runner 綠 1m04s、Node 20 警告消失。run #2（`d56dec3`）兩個 E2E matrix 皆綠：chromium 23 passed 26.5s、webkit 20 passed／3 skipped 1.4m |
 | `6812d9e` | 襯線模板配 Noto Serif TC | 過。與無襯線同機制（`unicode-range` 切檔、不進 precache）；dist 11.98 → 17.54 MB（+5.56 MB／106 檔）在 +6 MB 門檻內。註記：實際下載量未逐檔量 |
-| `dbae5d9` | QA-STATUS 更新到 37 顆 | 過。以 repo 內版為底（未搬舊草稿），顆數／HEAD／測試數／CI／CJK 根因／未驗清單一併更新；`actions v7 待實跑` 現已被 run #2 quality 推翻一半（quality 綠、E2E 待確認） |
+| `dbae5d9` | QA-STATUS 更新到 37 顆 | 過。以 repo 內版為底（未搬舊草稿），顆數／HEAD／測試數／CI／CJK 根因／未驗清單一併更新；`actions v7 待實跑` 現已被 run #2 推翻（五個 job 全綠 7m50s，含 chromium／webkit 兩個 matrix） |
 | `d56dec3` | 過大訊息不再假設是 PDF | 過。JSON／PDF／DOCX 三條入口共用同一句，與 `backupLimits` 的句子不衝突 |
 
 隱私與 local-first 複核（本批）：新增依賴（`zod`、`@fontsource-variable/noto-sans-tc`、`@fontsource-variable/noto-serif-tc`）全部在 build 時打包，**無執行期外部請求、無 CDN script**；Worker 只多 import 一個純函式，binding 未變（仍只有 `env.DB` 與四個非敏感變數）；沒有新增上傳路徑（備份仍走同一支 `/api/cv`、加密後才送）；免登入可編輯／列印／匯出 JSON／PDF 未變；SW precache 仍只有 `/` 與 `/index.html`。
@@ -170,7 +170,7 @@
 ### M2 公開發布準備（12/06–12/15）
 
 - [x] Playwright smoke：首頁、`/app` 編輯、匯入 JSON、匯出 PDF、`/login`（提前於 M0 完成：`72ca247`）
-- [x] CI 加入 smoke，PR 必須綠燈（提前於 M0 完成：`1efcd09`；2026-11-24 首次 GitHub 實跑：run #1 `cf1f3ff` 2m49s 全綠，run #2 quality 綠、E2E matrix 待確認）
+- [x] CI 加入 smoke，PR 必須綠燈（提前於 M0 完成：`1efcd09`；2026-11-24 首次 GitHub 實跑：run #1 `cf1f3ff` 2m49s 全綠，run #2 `d56dec3` 五個 job 全綠 7m50s）
 - [ ] 離線載入 smoke（SW 啟用情境）— **測試上線**
 - [ ] Landing 內容定稿：hero、隱私四證明、模板畫廊、三步驟、ATS、FAQ、CTA — **產品上市**
 - [ ] OG image、favicon 組、`sitemap.xml`、`robots.txt`、結構化資料 — **產品上市**
@@ -261,7 +261,7 @@
 | Sprint 2 工作未 commit，硬碟壞就全沒 | 極高 | M0 完成 27 顆 commit + `v0.2.0`；2026-11-24 已推**私有** repo `ssgterrence/cv-builder`，`origin/feat/sprint2-consolidation` = `d56dec3`，遠端備援成立 | 已處理 |
 | 點陣 PDF 被 ATS 讀不到 | 產品核心承諾失效 | M1 ① 已完成：主匯出走瀏覽器列印管線，8 模板皆為真向量（0 影像指令、0 隱形文字層） | 已處理（實機 Safari 待驗） |
 | 中文 PDF 文字層被映射成康熙部首（ATS 逐字比對掉字） | 中文市場的核心承諾失效 | `c5b82cf` 已修：文件中文字型改自帶 Noto Sans TC（cmap 無部首別名），部首數 3 → 0、姓名職稱可抽；襯線模板由 `6812d9e` 配 Noto Serif TC | 已處理（Acrobat／Preview 目視未驗、實機 Safari 未驗） |
-| 沒有自動化測試，動 auth/storage 易回歸 | 高 | Playwright 43 passed／3 skipped／0 failed（46 條）；CI 已在 GitHub 真跑，run #1 全綠、run #2 quality 綠 | 部分（run #2 E2E matrix 待確認） |
+| 沒有自動化測試，動 auth/storage 易回歸 | 高 | Playwright 43 passed／3 skipped／0 failed（46 條）；CI 在 GitHub 兩次實跑皆全綠（run #1 2m49s、run #2 7m50s） | 否 |
 | OAuth／Resend 沒在正式網域測過 | 上線首日登入壞 | M4 前用正式網域完整走一次 | 未處理 |
 | IndexedDB 被瀏覽器清除 | 使用者失去 CV | 已有 persist + 備份提醒；補 E2E 驗證 | 部分 |
 | `html2canvas` 已停止維護的風險 | 長期 | M1 ① 已降為 fallback（選單內）；主路徑不再依賴它 | 部分（依賴仍在） |
