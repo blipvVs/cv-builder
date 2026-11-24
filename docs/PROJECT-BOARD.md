@@ -1,6 +1,6 @@
 # cv-builder — 執行看板
 
-> 最後更新：2026-11-24（M1 ②④ 匯入驗證／備份上限落地並複審；repo 轉私有、CI run #1／#2 兩次實跑皆全綠；`d56dec3`）
+> 最後更新：2026-11-24（M1 ③ CSP Report-Only 收掉並複審 6 顆；CI run #3 全綠；HEAD `6d22d91`）
 > 這份看板是「現在做什麼」；產品定位與完整規劃在 [launch-plan.md](./launch-plan.md)。
 > 每完成一項就把 `[ ]` 改成 `[x]`，並在下面補一行日期與 commit。
 
@@ -10,22 +10,25 @@
 
 | 項目 | 狀態 |
 | --- | --- |
-| 分支 | `feat/sprint2-consolidation`（領先 `master` **37 顆**）；已推 **私有** repo `ssgterrence/cv-builder`，本地與 `origin` 同在 `d56dec3` |
-| 基線 | `c5a4f1a`（Sprint 2 收斂，7 顆語意 commit：`3df6ec9` → `c5a4f1a`）；HEAD `d56dec3`；`master` 仍 `f9fdf4f`（未合併） |
+| 分支 | `feat/sprint2-consolidation`（領先 `master` **44 顆**）；已推 **私有** repo `ssgterrence/cv-builder`，本地與 `origin` 同在 `6d22d91` |
+| 基線 | `c5a4f1a`（Sprint 2 收斂，7 顆語意 commit：`3df6ec9` → `c5a4f1a`）；HEAD `6d22d91`；`master` 仍 `f9fdf4f`（未合併） |
 | Tag | `v0.2.0` → `4714875`（annotated，未隨 M1 移動；下一個 milestone 再 tag） |
-| 未提交改動 | 無（工作區乾淨） |
-| 型別檢查 | `npm run typecheck` 通過（`d56dec3`，**已含 `playwright.config.ts` 與 `tests/`**）；`npm run typecheck:worker` 通過（本輪組長重跑） |
-| 生產建置 | `npm run build` 通過（`d56dec3`，32.2s）；`dist` 17.5 MB（磁碟 18 MB） |
+| 未提交改動 | 無（工作區乾淨；本輪組長實查） |
+| 型別檢查 | `npm run typecheck` 通過（`6d22d91`，本輪組長重跑）；`npm run typecheck:worker` 通過（本輪組長重跑） |
+| 生產建置 | `npm run build` 通過（`6d22d91`，16.9s 本輪組長重跑）；`dist` **17.54 MiB**（18.39 MB 十進位、457 檔）**不變** |
 | 產物 | `App` chunk 675 kB（gzip 209.5 kB）、首頁 `index` 71.6 kB gzip；CJK 字型子集：無襯線 105 檔 4.07 MB ＋ 襯線 106 檔 5.56 MB，全部 `unicode-range` 切檔、按需下載、不進 SW precache（英文介面 0 檔）；`dist/og/cv-builder-og.png` 已產出 |
-| 測試 | Playwright **43 passed / 3 skipped / 0 failed**（46 條：chromium 23 過、webkit 20 過 3 略；MausBot 於 `d56dec3` 實跑 47.9s，組長本輪未重跑 E2E）。略過的 3 條都是 `page.pdf()` |
-| CI | run #1（`cf1f3ff`）2m49s **全綠**：quality 51s、chromium 12 過、webkit 9 過 3 略、5 個 artifact。run #2（`d56dec3`）**7m50s 全綠**：quality 1m04s（actions v7 在真 runner 可跑、Node 20 警告消失）、chromium **23 passed** 26.5s、webkit **20 passed / 3 skipped** 1.4m、5 個 artifact（dist zip 14.4 MB）；頁面無 warning annotation |
+| 測試 | 本機 **59 passed / 3 skipped / 0 failed**（chromium + webkit；略過的 3 條都是 `page.pdf()`）。CI run #3：chromium **31 passed**、webkit **28 passed / 3 skipped**。本輪組長另實跑 `tests/security/csp.spec.ts` chromium **8/8 過**（28.3s，全情境 0 違規） |
+| CI | 三次 GitHub 實跑**全綠**：run #1（`cf1f3ff`）2m49s、run #2（`d56dec3`）7m50s、run #3（`6d22d91`）**4m31s**——quality 1m14s、chromium 31 passed 43.6s、webkit 28 passed／3 skipped 2.0m、5 個 artifact、頁面無 warning annotation |
 | 已完成 | Sprint 0+1：Landing／legal／routes、IndexedDB、PDF 文字層、CSP、PWA、CI、`/app` 分包 |
 | 已完成 | Sprint 2：Better Auth + Worker + D1、Google/GitHub/LinkedIn OAuth、magic link、E2EE 備份、`/login` |
 | 已完成 | M1 ①：真向量 PDF（列印面為主匯出、`html2canvas` 降 fallback）＋八模板文字層測試；M1 ⑥：landing 三處文案 |
-| 已完成 | M1 ②：匯入 zod 驗證＋schema migration（`7db318d`）；M1 ④：雲端備份 1.2 MB 上限（`0dce59c`）；M1 ⑪：`docs/QA-STATUS.md` 定稿（`dbae5d9`）；CI 首次在 GitHub 真跑（run #1） |
-| 最大缺口 | M1 ③ CSP Report-Only、⑤ storage async 註記、⑦ 實機 Safari 列印、⑫ 前端 NotFound；正式網域與環境變數（M4，業主決策：所有 feature／bug 完成後才買） |
+| 已完成 | M1 ②：匯入 zod 驗證＋schema migration（`7db318d`）；M1 ④：雲端備份 1.2 MB 上限（`0dce59c`）；M1 ⑪：`docs/QA-STATUS.md` 定稿（`dbae5d9`） |
+| 已完成 | M1 ③：CSP Report-Only 收報告（`bc905ae` 聚合端點＋D1 表、`d91bb18` zod `jitless`、`254cae3` SW 註冊時機、`977497c` 真 header 零違規測試、`6d22d91` `docs/CSP.md`） |
+| 最大缺口 | M1 ⑤ storage async 註記、⑫ 前端 NotFound（兩項本輪已派 @程式開發，尚未回報）；⑦ 實機 Safari「另存為 PDF」**業主已表示暫緩、不擋 M1 收尾**；正式網域與環境變數（M4，業主決策：所有 feature／bug 完成後才買） |
 
-**結論：M0 收工，M1 已過半（①②④⑥⑪ 完成）。下一棒是 M1 ③ CSP Report-Only。上線前的四項設定（網域／OAuth 憑證／正式環境變數／D1 首次 migrate）已由業主定調「最後一次改完」，在那之前刻意不動 `wrangler.toml`；repo 已轉私有並完成第一次 GitHub 實跑，遠端備援成立。**
+**結論：M0 收工；M1 完成 7／12（①②③④⑥⑩⑪），另 ⑦ 只差實機目視。CSP 強制政策一字未改，只多一行 Report-Only；報告端點只存 `directive`＋`scheme://host` 聚合，路徑／query／`data:` 內容／script-sample／IP／UA 全不收。剩下 ⑤⑫ 是程式開發的收尾，⑧⑨ 是測試上線的壓力與離線，⑦ 只差業主實機那一下。下一顆 milestone tag 等 M1 全關再打（`v0.2.0` 停在 `4714875` 不動）。**
+
+**CSP 一週報告窗口（2026-11-24 起算）：** 強制政策現在已生效，Report-Only 這條只是把「被擋掉的東西」聚合成列。看板 §3 那條「Report-Only 一週無異常」要等到 12/01 再判；判準是 `csp_reports` 只有已知噪音（目前預期：0 列）或全部落在可解釋的 directive，且沒有 `script-src` 的 `blocked_origin` 是我們不認得的網域。
 
 **匯入版本口徑（2026-11-24 拍板）：** `schemaVersion` 缺失或 `0` 一律視為已知舊版、自動升到 1（舊檔升級是硬需求，與「未知版本要擋」不衝突）；只有 `999`／非數字／負數／非整數才報錯。
 
@@ -109,20 +112,27 @@
 2. [x] **匯入 zod 驗證 + schema migration**：`schemaVersion` 正式化，舊檔 migration runner；15 MB 上限、深度上限、惡意 JSON 不凍結 — **程式開發**
    驗收：6 種壞檔（截斷 JSON、錯型別、超大、未知 schemaVersion、缺 sections、非 JSON）都回可讀錯誤且不寫入 store；舊版 fixture 可升級。
    狀態（2026-11-24）：`7db318d`。`readResumeDocumentJson()` 依序做「長度 → 括號深度（忽略字串內）→ `JSON.parse` → 版本 → zod → migration」，全部在 `normalizeResumeData` 之前；15 MB 在 `File.size` 先擋、`MAX_JSON_CHARS` 再擋一次；`MIGRATIONS[0]` 只補 `schemaVersion` 與 `app` 標記、內容不動。實測十種輸入（截斷、`personal: []`、`sections: "nope"`、999、`"one"`、缺 sections、空 sections、純文字、二進位、16 MB）皆回人話，且比對 IndexedDB 紀錄與姓名欄證明沒寫入 store。測試：`tests/e2e/import-validation.spec.ts`、`tests/unit/schema-migrations.spec.ts`、`tests/unit/backup-limits.spec.ts`。
-3. [ ] **CSP Report-Only**：先以 `Content-Security-Policy-Report-Only` 上線收報告，一週無違規後轉強制；`securityheaders.com` 達 A — **測試上線**
+3. [x] **CSP Report-Only**：先以 `Content-Security-Policy-Report-Only` 上線收報告，一週無違規後轉強制；`securityheaders.com` 達 A — **測試上線**
    驗收：Report-Only 期間 console 無 blocked 資源；`/`、`/app`、`/login`、`/privacy`、PDF 匯出皆正常。
-   **下一棒。**
+   狀態（2026-11-24）：**強制政策一字未改**（`public/_headers` 的 `Content-Security-Policy` 與上一版逐字相同），只多一行 `Content-Security-Policy-Report-Only: … report-uri /api/csp-report`；兩條的 directive 完全相同，所以「被擋」與「被回報」是同一個集合，不需要另做一份政策。實測：`tests/security/csp.spec.ts` 用真實 response header（`tests/support/csp-server.mjs` 從 `_headers` 讀那一行，沒有手抄第二份）跑 8 條情境——首頁與主題切換、`/app`＋八模板、列印面＋CJK、JSON 匯入/匯出、加密備份加解密、大量 CJK 字型子集、SW 註冊——**chromium 本輪組長實跑 8/8 過 0 違規；webkit 由 CI run #3 綠**。收集器有效性有自檢（故意注入 inline script 必抓到 `script-src` 違規），這條同時是「測試不是空轉」的證明。
+   **測試真的抓到兩個問題，且都以改程式解決、沒有放寬 `script-src`**：① `zod` 的 `new Function` JIT 探針會在嚴格 CSP 下產生 `script-src blockedURI=eval` 噪音 → `src/lib/zod-config.ts` 用 `z.config({ jitless: true })` 關掉探針（`d91bb18`）；② 快速載入時 `load` 事件已過、SW 永不註冊 → `src/main.tsx` 先判 `document.readyState`（`254cae3`）。兩者都是「把政策守住、把程式改成合規」而不是反過來。
+   端點（`bc905ae`）：`/api/csp-report` **一律回 204**（含非 POST、壞 JSON、缺 `env.DB`、表不存在——`recordCspReport` 只 `console.warn` 錯誤名，不外洩 5xx）；body 上限 **8 KB**，超過直接丟棄不讀完；只寫 `directive`（正規化為 `^[a-z][a-z0-9-]{0,63}$`，否則 `unknown`）與 `blocked_origin`（`scheme://host`，`data:`／`blob:` 只留 scheme），主鍵 `(directive, blocked_origin)` `ON CONFLICT` 累加；document-uri／referrer／source-file／line／script-sample／IP／UA **一律不讀不存**。
+   **窗口未關閉**：§3「一週無異常後轉強制」預定 12/01 判讀（強制政策其實已在跑，這週收的是「被擋清單」是否只剩已知噪音）。
 4. [x] **備份 1.2 MB 上限**：含照片的 CV 可能超過 `base64LooksValid(body.ciphertext, 1_200_000)` — **程式開發**
    驗收：一張 480px 照片 + 10 段經歷的備份可成功上傳／還原；超過上限回可行動的錯誤訊息而不是 `Invalid encrypted payload`。
    狀態（2026-11-24）：`0dce59c`。上限、訊息與閘門抽到 `src/lib/backupLimits.ts`，前端與 Worker 共用同一句；Worker 分 **413 `backup_too_large`**／**400 `invalid_payload`**（fail-closed 保留）。實測 60 KB 照片＋10 段經歷加密後 < 1,200,000 字元、解密內容與照片原樣；1.6 MB 照片回「約 1600 KB、超出約 400 KB、縮照片或改用本機 JSON 備份」。`wrangler dry-run` 過（bundle 1802.5 → 1803.9 KiB）。
 5. [ ] **storage async 註記**：`saveSnapshot` 改 async 後呼叫端仍以同步方式判斷（`3df6ec9` 起）— **程式開發**
    驗收：呼叫端全部 `await`／處理 rejected promise；`3df6ec9` 與 `7e5bd2d` 單獨 checkout 可 build（可選，主要為 bisect 可用）。
+   狀態（2026-11-24）：本輪已派 @程式開發，**尚未回報**。
 6. [x] **Landing 文案三處**：`two are marked for review` 改成實際數量、補 ATS 區塊、競品比較表改具名可查證 — **產品上市 → 程式開發**
    驗收：頁面不再出現與 `constants.ts` 不符的數量；ATS 段含「不保證任何特定 ATS 讀得完整」；比較表每列有來源與查閱日期。
    狀態（2026-11-24）：`3296a06`（改成「Split Sidebar 是唯一 Review layout」）、`4707312`（`#ats` 區塊＋限制段，指向既有 `#faq`）、`df2136b`（Novoresume Basic／Canva Free 六列＋2026-11-24 讀取日期）。Novoresume 四項條款已對 `novoresume.com/pricing` 原文覆核；Canva 頁面阻擋自動抓取，維持 @產品上市 的實讀紀錄，上線前一週重查。
-7. [ ] PDF 輸出一致性：八個模板逐一比對畫面與 PDF（斷行、字型、頁數） — **測試上線**（自動化部分已由 `339e800` 覆蓋；CJK 文字層已由 `c5b82cf` 修好並在 5 個模板抽驗；剩實機 Safari 與目視）
+7. [ ] PDF 輸出一致性：八個模板逐一比對畫面與 PDF（斷行、字型、頁數） — **測試上線**
+   狀態（2026-11-24）：**自動化部分已完成**（`339e800` 八模板文字層＋頁數一致、`6d611d7` 按鈕 wiring 與 webkit 覆蓋、`c5b82cf` CJK 字型、`c5a5f38` `print-active` 斷言）；CJK 另在 5 個模板抽驗。剩下的只有**實機 Safari「另存為 PDF」與目視**——業主已表示暫緩，**不擋 M1 收尾**，因此標「待使用者實機」而不是未處理；WebKit 自動化產不出 PDF，這是全專案唯一的測試盲區。
 8. [ ] 匯入防護壓力測試：5 MB JSON、含照片、10 個版本、Safari 私密瀏覽 — **測試上線**
+   狀態（2026-11-24）：本輪已派 @測試上線，**尚未回報**。
 9. [ ] 大資料與離線：`/app` 斷網重載 service worker 撐得住（Playwright 目前封鎖 SW，需另開一條） — **測試上線**
+   狀態（2026-11-24）：本輪已派 @測試上線，**尚未回報**。註：`254cae3` 已修好「`load` 已過時 SW 不註冊」這個前置 bug，離線情境現在才測得出真結果。
 10. [x] 把 `tests/` 與 `playwright.config.ts` 納入 typecheck — **程式開發**（`64b1800`：新增 `tsconfig.test.json` 並掛進 `tsconfig.json` references）
     驗收：故意在測試檔加一行型別錯誤，`npm run typecheck` 會紅。**實測通過**（加錯即紅、移除即綠）。
 11. [x] `docs/QA-STATUS.md` 更新：§4 還寫 HEAD `c5a4f1a`、§5 寫 8 顆 commit、§6 兩列說 Playwright 未進 repo — **測試上線**
@@ -130,6 +140,9 @@
     狀態（2026-11-24）：`dbae5d9`。以 repo 內版（`c5a5f38` 版）為底更新，未搬舊草稿；改 31→37 顆、受測 `6812d9e`、Playwright 43 過 3 略、build dist 17.5 MB、CI 首跑寫進 §4、CJK P1 關閉並保留根因與重現指令、新增匯入驗證與備份上限兩列、actions v7 記為「待實跑」（run #2 已全綠，見 §0）、未驗清單補三項。
 12. [ ] 前端 NotFound：亂打路徑目前回 **200 + 首頁**，不是 404 — **程式開發**
     驗收：亂路徑顯示可見的 NotFound 頁、`/app` hard refresh 仍進得去；真 HTTP 404（Pages Function catch-all）留 M4，不在這項。
+    狀態（2026-11-24）：本輪已派 @程式開發，**尚未回報**。
+13. [ ] **CSP 報告解析抽成可測模組**：`normalizeDirective`／`normalizeBlockedOrigin`／`parseCspReport` 目前住在 `worker/index.ts`，而該檔在頂層 import `cloudflare:workers`，測試無法 import，「路徑與 payload 永遠不進 D1」這個隱私承諾只能靠人工驗證 — **程式開發**
+    驗收：抽到一個無框架依賴的模組（照 `src/lib/backupLimits.ts` 的先例），測資至少包含：帶 path／query 的 `blocked-uri` 只留 origin、`data:image/jpeg;base64,…` 只留 `data:`、`script-sample` 即使存在也不影響輸出、Reporting API 陣列與舊 `csp-report` 包裝兩種格式都能解析、超長 directive 歸 `unknown`。不擋 M1 收尾（端點 fail-open、隱私規則本身已正確），列為 M1 收尾或 M2 第一項。
 
 **M1 ①⑥ 批次審查結論（2026-11-24，開發組長，`3610dce` → `79cd2f4`，8 顆）**
 
@@ -167,6 +180,21 @@
 2. 中文在 PDF 內是 Type3 子集（無 `BaseFont` 可具名、CharProc 是向量指令但有 ToUnicode），文字層成立；尚未在 Acrobat／Preview 目視。
 3. 編輯器 UI 的中文仍用系統字型，只改文件字型堆疊——刻意，避免動 UI 版面。
 
+### M1 ③ 批次審查結論（2026-11-24，開發組長，`94efa6a` → `6d22d91`，**6 顆**）
+
+> 口徑校正：這個區間實際是 **6 顆**（`git rev-list --count 94efa6a..6d22d91` = 5，含頭尾 6），不是外傳的 7 顆。
+
+| Commit | 內容 | 結論 |
+| --- | --- | --- |
+| `94efa6a` | 看板補 run #2 結果 | 過；只動看板，數字與 run #2 的實跑一致（純文件） |
+| `bc905ae` | CSP 違規聚合端點＋D1 表＋`_headers` 一行 Report-Only | **過（附兩條註記）**。隱私規則逐條核對成立：`directive` 白名單正則、`blocked-uri` 只留 `scheme://host`、`data:`／`blob:` 只留 scheme、`document-uri`／`referrer`／`source-file`／`script-sample`／IP／UA 完全不讀；`/api/csp-report` 排在 `env.DB` 守衛**之前**、一律 204，telemetry 不該把錯誤丟給使用者，fail-open 是對的。註記①**無頻率限制**：任何人可 POST 灌列數與 `count`（只污染報告窗口，不影響使用者資料、不影響 D1 的其他表）。註記②`csp_reports` 有**兩個建表來源**（`migrations/0001_csp_reports.sql` 與 `ensureAppTables()`），兩者 idempotent 不會衝突，但 prod 要走哪條要一次講定，見 M4 |
+| `d91bb18` | zod `jitless` 關掉 eval 探針 | 過；方向正確——改程式讓它合規，不是放寬 `script-src`。`zod-config` 以 side-effect import 排在 `schemaMigrations` 最前，註解明說「唯一 Zod 消費者是這裡」；這假設會隨新檔案失效（有人直接 `import { z } from 'zod'` 就繞過）。目前由 CSP 測試間接守著（漏掉就會出 `blockedURI=eval`），可接受 |
+| `254cae3` | SW 註冊改判 `readyState` | 過；是真的 bug 不是防禦性程式碼——`start()` 先 await IndexedDB 再動態 import，`load` 早就過了，SW 在快網路上永遠不註冊。`once: true` 與 `complete` 兩條路徑都對 |
+| `977497c` | CSP 零違規測試＋測試專用 server | 過；關鍵在 `tests/support/csp-server.mjs` **直接讀 `public/_headers`** 當真實 response header，沒有第二份手抄政策，政策改了測試自動跟上。伺服器刻意只送強制政策、不送 Report-Only，違規才確實來自 enforced。`PLAYWRIGHT_BASE_URL` 有值時自動 skip，避免拿本機 dist 去測別人的部署。註記：第 5 條（加密備份）是 `page.route` 模擬 Worker 回應、跑真的 `backup-client` 與 Web Crypto，驗的是「request body 只有密文、沒有姓名與密語」，不是真的往返 D1——這點要在 QA 文件寫明 |
+| `6d22d91` | `docs/CSP.md` | 過；逐指令寫「為什麼」，並明寫 launch-plan §6.2 的「CSP 衝突」已解決——正是這次要補的文件落差。文中「拿掉 `jitless` 測試會紅」與實作相符 |
+
+隱私與 local-first 複核（本批）：新增的執行期外送只有 **`/api/csp-report`**，body 由瀏覽器自動組、只含 directive 與 origin，**不含任何 CV 內容或頁面文字**（`script-sample` 有被讀取風險的欄位一律不讀）；`connect-src` 仍 `'self'`，沒有新增網域、無 CDN script、無 secret；強制 CSP 一字未改，只有多一行 Report-Only；免登入可編輯／列印／匯出未受影響。
+
 ### M2 公開發布準備（12/06–12/15）
 
 - [x] Playwright smoke：首頁、`/app` 編輯、匯入 JSON、匯出 PDF、`/login`（提前於 M0 完成：`72ca247`）
@@ -178,6 +206,7 @@
 - [ ] Onboarding 首次進入（模板／匯入／空白）與各區塊空狀態 — **產品上市 → 程式開發**
 - [ ] Sentry（關閉 PII、遮罩 email）＋ Cloudflare Web Analytics ＋ uptime 監控 — **測試上線**
 - [ ] 效能：App chunk 674 kB 拆分；確認 pdfjs／mammoth 只在需要時載入；字型子集化（CJK 已用 `unicode-range` 切檔、按需下載，成本 9.6 MB／211 檔記在 §0；App chunk 與 pdfjs／mammoth 延遲載入未動）— **程式開發**
+- [ ] **`docs/launch-plan.md` 兩處已過時，需更新**（2026-11-24 開發組長標記；本輪只准動看板，故未改）：§6.2「現有程式碼的具體發現」仍寫「⚠️ 沒有 `_headers`／CSP／HSTS」「⚠️ CSP 衝突：inline theme script」——兩者都已解決（`public/_headers` 有完整 CSP／HSTS，主題腳本已外置成 `/theme-init.js`，見 `docs/CSP.md` §2）；§6.3 的 `_headers` 範例仍含 `https://*.clerk.accounts.dev`、`https://challenges.cloudflare.com`、`https://api.clerk.com` 與 `'sha256-<theme-script-hash>'`——現況是 Better Auth 自建、無第三方 script、無需 hash，實際政策以 `public/_headers` 為單一來源。同段 §3.2／§4 的 Clerk 建議保留為「當初的選項比較」即可，但要標明已選 Better Auth — **產品上市**
 
 ### M3 差異化 Sprint 3（12/16–12/26）
 
@@ -193,6 +222,7 @@
 - [ ] 網域購買與 DNS（Cloudflare Registrar 或 Porkbun）— **需要使用者**
 - [ ] Cloudflare Pages production：`npm run build` / `dist` / `NODE_VERSION=22` / `_redirects` / `_headers` — **測試上線**
 - [ ] Worker `/api/*` 綁自訂網域、D1 production migration、R2（若啟用）— **測試上線**
+- [ ] **D1 建表順序要一次定案**：`csp_reports` 目前有兩個建表來源——`migrations/0001_csp_reports.sql`（wrangler）與 `ensureAppTables()`（`POST /api/migrate`）。兩者都是 `CREATE TABLE IF NOT EXISTS`、不會撞，但 prod 必須先跑 `npx wrangler d1 migrations apply cv-builder-auth --remote`（否則報告窗口整段是空的，端點會靜默 204），且之後新增表只走 migration、不再往 `ensureAppTables()` 塞。Better Auth 自己的表仍靠 `POST /api/migrate`＋`MIGRATION_SECRET`，順序：migrations → `/api/migrate` → 驗 `/api/health` — **測試上線**
 - [ ] **`wrangler.toml` 目前寫死 `BETTER_AUTH_URL`／`APP_URL`／`TRUSTED_ORIGINS` = `https://cv-builder.app`（含 www）與 `database_id = b7558097-…`；上線前必須換成正式網域與 production D1 id，並啟用 `routes`（現在是註解狀態）。否則 `/api/*` 不會落在 Worker，登入與備份全部 404** — **測試上線**
 - [x] 清掉 `cv_backups.ciphertext` 的 1.2 MB 上限風險：含照片的備份可能超過，會回「Invalid encrypted payload」— **程式開發**（`0dce59c` 已處理：前端上傳前先量、Worker 分 413／400 並給可行動訊息；真 D1 上的往返仍由上線演練驗）
 - [ ] OAuth redirect URI 換正式網域；Resend 網域驗證 SPF/DKIM/DMARC — **需要使用者 + 測試上線**
@@ -214,7 +244,7 @@
 - [ ] `npm audit` 無 high/critical
 - [ ] `npm run typecheck`、`npm run build`、Playwright smoke 全綠
 - [ ] bundle 內搜不到 secret（`grep -r "sk-\|secret\|password" dist/assets`）
-- [ ] CSP Report-Only 一週無異常，正式 CSP 生效
+- [ ] CSP Report-Only 一週無異常，正式 CSP 生效（強制政策**已生效**；這一條現在等的是 2026-12-01 判讀 `csp_reports` 是否只剩已知噪音，判準見 §0）
 - [ ] 匯入 15 MB／惡意 JSON／惡意 PDF 不會凍結
 - [ ] 照片外部 URL 被拒
 - [ ] 分享連結過期與撤銷有效（M3 後）
@@ -261,7 +291,7 @@
 | Sprint 2 工作未 commit，硬碟壞就全沒 | 極高 | M0 完成 27 顆 commit + `v0.2.0`；2026-11-24 已推**私有** repo `ssgterrence/cv-builder`，`origin/feat/sprint2-consolidation` = `d56dec3`，遠端備援成立 | 已處理 |
 | 點陣 PDF 被 ATS 讀不到 | 產品核心承諾失效 | M1 ① 已完成：主匯出走瀏覽器列印管線，8 模板皆為真向量（0 影像指令、0 隱形文字層） | 已處理（實機 Safari 待驗） |
 | 中文 PDF 文字層被映射成康熙部首（ATS 逐字比對掉字） | 中文市場的核心承諾失效 | `c5b82cf` 已修：文件中文字型改自帶 Noto Sans TC（cmap 無部首別名），部首數 3 → 0、姓名職稱可抽；襯線模板由 `6812d9e` 配 Noto Serif TC | 已處理（Acrobat／Preview 目視未驗、實機 Safari 未驗） |
-| 沒有自動化測試，動 auth/storage 易回歸 | 高 | Playwright 43 passed／3 skipped／0 failed（46 條）；CI 在 GitHub 兩次實跑皆全綠（run #1 2m49s、run #2 7m50s） | 否 |
+| 沒有自動化測試，動 auth/storage 易回歸 | 高 | Playwright **59 passed／3 skipped／0 failed**；CI 三次實跑全綠（run #1 2m49s、run #2 7m50s、run #3 4m31s） | 否 |
 | OAuth／Resend 沒在正式網域測過 | 上線首日登入壞 | M4 前用正式網域完整走一次 | 未處理 |
 | IndexedDB 被瀏覽器清除 | 使用者失去 CV | 已有 persist + 備份提醒；補 E2E 驗證 | 部分 |
 | `html2canvas` 已停止維護的風險 | 長期 | M1 ① 已降為 fallback（選單內）；主路徑不再依賴它 | 部分（依賴仍在） |
@@ -273,3 +303,6 @@
 | dist 隨 CJK 字型長到 17.5 MB（211 個子集檔） | 首次載入／部署體積 | `unicode-range` 切檔、按需下載、不進 SW precache；實測英文介面 0 檔、中文姓名職稱多抓約 297 KB。實際下載量未逐檔量 | 部分 |
 | 15 MB 內合法 JSON 在主執行緒 `JSON.parse` | 極端檔可能頓一下 | 長度與深度上限先擋；實測 15 MB 約百毫秒級，判斷可接受 | 已接受 |
 | 列印面每次預覽多渲染一份 DOM | 效能 | 既有行為，未改成按需掛載；目前不影響互動 | 已知 |
+| `/api/csp-report` 無頻率限制，任何人可 POST 灌 `count` 與列數 | 報告窗口的數字不可信；極端情況灌爆 D1 儲存 | 端點 fail-open、8 KB 上限、只存 `(directive, scheme://host)` 聚合，最壞情況是列數與計數膨脹，不含任何使用者資料。一週窗口後可加 `rateLimit` 或改走 Cloudflare WAF 規則；正式站啟用前決定 | 未處理（僅影響報告窗口） |
+| `csp_reports` 的建表來源有兩處（migration 與 `ensureAppTables`） | prod 忘了跑 migrations 時表不存在，報告靜默 204、窗口空白一整週 | M4 已列明確步驟：`wrangler d1 migrations apply --remote` 先跑，之後新表只走 migration | 上線步驟（M4） |
+| CSP 報告的隱私規則（路徑／payload 永不入庫）沒有單元測試 | 有人改壞 `normalizeBlockedOrigin` 不會被發現 | 解析邏輯住在 import `cloudflare:workers` 的檔案裡，測試無法 import；M1 第 13 項要把它抽成無依賴模組再補測 | 未處理（不擋 M1） |
