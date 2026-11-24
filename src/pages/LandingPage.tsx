@@ -354,6 +354,43 @@ export function LandingPage() {
         </div>
       </section>
 
+      <section id="ats" className="landing-section landing-section--tinted">
+        <div className="landing-container">
+          <div className="landing-section__head">
+            <span className="site-eyebrow">Parsers, not promises</span>
+            <h2>What “ATS-aware” means here</h2>
+            <p>
+              An applicant tracking system reads your file as text. Our PDF keeps a real text
+              layer, real headings and one reading order — then we stop short of claiming a pass
+              rate.
+            </p>
+          </div>
+          <div className="landing-ats">
+            <ul>
+              <li>
+                <Check size={15} aria-hidden="true" />
+                Both download paths keep real text: the direct PDF carries a selectable text
+                layer, and Print / Save as PDF produces a fully vector file.
+              </li>
+              <li>
+                <Check size={15} aria-hidden="true" />
+                Seven of eight templates use a single reading order. Split Sidebar is the one
+                exception, labelled Review layout.
+              </li>
+              <li>
+                <Check size={15} aria-hidden="true" />
+                No text built from images, icon fonts or text boxes.
+              </li>
+            </ul>
+            <p className="landing-ats__limits">
+              No tool can guarantee that a specific ATS will read a specific file. Fonts, job
+              boards and each vendor’s parser change the result. Send yourself the PDF and check
+              that the text can be selected before you apply. <a href="#faq">Read the limits →</a>
+            </p>
+          </div>
+        </div>
+      </section>
+
       <section id="privacy" className="landing-section landing-section--dark">
         <div className="landing-container landing-privacy">
           <div>
