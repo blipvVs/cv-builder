@@ -175,6 +175,12 @@ test.describe('print surface and entry point', () => {
     await expect(printRoot).toBeAttached()
     await expect(printRoot).toBeHidden()
 
+    // 這一行才是 `print-active` 的 wiring 斷言。少了它，`body.print-active
+    // #root { display: none }` 被拿掉時這條測試仍然會綠：`.app-shell` 在
+    // @media print 本來就無條件收起，#root 因此塌成零高度，`toBeHidden()`
+    // 照樣通過。也就是說下面幾條守的是版面，不是 class 有沒有被掛上。
+    await expect(page.locator('body')).toHaveClass(/\bprint-active\b/)
+
     await page.emulateMedia({ media: 'print' })
     await expect(printRoot).toBeVisible()
     await expect(printRoot.getByText(SEED_HEADLINE).first()).toBeVisible()
@@ -184,6 +190,7 @@ test.describe('print surface and entry point', () => {
     await page.emulateMedia({ media: 'screen' })
     await expect(printRoot).toBeHidden()
     await expect(page.locator('.app-shell')).toBeVisible()
+    await expect(page.locator('body')).toHaveClass(/\bprint-active\b/)
   })
 
   test('PDF 按鈕呼叫列印一次，檔名進標題後還原', async ({ page }) => {
