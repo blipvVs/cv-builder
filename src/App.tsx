@@ -10,7 +10,7 @@ import { ImportDialog } from '@/components/editor/ImportDialog'
 import { VersionManagerDialog } from '@/components/editor/VersionManagerDialog'
 import { StorageNotice } from '@/components/app/StorageNotice'
 import { useUiStore } from '@/store/useUiStore'
-import { redo, saveSnapshot, undo, useResumeStore } from '@/store/useResumeStore'
+import { redo, saveSnapshot, saveSnapshotQuietly, undo, useResumeStore } from '@/store/useResumeStore'
 
 const SUPPORTED_FILE = /\.(pdf|docx?|txt|md|json)$/i
 
@@ -42,7 +42,9 @@ export default function App() {
   }
 
   useEffect(() => {
-    void saveSnapshot()
+    // The save badge in the top bar (`saveState === "error"`) is the surface
+    // for a failure here; nothing is toast-ed at boot.
+    saveSnapshotQuietly()
   }, [])
 
   // Drop a PDF (or DOCX/JSON) anywhere on the workspace to start importing it.

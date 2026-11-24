@@ -203,8 +203,15 @@ export function ImportDialog({
   const openSavedDraft = () => {
     if (!savedDraftId) return;
     switchVersion(savedDraftId);
-    void saveSnapshot();
-    toast(`Opened “${importedName()}”.`);
+    const name = importedName();
+    void saveSnapshot().then((saved) => {
+      toast(
+        saved
+          ? `Opened “${name}”.`
+          : `Opened “${name}”, but the active draft could not be saved — browser storage may be full.`,
+        saved ? "success" : "danger",
+      );
+    });
     setConflict(null);
     close(false);
   };

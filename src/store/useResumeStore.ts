@@ -683,6 +683,19 @@ export async function saveSnapshot(): Promise<boolean> {
   }
 }
 
+/**
+ * Fire-and-forget save for paths with no button to report to (boot, the
+ * autosave timer, pagehide). `saveSnapshot` resolves to `false` instead of
+ * rejecting, so the failure still reaches the UI through `saveState`; the
+ * `.then` is here so a rejection thrown outside its try block can never surface
+ * as an unhandled promise rejection.
+ */
+export function saveSnapshotQuietly(): void {
+  void saveSnapshot().then(undefined, (error: unknown) => {
+    console.warn('Could not save resume to IndexedDB', error)
+  })
+}
+
 let saveTimer: ReturnType<typeof setTimeout> | undefined
 let commitTimer: ReturnType<typeof setTimeout> | undefined
 
@@ -693,7 +706,7 @@ function scheduleSave() {
   saveTimer = setTimeout(() => {
     useUiStore.getState().setSaveState('saving')
     commitTimer = setTimeout(() => {
-      void saveSnapshot()
+      saveSnapshotQuietly()
     }, 140)
   }, 450)
 }
@@ -710,8 +723,10 @@ useResumeStore.subscribe((state, previous) => {
 })
 
 if (typeof window !== 'undefined') {
+  // pagehide/beforeunload cannot await IndexedDB; the write may not finish, but
+  // an unhandled rejection during unload is worse than a lost last keystroke.
   const persistOnExit = () => {
-    void saveSnapshot()
+    saveSnapshotQuietly()
   }
   window.addEventListener('pagehide', persistOnExit)
   window.addEventListener('beforeunload', persistOnExit)
