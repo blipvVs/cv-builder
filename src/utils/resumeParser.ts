@@ -1,5 +1,6 @@
 import pdfWorker from 'pdfjs-dist/build/pdf.worker.min.mjs?url'
 import { DEFAULT_THEME, FONT_OPTIONS, TEMPLATES } from '@/lib/constants'
+import { readResumeDocumentJson } from '@/lib/schemaMigrations'
 import { createItem, createSection } from '@/lib/sampleData'
 import { clamp, parseDateValue, safePhotoDataUrl, sanitizeHtml, uid } from '@/lib/utils'
 import type {
@@ -695,14 +696,11 @@ export async function parseResumeFile(file: File): Promise<ParseResult> {
 
   if (extension === 'json') {
     const text = await file.text()
-    let parsed: unknown
-    try {
-      parsed = JSON.parse(text)
-    } catch {
-      throw new Error('That JSON file could not be parsed.')
-    }
-    const theme = normalizeTheme((parsed as { theme?: unknown })?.theme)
-    const data = normalizeResumeData(parsed)
+    // Size, nesting, version and shape are checked before anything is
+    // normalised or written to the store; see `schemaMigrations.ts`.
+    const document = readResumeDocumentJson(text)
+    const theme = normalizeTheme(document.record.theme)
+    const data = normalizeResumeData(document.record)
     const itemCount = data.sections.reduce((total, section) => total + section.items.length, 0)
     return {
       data,
