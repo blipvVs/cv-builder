@@ -8,8 +8,9 @@ import { DesignPanel } from '@/components/design/DesignPanel'
 import { Toaster, toast } from '@/components/ui/toast'
 import { ImportDialog } from '@/components/editor/ImportDialog'
 import { VersionManagerDialog } from '@/components/editor/VersionManagerDialog'
+import { StorageNotice } from '@/components/app/StorageNotice'
 import { useUiStore } from '@/store/useUiStore'
-import { redo, saveSnapshot, undo } from '@/store/useResumeStore'
+import { redo, saveSnapshot, undo, useResumeStore } from '@/store/useResumeStore'
 
 const SUPPORTED_FILE = /\.(pdf|docx?|txt|md|json)$/i
 
@@ -21,6 +22,15 @@ export default function App() {
   const designOpen = useUiStore((state) => state.designOpen)
   const setDesignOpen = useUiStore((state) => state.setDesignOpen)
   const mobileView = useUiStore((state) => state.mobileView)
+  const activeVersionName = useResumeStore(
+    (state) => state.versions.find((version) => version.id === state.activeVersionId)?.name,
+  )
+
+  useEffect(() => {
+    document.title = activeVersionName
+      ? `${activeVersionName} — cv-builder`
+      : 'cv-builder — CV Studio'
+  }, [activeVersionName])
 
   const openImport = () => {
     setImportFile(null)
@@ -32,7 +42,7 @@ export default function App() {
   }
 
   useEffect(() => {
-    saveSnapshot()
+    void saveSnapshot()
   }, [])
 
   // Drop a PDF (or DOCX/JSON) anywhere on the workspace to start importing it.
@@ -105,11 +115,12 @@ export default function App() {
 
       if (key === 's') {
         event.preventDefault()
-        const ok = saveSnapshot()
-        toast(
-          ok ? 'Draft saved locally.' : 'Draft could not be saved — browser storage may be full.',
-          ok ? 'success' : 'danger',
-        )
+        void saveSnapshot().then((ok) => {
+          toast(
+            ok ? 'Draft saved locally.' : 'Draft could not be saved — browser storage may be full.',
+            ok ? 'success' : 'danger',
+          )
+        })
         return
       }
 
@@ -133,6 +144,7 @@ export default function App() {
   return (
     <div className="app-shell">
       <TopBar onOpenVersions={() => setVersionsOpen(true)} onOpenImport={openImport} />
+      <StorageNotice />
 
       <main className="workspace" data-mobile-view={mobileView}>
         <EditorPanel onOpenImport={openImport} />
