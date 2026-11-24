@@ -3879,6 +3879,51 @@ button:disabled {
   line-height: 1.5;
 }
 
+/* ---------- not found ---------- */
+.not-found__actions {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  margin: 26px 0 22px;
+}
+.not-found__action {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--ink-2);
+  text-decoration: none;
+}
+.not-found__action:hover {
+  border-color: var(--line-strong);
+}
+.not-found__action svg {
+  color: var(--brand);
+  flex: none;
+  margin-top: 2px;
+}
+.not-found__action > span {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.not-found__action strong {
+  color: var(--ink);
+  font-size: 13px;
+}
+.not-found__action span span {
+  font-size: 11.5px;
+  line-height: 1.5;
+}
+@media (max-width: 640px) {
+  .not-found__actions {
+    grid-template-columns: 1fr;
+  }
+}
+
 .site-header__signin {
   display: inline-flex;
   align-items: center;

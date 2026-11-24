@@ -2,6 +2,7 @@ import { Suspense, lazy, useEffect, useState } from 'react'
 import { LandingPage } from '@/pages/LandingPage'
 import { LegalPage } from '@/pages/LegalPage'
 import { LoginPage } from '@/pages/LoginPage'
+import { NotFoundPage } from '@/pages/NotFoundPage'
 
 const EditorApp = lazy(() => import('@/App'))
 
@@ -48,6 +49,9 @@ export function Root() {
   if (normalized === '/terms') return <LegalPage kind="terms" />
   if (normalized === '/contact') return <LegalPage kind="contact" />
   if (normalized === '/login') return <LoginPage />
+  if (normalized === '/') return <LandingPage />
 
-  return <LandingPage />
+  // The host still answers 200 (a real 404 needs a Pages Function, tracked in
+  // M4), but an unknown path must never look like the landing page.
+  return <NotFoundPage />
 }
