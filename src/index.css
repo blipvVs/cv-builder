@@ -4777,8 +4777,12 @@ button:disabled {
     padding: 0 !important;
   }
   /* Only collapse the app when the editor actually mounted a print surface;
-     printing any other page (landing, legal) keeps its normal print output. */
-  body:has(.print-root) #root,
+     printing any other page (landing, legal) keeps its normal print output.
+     Two separate rules on purpose: a selector list that mixes `body.x #root`
+     with `.app-shell` is dropped whole by engines that fail on either part. */
+  body.print-active #root {
+    display: none !important;
+  }
   .app-shell {
     display: none !important;
   }
