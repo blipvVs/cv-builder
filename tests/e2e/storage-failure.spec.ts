@@ -27,7 +27,7 @@ async function blockIndexedDb(page: Page) {
   })
 }
 
-const SAVE_BADGE = '.save-state'
+const SAVE_BADGE = '.save-state.hide-md'
 
 test('storage failure: the save badge turns to error and stays on error', async ({ page }) => {
   test.setTimeout(120_000)
@@ -101,6 +101,48 @@ test('storage failure: the editor stays usable and an explicit save explains why
   expect(Array.isArray(exported.sections)).toBe(true)
 
   await guard.assertClean('save failure export')
+})
+
+/**
+ * The save badge is `.save-state.hide-md`, so below 1024px a phone used to show
+ * nothing at all while IndexedDB refused every write — a silent data loss. This
+ * test is the phone-sized version of the first one: the failure must be visible
+ * (a real box, not just a node in the DOM) and must not push the layout wider
+ * than the screen.
+ */
+test('storage failure: the error is visible at 360px and does not overflow', async ({ page }) => {
+  test.setTimeout(120_000)
+  const guard = await attachConsoleGuard(page)
+  await page.setViewportSize({ width: 360, height: 640 })
+  await blockIndexedDb(page)
+
+  await page.goto('/app', { waitUntil: 'domcontentloaded' })
+  // At 360px the mobile view starts on the editor form, not the preview.
+  await expect(page.locator('#personal-name')).toBeVisible({ timeout: 30_000 })
+
+  // The desktop badge is display:none at this width; the mobile one is the only surface.
+  const mobileBadge = page.locator('.save-state--mobile')
+  await expect(mobileBadge).toBeVisible({ timeout: 20_000 })
+  await expect(mobileBadge).toHaveAttribute('data-state', 'error')
+  await expect(mobileBadge).toContainText('Not saved')
+  await expect(page.locator('.save-state.hide-md')).toBeHidden()
+
+  // Tapping it retries and explains the failure in a toast.
+  await mobileBadge.click()
+  await expect(
+    page.getByText(/Draft could not be saved — browser storage may be full\./),
+  ).toBeVisible()
+
+  const overflow = await page.evaluate(() => ({
+    scrollWidth: document.documentElement.scrollWidth,
+    innerWidth: window.innerWidth,
+  }))
+  expect(
+    overflow.scrollWidth,
+    `手機版橫向溢出：${overflow.scrollWidth} > ${overflow.innerWidth}`,
+  ).toBeLessThanOrEqual(overflow.innerWidth + 1)
+
+  await guard.assertClean('mobile save failure')
 })
 
 /**

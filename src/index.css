@@ -256,6 +256,24 @@ button:disabled {
 .save-state[data-state='error'] {
   color: var(--danger);
 }
+/* Desktop shows the full badge (.save-state.hide-md); below 1024px only the
+   failure is repeated by this one, so a phone never loses a draft silently. */
+.save-state--mobile {
+  display: none;
+  flex: 0 0 auto;
+  gap: 5px;
+  padding: 3px 7px;
+  border: 1px solid color-mix(in srgb, var(--danger) 32%, transparent);
+  background: color-mix(in srgb, var(--danger) 10%, transparent);
+  font-size: 10.5px;
+  font-weight: 550;
+}
+.save-state--mobile .save-dot {
+  width: 5px;
+  height: 5px;
+  background: var(--danger);
+  box-shadow: none;
+}
 .save-state[data-state='saving'] {
   color: var(--ink-2);
 }
@@ -2288,6 +2306,9 @@ button:disabled {
   }
   .hide-md {
     display: none !important;
+  }
+  .save-state--mobile {
+    display: inline-flex;
   }
 }
 

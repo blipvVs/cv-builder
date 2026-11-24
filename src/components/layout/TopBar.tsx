@@ -73,17 +73,36 @@ function SaveState() {
   };
 
   return (
-    <button
-      type="button"
-      className="save-state hide-md"
-      data-state={saveState}
-      aria-live="polite"
-      title="Save draft now (⌘S)"
-      onClick={saveNow}
-    >
-      <span className="save-dot" data-state={saveState} aria-hidden="true" />
-      <span>{label}</span>
-    </button>
+    <>
+      <button
+        type="button"
+        className="save-state hide-md"
+        data-state={saveState}
+        aria-live="polite"
+        title="Save draft now (⌘S)"
+        onClick={saveNow}
+      >
+        <span className="save-dot" data-state={saveState} aria-hidden="true" />
+        <span>{label}</span>
+      </button>
+      {/* The badge above is hidden below 1024px, which used to hide a failed
+          save on a phone too. Only the failure is repeated here, so the happy
+          path stays uncluttered while nobody loses a draft silently. */}
+      {saveState === "error" ? (
+        <button
+          type="button"
+          className="save-state save-state--mobile"
+          data-state="error"
+          aria-live="polite"
+          aria-label="Could not save — browser storage may be full. Tap to retry."
+          title="Could not save — browser storage may be full. Tap to retry."
+          onClick={saveNow}
+        >
+          <span className="save-dot" data-state="error" aria-hidden="true" />
+          <span>Not saved</span>
+        </button>
+      ) : null}
+    </>
   );
 }
 
