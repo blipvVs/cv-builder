@@ -15,8 +15,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/field";
 import { saveSnapshot, useResumeStore } from "@/store/useResumeStore";
 import { useUiStore } from "@/store/useUiStore";
-import { downloadFile, relativeTime, safeFilename } from "@/lib/utils";
+import { relativeTime } from "@/lib/utils";
 import { toast } from "@/components/ui/toast";
+import { exportActiveResumeJson } from "@/lib/backup";
 import type { ImportSource } from "@/types/resume";
 
 const SOURCE_LABELS: Record<ImportSource, string> = {
@@ -39,7 +40,6 @@ export function VersionManagerDialog({
   const versions = useResumeStore((state) => state.versions);
   const activeVersionId = useResumeStore((state) => state.activeVersionId);
   const data = useResumeStore((state) => state.data);
-  const theme = useResumeStore((state) => state.theme);
   const switchVersion = useResumeStore((state) => state.switchVersion);
   const duplicateVersion = useResumeStore((state) => state.duplicateVersion);
   const renameVersion = useResumeStore((state) => state.renameVersion);
@@ -65,21 +65,7 @@ export function VersionManagerDialog({
   };
 
   const exportJson = () => {
-    const payload = {
-      app: "cv-builder",
-      schemaVersion: 1,
-      exportedAt: new Date().toISOString(),
-      personal: data.personal,
-      sections: data.sections,
-      theme,
-    };
-    const name =
-      versions.find((version) => version.id === activeVersionId)?.name ??
-      "resume";
-    downloadFile(
-      `${safeFilename(data.personal.fullName).replace(/_Resume_.*$/, "")}_${name.replace(/\s+/g, "-").toLowerCase()}.json`,
-      JSON.stringify(payload, null, 2),
-    );
+    exportActiveResumeJson();
     toast("JSON backup downloaded.");
   };
 
@@ -96,13 +82,14 @@ export function VersionManagerDialog({
                 variant="secondary"
                 size="sm"
                 onClick={() => {
-                  const ok = saveSnapshot();
-                  toast(
-                    ok
-                      ? "Draft saved locally."
-                      : "Draft could not be saved — browser storage may be full.",
-                    ok ? "success" : "danger",
-                  );
+                  void saveSnapshot().then((ok) => {
+                    toast(
+                      ok
+                        ? "Draft saved locally."
+                        : "Draft could not be saved — browser storage may be full.",
+                      ok ? "success" : "danger",
+                    );
+                  });
                 }}
               >
                 <Save size={13} aria-hidden="true" />

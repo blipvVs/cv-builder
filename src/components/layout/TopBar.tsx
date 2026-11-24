@@ -5,14 +5,17 @@ import {
   Download,
   FileText,
   FileUp,
+  HardDrive,
   Moon,
   MoreHorizontal,
   Pencil,
+  Printer,
   Redo2,
   Save,
   SlidersHorizontal,
   Sun,
   Undo2,
+  UserRound,
 } from "lucide-react";
 import {
   saveSnapshot,
@@ -31,7 +34,8 @@ import {
 } from "@/components/ui/dropdown";
 import { relativeTime } from "@/lib/utils";
 import { toast } from "@/components/ui/toast";
-import { triggerPdfDownload } from "@/components/preview/PreviewPane";
+import { triggerPdfDownload, triggerVectorPdf } from "@/components/preview/PreviewPane";
+import { useOptionalSession } from "@/hooks/useOptionalSession";
 
 function SaveState() {
   const lastSavedAt = useUiStore((state) => state.lastSavedAt);
@@ -58,13 +62,14 @@ function SaveState() {
             : "Saved locally";
 
   const saveNow = () => {
-    const ok = saveSnapshot();
-    toast(
-      ok
-        ? "Draft saved locally."
-        : "Draft could not be saved — browser storage may be full.",
-      ok ? "success" : "danger",
-    );
+    void saveSnapshot().then((ok) => {
+      toast(
+        ok
+          ? "Draft saved locally."
+          : "Draft could not be saved — browser storage may be full.",
+        ok ? "success" : "danger",
+      );
+    });
   };
 
   return (
@@ -109,6 +114,7 @@ export function TopBar({
   const setDesignOpen = useUiStore((state) => state.setDesignOpen);
   const mobileView = useUiStore((state) => state.mobileView);
   const setMobileView = useUiStore((state) => state.setMobileView);
+  const { session } = useOptionalSession();
 
   useEffect(() => {
     document.documentElement.classList.toggle("dark", theme === "dark");
@@ -117,13 +123,15 @@ export function TopBar({
   return (
     <header className="topbar">
       <div className="flex items-center gap-2.5">
-        <span className="brand-mark" aria-hidden="true">
-          <FileText size={17} strokeWidth={2} />
-        </span>
-        <div className="brand-text">
-          <div className="brand-word">cv-builder</div>
-          <div className="brand-sub">CV Studio</div>
-        </div>
+        <a href="/" className="flex items-center gap-2.5" title="Back to cv-builder home">
+          <span className="brand-mark" aria-hidden="true">
+            <FileText size={17} strokeWidth={2} />
+          </span>
+          <div className="brand-text">
+            <div className="brand-word">cv-builder</div>
+            <div className="brand-sub">CV Studio</div>
+          </div>
+        </a>
       </div>
 
       <span
@@ -143,6 +151,13 @@ export function TopBar({
       </button>
 
       <div className="ml-auto flex items-center gap-1">
+        <span
+          className="chip hide-md"
+          title="Your document is stored in this browser's IndexedDB. It is never uploaded."
+        >
+          <HardDrive size={11} aria-hidden="true" />
+          Local only
+        </span>
         <SaveState />
         <button
           type="button"
@@ -150,13 +165,14 @@ export function TopBar({
           aria-label="Save draft now"
           title="Save draft (⌘S)"
           onClick={() => {
-            const ok = saveSnapshot();
-            toast(
-              ok
-                ? "Draft saved locally."
-                : "Draft could not be saved — browser storage may be full.",
-              ok ? "success" : "danger",
-            );
+            void saveSnapshot().then((ok) => {
+              toast(
+                ok
+                  ? "Draft saved locally."
+                  : "Draft could not be saved — browser storage may be full.",
+                ok ? "success" : "danger",
+              );
+            });
           }}
         >
           <Save size={15} aria-hidden="true" />
@@ -218,6 +234,30 @@ export function TopBar({
             <span className="switch-label">Preview</span>
           </button>
         </div>
+
+        <a
+          href="/login"
+          className={session ? "account-chip" : "icon-btn hide-sm"}
+          aria-label={
+            session
+              ? `Account: ${session.user.email}`
+              : "Sign in or manage account"
+          }
+          title={session ? session.user.email : "Sign in / account"}
+        >
+          {session ? (
+            <>
+              <span className="account-chip__avatar" aria-hidden="true">
+                {(session.user.name || session.user.email).slice(0, 1).toUpperCase()}
+              </span>
+              <span className="account-chip__label">
+                {session.user.name || session.user.email}
+              </span>
+            </>
+          ) : (
+            <UserRound size={15} aria-hidden="true" />
+          )}
+        </a>
 
         <button
           type="button"
@@ -282,13 +322,27 @@ export function TopBar({
             <DropdownItem
               className="menu__item"
               onSelect={() => {
-                const ok = saveSnapshot();
-                toast(
-                  ok
-                    ? "Draft saved locally."
-                    : "Draft could not be saved — browser storage may be full.",
-                  ok ? "success" : "danger",
-                );
+                window.location.href = "/login";
+              }}
+            >
+              <UserRound size={13} aria-hidden="true" />
+              Sign in / account
+            </DropdownItem>
+            <DropdownItem className="menu__item" onSelect={triggerVectorPdf}>
+              <Printer size={13} aria-hidden="true" />
+              Print / Save as PDF
+            </DropdownItem>
+            <DropdownItem
+              className="menu__item"
+              onSelect={() => {
+                void saveSnapshot().then((ok) => {
+                  toast(
+                    ok
+                      ? "Draft saved locally."
+                      : "Draft could not be saved — browser storage may be full.",
+                    ok ? "success" : "danger",
+                  );
+                });
               }}
             >
               <Save size={13} aria-hidden="true" />
