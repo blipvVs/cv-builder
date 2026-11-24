@@ -1,6 +1,6 @@
 # cv-builder — 執行看板
 
-> 最後更新：2026-11-24（M1 ①⑥ 落地並複審完成；`79cd2f4`）
+> 最後更新：2026-11-24（M1 ②④ 匯入驗證／備份上限落地並複審；repo 轉私有、CI 首跑；`d56dec3`）
 > 這份看板是「現在做什麼」；產品定位與完整規劃在 [launch-plan.md](./launch-plan.md)。
 > 每完成一項就把 `[ ]` 改成 `[x]`，並在下面補一行日期與 commit。
 
@@ -10,20 +10,24 @@
 
 | 項目 | 狀態 |
 | --- | --- |
-| 分支 | `feat/sprint2-consolidation`（領先 `master` **27 顆**；**未 push**、無 upstream） |
-| 基線 | `c5a4f1a`（Sprint 2 收斂，7 顆語意 commit：`3df6ec9` → `c5a4f1a`）；HEAD `79cd2f4`；`master` 仍 `f9fdf4f` |
+| 分支 | `feat/sprint2-consolidation`（領先 `master` **37 顆**）；已推 **私有** repo `ssgterrence/cv-builder`，本地與 `origin` 同在 `d56dec3` |
+| 基線 | `c5a4f1a`（Sprint 2 收斂，7 顆語意 commit：`3df6ec9` → `c5a4f1a`）；HEAD `d56dec3`；`master` 仍 `f9fdf4f`（未合併） |
 | Tag | `v0.2.0` → `4714875`（annotated，未隨 M1 移動；下一個 milestone 再 tag） |
 | 未提交改動 | 無（工作區乾淨） |
-| 型別檢查 | `npm run typecheck` 通過（`79cd2f4`，**已含 `playwright.config.ts` 與 `tests/`**）；`npm run typecheck:worker` 通過 |
-| 生產建置 | `npm run build` 通過（`79cd2f4`），約 8–16 秒 |
-| 產物 | `dist` 約 8.1 MB；`App` chunk 675 kB（gzip 209.5 kB）、首頁 `index` 71.6 kB gzip；`dist/og/cv-builder-og.png` 已產出 |
-| 測試 | Playwright **20 passed / 2 skipped / 0 failed**（chromium 11 全過、webkit 9 過 2 略）。略過的只有 `page.pdf()` 兩條（Chromium 專屬）；`emulateMedia('print')` 與按鈕 wiring 在兩個引擎都跑 |
+| 型別檢查 | `npm run typecheck` 通過（`d56dec3`，**已含 `playwright.config.ts` 與 `tests/`**）；`npm run typecheck:worker` 通過（本輪組長重跑） |
+| 生產建置 | `npm run build` 通過（`d56dec3`，32.2s）；`dist` 17.5 MB（磁碟 18 MB） |
+| 產物 | `App` chunk 675 kB（gzip 209.5 kB）、首頁 `index` 71.6 kB gzip；CJK 字型子集：無襯線 105 檔 4.07 MB ＋ 襯線 106 檔 5.56 MB，全部 `unicode-range` 切檔、按需下載、不進 SW precache（英文介面 0 檔）；`dist/og/cv-builder-og.png` 已產出 |
+| 測試 | Playwright **43 passed / 3 skipped / 0 failed**（46 條：chromium 23 過、webkit 20 過 3 略；MausBot 於 `d56dec3` 實跑 47.9s，組長本輪未重跑 E2E）。略過的 3 條都是 `page.pdf()` |
+| CI | run #1（`cf1f3ff`）2m49s **全綠**：quality 51s、chromium 12 過、webkit 9 過 3 略、5 個 artifact。run #2（`d56dec3`）quality 1m04s **綠**（actions v7 在真 runner 可跑、Node 20 警告消失）；chromium／webkit 兩個 matrix **待確認**（交棒時仍在跑，未看到結果） |
 | 已完成 | Sprint 0+1：Landing／legal／routes、IndexedDB、PDF 文字層、CSP、PWA、CI、`/app` 分包 |
 | 已完成 | Sprint 2：Better Auth + Worker + D1、Google/GitHub/LinkedIn OAuth、magic link、E2EE 備份、`/login` |
 | 已完成 | M1 ①：真向量 PDF（列印面為主匯出、`html2canvas` 降 fallback）＋八模板文字層測試；M1 ⑥：landing 三處文案 |
-| 最大缺口 | 匯入驗證、CSP Report-Only、備份 1.2 MB 上限（M1 ②③④）；CI 尚未在 GitHub 實跑；正式網域與環境變數（M4，業主決策：所有 feature／bug 完成後才買） |
+| 已完成 | M1 ②：匯入 zod 驗證＋schema migration（`7db318d`）；M1 ④：雲端備份 1.2 MB 上限（`0dce59c`）；M1 ⑪：`docs/QA-STATUS.md` 定稿（`dbae5d9`）；CI 首次在 GitHub 真跑（run #1） |
+| 最大缺口 | M1 ③ CSP Report-Only、⑤ storage async 註記、⑦ 實機 Safari 列印、⑫ 前端 NotFound；CI matrix 待確認；正式網域與環境變數（M4，業主決策：所有 feature／bug 完成後才買） |
 
-**結論：M0 收工，M1 已走到一半（①真向量 PDF、⑥landing 文案完成）。下一棒是 M1 ②匯入 zod 驗證＋schema migration。上線前的四項設定（網域／OAuth 憑證／正式環境變數／D1 首次 migrate）已由業主定調「最後一次改完」，在那之前刻意不動 `wrangler.toml`。**
+**結論：M0 收工，M1 已過半（①②④⑥⑪ 完成）。下一棒是 M1 ③ CSP Report-Only。上線前的四項設定（網域／OAuth 憑證／正式環境變數／D1 首次 migrate）已由業主定調「最後一次改完」，在那之前刻意不動 `wrangler.toml`；repo 已轉私有並完成第一次 GitHub 實跑，遠端備援成立。**
+
+**匯入版本口徑（2026-11-24 拍板）：** `schemaVersion` 缺失或 `0` 一律視為已知舊版、自動升到 1（舊檔升級是硬需求，與「未知版本要擋」不衝突）；只有 `999`／非數字／負數／非整數才報錯。
 
 **基線驗證備註：** 逐腳本重建結果——`3df6ec9`（storage）與 `7e5bd2d`（PDF）兩顆單獨 checkout 時 typecheck/build 失敗（`saveSnapshot` 改 async 後呼叫端未同步、`@/lib/backup` 尚未建立），`c01b4c8` 之後的 5 顆全綠，`c5a4f1a`／`v0.2.0` 全綠。也就是說**基線綠燈、但中間兩顆不可單獨建置**；不影響上線，但 bisect 時要注意。
 
@@ -60,7 +64,7 @@
 - [x] CI 觸發分支改 `master`／`main`／PR／`feat/*`…，拆 quality + Playwright matrix job，secret 掃描與 audit 入 CI — **測試上線 → 程式開發**（`1efcd09`）
 - [x] 補 `docs/deploy.md`：Cloudflare Pages + Worker + D1 的完整部署步驟（含手動 `POST /api/migrate`，不含任何 secret） — **測試上線 → 程式開發**（2026-11-24 完成：`79cd2f4`；開頭已寫「網域與 `database_id` 於上線前統一替換」）
 - [x] `npm run preview` 手動走一遍：`/`、`/app`、`/login`、`/privacy`、`/terms`、亂打路徑 — **測試上線**（2026-11-24 完成：五條已知路由全 200 且 `/app` hard refresh 進得去；亂打路徑回 **200 + 首頁**，console 0 error。修法見 M1 第 12 項）
-- [ ] CI 在 GitHub 實跑一輪（首次 push／開 PR 才會驗） — **測試上線**
+- [x] CI 在 GitHub 實跑一輪 — **測試上線 → MausBot 代跑**（2026-11-24 完成：repo 轉私有後推 `feat/sprint2-consolidation`；run #1 `cf1f3ff` 2m49s 全綠——quality 51s、chromium 12 過、webkit 9 過 3 略、5 個 artifact）
 
 **M0 第二批審查結論（2026-11-24，開發組長，`2de3fe3` → `1efcd09`）**
 
@@ -100,25 +104,30 @@
 1. [x] **真向量 PDF**：列印面（`PrintDocument` + `@media print`）當主匯出，`html2canvas` 只留 fallback — **程式開發**
    驗收：8 個模板各匯出一份，PDF 每字都是真向量（0 個影像繪製指令、0 個隱形文字層）、姓名與職稱抽得出來、頁數與畫面一致；E2E 加文字層斷言。
    狀態（2026-11-24）：`871d334` 主匯出、`339e800` 八模板測試、`1ce11fd` 拆 `:has`、`6d611d7` 補按鈕 wiring 與 webkit 覆蓋、`2e78924` 列印指引。
-   **尚未關閉的三條（不擋 M1 ②，屬實機驗收）**：真機 Safari（macOS／iOS）「Save as PDF」一次、CJK／zh-TW 內容列印確認字型嵌入、landing 頁列印不變白頁的自動測試。
-2. [ ] **匯入 zod 驗證 + schema migration**：`schemaVersion` 正式化，舊檔 migration runner；15 MB 上限、解壓後上限、惡意 JSON 不凍結 — **程式開發**
+   **尚未關閉的兩條（不擋 M1 ②，屬實機驗收）**：真機 Safari（macOS／iOS）「Save as PDF」一次；landing 頁列印不變白頁目前只有人工實測（`1ce11fd` 拆 `:has` 後由 @測試上線 驗過 landing／`/app` print 皆非白頁），尚無自動斷言。
+   CJK／zh-TW 列印字型已於 `c5b82cf` 修掉（root cause 見下方 M1 ②④ 批次審查）。
+2. [x] **匯入 zod 驗證 + schema migration**：`schemaVersion` 正式化，舊檔 migration runner；15 MB 上限、深度上限、惡意 JSON 不凍結 — **程式開發**
    驗收：6 種壞檔（截斷 JSON、錯型別、超大、未知 schemaVersion、缺 sections、非 JSON）都回可讀錯誤且不寫入 store；舊版 fixture 可升級。
+   狀態（2026-11-24）：`7db318d`。`readResumeDocumentJson()` 依序做「長度 → 括號深度（忽略字串內）→ `JSON.parse` → 版本 → zod → migration」，全部在 `normalizeResumeData` 之前；15 MB 在 `File.size` 先擋、`MAX_JSON_CHARS` 再擋一次；`MIGRATIONS[0]` 只補 `schemaVersion` 與 `app` 標記、內容不動。實測十種輸入（截斷、`personal: []`、`sections: "nope"`、999、`"one"`、缺 sections、空 sections、純文字、二進位、16 MB）皆回人話，且比對 IndexedDB 紀錄與姓名欄證明沒寫入 store。測試：`tests/e2e/import-validation.spec.ts`、`tests/unit/schema-migrations.spec.ts`、`tests/unit/backup-limits.spec.ts`。
 3. [ ] **CSP Report-Only**：先以 `Content-Security-Policy-Report-Only` 上線收報告，一週無違規後轉強制；`securityheaders.com` 達 A — **測試上線**
    驗收：Report-Only 期間 console 無 blocked 資源；`/`、`/app`、`/login`、`/privacy`、PDF 匯出皆正常。
-4. [ ] **備份 1.2 MB 上限**：含照片的 CV 可能超過 `base64LooksValid(body.ciphertext, 1_200_000)` — **程式開發**
+   **下一棒。**
+4. [x] **備份 1.2 MB 上限**：含照片的 CV 可能超過 `base64LooksValid(body.ciphertext, 1_200_000)` — **程式開發**
    驗收：一張 480px 照片 + 10 段經歷的備份可成功上傳／還原；超過上限回可行動的錯誤訊息而不是 `Invalid encrypted payload`。
+   狀態（2026-11-24）：`0dce59c`。上限、訊息與閘門抽到 `src/lib/backupLimits.ts`，前端與 Worker 共用同一句；Worker 分 **413 `backup_too_large`**／**400 `invalid_payload`**（fail-closed 保留）。實測 60 KB 照片＋10 段經歷加密後 < 1,200,000 字元、解密內容與照片原樣；1.6 MB 照片回「約 1600 KB、超出約 400 KB、縮照片或改用本機 JSON 備份」。`wrangler dry-run` 過（bundle 1802.5 → 1803.9 KiB）。
 5. [ ] **storage async 註記**：`saveSnapshot` 改 async 後呼叫端仍以同步方式判斷（`3df6ec9` 起）— **程式開發**
    驗收：呼叫端全部 `await`／處理 rejected promise；`3df6ec9` 與 `7e5bd2d` 單獨 checkout 可 build（可選，主要為 bisect 可用）。
 6. [x] **Landing 文案三處**：`two are marked for review` 改成實際數量、補 ATS 區塊、競品比較表改具名可查證 — **產品上市 → 程式開發**
    驗收：頁面不再出現與 `constants.ts` 不符的數量；ATS 段含「不保證任何特定 ATS 讀得完整」；比較表每列有來源與查閱日期。
    狀態（2026-11-24）：`3296a06`（改成「Split Sidebar 是唯一 Review layout」）、`4707312`（`#ats` 區塊＋限制段，指向既有 `#faq`）、`df2136b`（Novoresume Basic／Canva Free 六列＋2026-11-24 讀取日期）。Novoresume 四項條款已對 `novoresume.com/pricing` 原文覆核；Canva 頁面阻擋自動抓取，維持 @產品上市 的實讀紀錄，上線前一週重查。
-7. [ ] PDF 輸出一致性：八個模板逐一比對畫面與 PDF（斷行、字型、頁數） — **測試上線**（自動化部分已由 `339e800` 覆蓋；剩實機與 CJK）
+7. [ ] PDF 輸出一致性：八個模板逐一比對畫面與 PDF（斷行、字型、頁數） — **測試上線**（自動化部分已由 `339e800` 覆蓋；CJK 文字層已由 `c5b82cf` 修好並在 5 個模板抽驗；剩實機 Safari 與目視）
 8. [ ] 匯入防護壓力測試：5 MB JSON、含照片、10 個版本、Safari 私密瀏覽 — **測試上線**
 9. [ ] 大資料與離線：`/app` 斷網重載 service worker 撐得住（Playwright 目前封鎖 SW，需另開一條） — **測試上線**
 10. [x] 把 `tests/` 與 `playwright.config.ts` 納入 typecheck — **程式開發**（`64b1800`：新增 `tsconfig.test.json` 並掛進 `tsconfig.json` references）
     驗收：故意在測試檔加一行型別錯誤，`npm run typecheck` 會紅。**實測通過**（加錯即紅、移除即綠）。
-11. [ ] `docs/QA-STATUS.md` 更新：§4 還寫 HEAD `c5a4f1a`、§5 寫 8 顆 commit、§6 兩列說 Playwright 未進 repo — **測試上線**（草稿已在 @測試上線 手上，本輪定稿）
+11. [x] `docs/QA-STATUS.md` 更新：§4 還寫 HEAD `c5a4f1a`、§5 寫 8 顆 commit、§6 兩列說 Playwright 未進 repo — **測試上線**
     驗收：文件內不再出現 `c5a4f1a` 當現況、commit 數與 `package.json` 一致。
+    狀態（2026-11-24）：`dbae5d9`。以 repo 內版（`c5a5f38` 版）為底更新，未搬舊草稿；改 31→37 顆、受測 `6812d9e`、Playwright 43 過 3 略、build dist 17.5 MB、CI 首跑寫進 §4、CJK P1 關閉並保留根因與重現指令、新增匯入驗證與備份上限兩列、actions v7 記為「待實跑」（run #2 quality 已綠）、未驗清單補三項。
 12. [ ] 前端 NotFound：亂打路徑目前回 **200 + 首頁**，不是 404 — **程式開發**
     驗收：亂路徑顯示可見的 NotFound 頁、`/app` hard refresh 仍進得去；真 HTTP 404（Pages Function catch-all）留 M4，不在這項。
 
@@ -137,17 +146,38 @@
 
 隱私與 local-first 複核（本批）：landing 只新增 `href`（Novoresume／Canva 條款連結，`rel="noopener noreferrer"`），無新增執行期外送、無 CDN script；列印面只讀本機 DOM；`public/og/cv-builder-og.png` 不在 SW precache；免登入可編輯、可列印、可匯出 JSON／PDF 未變。
 
+### M1 ① 收尾＋②④ 批次審查結論（2026-11-24，開發組長，`79cd2f4` → `d56dec3`，9 顆）
+
+| Commit | 內容 | 結論 |
+| --- | --- | --- |
+| `c5b82cf` | 列印文件中文字型改用自帶 Noto Sans TC | 過。根因可重現：同一串中文換字型就換結果（macOS PingFang／Hiragino／Heiti／Songti → 5–6 個部首；Arial Unicode MS → 0），所以是字型 cmap 而非列印管線。每個文件字型堆疊在拉丁字型**之後**才列 CJK，拉丁字不變；實測 5 個模板由「部首 3／姓名抽不到」變「部首 0／姓名職稱可抽」，頁數不變；新增的 E2E 在舊堆疊上會紅（會列出部首碼位） |
+| `c5a5f38` | 補 `body` 的 `print-active` 斷言 | 過。紅→綠自驗成立（拿掉 effect 的 `classList.add` 即紅：`Expected pattern: /\bprint-active\b/`、`Received string: ""`）；原本那條守的是 `@media print` 版面，不是 wiring，這顆補上了真缺口 |
+| `cf1f3ff` | `docs/QA-STATUS.md` 反映 CJK 修法 | 過（後被 `dbae5d9` 再更新，屬正常演進） |
+| `7db318d` | 匯入 zod 驗證＋schema migration | 過。順序正確（長度→深度→parse→版本→zod→normalize），深度掃描會忽略字串內括號且跑在 `JSON.parse` 之前；`looseObject` 保留未知欄位（向前相容）、sections 1–60、items ≤300、HTML ≤200 KB、photo ≤8 MB；`MIGRATIONS[0]` 只補版本標記與 `app`，內容不動。十種輸入實測皆回人話，且以 IndexedDB 紀錄＋姓名欄前後比對證明**沒寫入 store** |
+| `0dce59c` | 備份超限改回可行動訊息 | 過。`backupLimits.ts` 無框架依賴、Worker 以相對路徑 import（bundle +1.4 KiB，dry-run 過）；閘門先判超長（413 `backup_too_large`）再判格式（400 `invalid_payload`），fail-closed 未被放寬；前端在加密後、`fetch` 前量同一個數字，訊息與 Worker 同一句 |
+| `9673c82` | CI actions 升 v7 | 過（已由實跑佐證）。三個 action 皆確認存在 v7 tag、`action.yml` 為 `node24`；run #2 的 quality job 在真 runner 綠、Node 20 警告消失。E2E matrix 尚未看到結果 |
+| `6812d9e` | 襯線模板配 Noto Serif TC | 過。與無襯線同機制（`unicode-range` 切檔、不進 precache）；dist 11.98 → 17.54 MB（+5.56 MB／106 檔）在 +6 MB 門檻內。註記：實際下載量未逐檔量 |
+| `dbae5d9` | QA-STATUS 更新到 37 顆 | 過。以 repo 內版為底（未搬舊草稿），顆數／HEAD／測試數／CI／CJK 根因／未驗清單一併更新；`actions v7 待實跑` 現已被 run #2 quality 推翻一半（quality 綠、E2E 待確認） |
+| `d56dec3` | 過大訊息不再假設是 PDF | 過。JSON／PDF／DOCX 三條入口共用同一句，與 `backupLimits` 的句子不衝突 |
+
+隱私與 local-first 複核（本批）：新增依賴（`zod`、`@fontsource-variable/noto-sans-tc`、`@fontsource-variable/noto-serif-tc`）全部在 build 時打包，**無執行期外部請求、無 CDN script**；Worker 只多 import 一個純函式，binding 未變（仍只有 `env.DB` 與四個非敏感變數）；沒有新增上傳路徑（備份仍走同一支 `/api/cv`、加密後才送）；免登入可編輯／列印／匯出 JSON／PDF 未變；SW precache 仍只有 `/` 與 `/index.html`。
+
+**三條註記（不擋）**
+1. 15 MB 內的合法 JSON 仍在主執行緒 `JSON.parse`；深度與長度有上限，判斷可接受（搬 Worker 的成本大於收益）。
+2. 中文在 PDF 內是 Type3 子集（無 `BaseFont` 可具名、CharProc 是向量指令但有 ToUnicode），文字層成立；尚未在 Acrobat／Preview 目視。
+3. 編輯器 UI 的中文仍用系統字型，只改文件字型堆疊——刻意，避免動 UI 版面。
+
 ### M2 公開發布準備（12/06–12/15）
 
 - [x] Playwright smoke：首頁、`/app` 編輯、匯入 JSON、匯出 PDF、`/login`（提前於 M0 完成：`72ca247`）
-- [x] CI 加入 smoke，PR 必須綠燈（提前於 M0 完成：`1efcd09`；首次 GitHub 實跑待驗）
+- [x] CI 加入 smoke，PR 必須綠燈（提前於 M0 完成：`1efcd09`；2026-11-24 首次 GitHub 實跑：run #1 `cf1f3ff` 2m49s 全綠，run #2 quality 綠、E2E matrix 待確認）
 - [ ] 離線載入 smoke（SW 啟用情境）— **測試上線**
 - [ ] Landing 內容定稿：hero、隱私四證明、模板畫廊、三步驟、ATS、FAQ、CTA — **產品上市**
 - [ ] OG image、favicon 組、`sitemap.xml`、`robots.txt`、結構化資料 — **產品上市**
 - [ ] Privacy／Terms／Cookie 最終版（列出 subprocessor：Cloudflare、Resend、Sentry）＋ `security.txt` — **產品上市**
 - [ ] Onboarding 首次進入（模板／匯入／空白）與各區塊空狀態 — **產品上市 → 程式開發**
 - [ ] Sentry（關閉 PII、遮罩 email）＋ Cloudflare Web Analytics ＋ uptime 監控 — **測試上線**
-- [ ] 效能：App chunk 674 kB 拆分；確認 pdfjs／mammoth 只在需要時載入；字型子集化 — **程式開發**
+- [ ] 效能：App chunk 674 kB 拆分；確認 pdfjs／mammoth 只在需要時載入；字型子集化（CJK 已用 `unicode-range` 切檔、按需下載，成本 9.6 MB／211 檔記在 §0；App chunk 與 pdfjs／mammoth 延遲載入未動）— **程式開發**
 
 ### M3 差異化 Sprint 3（12/16–12/26）
 
@@ -164,9 +194,9 @@
 - [ ] Cloudflare Pages production：`npm run build` / `dist` / `NODE_VERSION=22` / `_redirects` / `_headers` — **測試上線**
 - [ ] Worker `/api/*` 綁自訂網域、D1 production migration、R2（若啟用）— **測試上線**
 - [ ] **`wrangler.toml` 目前寫死 `BETTER_AUTH_URL`／`APP_URL`／`TRUSTED_ORIGINS` = `https://cv-builder.app`（含 www）與 `database_id = b7558097-…`；上線前必須換成正式網域與 production D1 id，並啟用 `routes`（現在是註解狀態）。否則 `/api/*` 不會落在 Worker，登入與備份全部 404** — **測試上線**
-- [ ] 清掉 `cv_backups.ciphertext` 的 1.2 MB 上限風險：含照片的備份可能超過，會回「Invalid encrypted payload」— **程式開發**（M1 可先處理）
+- [x] 清掉 `cv_backups.ciphertext` 的 1.2 MB 上限風險：含照片的備份可能超過，會回「Invalid encrypted payload」— **程式開發**（`0dce59c` 已處理：前端上傳前先量、Worker 分 413／400 並給可行動訊息；真 D1 上的往返仍由上線演練驗）
 - [ ] OAuth redirect URI 換正式網域；Resend 網域驗證 SPF/DKIM/DMARC — **需要使用者 + 測試上線**
-- [ ] 實機：Safari iOS、Chrome Android、Firefox、Safari 桌面 — **測試上線**
+- [ ] 實機：Safari iOS、Chrome Android、Firefox、Safari 桌面（含「另存為 PDF」的列印對話框、頁首頁尾與分頁——WebKit 自動化產不出 PDF，是唯一盲區）— **測試上線**
 - [ ] 上線演練：備份 → 還原、刪帳號 → 確認 D1/R2 無殘留、撤銷 session — **測試上線**
 - [ ] 24 小時監控與回滾方案（上一個 Pages deployment 一鍵回滾）— **開發組長**
 
@@ -228,12 +258,18 @@
 
 | 風險 | 影響 | 對策 | 狀態 |
 | --- | --- | --- | --- |
-| Sprint 2 工作未 commit，硬碟壞就全沒 | 極高 | M0 已完成：27 顆 commit + `v0.2.0` tag；**尚未 push**，備援仍只在本機 | 已處理（未 push） |
-| 點陣 PDF 被 ATS 讀不到 | 產品核心承諾失效 | M1 ① 已完成：主匯出走瀏覽器列印管線，8 模板皆為真向量（0 影像指令、0 隱形文字層） | 已處理（實機 Safari／CJK 待驗） |
-| 沒有自動化測試，動 auth/storage 易回歸 | 高 | Playwright smoke + E2E 已進 repo，20 passed／2 skipped；CI 待首次實跑 | 部分 |
+| Sprint 2 工作未 commit，硬碟壞就全沒 | 極高 | M0 完成 27 顆 commit + `v0.2.0`；2026-11-24 已推**私有** repo `ssgterrence/cv-builder`，`origin/feat/sprint2-consolidation` = `d56dec3`，遠端備援成立 | 已處理 |
+| 點陣 PDF 被 ATS 讀不到 | 產品核心承諾失效 | M1 ① 已完成：主匯出走瀏覽器列印管線，8 模板皆為真向量（0 影像指令、0 隱形文字層） | 已處理（實機 Safari 待驗） |
+| 中文 PDF 文字層被映射成康熙部首（ATS 逐字比對掉字） | 中文市場的核心承諾失效 | `c5b82cf` 已修：文件中文字型改自帶 Noto Sans TC（cmap 無部首別名），部首數 3 → 0、姓名職稱可抽；襯線模板由 `6812d9e` 配 Noto Serif TC | 已處理（Acrobat／Preview 目視未驗、實機 Safari 未驗） |
+| 沒有自動化測試，動 auth/storage 易回歸 | 高 | Playwright 43 passed／3 skipped／0 failed（46 條）；CI 已在 GitHub 真跑，run #1 全綠、run #2 quality 綠 | 部分（run #2 E2E matrix 待確認） |
 | OAuth／Resend 沒在正式網域測過 | 上線首日登入壞 | M4 前用正式網域完整走一次 | 未處理 |
 | IndexedDB 被瀏覽器清除 | 使用者失去 CV | 已有 persist + 備份提醒；補 E2E 驗證 | 部分 |
 | `html2canvas` 已停止維護的風險 | 長期 | M1 ① 已降為 fallback（選單內）；主路徑不再依賴它 | 部分（依賴仍在） |
 | 列印對話框的「頁首頁尾」（網址＋日期）只能靠使用者關 | 使用者可能交出一張帶網址日期的 CV | `2e78924` 在選單標籤與 toast 寫明「Margins None · Headers off」；瀏覽器無法用 CSS 強制 | 部分（已知使用風險） |
 | 刪帳號沒清雲端備份 | 隱私承諾失效 | `1787e9e` 已修：`beforeDelete` 先清 `cv_backups`、回讀 0 列才刪帳號（fail-closed），本機 D1 實測 500/200 兩條路徑 | 已處理（部署後需再驗一次） |
 | `:has()` 在不支援的引擎會整條規則失效 → 印出兩份 CV | 匯出被毀 | `1ce11fd` 已拆成獨立規則並改用 `body.print-active`；`index.css` 已無 `:has(` | 已處理 |
+| 亂打路徑回 200 + 首頁（不是 404） | SEO 收錄垃圾頁、使用者以為網站壞了 | M1 ⑫ 前端 NotFound 未做；真 HTTP 404（Pages Function catch-all）留 M4 | 未處理 |
+| 中文版面用無襯線但 UI 是系統字型，視覺可能不一致 | 觀感 | 只影響文件字型堆疊，編輯器 UI 刻意不動；`6812d9e` 已補襯線字 | 已知（設計取捨） |
+| dist 隨 CJK 字型長到 17.5 MB（211 個子集檔） | 首次載入／部署體積 | `unicode-range` 切檔、按需下載、不進 SW precache；實測英文介面 0 檔、中文姓名職稱多抓約 297 KB。實際下載量未逐檔量 | 部分 |
+| 15 MB 內合法 JSON 在主執行緒 `JSON.parse` | 極端檔可能頓一下 | 長度與深度上限先擋；實測 15 MB 約百毫秒級，判斷可接受 | 已接受 |
+| 列印面每次預覽多渲染一份 DOM | 效能 | 既有行為，未改成按需掛載；目前不影響互動 | 已知 |
