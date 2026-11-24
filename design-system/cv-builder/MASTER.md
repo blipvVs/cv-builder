@@ -5,6 +5,7 @@
 > document-first application. Deviations from the generator are recorded with rationale.
 
 **Product:** cv-builder — a private, deterministic resume builder
+**Genre:** Swiss Editorial — warm paper, ink navy, serif display, mono labels
 **Category:** Resume / CV builder · professional tool
 **Design dials:** Motion 4/10 (standard) · Density 6/10 (standard)
 **Modes:** Light + dark workspace; the resume paper is always white
@@ -32,18 +33,18 @@
 
 | Token           | Light     | Dark      | Usage                          |
 | --------------- | --------- | --------- | ------------------------------ |
-| `--canvas`      | `#EEF1F6` | `#080D15` | Preview stage, app background  |
-| `--surface`     | `#FFFFFF` | `#0F1723` | Panels, cards, dialogs         |
-| `--surface-2`   | `#F7F9FC` | `#131D2B` | Nested fields, footers         |
-| `--surface-3`   | `#EEF2F8` | `#1A2536` | Segmented tracks, hovers       |
-| `--ink`         | `#0F172A` | `#E9EEF6` | Primary text                   |
-| `--ink-2`       | `#475569` | `#A3B2C6` | Secondary text                 |
-| `--ink-3`       | `#64748B` | `#8B9CB3` | Labels, metadata (≥4.5:1)      |
-| `--line`        | `#E3E8EF` | `#1F2C3F` | Hairline borders               |
-| `--line-strong` | `#CCD5E1` | `#2D3D54` | Input borders                  |
-| `--brand`       | `#1E3A5F` | `#93B7E4` | Primary actions, active states |
+| `--canvas`      | `#F2EFE8` | `#0B0E12` | Preview stage, app background  |
+| `--surface`     | `#FFFFFF` | `#12161C` | Panels, cards, dialogs         |
+| `--surface-2`   | `#FAF8F2` | `#171B22` | Nested fields, footers         |
+| `--surface-3`   | `#EFEAE0` | `#1D222A` | Segmented tracks, hovers       |
+| `--ink`         | `#141A21` | `#ECEBE5` | Primary text                   |
+| `--ink-2`       | `#4B5560` | `#AAA79F` | Secondary text                 |
+| `--ink-3`       | `#6B7077` | `#8B8880` | Labels, metadata (≥4.5:1)      |
+| `--line`        | `#E2DCD0` | `#262B33` | Hairline borders               |
+| `--line-strong` | `#CFC6B6` | `#363C45` | Input borders                  |
+| `--brand`       | `#1E3A5F` | `#C8A96E` | Primary actions, active states |
 | `--on-brand`    | `#FFFFFF` | `#07111F` | Text on brand                  |
-| `--brand-soft`  | `#E9EFF7` | `#172336` | Selected chips, focus tint     |
+| `--brand-soft`  | `#E8EDF3` | `#23201A` | Selected chips, focus tint     |
 | `--success`     | `#15803D` | `#6EC18A` | Saved state, ATS-ready         |
 | `--danger`      | `#B91C1C` | `#F18B85` | Destructive                    |
 | `--focus`       | `#2563EB` | `#7AA7EF` | Focus ring, links in editor    |
@@ -75,6 +76,7 @@ Notes:
 
 | Role             | Family                     | Treatment                                 |
 | ---------------- | -------------------------- | ----------------------------------------- |
+| Display / marketing | **Lora** 600            | Hero and section headings, `-0.03em`      |
 | UI / body        | **Inter** 400–700          | 14px base, `-0.02em` display tracking     |
 | Labels / indices | **JetBrains Mono** 400–500 | 9–10px, uppercase, `0.12–0.14em` tracking |
 | Panel titles     | Inter 600                  | 16–19px, `-0.02em`                        |
