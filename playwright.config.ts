@@ -16,6 +16,8 @@ import { defineConfig, devices } from '@playwright/test'
 const PORT = Number(process.env.PLAYWRIGHT_PORT ?? 4173)
 const LOCAL_URL = `http://127.0.0.1:${PORT}`
 const baseURL = process.env.PLAYWRIGHT_BASE_URL ?? LOCAL_URL
+const CSP_PORT = Number(process.env.CSP_PORT ?? 4174)
+const CSP_URL = `http://127.0.0.1:${CSP_PORT}`
 const isCI = Boolean(process.env.CI)
 
 export default defineConfig({
@@ -64,14 +66,27 @@ export default defineConfig({
 
   webServer: process.env.PLAYWRIGHT_BASE_URL
     ? undefined
-    : {
-        command: `npm run preview -- --host 127.0.0.1 --port ${PORT} --strictPort`,
-        url: LOCAL_URL,
-        reuseExistingServer: !isCI,
-        timeout: 120_000,
-        stdout: 'pipe',
-        stderr: 'pipe',
-      },
+    : [
+        {
+          command: `npm run preview -- --host 127.0.0.1 --port ${PORT} --strictPort`,
+          url: LOCAL_URL,
+          reuseExistingServer: !isCI,
+          timeout: 120_000,
+          stdout: 'pipe',
+          stderr: 'pipe',
+        },
+        {
+          // The same dist/ with the enforced CSP from public/_headers as a real
+          // response header; tests/security/csp.spec.ts asserts zero violations.
+          command: 'node tests/support/csp-server.mjs',
+          url: CSP_URL,
+          reuseExistingServer: !isCI,
+          timeout: 120_000,
+          env: { CSP_PORT: String(CSP_PORT) },
+          stdout: 'pipe',
+          stderr: 'pipe',
+        },
+      ],
 
   outputDir: 'test-results',
 })
