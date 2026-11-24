@@ -10,10 +10,13 @@ import { attachConsoleGuard } from '../support/console-guard'
  *   - 檔案 input：#cv-file（sr-only，但 Playwright 可以 setInputFiles）
  *   - review 階段按鈕：「Open draft & continue」或「Import & save draft」
  *   - 姓名欄位：#personal-name
- *   - PDF 按鈕：role=button / name=PDF → window event → jsPDF save()
+ *   - PDF 匯出選單：role=button / name=PDF export options
+ *     → menuitem「Download image PDF (fallback)」→ jsPDF save()
  *
- * 不斷言 PDF 內容（文字層、頁數）——那是 PDF 品質的另一條測試；
- * 這裡只保證「使用者按了下載，真的拿到一個非 0 byte 的 PDF」。
+ * 向量主路徑（列印檢視）由 `pdf-vector.spec.ts` 驗文字層；這條只保證
+ * 「使用者按了下載，真的拿到一個非 0 byte 的 PDF」——raster fallback 沒壞。
+ * M1 前這條是按頂部 PDF 按鈕，該按鈕現在改開向量列印對話框，所以改成走
+ * 同一個選單裡的 fallback 項目。
  */
 
 const FIXTURE = {
@@ -112,8 +115,10 @@ test('e2e: 匯入 JSON → 改姓名 → 匯出 PDF（非 0 byte）', async ({ p
   ).toBeVisible()
 
   // 4. 匯出 PDF：真的等到 download 事件，不接受「toast 說成功」
+  //    主匯出是向量列印（需要對話框，測不了下載）；這裡驗 raster fallback。
   const downloadPromise = page.waitForEvent('download', { timeout: 120_000 })
-  await page.getByRole('button', { name: 'PDF', exact: true }).click()
+  await page.getByRole('button', { name: 'PDF export options' }).click()
+  await page.getByRole('menuitem', { name: /Download image PDF \(fallback\)/ }).click()
   const download = await downloadPromise
 
   expect(await download.failure(), '瀏覽器回報下載失敗').toBeNull()
