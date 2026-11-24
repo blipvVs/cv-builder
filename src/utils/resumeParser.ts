@@ -691,7 +691,10 @@ export async function parseResumeFile(file: File): Promise<ParseResult> {
   const extension = file.name.split('.').pop()?.toLowerCase() ?? ''
 
   if (file.size > 15 * 1024 * 1024) {
-    throw new Error('That file is larger than 15 MB. Export a smaller PDF or split the document first.')
+    throw new Error(
+      'That file is larger than 15 MB, which is more than this importer reads. ' +
+        'Export a smaller file, or split the document, then try again.',
+    )
   }
 
   if (extension === 'json') {
