@@ -283,7 +283,8 @@ export function LandingPage() {
               <h2>Templates that respect the parser.</h2>
               <p>
                 Every layout uses real headings, readable dates and text that survives PDF
-                extraction. Some are deliberately conservative; two are marked for review.
+                extraction. Some are deliberately conservative; Split Sidebar is the one marked
+                Review layout because it uses two columns.
               </p>
             </div>
             <a href="/app" className="site-btn site-btn--secondary site-btn--sm">
