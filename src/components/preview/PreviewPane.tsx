@@ -4,6 +4,7 @@ import { Check, Maximize2, Minus, Pencil, Plus, Printer, ShieldCheck, TriangleAl
 import { DocumentRenderer } from '@/components/templates/DocumentRenderer'
 import { InlineEditProvider } from '@/components/preview/inlineEditing'
 import { InlineFormatBar } from '@/components/preview/InlineFormatBar'
+import { PrintDocument } from '@/components/preview/PrintDocument'
 import { useResumeStore } from '@/store/useResumeStore'
 import { useUiStore } from '@/store/useUiStore'
 import { PAGE_DIMENSIONS, PAGE_LIMIT, TEMPLATES } from '@/lib/constants'
@@ -251,14 +252,9 @@ export function PreviewPane() {
   }, [data.personal.fullName, theme.pageSize])
 
   const printPdf = useCallback(async () => {
-    const sheet = exportRef.current?.querySelector<HTMLElement>('.page-sheet')
-    if (!sheet) {
-      toast('The print page is not ready yet. Try again in a moment.', 'danger')
-      return
-    }
     try {
       toast('Opening the print dialog — choose “Save as PDF”.', 'info')
-      await printResumePdf(sheet, theme.pageSize, safeFilename(data.personal.fullName))
+      await printResumePdf(safeFilename(data.personal.fullName))
     } catch (error) {
       console.error('Vector PDF print failed', error)
       toast(
@@ -499,6 +495,8 @@ export function PreviewPane() {
         </div>,
         document.body,
       )}
+
+      <PrintDocument data={data} theme={theme} />
     </>
   )
 }

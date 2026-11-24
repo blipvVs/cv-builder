@@ -3,7 +3,7 @@ import { FileUp } from 'lucide-react'
 import { TopBar } from '@/components/layout/TopBar'
 import { PanelResizer } from '@/components/layout/PanelResizer'
 import { EditorPanel } from '@/components/editor/EditorPanel'
-import { PreviewPane, triggerPdfDownload } from '@/components/preview/PreviewPane'
+import { PreviewPane, triggerVectorPdf } from '@/components/preview/PreviewPane'
 import { DesignPanel } from '@/components/design/DesignPanel'
 import { Toaster, toast } from '@/components/ui/toast'
 import { ImportDialog } from '@/components/editor/ImportDialog'
@@ -126,7 +126,7 @@ export default function App() {
 
       if (key === 'p') {
         event.preventDefault()
-        triggerPdfDownload()
+        triggerVectorPdf()
         return
       }
 

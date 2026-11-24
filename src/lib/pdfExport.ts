@@ -4,12 +4,14 @@ import { PAGE_DIMENSIONS } from '@/lib/constants'
 /**
  * PDF export has two paths:
  *
- * 1. `downloadResumePdf` — pixel-accurate raster page plus an invisible text
- *    layer. The visuals match the canvas exactly and the text is selectable /
- *    ATS-extractable, with no print dialog.
- * 2. `printResumePdf` — a real vector PDF through the browser print pipeline.
- *    Slower and shows the print dialog, but every glyph is vector and Unicode
- *    works for any script the browser can render.
+ * 1. `printResumePdf` — the primary export. It prints the dedicated
+ *    `.print-root` surface (see `PrintDocument`) through the browser's own
+ *    paginator, so every glyph is a real vector text run: selectable in any
+ *    viewer and readable by an ATS. The browser shows its print dialog, where
+ *    "Save as PDF" produces the file.
+ * 2. `downloadResumePdf` — the fallback. A pixel-accurate raster page plus an
+ *    invisible text layer, saved directly with no dialog. Kept for browsers
+ *    or workflows where the print dialog is unavailable.
  */
 
 export interface PdfExportResult {
@@ -258,75 +260,48 @@ export async function downloadResumePdf(
   return { pages: totalPages, textRuns: placed, replacedRuns }
 }
 
-/**
- * Open the current sheet in an isolated print window. This is the true vector
- * path: the browser prints real text, so any script the user's system can
- * render (including CJK) stays selectable.
- */
-export async function printResumePdf(
-  element: HTMLElement,
-  pageSize: PageSize,
-  filename: string,
-): Promise<void> {
-  const win = window.open('', '_blank', 'width=980,height=1200')
-  if (!win) throw new Error('The print window was blocked by the browser.')
-
-  win.opener = null
-  const dimensions = PAGE_DIMENSIONS[pageSize]
-  const styles = Array.from(document.querySelectorAll('style, link[rel="stylesheet"]'))
-    .map((node) => node.outerHTML)
-    .join('\n')
-
-  win.document.open()
-  win.document.write(`<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8" />
-<title>${filename.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</title>
-${styles}
-<style>
-  @page { size: ${pageSize}; margin: 0; }
-  html, body { margin: 0 !important; padding: 0 !important; background: #fff !important; }
-  body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  .page-sheet { width: ${dimensions.widthMm}mm !important; min-height: 0 !important; box-shadow: none !important; outline: none !important; border-radius: 0 !important; }
-  .doc { width: 100%; min-height: 0 !important; }
-  .doc-drag-handle, .page-break, .page-gutter, .page-overflow { display: none !important; }
-  .doc a { color: inherit !important; text-decoration: none !important; }
-  .doc-item, .doc-tl-item, .doc-rail-block { break-inside: avoid; page-break-inside: avoid; }
-  .doc-h2 { break-after: avoid; page-break-after: avoid; }
-</style>
-</head>
-<body>${element.outerHTML}</body>
-</html>`)
-  win.document.close()
-
-  await new Promise<void>((resolve) => {
-    if (win.document.readyState === 'complete') {
-      resolve()
-      return
-    }
-    win.addEventListener('load', () => resolve(), { once: true })
-    window.setTimeout(() => resolve(), 1200)
+function nextPaint(): Promise<void> {
+  return new Promise((resolve) => {
+    window.requestAnimationFrame(() => window.requestAnimationFrame(() => resolve()))
   })
+}
 
-  const images = Array.from(win.document.images)
+/**
+ * Print the dedicated `.print-root` surface in the current document. This is
+ * the vector path: `@media print` hides the app, the browser paginates the
+ * document with its real fonts and CSS break rules, and every glyph is text.
+ *
+ * Using the live surface (instead of a detached popup copy) means the printed
+ * document is always the one on screen — no style or image wiring to lose —
+ * and the same surface is what `page.pdf()` renders in tests.
+ */
+export async function printResumePdf(filename: string): Promise<void> {
+  const root = document.querySelector<HTMLElement>('.print-root')
+  if (!root) throw new Error('The print view is not ready yet. Try again in a moment.')
+
+  if (document.fonts?.ready) {
+    await document.fonts.ready.catch(() => undefined)
+  }
+
   await Promise.all(
-    images.map(
-      (image) =>
-        new Promise<void>((resolve) => {
-          if (image.complete) {
-            resolve()
-            return
-          }
-          image.addEventListener('load', () => resolve(), { once: true })
-          image.addEventListener('error', () => resolve(), { once: true })
-        }),
+    Array.from(root.querySelectorAll('img')).map((image) =>
+      image.decode().catch(() => undefined),
     ),
   )
+  await nextPaint()
 
-  await win.document.fonts?.ready.catch(() => undefined)
-  await new Promise((resolve) => window.setTimeout(resolve, 180))
+  const printable = filename.replace(/\.pdf$/i, '')
+  const previousTitle = document.title
+  document.title = printable
+  const restore = () => {
+    document.title = previousTitle
+    window.removeEventListener('afterprint', restore)
+  }
+  window.addEventListener('afterprint', restore)
 
-  win.focus()
-  win.print()
+  try {
+    window.print()
+  } finally {
+    restore()
+  }
 }

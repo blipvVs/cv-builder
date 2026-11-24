@@ -376,15 +376,39 @@ export function TopBar({
           </DropdownContent>
         </Dropdown>
 
-        <Button
-          variant="primary"
-          size="sm"
-          onClick={triggerPdfDownload}
-          title="Download PDF (⌘P)"
-        >
-          <Download size={14} aria-hidden="true" />
-          <span className="pdf-label">PDF</span>
-        </Button>
+        <div className="pdf-split">
+          <Button
+            variant="primary"
+            size="sm"
+            onClick={triggerVectorPdf}
+            title="Print or save a vector PDF — selectable, ATS-readable text (⌘P)"
+          >
+            <Printer size={14} aria-hidden="true" />
+            <span className="pdf-label">PDF</span>
+          </Button>
+          <Dropdown>
+            <DropdownTrigger asChild>
+              <button
+                type="button"
+                className="icon-btn pdf-split__more"
+                aria-label="PDF export options"
+                title="PDF export options"
+              >
+                <ChevronDown size={14} aria-hidden="true" />
+              </button>
+            </DropdownTrigger>
+            <DropdownContent align="end">
+              <DropdownItem className="menu__item" onSelect={triggerVectorPdf}>
+                <Printer size={13} aria-hidden="true" />
+                Print / Save as PDF — vector text
+              </DropdownItem>
+              <DropdownItem className="menu__item" onSelect={triggerPdfDownload}>
+                <Download size={13} aria-hidden="true" />
+                Download image PDF (fallback)
+              </DropdownItem>
+            </DropdownContent>
+          </Dropdown>
+        </div>
       </div>
     </header>
   );
