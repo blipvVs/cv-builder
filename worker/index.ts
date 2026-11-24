@@ -1,5 +1,6 @@
 import { env } from 'cloudflare:workers'
 import { betterAuth } from 'better-auth'
+import { APIError } from 'better-auth/api'
 import { magicLink } from 'better-auth/plugins'
 import { getMigrations } from 'better-auth/db/migration'
 
@@ -21,6 +22,67 @@ declare global {
       LINKEDIN_CLIENT_ID?: string
       LINKEDIN_CLIENT_SECRET?: string
     }
+  }
+}
+
+/**
+ * Removes every encrypted backup row that belongs to `userId`.
+ *
+ * Called from the better-auth user-delete hook. It throws when the purge
+ * cannot be proven, because account deletion must fail closed: an account
+ * that no longer exists must never leave a ciphertext row behind. The delete
+ * itself is idempotent — a user with no backup row deletes 0 rows and is
+ * treated as success.
+ */
+async function purgeUserBackups(userId: string): Promise<number> {
+  if (!env.DB) {
+    throw new Error(
+      'Cannot delete the account: D1 binding "DB" is missing, so encrypted backups cannot be purged.',
+    )
+  }
+
+  // A database that has not run /api/migrate yet has no cv_backups table and
+  // therefore nothing to purge. Treat that as an empty purge instead of
+  // blocking account deletion on a missing table.
+  const table = await env.DB.prepare(
+    "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'cv_backups'",
+  ).first<{ name: string }>()
+  if (!table) return 0
+
+  const result = await env.DB.prepare('DELETE FROM cv_backups WHERE user_id = ?')
+    .bind(userId)
+    .run()
+
+  // Read back instead of trusting the write result: if a row survived, abort
+  // the account deletion rather than report success over leftover data.
+  const remaining = await env.DB.prepare(
+    'SELECT COUNT(*) AS count FROM cv_backups WHERE user_id = ?',
+  )
+    .bind(userId)
+    .first<{ count: number }>()
+  if ((remaining?.count ?? 0) !== 0) {
+    throw new Error(
+      'Cannot delete the account: encrypted backups could not be purged.',
+    )
+  }
+
+  return result.meta.changes ?? 0
+}
+
+/**
+ * Fail-closed wrapper used by the delete hooks: a purge that cannot be proven
+ * becomes a JSON 500 the client can show, and the account deletion stops.
+ */
+async function purgeBackupsOrFail(userId: string) {
+  try {
+    return await purgeUserBackups(userId)
+  } catch (error) {
+    console.error('cv_backups purge failed during account deletion', error)
+    throw new APIError('INTERNAL_SERVER_ERROR', {
+      message:
+        'Account deletion was stopped because the encrypted backup could not be removed. Nothing was deleted; please retry.',
+      code: 'BACKUP_PURGE_FAILED',
+    })
   }
 }
 
@@ -92,6 +154,25 @@ export const auth = betterAuth({
   user: {
     deleteUser: {
       enabled: true,
+      // Runs at the top of the /delete-user endpoint, before sessions and
+      // linked accounts are touched. A purge failure therefore aborts the
+      // whole deletion and leaves the account usable for a retry, while the
+      // database hook below still covers deletions that bypass the endpoint.
+      beforeDelete: async (user) => {
+        await purgeBackupsOrFail(user.id)
+      },
+    },
+  },
+  databaseHooks: {
+    user: {
+      delete: {
+        // Runs before the user row is removed. Throwing aborts the deletion
+        // (better-auth returns an error), which keeps the rule fail-closed:
+        // cv_backups rows must never outlive the account they belong to.
+        before: async (user) => {
+          await purgeBackupsOrFail(user.id)
+        },
+      },
     },
   },
   session: {
