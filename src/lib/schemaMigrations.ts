@@ -1,4 +1,7 @@
 import { z } from 'zod'
+// Must be evaluated before the schemas below: strict CSP has no 'unsafe-eval',
+// so Zod has to skip its `new Function` probe (see src/lib/zod-config.ts).
+import '@/lib/zod-config'
 
 /**
  * Versioned JSON import pipeline.
