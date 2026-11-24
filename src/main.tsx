@@ -18,10 +18,45 @@ import '@fontsource/lora/700.css'
 import '@fontsource/jetbrains-mono/400.css'
 import '@fontsource/jetbrains-mono/500.css'
 import '@/index.css'
-import App from '@/App'
+import { bootstrapStorage } from '@/lib/storage'
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
-)
+/**
+ * The store module hydrates synchronously from a preloaded snapshot, so the
+ * IndexedDB read must finish before the editor chunk is imported.
+ */
+async function start() {
+  try {
+    await bootstrapStorage()
+  } catch (error) {
+    console.warn('Local storage bootstrap failed; starting with a fresh session.', error)
+  }
+
+  try {
+    const { Root } = await import('@/Root')
+    const container = document.getElementById('root')
+    if (!container) throw new Error('Root element is missing.')
+
+    createRoot(container).render(
+      <StrictMode>
+        <Root />
+      </StrictMode>,
+    )
+
+    if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        void navigator.serviceWorker.register('/sw.js').catch((error) => {
+          console.warn('Service worker registration failed', error)
+        })
+      })
+    }
+  } catch (error) {
+    console.error('Could not start cv-builder', error)
+    const container = document.getElementById('root')
+    if (container) {
+      container.innerHTML =
+        '<div class="boot-screen"><strong>cv-builder could not start.</strong><span>Reload the page. If the problem continues, your browser may be blocking local storage.</span></div>'
+    }
+  }
+}
+
+void start()

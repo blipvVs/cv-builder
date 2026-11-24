@@ -1,0 +1,4 @@
+# SPA fallback for Cloudflare Pages. Existing assets are served first; any
+# unknown path returns the app shell so /app, /privacy and /terms work on a
+# hard refresh.
+/*    /index.html   200

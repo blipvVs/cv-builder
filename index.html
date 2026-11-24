@@ -3,30 +3,48 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#1e3a5f" />
+    <meta name="robots" content="index, follow" />
     <meta
       name="description"
-      content="cv-builder is a private, deterministic resume builder. Craft an ATS-ready CV with live preview and vector PDF export."
+      content="Build an ATS-ready CV with a live canvas, eight templates and local PDF import. Your document never leaves your browser. No account required, no CV upload, no AI rewriting."
     />
-    <meta name="theme-color" content="#1e3a5f" />
-    <title>cv-builder — Resume Builder</title>
-    <script>
-      (() => {
-        try {
-          const stored = localStorage.getItem("dossier.ui.v1");
-          const theme = stored ? JSON.parse(stored)?.state?.theme : null;
-          const dark =
-            theme === "dark" ||
-            (!theme &&
-              window.matchMedia("(prefers-color-scheme: dark)").matches);
-          if (dark) document.documentElement.classList.add("dark");
-        } catch (error) {
-          /* ignore */
-        }
-      })();
-    </script>
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="cv-builder" />
+    <meta property="og:title" content="cv-builder — A private, local-first CV builder" />
+    <meta
+      property="og:description"
+      content="A precise CV editor that runs in your browser. Eight ATS-aware templates, one-page guidance, and no document upload."
+    />
+    <meta property="og:image" content="/favicon.svg" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="cv-builder — A private, local-first CV builder" />
+    <meta
+      name="twitter:description"
+      content="A precise CV editor that runs in your browser. Eight ATS-aware templates, one-page guidance, and no document upload."
+    />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="application-name" content="cv-builder" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <title>cv-builder — A private, local-first CV builder</title>
+    <script src="/theme-init.js"></script>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div class="boot-screen" role="status" aria-live="polite">
+        <span class="boot-screen__mark" aria-hidden="true"></span>
+        <span>Opening your local workspace…</span>
+      </div>
+    </div>
+    <noscript>
+      <div class="boot-screen">
+        <strong>cv-builder needs JavaScript.</strong>
+        <span>All document processing happens in your browser, so the editor cannot run with scripts disabled.</span>
+      </div>
+    </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
