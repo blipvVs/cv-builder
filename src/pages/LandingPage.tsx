@@ -12,7 +12,6 @@ import {
   ShieldCheck,
   Wand2,
   WifiOff,
-  X,
 } from 'lucide-react'
 import { SiteLayout } from '@/components/marketing/SiteShell'
 import { TEMPLATES } from '@/lib/constants'
@@ -51,11 +50,37 @@ const FEATURES = [
 ]
 
 const COMPARISON = [
-  { label: 'CV content stays on your device', us: true, them: false },
-  { label: 'Works offline after first load', us: true, them: false },
-  { label: 'Account required to export', us: false, them: true },
-  { label: 'AI rewriting of your experience', us: false, them: true },
-  { label: 'JSON backup you can keep', us: true, them: 'Limited' },
+  { label: 'Account needed to create and save', us: 'No', novo: 'Yes', canva: 'Yes' },
+  {
+    label: 'Free-tier document limit',
+    us: 'No limit on local drafts',
+    novo: 'One resume, one page',
+    canva: 'No resume limit published',
+  },
+  {
+    label: 'Branding on the free download',
+    us: 'None',
+    novo: '“Novoresume branding on your PDF”',
+    canva: 'No Canva branding; premium templates and elements need Pro',
+  },
+  {
+    label: 'AI writing on the free tier',
+    us: 'None',
+    novo: '2 AI credits a month',
+    canva: '“Limited access to Standard and Premium AI”',
+  },
+  {
+    label: 'Where the document lives',
+    us: 'This browser (IndexedDB)',
+    novo: 'Your Novoresume account',
+    canva: 'Your Canva account',
+  },
+  {
+    label: 'Works offline after first load',
+    us: 'Yes',
+    novo: 'Not listed',
+    canva: 'Not verified for resumes',
+  },
 ]
 
 const FAQS = [
@@ -452,39 +477,40 @@ export function LandingPage() {
               document, the account and the AI out of the critical path.
             </p>
           </div>
-          <div className="landing-compare" role="table" aria-label="Comparison with cloud CV builders">
+          <div
+            className="landing-compare landing-compare--named"
+            role="table"
+            aria-label="Comparison with Novoresume and Canva"
+          >
             <div className="landing-compare__row landing-compare__row--head" role="row">
               <span role="columnheader">Default behaviour</span>
               <span role="columnheader">cv-builder</span>
-              <span role="columnheader">Typical cloud builder</span>
+              <span role="columnheader">Novoresume (Basic)</span>
+              <span role="columnheader">Canva (Free)</span>
             </div>
             {COMPARISON.map((row) => (
               <div className="landing-compare__row" role="row" key={row.label}>
                 <span role="cell">{row.label}</span>
-                <span role="cell">
-                  {row.us === true ? (
-                    <Check size={15} className="landing-check" aria-label="Yes" />
-                  ) : row.us === false ? (
-                    <X size={15} className="landing-x" aria-label="No" />
-                  ) : (
-                    row.us
-                  )}
-                </span>
-                <span role="cell">
-                  {row.them === true ? (
-                    <Check size={15} className="landing-check" aria-label="Yes" />
-                  ) : row.them === false ? (
-                    <X size={15} className="landing-x" aria-label="No" />
-                  ) : (
-                    row.them
-                  )}
-                </span>
+                <span role="cell">{row.us}</span>
+                <span role="cell">{row.novo}</span>
+                <span role="cell">{row.canva}</span>
               </div>
             ))}
           </div>
           <p className="landing-compare__note">
             Comparison describes defaults, not every competitor or paid tier. Cloud tools can be
             the right choice when collaboration matters more than keeping the file local.
+          </p>
+          <p className="landing-compare__note landing-compare__sources">
+            Plan terms read from each vendor’s own pricing page on 24 November 2026:{' '}
+            <a href="https://novoresume.com/pricing" target="_blank" rel="noopener noreferrer">
+              novoresume.com/pricing
+            </a>{' '}
+            and{' '}
+            <a href="https://www.canva.com/pricing/" target="_blank" rel="noopener noreferrer">
+              canva.com/pricing
+            </a>
+            . They change; we re-check before launch.
           </p>
         </div>
       </section>

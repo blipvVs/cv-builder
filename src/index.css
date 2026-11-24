@@ -3617,6 +3617,28 @@ button:disabled {
   color: var(--ink-3);
   max-width: 72ch;
 }
+.landing-compare--named .landing-compare__row {
+  grid-template-columns:
+    minmax(0, 1.35fr) minmax(100px, 0.75fr) minmax(150px, 1.1fr)
+    minmax(150px, 1.1fr);
+  align-items: start;
+}
+.landing-compare--named .landing-compare__row > span {
+  padding: 13px 16px;
+}
+.landing-compare--named .landing-compare__row > span:not(:first-child) {
+  text-align: left;
+  font-size: 12px;
+  line-height: 1.45;
+}
+.landing-compare--named .landing-compare__row--head > span:not(:first-child) {
+  font-size: 9.5px;
+  line-height: 1.4;
+}
+.landing-compare__sources {
+  margin-top: 6px;
+  font-size: 10.5px;
+}
 
 /* ---------- FAQ ---------- */
 .landing-faq {
@@ -4684,6 +4706,9 @@ button:disabled {
   }
   .landing-compare__row {
     min-width: 560px;
+  }
+  .landing-compare--named .landing-compare__row {
+    min-width: 760px;
   }
   .landing-proof__inner {
     grid-template-columns: 1fr;
