@@ -23,6 +23,11 @@ import { inspectPdf } from '../support/pdf-text'
 const SEED_NAME = 'Elena Marchetti'
 const SEED_HEADLINE = 'Senior Product Engineer'
 
+// 中文的文字層檢查用。刻意只用台灣常用字，且「大」「文」「工」「人」正是
+// macOS 系統字型會映到康熙部首的那幾個。
+const CJK_NAME = '陳大文'
+const CJK_HEADLINE = '資深前端工程師'
+
 const TEMPLATES = [
   { name: 'Executive', className: 'doc--executive' },
   { name: 'Modern Tech', className: 'doc--modern' },
@@ -108,6 +113,52 @@ test.describe('vector PDF text layer', () => {
     }
 
     await guard.assertClean('八個模板列印匯出')
+  })
+
+  /**
+   * 中文的回歸測試。Chromium 產 PDF 的 ToUnicode 映射取自字型的 cmap；macOS
+   * 的系統中文字型（PingFang／Hiragino／Heiti）把「大」「文」「工」「人」
+   * 同時對到康熙部首 U+2F24／U+2F42／U+2F2F／U+2F08，Chromium 取較低碼位，
+   * 於是文字層變成「陳⼤⽂」。逐字比對的 ATS 就讀不到。文件字型堆疊現在把
+   * 自帶的 Noto Sans TC 放在拉丁字型之後，它的 cmap 沒有部首別名。
+   *
+   * 這條會紅的兩個方向都實測過：改回只用系統字型會抽出 3 個部首；字型堆疊
+   * 修好後是 0。斷言用「碼位範圍」而不是比字串，才抓得到這種同形異碼。
+   */
+  test('中文姓名的文字層是表意字，不是康熙部首', async ({ page }, testInfo) => {
+    test.setTimeout(120_000)
+    const guard = await attachConsoleGuard(page)
+    await openEditor(page)
+
+    await page.locator('#personal-name').fill(CJK_NAME)
+    await page.locator('#personal-headline').fill(CJK_HEADLINE)
+    const printRoot = page.locator('.print-root')
+    await expect(printRoot).toContainText(CJK_NAME)
+
+    const uiPages = await uiPageCount(page)
+    const pdfPath = testInfo.outputPath('vector-cjk.pdf')
+    await page.pdf({ path: pdfPath, printBackground: true, preferCSSPageSize: true })
+
+    const pdf = await inspectPdf(pdfPath)
+    // 每個字可能是獨立的 text run（pdfjs 會用空白接起來），中文沒有空白，
+    // 比對前統一去掉空白。
+    const flat = pdf.text.replace(/\s+/g, '')
+    const codePoints = [...flat].map((char) => char.codePointAt(0) ?? 0)
+    const radicals = codePoints
+      .filter((point) => point >= 0x2e80 && point <= 0x2fdf)
+      .map((point) => `${String.fromCodePoint(point)}=U+${point.toString(16).toUpperCase()}`)
+    const ideographs = codePoints.filter(
+      (point) => (point >= 0x4e00 && point <= 0x9fff) || (point >= 0x3400 && point <= 0x4dbf),
+    )
+
+    expect(radicals.join(' '), `文字層有康熙部首：${radicals.join(' ')}`).toBe('')
+    expect(ideographs.length, '文字層沒有表意字').toBeGreaterThan(0)
+    expect(flat, '抽不到中文姓名').toContain(CJK_NAME)
+    expect(flat, '抽不到中文職稱').toContain(CJK_HEADLINE)
+    expect(pdf.imagePaints, '中文列印走到點陣圖了').toBe(0)
+    expect(pdf.pages, `PDF ${pdf.pages} 頁，畫面 ${uiPages} 頁`).toBe(uiPages)
+
+    await guard.assertClean('中文列印文字層')
   })
 })
 

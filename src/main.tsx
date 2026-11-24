@@ -17,6 +17,14 @@ import '@fontsource/lora/600.css'
 import '@fontsource/lora/700.css'
 import '@fontsource/jetbrains-mono/400.css'
 import '@fontsource/jetbrains-mono/500.css'
+// CJK fallback, self-hosted (no CDN). The Latin faces above have no Han
+// glyphs, so Chinese text falls back to a system font — and Chromium writes the
+// PDF's ToUnicode map from that font's cmap, where 大/文/工/人 also alias the
+// Kangxi radicals (U+2F24 …). An ATS reading the PDF then gets radicals instead
+// of characters. Noto Sans TC's cmap has no radical aliases, so the text layer
+// stays U+4E00–U+9FFF. Split into unicode-range subsets: a browser only
+// downloads the files covering the characters actually on the page.
+import '@fontsource-variable/noto-sans-tc'
 import '@/index.css'
 import { bootstrapStorage } from '@/lib/storage'
 
