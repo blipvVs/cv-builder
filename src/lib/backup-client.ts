@@ -1,3 +1,4 @@
+import { backupTooLargeMessage } from '@/lib/backupLimits'
 import { DEFAULT_THEME } from '@/lib/constants'
 import { decryptBackup, encryptBackup, type EncryptedPayload } from '@/lib/crypto'
 import { useResumeStore } from '@/store/useResumeStore'
@@ -48,6 +49,13 @@ export async function saveEncryptedBackup(passphrase: string): Promise<BackupMet
     exportedAt: new Date().toISOString(),
   }
   const encrypted = await encryptBackup(document, passphrase)
+
+  // Measure before uploading: the server rejects anything over 1.2 MB, and a
+  // generic "Invalid encrypted payload" is useless when the real problem is a
+  // photo. Same sentence as the Worker, so the advice never diverges.
+  const tooLarge = backupTooLargeMessage(encrypted.ciphertext.length)
+  if (tooLarge) throw new Error(tooLarge)
+
   const response = await fetch('/api/cv', {
     method: 'PUT',
     credentials: 'include',

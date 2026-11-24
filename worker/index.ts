@@ -3,6 +3,7 @@ import { betterAuth } from 'better-auth'
 import { APIError } from 'better-auth/api'
 import { magicLink } from 'better-auth/plugins'
 import { getMigrations } from 'better-auth/db/migration'
+import { checkBackupPayload } from '../src/lib/backupLimits'
 
 declare global {
   namespace Cloudflare {
@@ -266,15 +267,6 @@ function json(data: unknown, status = 200) {
   })
 }
 
-function base64LooksValid(value: unknown, maxLength: number) {
-  return (
-    typeof value === 'string' &&
-    value.length > 0 &&
-    value.length <= maxLength &&
-    /^[A-Za-z0-9+/=\s]+$/.test(value)
-  )
-}
-
 async function sessionFor(request: Request) {
   return auth.api.getSession({ headers: request.headers })
 }
@@ -392,12 +384,21 @@ export default {
           return withCors(json({ error: 'Invalid JSON.' }, 400), request)
         }
 
-        if (
-          !base64LooksValid(body.ciphertext, 1_200_000) ||
-          !base64LooksValid(body.iv, 64) ||
-          !base64LooksValid(body.salt, 128)
-        ) {
-          return withCors(json({ error: 'Invalid encrypted payload.' }, 400), request)
+        // Shared with the browser, which measures before uploading: 413 means
+        // "valid ciphertext, too big" and carries advice; 400 means the payload
+        // is not an encrypted backup at all.
+        const payload = checkBackupPayload(body)
+        if (!payload.ok) {
+          return withCors(
+            json(
+              {
+                error: payload.error,
+                code: payload.status === 413 ? 'backup_too_large' : 'invalid_payload',
+              },
+              payload.status,
+            ),
+            request,
+          )
         }
 
         const name =
