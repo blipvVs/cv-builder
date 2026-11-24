@@ -1,23 +1,126 @@
 name: CI
 
+# 觸發：master（現在的主線）與 main（若之後改名或鏡像）都要跑，PR 一律跑。
 on:
   push:
-    branches: [main]
+    branches: [master, main, 'feat/**', 'fix/**', 'chore/**']
   pull_request:
+  workflow_dispatch:
+
+# 同一分支連續 push 只留最新一輪，省 runner 也避免舊結果蓋新結果。
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
 
 jobs:
-  build:
+  quality:
+    name: Typecheck / Build / Audit / Secret scan
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
+
       - run: npm ci
-      - run: npm run typecheck
-      - run: npm run typecheck:worker
-      - run: npm run build
-      - run: npx wrangler deploy --dry-run
+
+      - name: Typecheck (app)
+        run: npm run typecheck
+
+      - name: Typecheck (worker)
+        run: npm run typecheck:worker
+
+      - name: Build
+        run: npm run build
+
+      - name: Wrangler dry-run (Worker 設定可部署)
+        run: npx wrangler deploy --dry-run
+
       - name: Report bundle size
         run: du -sh dist
+
+      - name: Bundle 內沒有 secret / env 檔
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "→ 檢查 dist 是否夾帶 env / wrangler 檔"
+          if find dist \( -name '.env*' -o -name '.dev.vars*' -o -name 'wrangler.toml' -o -name '.wrangler' \) | grep -q .; then
+            echo "::error::dist 內出現 env / wrangler 檔案"
+            find dist \( -name '.env*' -o -name '.dev.vars*' -o -name 'wrangler.toml' -o -name '.wrangler' \)
+            exit 1
+          fi
+          # 只抓「像憑證」的字串；不抓一般變數名稱，避免 better-auth 之類的正常字串誤判。
+          if grep -RInE 'sk_live_[A-Za-z0-9]{10,}|sk-[A-Za-z0-9]{32,}|AKIA[0-9A-Z]{16}|ghp_[A-Za-z0-9]{36}|-----BEGIN [A-Z ]*PRIVATE KEY-----' dist; then
+            echo "::error::dist 內出現疑似憑證字串（見上方檔案與行號）"
+            exit 1
+          fi
+          echo "OK：沒有 env 檔、沒有憑證樣式字串"
+
+      - name: Audit（production 依賴，high/critical 即失敗）
+        run: npm audit --omit=dev --audit-level=high
+
+      - name: Audit（全部依賴，僅報告不擋）
+        if: always()
+        continue-on-error: true
+        run: npm audit --audit-level=high
+
+      - name: Upload dist（除錯用）
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dist-${{ github.sha }}
+          path: dist
+          retention-days: 7
+
+  e2e:
+    name: Playwright (${{ matrix.project }})
+    needs: quality
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        project: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      # webkit 在 Linux 需要額外系統套件；--with-deps 一次裝好。
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps ${{ matrix.project }}
+
+      - name: Build（preview 只讀 dist）
+        run: npm run build
+
+      - name: Run Playwright
+        run: npx playwright test --project=${{ matrix.project }}
+        env:
+          CI: 'true'
+
+      - name: Upload Playwright report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report-${{ matrix.project }}
+          path: playwright-report
+          retention-days: 14
+
+      - name: Upload traces / screenshots / videos
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-test-results-${{ matrix.project }}
+          path: test-results
+          retention-days: 14
