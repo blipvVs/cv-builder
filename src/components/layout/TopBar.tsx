@@ -153,7 +153,7 @@ export function TopBar({
       <div className="ml-auto flex items-center gap-1">
         <span
           className="chip hide-md"
-          title="Your document is stored in this browser's IndexedDB. It is never uploaded."
+          title="Your document is stored in this browser's IndexedDB. It is only uploaded if you turn on encrypted backup."
         >
           <HardDrive size={11} aria-hidden="true" />
           Local only

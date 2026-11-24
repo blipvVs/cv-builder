@@ -21,7 +21,7 @@ const FEATURES = [
   {
     icon: HardDrive,
     title: 'Local by default',
-    body: 'Your CV lives in this browser’s IndexedDB. There is no server copy, no document upload and no account wall before you can export.',
+    body: 'Your CV lives in this browser’s IndexedDB, with no document upload and no account wall before you can export. Encrypted backup is opt-in and stores ciphertext only.',
   },
   {
     icon: ScanText,
@@ -61,7 +61,7 @@ const COMPARISON = [
 const FAQS = [
   {
     q: 'Do I need an account?',
-    a: 'No. The editor opens straight into a local document. An optional account will exist for encrypted backup, cross-device sync and share links — never as a gate on editing or downloading.',
+    a: 'No. The editor opens straight into a local document. An optional account exists for encrypted backup, including restoring on another device; share links are planned. It is never a gate on editing or downloading.',
   },
   {
     q: 'Is my CV uploaded anywhere?',
@@ -73,7 +73,7 @@ const FAQS = [
   },
   {
     q: 'Can I import my LinkedIn PDF?',
-    a: 'Yes. Export your profile as a PDF from LinkedIn, then drop it into the importer. The parser reads the text locally and reconstructs sections you can clean up.',
+    a: 'Usually. Export your profile as a PDF from LinkedIn and drop it into the importer; the same local parser reads it and proposes sections you can clean up. A dedicated LinkedIn import is not built yet, so unusual layouts may need more tidying.',
   },
   {
     q: 'Is the PDF really ATS-readable?',
@@ -181,7 +181,7 @@ export function LandingPage() {
     const description = document.querySelector('meta[name="description"]')
     description?.setAttribute(
       'content',
-      'Build an ATS-ready CV with a live canvas, eight templates and local PDF import. Your document never leaves your browser. No account required, no CV upload, no AI rewriting.',
+      'Build an ATS-ready CV with a live canvas, eight templates and local PDF import. Your CV stays in your browser unless you enable encrypted backup. No AI rewriting.',
     )
   }, [])
 
@@ -202,7 +202,8 @@ export function LandingPage() {
             </h1>
             <p className="landing-lead">
               A precise, local-first resume editor with a live A4 canvas, eight ATS-aware templates
-              and a deterministic PDF importer. No upload. No AI rewriting. No lock-in.
+              and a deterministic PDF importer. Nothing is uploaded unless you turn on encrypted
+              backup. No AI rewriting. No lock-in.
             </p>
             <div className="landing-cta-row">
               <a href="/app" className="site-btn site-btn--primary">
@@ -233,7 +234,7 @@ export function LandingPage() {
         <div className="landing-container landing-proof__inner">
           <div>
             <strong>0 bytes</strong>
-            <span>of CV content uploaded</span>
+            <span>of CV content uploaded by default</span>
           </div>
           <div>
             <strong>8</strong>
@@ -358,9 +359,10 @@ export function LandingPage() {
             <span className="site-eyebrow site-eyebrow--light">The local-first promise</span>
             <h2>Your career history is not our dataset.</h2>
             <p>
-              cv-builder has no document server. The working copy lives in IndexedDB inside your
-              browser; parsing uses pdf.js and mammoth on your machine. Remote fonts, upload
-              endpoints and silent analytics are not part of the editor.
+              No server can read your CV. The working copy lives in IndexedDB inside your browser;
+              parsing uses pdf.js and mammoth on your machine. The only opt-in upload is encrypted
+              backup, which the Worker stores as ciphertext it cannot decrypt. Remote fonts,
+              tracking scripts and ad networks are not part of the editor.
             </p>
             <ul className="landing-privacy__list">
               <li>
@@ -373,7 +375,7 @@ export function LandingPage() {
               </li>
               <li>
                 <Check size={15} aria-hidden="true" />
-                Optional encrypted backup will store ciphertext only.
+                Optional encrypted backup stores ciphertext only, and you can delete it at any time.
               </li>
               <li>
                 <Check size={15} aria-hidden="true" />

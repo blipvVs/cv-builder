@@ -26,8 +26,8 @@ function Privacy() {
       <h2>1. The short version</h2>
       <ul>
         <li>
-          Your CV, photos, drafts and theme stay in your browser’s local
-          storage.
+          Your CV, photos, drafts and theme stay in your browser (IndexedDB)
+          unless you create an encrypted backup.
         </li>
         <li>Importing a PDF, DOCX, TXT or JSON file happens on your device.</li>
         <li>You do not need an account to edit or export a CV.</li>
@@ -81,9 +81,9 @@ function Privacy() {
       <h2>5. Cookies</h2>
       <p>
         The editor uses browser storage for preferences, not advertising
-        cookies. A future sign-in flow may set a strictly necessary session
-        cookie. If non-essential cookies are introduced, we will ask for consent
-        where required.
+        cookies. Signing in sets a strictly necessary session cookie; nothing
+        else is set by the editor. If non-essential cookies are introduced, we
+        will ask for consent where required.
       </p>
 
       <h2>6. Service providers</h2>
