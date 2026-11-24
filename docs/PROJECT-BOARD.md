@@ -1,6 +1,6 @@
 # cv-builder — 執行看板
 
-> 最後更新：2026-11-24（M1 ③ CSP Report-Only 收掉並複審 6 顆；CI run #3 全綠；HEAD `6d22d91`）
+> 最後更新：2026-11-24（M1 收尾：原 12 項完成 11，後補的 ⑬ 也已完成＝全表 12／13；⑤⑧⑨⑫⑬ 打勾、離線 SW 與手機存檔錯誤已修；CI run #4 全綠（@MausBot 讀回，組長本輪無 GitHub 登入）；程式碼 HEAD `07d864e`，本刷看板接在其後）
 > 這份看板是「現在做什麼」；產品定位與完整規劃在 [launch-plan.md](./launch-plan.md)。
 > 每完成一項就把 `[ ]` 改成 `[x]`，並在下面補一行日期與 commit。
 
@@ -10,23 +10,26 @@
 
 | 項目 | 狀態 |
 | --- | --- |
-| 分支 | `feat/sprint2-consolidation`（領先 `master` **44 顆**）；已推 **私有** repo `ssgterrence/cv-builder`，本地與 `origin` 同在 `6d22d91` |
-| 基線 | `c5a4f1a`（Sprint 2 收斂，7 顆語意 commit：`3df6ec9` → `c5a4f1a`）；HEAD `6d22d91`；`master` 仍 `f9fdf4f`（未合併） |
+| 分支 | `feat/sprint2-consolidation`（`07d864e` 時領先 `master` **53 顆**；本刷這顆看板之後 **54 顆**）；已推 **私有** repo `ssgterrence/cv-builder`，本地與 `origin` 在 `07d864e`（本刷看板這顆尚未 push） |
+| 基線 | `c5a4f1a`（Sprint 2 收斂，7 顆語意 commit：`3df6ec9` → `c5a4f1a`）；HEAD `07d864e`；`master` 仍 `f9fdf4f`（未合併） |
 | Tag | `v0.2.0` → `4714875`（annotated，未隨 M1 移動；下一個 milestone 再 tag） |
 | 未提交改動 | 無（工作區乾淨；本輪組長實查） |
-| 型別檢查 | `npm run typecheck` 通過（`6d22d91`，本輪組長重跑）；`npm run typecheck:worker` 通過（本輪組長重跑） |
-| 生產建置 | `npm run build` 通過（`6d22d91`，16.9s 本輪組長重跑）；`dist` **17.54 MiB**（18.39 MB 十進位、457 檔）**不變** |
+| 型別檢查 | `npm run typecheck`（含 tests）通過（`07d864e`，本輪組長重跑）；`npm run typecheck:worker` 通過（本輪組長重跑） |
+| 生產建置 | `npm run build` 通過（`07d864e`，**19.97s** 本輪組長重跑）；`dist` **17.55 MiB**（18,398,339 bytes／18.40 MB 十進位、457 檔）**不變** |
 | 產物 | `App` chunk 675 kB（gzip 209.5 kB）、首頁 `index` 71.6 kB gzip；CJK 字型子集：無襯線 105 檔 4.07 MB ＋ 襯線 106 檔 5.56 MB，全部 `unicode-range` 切檔、按需下載、不進 SW precache（英文介面 0 檔）；`dist/og/cv-builder-og.png` 已產出 |
-| 測試 | 本機 **59 passed / 3 skipped / 0 failed**（chromium + webkit；略過的 3 條都是 `page.pdf()`）。CI run #3：chromium **31 passed**、webkit **28 passed / 3 skipped**。本輪組長另實跑 `tests/security/csp.spec.ts` chromium **8/8 過**（28.3s，全情境 0 違規） |
-| CI | 三次 GitHub 實跑**全綠**：run #1（`cf1f3ff`）2m49s、run #2（`d56dec3`）7m50s、run #3（`6d22d91`）**4m31s**——quality 1m14s、chromium 31 passed 43.6s、webkit 28 passed／3 skipped 2.0m、5 個 artifact、頁面無 warning annotation |
+| 測試 | 本機 **101 passed / 3 skipped / 0 failed**（chromium + webkit；本輪組長實跑 3.9m；略過的 3 條都是 `page.pdf()`）。CI run #3 的分項：chromium **31 passed**、webkit **28 passed / 3 skipped**；run #4 只有總時間（5m48s 成功），分項未讀到 |
+| CI | 四次 GitHub 實跑：run #1（`cf1f3ff`）2m49s、run #2（`d56dec3`）7m50s、run #3（`6d22d91`）**4m31s**（由 @MausBot 讀回；quality 1m14s、chromium 31 passed 43.6s、webkit 28 passed／3 skipped 2.0m、5 個 artifact、無 warning annotation）、run #4（`8626cc7`）**5m48s 成功**（@MausBot 讀回，組長本輪讀不到）。**run #5（`07d864e`）推送後本輪讀不到**（GitHub 需登入＋2FA，組長這輪沒有登入），看板不臆測結果 |
 | 已完成 | Sprint 0+1：Landing／legal／routes、IndexedDB、PDF 文字層、CSP、PWA、CI、`/app` 分包 |
 | 已完成 | Sprint 2：Better Auth + Worker + D1、Google/GitHub/LinkedIn OAuth、magic link、E2EE 備份、`/login` |
 | 已完成 | M1 ①：真向量 PDF（列印面為主匯出、`html2canvas` 降 fallback）＋八模板文字層測試；M1 ⑥：landing 三處文案 |
 | 已完成 | M1 ②：匯入 zod 驗證＋schema migration（`7db318d`）；M1 ④：雲端備份 1.2 MB 上限（`0dce59c`）；M1 ⑪：`docs/QA-STATUS.md` 定稿（`dbae5d9`） |
 | 已完成 | M1 ③：CSP Report-Only 收報告（`bc905ae` 聚合端點＋D1 表、`d91bb18` zod `jitless`、`254cae3` SW 註冊時機、`977497c` 真 header 零違規測試、`6d22d91` `docs/CSP.md`） |
-| 最大缺口 | M1 ⑤ storage async 註記、⑫ 前端 NotFound（兩項本輪已派 @程式開發，尚未回報）；⑦ 實機 Safari「另存為 PDF」**業主已表示暫緩、不擋 M1 收尾**；正式網域與環境變數（M4，業主決策：所有 feature／bug 完成後才買） |
+| 已完成 | M1 ⑤：11 個 async 呼叫點逐一核過（本來就沒有把 Promise 當 truthy、沒有漏接的 rejection），真正缺的是回報——autosave 與 pagehide 改走 `saveSnapshotQuietly()`、匯入草稿失敗會講「存不進去」（`6b789c8`）；M1 ⑫：未知路徑改渲染 `NotFoundPage`（`e321fee`，HTTP 仍 200，真 404 留 M4）；M1 ⑬：CSP 解析抽到 `src/lib/cspReport.ts`＋18 條單元測試（`509f097`） |
+| 已完成 | M1 ⑧：匯入 5.07 MB 7.5s／8.8s、16 MB 在 `File.size` 就擋且 IndexedDB 前後一致、10 版本切換與匯出正確；M1 ⑨：斷網 reload `/app` 796–817ms（WebKit 1.6s）、離線新分頁、復網 200；⑨ 掃出的 P3 缺口（`/theme-init.js`、`/manifest.webmanifest` 離線失敗）已於 `7deacdb` 修掉（install 逐檔 precache＋network-first 快取 fallback）；`docs/QA-STATUS.md` §3.3 補實機清單（`471bda2`／`0e7b079`） |
+| 已完成 | 收尾兩支：`07d864e` 手機（<1024px）在 `saveState === 'error'` 時顯示「Not saved」徽章（可點重試、360×640 無橫向捲動），桌機徽章不變 |
+| 最大缺口 | ⑦ 實機 Safari「另存為 PDF」**業主已表示暫緩、不擋 M1 收尾**，標「待使用者實機」；正式網域與環境變數（M4，業主決策：所有 feature／bug 完成後才買）；`/api/csp-report` 無頻率限制（只影響報告窗口） |
 
-**結論：M0 收工；M1 完成 7／12（①②③④⑥⑩⑪），另 ⑦ 只差實機目視。CSP 強制政策一字未改，只多一行 Report-Only；報告端點只存 `directive`＋`scheme://host` 聚合，路徑／query／`data:` 內容／script-sample／IP／UA 全不收。剩下 ⑤⑫ 是程式開發的收尾，⑧⑨ 是測試上線的壓力與離線，⑦ 只差業主實機那一下。下一顆 milestone tag 等 M1 全關再打（`v0.2.0` 停在 `4714875` 不動）。**
+**結論：M0 收工；M1 原 12 項完成 11（①②③④⑤⑥⑧⑨⑩⑪⑫），只剩 ⑦ 實機目視（業主暫緩，不擋收尾）；後補的 ⑬ 也已完成，全表 12／13。CSP 強制政策一字未改，只多一行 Report-Only；報告端點只存 `directive`＋`scheme://host` 聚合，路徑／query／`data:` 內容／script-sample／IP／UA 全不收，且解析規則現在有 18 條單元測試守著。⑨ 掃出的離線 P3（主題腳本／manifest）與 ⑤ 延伸的手機靜默失敗都已修掉，各有一條紅→綠的測試釘住。下一顆 milestone tag 等 M1 全關再打（`v0.2.0` 停在 `4714875` 不動）。**
 
 **CSP 一週報告窗口（2026-11-24 起算）：** 強制政策現在已生效，Report-Only 這條只是把「被擋掉的東西」聚合成列。看板 §3 那條「Report-Only 一週無異常」要等到 12/01 再判；判準是 `csp_reports` 只有已知噪音（目前預期：0 列）或全部落在可解釋的 directive，且沒有 `script-src` 的 `blocked_origin` 是我們不認得的網域。
 
@@ -124,15 +127,16 @@
 5. [x] **storage async 註記**：`saveSnapshot` 改 async 後呼叫端仍以同步方式判斷（`3df6ec9` 起）— **程式開發**
    驗收：呼叫端全部 `await`／處理 rejected promise；`3df6ec9` 與 `7e5bd2d` 單獨 checkout 可 build（可選，主要為 bisect 可用）。
    狀態（2026-11-24）：`6b789c8`。十一個呼叫點逐一核過（`App.tsx` 兩處、`TopBar` 三處、`VersionManagerDialog`、`ImportDialog` 三處、store 的 autosave 與 pagehide／beforeunload）：**沒有任何一處把 Promise 當 truthy，也沒有漏接的 rejection**——`saveSnapshot()` 自己把 IndexedDB 失敗收成 `return false` 並設 `saveState: 'error'`。真正缺的是回報：autosave 與 pagehide 兩條改走 `saveSnapshotQuietly()`（連 `try` 外的例外也不會變成 unhandled rejection），「開啟匯入的草稿」原本無條件 toast 成功，現在失敗會說「已開啟，但這份草稿存不進去」。`tests/e2e/storage-failure.spec.ts` 把 `IDBFactory.prototype.open` 改成拋錯（等於私密視窗／配額封鎖），斷言徽章 `data-state="error"` 且顯示 `Could not save`、編輯與預覽照常、JSON 匯出仍拿得到改過的姓名、明示存檔會說原因、`pagehide` 後 window 沒有 unhandled rejection；另有一條自檢證明守門員真的抓得到洩漏的 rejection（chromium＋webkit 各 3 條）。bisect 那條沒動歷史，維持原狀。
+   **延伸缺口（`07d864e` 補掉）**：徽章原本是 `.save-state.hide-md`，手機（<1024px）完全看不到存檔失敗——桌機測得到、手機使用者靜默丟草稿。現在 <1024px 只在 `error` 時多一顆紅框「Not saved」徽章（點一下重試並跳 toast），成功／儲存中仍精簡；360×640 的 E2E 斷言文字 `toBeVisible`、`data-state=error`、桌機徽章 `toBeHidden`、`document.scrollWidth <= innerWidth + 1`。
 6. [x] **Landing 文案三處**：`two are marked for review` 改成實際數量、補 ATS 區塊、競品比較表改具名可查證 — **產品上市 → 程式開發**
    驗收：頁面不再出現與 `constants.ts` 不符的數量；ATS 段含「不保證任何特定 ATS 讀得完整」；比較表每列有來源與查閱日期。
    狀態（2026-11-24）：`3296a06`（改成「Split Sidebar 是唯一 Review layout」）、`4707312`（`#ats` 區塊＋限制段，指向既有 `#faq`）、`df2136b`（Novoresume Basic／Canva Free 六列＋2026-11-24 讀取日期）。Novoresume 四項條款已對 `novoresume.com/pricing` 原文覆核；Canva 頁面阻擋自動抓取，維持 @產品上市 的實讀紀錄，上線前一週重查。
 7. [ ] PDF 輸出一致性：八個模板逐一比對畫面與 PDF（斷行、字型、頁數） — **測試上線**
-   狀態（2026-11-24）：**自動化部分已完成**（`339e800` 八模板文字層＋頁數一致、`6d611d7` 按鈕 wiring 與 webkit 覆蓋、`c5b82cf` CJK 字型、`c5a5f38` `print-active` 斷言）；CJK 另在 5 個模板抽驗。剩下的只有**實機 Safari「另存為 PDF」與目視**——業主已表示暫緩，**不擋 M1 收尾**，因此標「待使用者實機」而不是未處理；WebKit 自動化產不出 PDF，這是全專案唯一的測試盲區。
-8. [ ] 匯入防護壓力測試：5 MB JSON、含照片、10 個版本、Safari 私密瀏覽 — **測試上線**
-   狀態（2026-11-24）：本輪已派 @測試上線，**尚未回報**。
-9. [ ] 大資料與離線：`/app` 斷網重載 service worker 撐得住（Playwright 目前封鎖 SW，需另開一條） — **測試上線**
-   狀態（2026-11-24）：本輪已派 @測試上線，**尚未回報**。註：`254cae3` 已修好「`load` 已過時 SW 不註冊」這個前置 bug，離線情境現在才測得出真結果。
+   狀態（2026-11-24）：**自動化部分已完成**（`339e800` 八模板文字層＋頁數一致、`6d611d7` 按鈕 wiring 與 webkit 覆蓋、`c5b82cf` CJK 字型、`c5a5f38` `print-active` 斷言）；CJK 另在 5 個模板抽驗。剩下的只有**實機 Safari「另存為 PDF」與目視**——業主已表示暫緩，**不擋 M1 收尾**，因此標「待使用者實機」而不是未處理；WebKit 自動化產不出 PDF，這是全專案唯一的測試盲區。判準與清單在 `docs/QA-STATUS.md` §3.3。
+8. [x] 匯入防護壓力測試：5 MB JSON、含照片、10 個版本、Safari 私密瀏覽 — **測試上線**
+   狀態（2026-11-24 完成）：`471bda2`。真對話框 `#cv-file`、fixture 執行時產生（repo 不含大檔）。5.07 MB（480px 照片 157 KB）匯入 **7.5s／8.8s**、26 段內容全渲染、版本 +1，匯入後 frame 27ms／26ms（閒置 5／24ms）；16 MB 在 `File.size` 就擋（3.4s／3.2s），訊息含檔案大小，IndexedDB 版本數／ids／active id 與匯入前**完全相同**；10 份不同文件來回切換、TopBar 同步、匯出 JSON 內容正確（`schemaVersion: 1`、備份不含 `versions` 清單，設計如此）。Safari 私密瀏覽無法自動化，列在 QA-STATUS §3.3 手動項。
+9. [x] 大資料與離線：`/app` 斷網重載 service worker 撐得住（Playwright 目前封鎖 SW，需另開一條） — **測試上線**
+   狀態（2026-11-24 完成）：`471bda2`。另開 `tests/e2e/offline-sw.spec.ts`（不動既有 spec 的 SW 設定）：暖機後快取 14 筆（WebKit 8），斷網 reload `/app` **796–817ms／1.6s**、履歷內容還在且可編輯、離線新分頁導覽 fallback 到 `index.html`、復網 reload 200。**掃出一個真缺口（P3）**：SW 只快取導覽／`/assets/`／`/fonts/`，離線時 `/theme-init.js` 與 `/manifest.webmanifest` 各失敗一次 → 已由 `7deacdb` 修（install 逐檔 precache＋network-first 快取 fallback，導覽與 `/assets/`、`/fonts/` 策略未動），測試從「已知缺口」改成硬斷言：兩個路徑離線皆 200、theme 腳本含 `cvbuilder.ui.v1`、manifest 可 `JSON.parse`、深色主題有套上、console **必須完全為空**。紅→綠已實測（換回舊 `sw.js` 立刻紅）。
 10. [x] 把 `tests/` 與 `playwright.config.ts` 納入 typecheck — **程式開發**（`64b1800`：新增 `tsconfig.test.json` 並掛進 `tsconfig.json` references）
     驗收：故意在測試檔加一行型別錯誤，`npm run typecheck` 會紅。**實測通過**（加錯即紅、移除即綠）。
 11. [x] `docs/QA-STATUS.md` 更新：§4 還寫 HEAD `c5a4f1a`、§5 寫 8 顆 commit、§6 兩列說 Playwright 未進 repo — **測試上線**
@@ -196,11 +200,35 @@
 
 隱私與 local-first 複核（本批）：新增的執行期外送只有 **`/api/csp-report`**，body 由瀏覽器自動組、只含 directive 與 origin，**不含任何 CV 內容或頁面文字**（`script-sample` 有被讀取風險的欄位一律不讀）；`connect-src` 仍 `'self'`，沒有新增網域、無 CDN script、無 secret；強制 CSP 一字未改，只有多一行 Report-Only；免登入可編輯／列印／匯出未受影響。
 
+### M1 收尾批次審查結論（2026-11-24，開發組長，`81c0743` → `8626cc7`，**6 顆**）
+
+> 口徑：`git rev-list --count 81c0743..8626cc7` = 6，含頭尾正好 6 顆。
+
+| Commit | 內容 | 結論 |
+| --- | --- | --- |
+| `471bda2` | 匯入壓力＋離線 SW 測試＋fixture | 過（附註記）。只新增測試與 fixture，未動產品碼；fixture 執行時產生、repo 不含大檔。16 MB 那條以 IndexedDB 版本數／ids／active id 前後比對證明**沒寫入 store**，比只看 toast 可靠；離線那條把 P3 缺口標成「已知缺口」而不是放寬成全部忽略是對的（缺口已由 `7deacdb` 補、測試改硬斷言）。註記：暖機筆數兩引擎不同（chromium 14／WebKit 8）是引擎抓取差異，測試用「至少包含」而非等值，正確 |
+| `0e7b079` | `docs/QA-STATUS.md` 記實測結果＋§3.3 實機清單 | 過（純文件）。§3.3 六列（Safari macOS／iOS、Chrome Android、Firefox、Safari 一般／私密）都有步驟與判準，狀態明寫「待使用者實機」，沒有假裝測過 Safari 私密瀏覽 |
+| `6b789c8` | async 存檔的失敗分支 | 過（附一條 P3）。核心結論正確：本來就沒有 Promise-as-truthy、也沒有漏接的 rejection，補的是**回報**。`saveSnapshotQuietly()` 讓 pagehide 不會冒出 unhandled rejection，`ImportDialog` 的草稿切換失敗會講出原因。**P3 註記**：`saveSnapshot()` 只把 `persistState` 包在 `try` 裡，payload 組裝若在 `try` 外拋錯，`saveSnapshotQuietly` 接得住，但另外 6 處 `.then(ok => …)`（`App.tsx:120`、`TopBar` ×3、`VersionManagerDialog`、`ImportDialog:207`）沒有 reject 分支；現況不會發生（組裝只做 map／複製），要更硬的話把整個函式包進 `try`，不必在每個呼叫端重複 |
+| `e321fee` | 前端 NotFound | 過（附註記）。`Root.tsx` 現在 `/` 明寫回 landing、其餘未知路徑回 `NotFoundPage`；六條已知路由與尾斜線行為不變，`document.title` 可辨識。四條 E2E 兩引擎，且紅→綠是真的（換回舊 `Root.tsx` 第一條即紅）。註記：HTTP 狀態仍 200，這是刻意留給 M4 的 Pages Function catch-all，文件與 commit 都寫明，不會被誤當已修 |
+| `509f097` | CSP 解析抽成 `src/lib/cspReport.ts` | 過。等價搬移（正則、`data:`／`blob:` 只留 scheme、8 KB 常數都沒改語意），`worker/index.ts` 只留需要 `Request` 的 stream 讀取；`worker/tsconfig.json` 的 `include` 有補，`typecheck:worker` 過。9 條單元測試（18 次執行）直接打隱私承諾：序列化後掃不到 `uid`／`SECRET`／姓名，`data:` 的 base64 進不了輸出 |
+| `8626cc7` | 看板打勾 ⑤⑫⑬ | 過（純文件）；接在 `0e7b079` 之後，未 amend |
+
+隱私與 local-first 複核（本批）：新增的外送只有既有的 `/api/csp-report`；進口壓力測試全部在本機跑、不連網；`saveSnapshotQuietly` 只多一句 `console.warn`，不含 CV 內容；NotFound 頁只讀本機、不送任何請求。免登入可編輯／列印／匯出 JSON／PDF 未變。
+
+### M1 收尾後兩支修正審查結論（2026-11-24，開發組長，`8626cc7` → `07d864e`，**2 顆**）
+
+| Commit | 內容 | 結論 |
+| --- | --- | --- |
+| `7deacdb` | 離線時 `/theme-init.js`、`/manifest.webmanifest` 可用 | 過。`PUBLIC_FILES` 走 **network-first＋cache fallback**（線上永遠拿網路版、順手寫回快取，部署後下一次連線就更新，不會卡舊版），install 時逐檔 `cache.add` 並各自 `.catch`，一個檔失敗不會拖垮整個 precache；fallback 用 `Response.error()` 而不是拿 `/index.html` 當 JS 回，判斷正確。navigate、`/assets/`、`/fonts/` 策略未動；`activate` 仍只保留當前 `CACHE`。測試由「已知缺口」改硬斷言（快取含兩檔、離線 fetch 200、manifest 可解析、深色主題套上、console 完全為空），紅→綠已實測 |
+| `07d864e` | 手機顯示存檔失敗 | 過。桌機徽章原封不動，<1024px 只在 `error` 時多一顆 `save-state--mobile`（紅框＋「Not saved」，`aria-live`、可點重試），成功／儲存中不佔版面；`aria-label` 與 `title` 都寫了原因與動作。360×640 E2E 斷言 `toBeVisible`、`data-state`、桌機徽章 `toBeHidden`、無橫向溢出，沒有只驗 DOM 存在 |
+
+隱私與 local-first 複核（本批）：兩顆都只動前端與 SW 快取，沒有新增請求網域、沒有上傳任何內容；`console` 在離線測試裡要求完全乾淨，順手證明沒有新的錯誤噪音。
+
 ### M2 公開發布準備（12/06–12/15）
 
 - [x] Playwright smoke：首頁、`/app` 編輯、匯入 JSON、匯出 PDF、`/login`（提前於 M0 完成：`72ca247`）
 - [x] CI 加入 smoke，PR 必須綠燈（提前於 M0 完成：`1efcd09`；2026-11-24 首次 GitHub 實跑：run #1 `cf1f3ff` 2m49s 全綠，run #2 `d56dec3` 五個 job 全綠 7m50s）
-- [ ] 離線載入 smoke（SW 啟用情境）— **測試上線**
+- [x] 離線載入 smoke（SW 啟用情境）— **測試上線**（提前於 M1 ⑨ 完成：`471bda2` `tests/e2e/offline-sw.spec.ts`，斷網 reload `/app`、離線新分頁、復網；`7deacdb` 後 console 必須完全乾淨）
 - [ ] Landing 內容定稿：hero、隱私四證明、模板畫廊、三步驟、ATS、FAQ、CTA — **產品上市**
 - [ ] OG image、favicon 組、`sitemap.xml`、`robots.txt`、結構化資料 — **產品上市**
 - [ ] Privacy／Terms／Cookie 最終版（列出 subprocessor：Cloudflare、Resend、Sentry）＋ `security.txt` — **產品上市**
@@ -227,7 +255,7 @@
 - [ ] **`wrangler.toml` 目前寫死 `BETTER_AUTH_URL`／`APP_URL`／`TRUSTED_ORIGINS` = `https://cv-builder.app`（含 www）與 `database_id = b7558097-…`；上線前必須換成正式網域與 production D1 id，並啟用 `routes`（現在是註解狀態）。否則 `/api/*` 不會落在 Worker，登入與備份全部 404** — **測試上線**
 - [x] 清掉 `cv_backups.ciphertext` 的 1.2 MB 上限風險：含照片的備份可能超過，會回「Invalid encrypted payload」— **程式開發**（`0dce59c` 已處理：前端上傳前先量、Worker 分 413／400 並給可行動訊息；真 D1 上的往返仍由上線演練驗）
 - [ ] OAuth redirect URI 換正式網域；Resend 網域驗證 SPF/DKIM/DMARC — **需要使用者 + 測試上線**
-- [ ] 實機：Safari iOS、Chrome Android、Firefox、Safari 桌面（含「另存為 PDF」的列印對話框、頁首頁尾與分頁——WebKit 自動化產不出 PDF，是唯一盲區）— **測試上線**
+- [ ] 實機：Safari iOS、Chrome Android、Firefox、Safari 桌面（含「另存為 PDF」的列印對話框、頁首頁尾與分頁——WebKit 自動化產不出 PDF，是唯一盲區）— **測試上線**（判準與勾選清單已寫在 `docs/QA-STATUS.md` §3.3「實機驗收（待使用者）」，六列各有必做步驟；M1 ⑦ 就是其中 Safari 那兩列）
 - [ ] 上線演練：備份 → 還原、刪帳號 → 確認 D1/R2 無殘留、撤銷 session — **測試上線**
 - [ ] 24 小時監控與回滾方案（上一個 Pages deployment 一鍵回滾）— **開發組長**
 
@@ -289,21 +317,23 @@
 
 | 風險 | 影響 | 對策 | 狀態 |
 | --- | --- | --- | --- |
-| Sprint 2 工作未 commit，硬碟壞就全沒 | 極高 | M0 完成 27 顆 commit + `v0.2.0`；2026-11-24 已推**私有** repo `ssgterrence/cv-builder`，`origin/feat/sprint2-consolidation` = `d56dec3`，遠端備援成立 | 已處理 |
+| Sprint 2 工作未 commit，硬碟壞就全沒 | 極高 | M0 完成 27 顆 commit + `v0.2.0`；2026-11-24 已推**私有** repo `ssgterrence/cv-builder`，`origin/feat/sprint2-consolidation` = `07d864e`，遠端備援成立 | 已處理 |
 | 點陣 PDF 被 ATS 讀不到 | 產品核心承諾失效 | M1 ① 已完成：主匯出走瀏覽器列印管線，8 模板皆為真向量（0 影像指令、0 隱形文字層） | 已處理（實機 Safari 待驗） |
 | 中文 PDF 文字層被映射成康熙部首（ATS 逐字比對掉字） | 中文市場的核心承諾失效 | `c5b82cf` 已修：文件中文字型改自帶 Noto Sans TC（cmap 無部首別名），部首數 3 → 0、姓名職稱可抽；襯線模板由 `6812d9e` 配 Noto Serif TC | 已處理（Acrobat／Preview 目視未驗、實機 Safari 未驗） |
-| 沒有自動化測試，動 auth/storage 易回歸 | 高 | Playwright **59 passed／3 skipped／0 failed**；CI 三次實跑全綠（run #1 2m49s、run #2 7m50s、run #3 4m31s） | 否 |
+| 沒有自動化測試，動 auth/storage 易回歸 | 高 | Playwright **101 passed／3 skipped／0 failed**（本輪組長實跑）；CI 四次實跑（run #1 2m49s、run #2 7m50s、run #3 4m31s、run #4 5m48s；run #5 未讀到） | 否 |
 | OAuth／Resend 沒在正式網域測過 | 上線首日登入壞 | M4 前用正式網域完整走一次 | 未處理 |
 | IndexedDB 被瀏覽器清除 | 使用者失去 CV | 已有 persist + 備份提醒；補 E2E 驗證 | 部分 |
 | `html2canvas` 已停止維護的風險 | 長期 | M1 ① 已降為 fallback（選單內）；主路徑不再依賴它 | 部分（依賴仍在） |
 | 列印對話框的「頁首頁尾」（網址＋日期）只能靠使用者關 | 使用者可能交出一張帶網址日期的 CV | `2e78924` 在選單標籤與 toast 寫明「Margins None · Headers off」；瀏覽器無法用 CSS 強制 | 部分（已知使用風險） |
 | 刪帳號沒清雲端備份 | 隱私承諾失效 | `1787e9e` 已修：`beforeDelete` 先清 `cv_backups`、回讀 0 列才刪帳號（fail-closed），本機 D1 實測 500/200 兩條路徑 | 已處理（部署後需再驗一次） |
 | `:has()` 在不支援的引擎會整條規則失效 → 印出兩份 CV | 匯出被毀 | `1ce11fd` 已拆成獨立規則並改用 `body.print-active`；`index.css` 已無 `:has(` | 已處理 |
-| 亂打路徑回 200 + 首頁（不是 404） | SEO 收錄垃圾頁、使用者以為網站壞了 | M1 ⑫ 前端 NotFound 未做；真 HTTP 404（Pages Function catch-all）留 M4 | 未處理 |
+| 亂打路徑回 200 + 首頁（不是 404） | SEO 收錄垃圾頁、使用者以為網站壞了 | M1 ⑫ 已修前端：未知路徑渲染 `NotFoundPage`（`e321fee`），六條已知路由與尾斜線不變。**HTTP 狀態仍是 200**，真 404（Pages Function catch-all）留 M4 | 部分（SEO 那一半要 M4） |
+| 手機（<1024px）看不到存檔失敗，使用者靜默丟草稿 | 資料遺失且無從得知 | `07d864e` 只在 `error` 時顯示「Not saved」徽章（可點重試、`aria-live`），360×640 E2E 斷言可見且無橫向捲動 | 已處理 |
+| 離線時 `/theme-init.js`、`/manifest.webmanifest` 失敗（主題閃一下、manifest 失效） | 觀感與 PWA 安裝體驗 | `7deacdb`：install 逐檔 precache＋network-first 快取 fallback（線上不卡舊版、離線有最後一份），測試從「已知缺口」改硬斷言、console 必須為空 | 已處理 |
 | 中文版面用無襯線但 UI 是系統字型，視覺可能不一致 | 觀感 | 只影響文件字型堆疊，編輯器 UI 刻意不動；`6812d9e` 已補襯線字 | 已知（設計取捨） |
 | dist 隨 CJK 字型長到 17.5 MB（211 個子集檔） | 首次載入／部署體積 | `unicode-range` 切檔、按需下載、不進 SW precache；實測英文介面 0 檔、中文姓名職稱多抓約 297 KB。實際下載量未逐檔量 | 部分 |
 | 15 MB 內合法 JSON 在主執行緒 `JSON.parse` | 極端檔可能頓一下 | 長度與深度上限先擋；實測 15 MB 約百毫秒級，判斷可接受 | 已接受 |
 | 列印面每次預覽多渲染一份 DOM | 效能 | 既有行為，未改成按需掛載；目前不影響互動 | 已知 |
 | `/api/csp-report` 無頻率限制，任何人可 POST 灌 `count` 與列數 | 報告窗口的數字不可信；極端情況灌爆 D1 儲存 | 端點 fail-open、8 KB 上限、只存 `(directive, scheme://host)` 聚合，最壞情況是列數與計數膨脹，不含任何使用者資料。一週窗口後可加 `rateLimit` 或改走 Cloudflare WAF 規則；正式站啟用前決定 | 未處理（僅影響報告窗口） |
 | `csp_reports` 的建表來源有兩處（migration 與 `ensureAppTables`） | prod 忘了跑 migrations 時表不存在，報告靜默 204、窗口空白一整週 | M4 已列明確步驟：`wrangler d1 migrations apply --remote` 先跑，之後新表只走 migration | 上線步驟（M4） |
-| CSP 報告的隱私規則（路徑／payload 永不入庫）沒有單元測試 | 有人改壞 `normalizeBlockedOrigin` 不會被發現 | 解析邏輯住在 import `cloudflare:workers` 的檔案裡，測試無法 import；M1 第 13 項要把它抽成無依賴模組再補測 | 未處理（不擋 M1） |
+| CSP 報告的隱私規則（路徑／payload 永不入庫）沒有單元測試 | 有人改壞 `normalizeBlockedOrigin` 不會被發現 | M1 ⑬ 已完成：解析搬到 `src/lib/cspReport.ts`（無 `cloudflare:workers` 依賴），`tests/unit/csp-report.spec.ts` 9 條×2 引擎直接守隱私承諾（`uid`／`SECRET`／姓名／base64 掃不到） | 已處理 |
