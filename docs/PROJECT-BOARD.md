@@ -121,9 +121,9 @@
 4. [x] **備份 1.2 MB 上限**：含照片的 CV 可能超過 `base64LooksValid(body.ciphertext, 1_200_000)` — **程式開發**
    驗收：一張 480px 照片 + 10 段經歷的備份可成功上傳／還原；超過上限回可行動的錯誤訊息而不是 `Invalid encrypted payload`。
    狀態（2026-11-24）：`0dce59c`。上限、訊息與閘門抽到 `src/lib/backupLimits.ts`，前端與 Worker 共用同一句；Worker 分 **413 `backup_too_large`**／**400 `invalid_payload`**（fail-closed 保留）。實測 60 KB 照片＋10 段經歷加密後 < 1,200,000 字元、解密內容與照片原樣；1.6 MB 照片回「約 1600 KB、超出約 400 KB、縮照片或改用本機 JSON 備份」。`wrangler dry-run` 過（bundle 1802.5 → 1803.9 KiB）。
-5. [ ] **storage async 註記**：`saveSnapshot` 改 async 後呼叫端仍以同步方式判斷（`3df6ec9` 起）— **程式開發**
+5. [x] **storage async 註記**：`saveSnapshot` 改 async 後呼叫端仍以同步方式判斷（`3df6ec9` 起）— **程式開發**
    驗收：呼叫端全部 `await`／處理 rejected promise；`3df6ec9` 與 `7e5bd2d` 單獨 checkout 可 build（可選，主要為 bisect 可用）。
-   狀態（2026-11-24）：本輪已派 @程式開發，**尚未回報**。
+   狀態（2026-11-24）：`6b789c8`。十一個呼叫點逐一核過（`App.tsx` 兩處、`TopBar` 三處、`VersionManagerDialog`、`ImportDialog` 三處、store 的 autosave 與 pagehide／beforeunload）：**沒有任何一處把 Promise 當 truthy，也沒有漏接的 rejection**——`saveSnapshot()` 自己把 IndexedDB 失敗收成 `return false` 並設 `saveState: 'error'`。真正缺的是回報：autosave 與 pagehide 兩條改走 `saveSnapshotQuietly()`（連 `try` 外的例外也不會變成 unhandled rejection），「開啟匯入的草稿」原本無條件 toast 成功，現在失敗會說「已開啟，但這份草稿存不進去」。`tests/e2e/storage-failure.spec.ts` 把 `IDBFactory.prototype.open` 改成拋錯（等於私密視窗／配額封鎖），斷言徽章 `data-state="error"` 且顯示 `Could not save`、編輯與預覽照常、JSON 匯出仍拿得到改過的姓名、明示存檔會說原因、`pagehide` 後 window 沒有 unhandled rejection；另有一條自檢證明守門員真的抓得到洩漏的 rejection（chromium＋webkit 各 3 條）。bisect 那條沒動歷史，維持原狀。
 6. [x] **Landing 文案三處**：`two are marked for review` 改成實際數量、補 ATS 區塊、競品比較表改具名可查證 — **產品上市 → 程式開發**
    驗收：頁面不再出現與 `constants.ts` 不符的數量；ATS 段含「不保證任何特定 ATS 讀得完整」；比較表每列有來源與查閱日期。
    狀態（2026-11-24）：`3296a06`（改成「Split Sidebar 是唯一 Review layout」）、`4707312`（`#ats` 區塊＋限制段，指向既有 `#faq`）、`df2136b`（Novoresume Basic／Canva Free 六列＋2026-11-24 讀取日期）。Novoresume 四項條款已對 `novoresume.com/pricing` 原文覆核；Canva 頁面阻擋自動抓取，維持 @產品上市 的實讀紀錄，上線前一週重查。
@@ -138,11 +138,12 @@
 11. [x] `docs/QA-STATUS.md` 更新：§4 還寫 HEAD `c5a4f1a`、§5 寫 8 顆 commit、§6 兩列說 Playwright 未進 repo — **測試上線**
     驗收：文件內不再出現 `c5a4f1a` 當現況、commit 數與 `package.json` 一致。
     狀態（2026-11-24）：`dbae5d9`。以 repo 內版（`c5a5f38` 版）為底更新，未搬舊草稿；改 31→37 顆、受測 `6812d9e`、Playwright 43 過 3 略、build dist 17.5 MB、CI 首跑寫進 §4、CJK P1 關閉並保留根因與重現指令、新增匯入驗證與備份上限兩列、actions v7 記為「待實跑」（run #2 已全綠，見 §0）、未驗清單補三項。
-12. [ ] 前端 NotFound：亂打路徑目前回 **200 + 首頁**，不是 404 — **程式開發**
+12. [x] 前端 NotFound：亂打路徑目前回 **200 + 首頁**，不是 404 — **程式開發**
     驗收：亂路徑顯示可見的 NotFound 頁、`/app` hard refresh 仍進得去；真 HTTP 404（Pages Function catch-all）留 M4，不在這項。
-    狀態（2026-11-24）：本輪已派 @程式開發，**尚未回報**。
-13. [ ] **CSP 報告解析抽成可測模組**：`normalizeDirective`／`normalizeBlockedOrigin`／`parseCspReport` 目前住在 `worker/index.ts`，而該檔在頂層 import `cloudflare:workers`，測試無法 import，「路徑與 payload 永遠不進 D1」這個隱私承諾只能靠人工驗證 — **程式開發**
+    狀態（2026-11-24）：`e321fee`。`src/Root.tsx` 不再以 `<LandingPage />` 收尾，未知路徑渲染 `src/pages/NotFoundPage.tsx`（h1 `Page not found`、`404` 眉標、回首頁與開編輯器兩張卡、`document.title` 為 `Page not found — cv-builder`）；`/`、`/app`、`/editor`、`/privacy`、`/terms`、`/contact`、`/login` 與尾斜線行為不變。`tests/e2e/not-found.spec.ts` 四條（chromium＋webkit）：未知路徑顯示 NotFound 且 landing hero 不在、按「Open the editor」進得去 `/app`、`/no-such-section/` 同樣 404 頁、`/app` reload 與 `/privacy/` 照舊。**紅→綠已實測**：把 `Root.tsx` 換回 `HEAD` 版重建後第一條即紅（等不到 `[data-testid=not-found]`）。HTTP 狀態仍是 200，留 M4。
+13. [x] **CSP 報告解析抽成可測模組**：`normalizeDirective`／`normalizeBlockedOrigin`／`parseCspReport` 目前住在 `worker/index.ts`，而該檔在頂層 import `cloudflare:workers`，測試無法 import，「路徑與 payload 永遠不進 D1」這個隱私承諾只能靠人工驗證 — **程式開發**
     驗收：抽到一個無框架依賴的模組（照 `src/lib/backupLimits.ts` 的先例），測資至少包含：帶 path／query 的 `blocked-uri` 只留 origin、`data:image/jpeg;base64,…` 只留 `data:`、`script-sample` 即使存在也不影響輸出、Reporting API 陣列與舊 `csp-report` 包裝兩種格式都能解析、超長 directive 歸 `unknown`。不擋 M1 收尾（端點 fail-open、隱私規則本身已正確），列為 M1 收尾或 M2 第一項。
+    狀態（2026-11-24）：`509f097`。三個函式與 8 KB 上限搬到 `src/lib/cspReport.ts`（無框架依賴，Worker 相對路徑 import，`worker/tsconfig.json` 的 `include` 補上），`worker/index.ts` 只留需要 `Request` 的 stream 讀取。`tests/unit/csp-report.spec.ts` 9 條（chromium＋webkit 共 18）：path／query／fragment 只留 origin 且序列化後掃不到 `uid`／`SECRET`／姓名、`data:` 只留 scheme（base64 掃不到）、`blob:` 去 uuid、兩種格式同結果、`script-sample` 不影響輸出、超長／含分號／含標籤的 directive 歸 `unknown`、垃圾輸入與只有 `document-uri` 都不產生列、上限常數為 8192。端點實跑（`wrangler dev --local`）複驗：有效報告兩次皆 204、D1 只有 `(img-src, https://tracker.example)` 且 path/query 已丟、非 JSON／`data:` URI／20 KB body 全 204、洩漏掃描 0 列。
 
 **M1 ①⑥ 批次審查結論（2026-11-24，開發組長，`3610dce` → `79cd2f4`，8 顆）**
 
