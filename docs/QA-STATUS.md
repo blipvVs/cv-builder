@@ -1,33 +1,35 @@
 # QA 狀態 — cv-builder
 
-> 最後更新：2026-11-24 15:20 · 維護：測試上線
+> 最後更新：2026-11-24 17:58 · 維護：測試上線
 > 這份只回答「測了什麼、過不過、能不能發布」。產品進度看 [PROJECT-BOARD.md](./PROJECT-BOARD.md)，上市範圍看 [launch-plan.md](./launch-plan.md)。
 
 ---
 
 ## 0. 一眼看
 
-基準：`feat/sprint2-consolidation`，**受測程式碼 `6812d9e`（35 顆 ahead of `master`）**，本文件所在的 commit 只加文件。tag `v0.2.0 → 4714875`，`master f9fdf4f`，工作區乾淨。
+基準：`feat/sprint2-consolidation`，**受測程式碼 `81c0743`（45 顆 ahead of `master`）**，另加本輪三個測試檔（`import-stress`、`offline-sw`、`fixtures`）後在 `git archive` 乾淨快照實跑。tag `v0.2.0 → 4714875`，`master f9fdf4f`。CI run #3（`6d22d91` 世代）4m31s 全綠。
 
 | 項目 | 狀態 | 備註 |
 | --- | --- | --- |
-| 發布建議 | **暫不建議** | 只剩 iOS／Android 實機列印與部署後驗證；CI 已首跑全綠 |
-| `npm run typecheck` | **通過** | 含 `tests/`（`64b1800` 起納入） |
-| `npm run typecheck:worker` | **通過** | `tsc -p worker/tsconfig.json`（含共用的 `src/lib/backupLimits.ts`） |
-| `npm run build` | **通過** | 7–15 秒，dist 17.5 MB（CJK 無襯線 4.07 MB＋襯線 5.56 MB，皆按需下載） |
-| `npx playwright test` | **43 passed / 3 skipped / 0 failed** | 46 條：chromium 23 過、webkit 20 過 3 略；略過的三條都要 `page.pdf()` |
+| 發布建議 | **暫不建議** | 只剩 iOS／Android 實機驗收與部署後網址；自動化全綠 |
+| `npm run typecheck` | **通過** | 含 `tests/` |
+| `npm run typecheck:worker` | **通過** | `tsc -p worker/tsconfig.json` |
+| `npm run build` | **通過** | 冷建置 2m02s（快照、無快取），dist 量級同前 |
+| `npx playwright test` | **67 passed / 3 skipped / 0 failed** | 70 條；3 略過是 WebKit 的 `page.pdf()` |
+| 匯入壓力（5 MB／>15 MB／10 版本） | **通過（本輪新增）** | 5.07 MB 匯入 7.5s（chromium）／8.8s（WebKit），主執行緒仍回應；見 §1.3 |
+| 離線 service worker | **通過（本輪新增）** | 斷網 reload 0.8s、第二分頁可開、復網正常；已知缺口見 §1.4 |
 | 真向量 PDF（單頁） | **通過** | 文字可抽取、無點陣圖、無隱形文字層、頁數＝畫面 |
 | 八模板向量輸出 | **通過** | chromium 逐一套模板比對頁數與文字 |
 | **CJK 文字層（中文姓名／職稱）** | **通過（`c5b82cf`）** | 康熙部首 0；改前 3 個；見 §7.1 |
 | **JSON 匯入驗證＋schema migration** | **通過（`7db318d`）** | 六類壞檔都回人話、都不寫 store；舊檔升級內容不變；見 §1.1 |
 | **雲端備份上限（1.2 MB）** | **通過（`0dce59c`）** | 超限回可行動訊息、伺服器分得出 413／400；見 §1.2 |
 | 列印按鈕 wiring（兩引擎） | **通過** | `window.print` 呼叫一次、標題進檔名後還原 |
-| `emulateMedia('print')` 收起 App | **通過（chromium + webkit）** | 本輪補了 `body.print-active` 的 class 斷言，才是真的守 wiring |
+| `emulateMedia('print')` 收起 App | **通過（chromium + webkit）** | `body.print-active` 的 class 斷言 |
 | 刪帳號清備份 | **已修（`1787e9e`，fail-closed）** | 見 §6；尚未在真 D1 上跑過 |
 | `npm audit` / bundle secret scan | **通過（CI run #1）** | 0 vulnerabilities、dist 無 env／憑證樣式字串 |
-| GitHub Actions | **已首跑全綠（`cf1f3ff`，2m49s）** | quality 51s、chromium 12 過、webkit 9 過 3 略；as v4 有 Node 20 警告，本輪升 v7 後**未再跑** |
+| GitHub Actions | **run #3 全綠 4m31s** | 本輪新增測試尚未 push，未在 runner 跑過 |
 | 404 | **soft 404（200 + 首頁）** | M1 排了前端 NotFound；真 HTTP 404 未做 |
-| Safari iOS / Chrome Android 實機 | **未驗證** | 需要實機 |
+| Safari iOS / Chrome Android 實機 | **待使用者實機** | 清單見 §3.3 |
 | 部署後網址驗證 | **未驗證** | 網域延後購買，使用者已決定 |
 
 ---
@@ -45,6 +47,9 @@
 | `tests/e2e/pdf-vector.spec.ts` | 向量文字層、八模板、**CJK 文字層**、列印面收起 App、按鈕 wiring、列印設定指引 | `6d611d7`／`2e78924`／`c5b82cf`／`c5a5f38` |
 | `tests/unit/schema-migrations.spec.ts` | migration registry、深度上限、JSON Resume 分支（Node，不開頁面） | `7db318d` |
 | `tests/unit/backup-limits.spec.ts` | 真 WebCrypto 往返、1.2 MB 邊界、413／400 區分 | `0dce59c` |
+| `tests/e2e/import-stress.spec.ts` | 5 MB 匯入、>15 MB 拒絕、10 版本切換＋匯出 JSON | 本輪（尚未 commit） |
+| `tests/e2e/offline-sw.spec.ts` | 唯一開啟 SW 的 spec：離線導覽、第二分頁、復網 | 本輪（尚未 commit） |
+| `tests/support/fixtures.ts` | 執行時產生 480 px PNG、5 MB 合法 JSON、16 MB 超限檔 | 本輪（尚未 commit） |
 | `.github/workflows/ci.yml` | quality（typecheck/build/audit/secret）+ Playwright matrix | `1efcd09`／`9673c82` |
 
 ### 1.1 匯入驗證（`7db318d`）
@@ -78,6 +83,50 @@
 - 1.6 MB 照片 → 訊息寫出「約幾 KB、超出幾 KB、縮照片或改用本機 JSON 備份」。
 - Worker：合法但過大 → **413 `backup_too_large`**；不是加密 payload → **400 `invalid_payload`**。仍 fail-closed。
 
+### 1.3 匯入壓力（本輪新增，`tests/e2e/import-stress.spec.ts` + `tests/support/fixtures.ts`）
+
+fixture 在 Node 執行時產生，repo 不存大檔：真 480 px PNG data URL（157 KB）、26 段 §content 各 198,000 字元的合法文件、以及一個 16 MB 檔。
+
+| 案例 | chromium | WebKit | 證據 |
+| --- | --- | --- | --- |
+| 5.07 MB 合法 JSON 匯入 | 通過，7.5s | 通過，8.8s | 姓名、26 段內容都渲染；IndexedDB 版本 +1 |
+| 匯入後主執行緒 | frame 27 ms | frame 26 ms | 匯入前 idle 5／24 ms；改名後預覽 2.9s／1.9s 內更新 |
+| 16 MB 檔 | 通過，3.4s 拒絕 | 通過，3.2s 拒絕 | 在 `File.size` 就回 `larger than 15 MB`＋檔案大小；版本數／active id 與匯入前完全相同（2 版本） |
+| 10 個版本來回切換 | 通過 | 通過 | 10 份不同文件經真對話框匯入；每次切換姓名、TopBar 版本名同步；IndexedDB active id ＝ `version 10` |
+| 匯出 JSON | 通過 | 通過 | `Version_10_version-10.json` 1.2 KB，`schemaVersion: 1`、姓名／內文正確、檔內沒有 `versions` 清單（備份刻意只存單一文件） |
+
+實測輸出（chromium）：
+
+```
+[stress] payload 5.07 MB, photo data URL 157 KB
+[stress] import 7514 ms · frame idle 5 ms · frame after 27 ms · rename round-trip 2951 ms
+[stress] 16 MB refused in 3428 ms, store unchanged (2 versions)
+[stress] 10 versions, active=version 10, export Version_10_version-10.json (1.2 KB)
+```
+
+時長只記錄、不寫死門檻；斷言是「內容正確、版本數正確、store 未被動到、UI 仍能輸入」。
+
+### 1.4 離線 service worker（本輪新增，`tests/e2e/offline-sw.spec.ts`）
+
+這條 spec 用 `test.use({ serviceWorkers: 'allow' })` 打開 SW，其他 spec 的 `serviceWorkers: 'block'` 完全沒動。
+
+| 步驟 | chromium | WebKit |
+| --- | --- | --- |
+| 連網載入 `/app`、第二次載入讓 SW 接管並快取 `/assets/` | 12 筆（10 assets、index.html） | 6 筆（4 assets、index.html） |
+| `setOffline(true)` → reload `/app` | 通過，796–817 ms | 通過，1,578 ms |
+| 離線時履歷內容（IndexedDB）與可編輯性 | 通過 | 通過 |
+| 離線新開分頁到 `/app` | 通過（導覽 fallback 到快取 index.html） | 通過 |
+| 復網後 reload | 通過，HTTP 200 | 通過，HTTP 200 |
+
+**已知缺口（P3，未修；`public/sw.js` 不是我的檔案）**：SW 只快取導覽、`/assets/`、`/fonts/`。未雜湊的公開檔 `/theme-init.js` 與 `/manifest.webmanifest` 不在前綴內，離線載入時各失敗一次：
+
+```
+[sw] known gap (uncached public file): Failed to load resource: net::ERR_INTERNET_DISCONNECTED  @ http://127.0.0.1:4173/theme-init.js
+[sw] known gap: WebKit encountered an internal error @ .../manifest.webmanifest | .../theme-init.js
+```
+
+影響僅限「離線時主題預先套用」與 manifest，App 仍啟動、資料仍在、可編輯。要修的話：在 `public/sw.js` 的 install 清單加入這兩個路徑，或 install 時快取 `/` 輸出的所有非資產 URL。本輪不改，交程式開發排。
+
 ### 設計原則（實測換來的，不要為了好寫而放寬）
 
 - 測 preview，不測 dev；PDF 只認檔案（>1 KB、`%PDF-`、pdfjs 抽字），不認 toast。
@@ -93,12 +142,14 @@
 ```bash
 npx playwright install chromium webkit      # Linux CI 用 --with-deps
 npm run build
-npx playwright test                          # 46 條：43 過、3 略
+npx playwright test                          # 70 條：67 過、3 略
 npx playwright test --project=chromium
 PLAYWRIGHT_BASE_URL=https://cv.example.com npx playwright test
+# 同一台電腦有別的 preview 佔用 4173 時（例如另一位工程師在跑），換埠避免接到別人的 dist：
+PLAYWRIGHT_PORT=4273 CSP_PORT=4274 npx playwright test
 ```
 
-3 條略過的是 `page.pdf()` 的（Chromium 專屬）；其餘列印面／按鈕 wiring 兩個引擎都跑。`tests/unit/` 是純 Node 測試，仍會依 matrix 各跑一次（快，且不影響可信度）。
+3 條略過的是 `page.pdf()` 的（Chromium 專屬）；其餘列印面／按鈕 wiring 兩個引擎都跑。`tests/unit/` 是純 Node 測試，仍會依 matrix 各跑一次（快，且不影響可信度）。`offline-sw.spec.ts` 是全套唯一開啟 service worker 的檔案，其餘 spec 仍 `serviceWorkers: 'block'`，避免舊快取讓斷言失真。
 
 ---
 
@@ -108,7 +159,9 @@ PLAYWRIGHT_BASE_URL=https://cv.example.com npx playwright test
 
 - [ ] `npm run typecheck`、`npm run typecheck:worker`
 - [ ] `npm run build`
-- [ ] Playwright 43 過、3 略、0 失敗（chromium + webkit）
+- [ ] Playwright 67 過、3 略、0 失敗（chromium + webkit）
+- [ ] 匯入壓力：5 MB 成功、>15 MB 在 `File.size` 拒絕、10 版本切換＋匯出 JSON（§1.3）
+- [ ] 離線 SW：斷網 reload、第二分頁、復網（§1.4；已知缺口見該節）
 - [ ] `npm audit --omit=dev --audit-level=high` 無 high/critical
 - [ ] bundle 無 `.env`／`.dev.vars`／私鑰樣式字串
 - [ ] `npx wrangler deploy --dry-run`
@@ -126,42 +179,55 @@ PLAYWRIGHT_BASE_URL=https://cv.example.com npx playwright test
 - [ ] 404 決策（現況 200 + 首頁）
 - [ ] 回滾演練（Worker + Pages）
 
+### 3.3 實機驗收（待使用者）
+
+狀態：**待使用者實機**。headless Chromium／WebKit 不能代替實機列印管線；以下每一項跑完後把「裝置／系統版本／結果」貼回 §4。
+
+| 裝置 | 必做 | 判準 |
+| --- | --- | --- |
+| **Safari macOS** | `/app` 編輯 → 列印 → 「另存為 PDF」；英文模板與中文（Noto Serif TC）各一次 | 列印對話框正常開啟；預覽頁數與畫面頁數標籤一致；**頁首／頁尾可關**（Safari 預設會開，關掉後不應印出日期與網址）；中文不是豆腐字、字重正常；存出的 PDF 可搜尋姓名（文字層在） |
+| **Safari iOS（iPhone／iPad）** | 同上，經「分享 → 列印 → 儲存到檔案」 | 分頁不把條目標題切兩半；照片不變形；長按 PDF 內文可選字；列印對話框不會卡住 |
+| **Chrome Android** | `/app` 編輯、匯入 JSON、列印 | 可捲動、軟鍵盤不遮住欄位；列印預覽正常；下載 PDF 後可開啟 |
+| **Firefox 桌面** | 一般瀏覽 `/`、`/app`、`/login`；按一次 PDF | 版面不破；PDF 走 Firefox 列印對話框，不出現白頁 |
+| **Safari 桌面（一般瀏覽）** | `/app` 編輯、匯入 JSON、匯出 JSON、重開分頁 | IndexedDB 重開後資料仍在；匯出的 JSON 可再匯入 |
+| **Safari 私密瀏覽** | 開 `/app`、編輯一次 | 不崩；清楚說明資料只存在這個視窗；關閉後資料不在（預期行為）。**自動化做不到**，只能手動 |
+
 ---
 
 ## 4. 最近一次執行
 
 | 日期 | commit | 環境 | typecheck | build | playwright | 結論 |
 | --- | --- | --- | --- | --- | --- | --- |
-| 2026-11-24 15:10 | `6812d9e` | macOS 26.5 / Node 26 / Playwright 1.65.1 | app（含 tests）+ worker 通過 | 通過，7.4s（增量）／15.3s（冷） | 43 過 / 3 略 / 0 敗（52s） | 可當關卡；發布卡實機 |
+| 2026-11-24 17:50 | `81c0743`＋本輪 3 檔（`git archive` 快照） | macOS 26.5 / Node 26 / Playwright 1.65.1 | app（含 tests）+ worker 通過 | 通過，2m02s（冷） | **67 過 / 3 略 / 0 敗（3.9m）** | 自動化可當關卡；發布卡實機與部署 |
+| 2026-11-24 15:10 | `6812d9e` | 同上 | app（含 tests）+ worker 通過 | 通過，7.4s（增量）／15.3s（冷） | 43 過 / 3 略 / 0 敗（52s） | 可當關卡；發布卡實機 |
 | 2026-11-24 14:0x | `cf1f3ff` | **GitHub Actions run #1**（Node 22） | 通過 | 通過 | chromium 12 過、webkit 9 過 3 略 | 首次 CI 真跑全綠，2m49s |
 | 2026-11-24 13:00 | `79cd2f4`（`git archive` 快照） | macOS 26.5 / Node 26 | app + worker 通過 | 通過，15.5s | 20 過 / 2 略 / 0 敗 | 可當關卡 |
 | 2026-11-24 12:20 | `12a20fd` | 同上 | 通過 | 通過 | 12/12 | M0 收尾 |
 
-### 本輪（M1 ②／④）跑了什麼
+### 本輪（M1 ⑧／⑨／⑦）跑了什麼
 
-- `npm run typecheck`（含 `tests/`）、`npm run typecheck:worker`、`npm run build`
-- 完整 Playwright：**43 passed / 3 skipped / 0 failed**
-- 匯入壞檔十種（含 16 MB）走真對話框，逐案比對 IndexedDB
-- 舊格式 fixture 匯入，Node 端斷言 migration 只加版本標記
-- 備份上限：真 WebCrypto 加密／解密往返＋1.2 MB 邊界＋413／400 區分
-- `git log`／`git ls-files` 檢查：新增依賴只有 `zod` 與 `@fontsource-variable/noto-serif-tc`
+- `npm run typecheck`（含 `tests/`）、`npm run typecheck:worker`、`npm run build`（乾淨快照，無快取）
+- 完整 Playwright：**67 passed / 3 skipped / 0 failed**（chromium 35、WebKit 32；3 略為 WebKit `page.pdf()`）
+- 新建 4 條測試 × 2 引擎：5 MB 匯入與 UI 回應、16 MB 在 `File.size` 拒絕且 store 不變、10 版本切換＋JSON 匯出、離線 SW 四步（首載、斷網 reload、第二分頁、復網）
+- fixture 全部執行時產生（`tests/support/fixtures.ts`），repo 沒有多存大檔
+- 全綠前先遇到 8 條 WebKit 導覽逾時，單獨重跑 WebKit 全過；改以獨立埠重跑兩引擎後全綠 —— 判定為同機併發負載，不是產品缺陷
 
 ### 本輪沒跑
 
-- CI 升 actions v7 後的實跑（等 push）
-- Safari iOS / Chrome Android 實機列印
-- 真 D1 上的備份上傳／刪帳號（需要帳號與 `database_id`）
-- 襯線中文字型的實際下載量（機制與無襯線相同，未逐檔量測）
-- `npm audit`、bundle secret scan（本輪只靠既有 CI job，未重跑）
+- push 後 CI 的第一次真跑（新測試還在本機 commit 內）
+- Safari iOS / Chrome Android / Safari macOS 實機列印（清單在 §3.3，待使用者）
+- Safari 私密瀏覽（無法自動化）
+- 真 D1 的備份上傳／刪帳號
+- `npm audit`、bundle secret scan、`wrangler deploy --dry-run`（本輪只跑測試面）
 
 ---
 
-## 5. git hygiene（`6812d9e`）
+## 5. git hygiene（`81c0743` 檢查時）
 
 | 檢查 | 結果 |
 | --- | --- |
 | `git ls-files` 含 `.env`／`.dev.vars`／`.wrangler/`／`dist/` | 0 筆 |
-| 工作區 | 乾淨（`git status` 0） |
+| 工作區 | **本輪期間非空**：程式開發同時在改 `src/`、`worker/`；我只 commit 自己的 3 個測試檔與本文件，沒有 stage 他們的變更 |
 | 歷史新增檔案掃描 | 只有 `.dev.vars.example`（範例） |
 | `git check-ignore .env .dev.vars .wrangler dist` | 全部命中 |
 | tag | `v0.2.0 → 4714875`（annotated） |
@@ -180,7 +246,9 @@ PLAYWRIGHT_BASE_URL=https://cv.example.com npx playwright test
 | 中 | 列印對話框的頁首／頁尾關不掉（瀏覽器控制） | 使用者沒關就會印出日期／網址 | 已在 UI 與匯出選單寫指引（`2e78924`）；實機要確認文案看得懂 |
 | 中 | 404 仍是 200 + 首頁 | 垃圾路徑被索引、缺 chunk 回 HTML | M1 排前端 NotFound；真 404 留 M4 |
 | 低 | actions v7 尚未實跑 | v5/v7 的 ESM 與 PR 預設只在文件上核對 | push 後看下一輪 |
-| 低 | Safari／iOS 列印未驗 | iOS 的列印管線與 macOS WebKit 不同 | 需實機 |
+| **低（本輪新增）** | **離線時 `/theme-init.js`、`/manifest.webmanifest` 不在 SW 快取內** | 斷網載入各失敗一次；主題預先套用失效、manifest 不載入，但 App 啟動、資料可編輯 | 已記錄並有測試守住；`public/sw.js` 不在本輪範圍，交程式開發排 |
+| 低（本輪新增） | 5 MB 文件改名觸發預覽重繪 1.9–2.9s | 大文件編輯有可感知延遲 | 未凍結（frame 26–27 ms）；15 MB 本來就擋，不另修 |
+| 低 | Safari／iOS 列印未驗 | iOS 的列印管線與 macOS WebKit 不同 | 需實機，清單在 §3.3 |
 | 低 | preview 沒有 auth Worker | `/login`、`/app` 會有 `/api/auth/*` 500 | 測試已白名單；production 出現就是 Worker 掛了 |
 
 ### 已關閉（不是現行風險）
@@ -248,6 +316,7 @@ pdfPages: 9       pdfTextChars: 7,477   landing-print.pdf: 494,507 B
 
 - Safari iOS 實機列印（對話框、頁首頁尾、分頁）
 - Chrome Android 實機列印
+- Safari 桌面一般瀏覽與 **Safari 私密瀏覽**（無法自動化；私密瀏覽的儲存行為手動確認）
 - CJK 在 Acrobat／Preview 的字型面板（Type3 子集沒有 BaseFont 可具名）
 - 襯線中文字型在文件中的實際下載量與視覺（機制同無襯線，未逐檔量測）
 - 真 D1：加密備份上傳／還原／刪除、刪帳號清備份
@@ -259,8 +328,8 @@ pdfPages: 9       pdfTextChars: 7,477   landing-print.pdf: 494,507 B
 
 ## 9. 下一步
 
-1. push 這 5 顆，看 CI（v7 + 新的 46 條測試）是否仍全綠
-2. M1 ③ CSP：先 Report-Only
-3. M1 的 NotFound 落地後，補一條「未知路徑顯示 NotFound」的 smoke
-4. 有實機時補 iOS／Android 列印，把輸出貼回 §4
-5. 真 D1 上跑一次備份往返與刪帳號，補進 §3.2
+1. push 本輪 commit，看 CI 是否在真實 runner 跑過新增的 4 條測試（70 條）
+2. 使用者實機驗收 §3.3，把結果貼回 §4
+3. M1 NotFound 落地後，補一條「未知路徑顯示 NotFound」的 smoke
+4. 真 D1 上跑一次備份往返與刪帳號，補進 §3.2
+5. 網域決定後：部署 Pages + Worker，跑 `PLAYWRIGHT_BASE_URL=... npx playwright test`
