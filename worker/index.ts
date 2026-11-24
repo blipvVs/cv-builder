@@ -1,0 +1,383 @@
+import { env } from 'cloudflare:workers'
+import { betterAuth } from 'better-auth'
+import { magicLink } from 'better-auth/plugins'
+import { getMigrations } from 'better-auth/db/migration'
+
+declare global {
+  namespace Cloudflare {
+    interface Env {
+      DB: D1Database
+      BETTER_AUTH_SECRET: string
+      BETTER_AUTH_URL: string
+      APP_URL?: string
+      TRUSTED_ORIGINS?: string
+      MIGRATION_SECRET?: string
+      RESEND_API_KEY?: string
+      EMAIL_FROM?: string
+      GOOGLE_CLIENT_ID?: string
+      GOOGLE_CLIENT_SECRET?: string
+      GITHUB_CLIENT_ID?: string
+      GITHUB_CLIENT_SECRET?: string
+      LINKEDIN_CLIENT_ID?: string
+      LINKEDIN_CLIENT_SECRET?: string
+    }
+  }
+}
+
+function socialProviders() {
+  return {
+    ...(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET
+      ? {
+          google: {
+            clientId: env.GOOGLE_CLIENT_ID,
+            clientSecret: env.GOOGLE_CLIENT_SECRET,
+          },
+        }
+      : {}),
+    ...(env.GITHUB_CLIENT_ID && env.GITHUB_CLIENT_SECRET
+      ? {
+          github: {
+            clientId: env.GITHUB_CLIENT_ID,
+            clientSecret: env.GITHUB_CLIENT_SECRET,
+          },
+        }
+      : {}),
+    ...(env.LINKEDIN_CLIENT_ID && env.LINKEDIN_CLIENT_SECRET
+      ? {
+          linkedin: {
+            clientId: env.LINKEDIN_CLIENT_ID,
+            clientSecret: env.LINKEDIN_CLIENT_SECRET,
+          },
+        }
+      : {}),
+  }
+}
+
+async function sendEmail(input: { to: string; subject: string; html: string }) {
+  if (!env.RESEND_API_KEY || !env.EMAIL_FROM) {
+    throw new Error('Email delivery is not configured.')
+  }
+  const response = await fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${env.RESEND_API_KEY}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      from: env.EMAIL_FROM,
+      to: input.to,
+      subject: input.subject,
+      html: input.html,
+    }),
+  })
+  if (!response.ok) {
+    const detail = await response.text().catch(() => '')
+    throw new Error(`Email delivery failed (${response.status}). ${detail}`)
+  }
+}
+
+export const auth = betterAuth({
+  appName: 'cv-builder',
+  baseURL: env.BETTER_AUTH_URL,
+  secret: env.BETTER_AUTH_SECRET,
+  database: env.DB,
+  trustedOrigins: (env.TRUSTED_ORIGINS ?? env.BETTER_AUTH_URL)
+    .split(',')
+    .map((origin) => origin.trim())
+    .filter(Boolean),
+  socialProviders: socialProviders(),
+  emailAndPassword: {
+    enabled: false,
+  },
+  user: {
+    deleteUser: {
+      enabled: true,
+    },
+  },
+  session: {
+    expiresIn: 60 * 60 * 24 * 30,
+    updateAge: 60 * 60 * 24,
+  },
+  rateLimit: {
+    enabled: true,
+    window: 60,
+    max: 60,
+    customRules: {
+      '/get-session': { window: 60, max: 300 },
+      '/sign-in/*': { window: 60, max: 20 },
+      '/sign-up/*': { window: 60, max: 10 },
+    },
+  },
+  advanced: {
+    ipAddress: {
+      ipAddressHeaders: ['cf-connecting-ip'],
+    },
+    defaultCookieAttributes: {
+      sameSite: 'lax',
+      secure: env.BETTER_AUTH_URL.startsWith('https://'),
+      httpOnly: true,
+    },
+  },
+  plugins: [
+    magicLink({
+      expiresIn: 60 * 10,
+      sendMagicLink: async ({ email, url }) => {
+        await sendEmail({
+          to: email,
+          subject: 'Your cv-builder sign-in link',
+          html: `
+            <div style="font-family:Inter,Arial,sans-serif;max-width:520px;margin:0 auto;padding:32px 24px;color:#141a21">
+              <p style="font-family:monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#1e3a5f">cv-builder</p>
+              <h1 style="font-size:26px;line-height:1.2;margin:18px 0 12px">Sign in without a password</h1>
+              <p style="font-size:14px;line-height:1.7;color:#4b5560">Click the button below to open your account. The link expires in 10 minutes and can only be used once.</p>
+              <p style="margin:26px 0">
+                <a href="${url}" style="display:inline-block;background:#1e3a5f;color:#fff;text-decoration:none;padding:12px 20px;border-radius:6px;font-weight:600;font-size:14px">Open cv-builder</a>
+              </p>
+              <p style="font-size:12px;line-height:1.6;color:#6b7077">If you did not request this email, you can ignore it. Your CV stays in your browser; this link only creates a session.</p>
+            </div>
+          `,
+        })
+      },
+    }),
+  ],
+})
+
+function allowedOrigins() {
+  return (env.TRUSTED_ORIGINS ?? env.BETTER_AUTH_URL)
+    .split(',')
+    .map((origin) => origin.trim())
+    .filter(Boolean)
+}
+
+function withCors(response: Response, request: Request) {
+  const origin = request.headers.get('Origin')
+  if (origin && allowedOrigins().includes(origin)) {
+    const headers = new Headers(response.headers)
+    headers.set('Access-Control-Allow-Origin', origin)
+    headers.set('Access-Control-Allow-Credentials', 'true')
+    headers.append('Vary', 'Origin')
+    return new Response(response.body, { status: response.status, headers })
+  }
+  return response
+}
+
+async function ensureAppTables() {
+  await env.DB.prepare(
+    `CREATE TABLE IF NOT EXISTS cv_backups (
+      user_id TEXT PRIMARY KEY,
+      ciphertext TEXT NOT NULL,
+      iv TEXT NOT NULL,
+      salt TEXT NOT NULL,
+      version INTEGER NOT NULL DEFAULT 1,
+      name TEXT,
+      updated_at INTEGER NOT NULL
+    )`,
+  ).run()
+}
+
+function json(data: unknown, status = 200) {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: {
+      'Content-Type': 'application/json; charset=utf-8',
+      'Cache-Control': 'no-store',
+    },
+  })
+}
+
+function base64LooksValid(value: unknown, maxLength: number) {
+  return (
+    typeof value === 'string' &&
+    value.length > 0 &&
+    value.length <= maxLength &&
+    /^[A-Za-z0-9+/=\s]+$/.test(value)
+  )
+}
+
+async function sessionFor(request: Request) {
+  return auth.api.getSession({ headers: request.headers })
+}
+
+export default {
+  async fetch(request: Request): Promise<Response> {
+    const url = new URL(request.url)
+
+    // The Worker reads `env.DB`. A mismatched binding name in wrangler.toml
+    // (for example `binding = "cv_builder_auth"`) would silently break every
+    // auth and backup request, so fail with an actionable message instead.
+    if (!env.DB) {
+      return json(
+        {
+          error:
+            'D1 binding "DB" is missing. Set [[d1_databases]] binding = "DB" in wrangler.toml.',
+        },
+        500,
+      )
+    }
+
+    if (request.method === 'OPTIONS') {
+      const origin = request.headers.get('Origin')
+      if (!origin || !allowedOrigins().includes(origin)) {
+        return new Response(null, { status: 403 })
+      }
+      return new Response(null, {
+        status: 204,
+        headers: {
+          'Access-Control-Allow-Origin': origin,
+          'Access-Control-Allow-Credentials': 'true',
+          'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+          'Access-Control-Allow-Headers': 'Content-Type, Authorization',
+          Vary: 'Origin',
+        },
+      })
+    }
+
+    if (url.pathname === '/api/health') {
+      return withCors(json({ ok: true, service: 'cv-builder-auth' }), request)
+    }
+
+    if (url.pathname === '/api/auth/capabilities') {
+      return withCors(
+        json({
+          providers: {
+            google: Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET),
+            github: Boolean(env.GITHUB_CLIENT_ID && env.GITHUB_CLIENT_SECRET),
+            linkedin: Boolean(env.LINKEDIN_CLIENT_ID && env.LINKEDIN_CLIENT_SECRET),
+          },
+          magicLink: Boolean(env.RESEND_API_KEY && env.EMAIL_FROM),
+        }),
+        request,
+      )
+    }
+
+    if (url.pathname === '/api/cv' || url.pathname === '/api/cv/download') {
+      const session = await sessionFor(request)
+      if (!session?.user) return withCors(json({ error: 'Unauthorized' }, 401), request)
+
+      if (request.method === 'GET' && url.pathname === '/api/cv') {
+        const row = await env.DB.prepare(
+          'SELECT name, version, updated_at FROM cv_backups WHERE user_id = ?',
+        )
+          .bind(session.user.id)
+          .first<{ name: string | null; version: number; updated_at: number }>()
+        return withCors(
+          json(
+            row
+              ? { exists: true, name: row.name, version: row.version, updatedAt: row.updated_at }
+              : { exists: false },
+          ),
+          request,
+        )
+      }
+
+      if (request.method === 'GET' && url.pathname === '/api/cv/download') {
+        const row = await env.DB.prepare(
+          'SELECT ciphertext, iv, salt, version, name, updated_at FROM cv_backups WHERE user_id = ?',
+        )
+          .bind(session.user.id)
+          .first<{
+            ciphertext: string
+            iv: string
+            salt: string
+            version: number
+            name: string | null
+            updated_at: number
+          }>()
+        if (!row) return withCors(json({ error: 'No backup found.' }, 404), request)
+        return withCors(
+          json({
+            exists: true,
+            ciphertext: row.ciphertext,
+            iv: row.iv,
+            salt: row.salt,
+            version: row.version,
+            name: row.name,
+            updatedAt: row.updated_at,
+          }),
+          request,
+        )
+      }
+
+      if (request.method === 'PUT' && url.pathname === '/api/cv') {
+        let body: {
+          ciphertext?: unknown
+          iv?: unknown
+          salt?: unknown
+          name?: unknown
+        }
+        try {
+          body = (await request.json()) as typeof body
+        } catch {
+          return withCors(json({ error: 'Invalid JSON.' }, 400), request)
+        }
+
+        if (
+          !base64LooksValid(body.ciphertext, 1_200_000) ||
+          !base64LooksValid(body.iv, 64) ||
+          !base64LooksValid(body.salt, 128)
+        ) {
+          return withCors(json({ error: 'Invalid encrypted payload.' }, 400), request)
+        }
+
+        const name =
+          typeof body.name === 'string' ? body.name.trim().slice(0, 120) : 'Encrypted backup'
+        const now = Date.now()
+        await env.DB.prepare(
+          `INSERT INTO cv_backups (user_id, ciphertext, iv, salt, version, name, updated_at)
+           VALUES (?, ?, ?, ?, 1, ?, ?)
+           ON CONFLICT(user_id) DO UPDATE SET
+             ciphertext = excluded.ciphertext,
+             iv = excluded.iv,
+             salt = excluded.salt,
+             version = cv_backups.version + 1,
+             name = excluded.name,
+             updated_at = excluded.updated_at`,
+        )
+          .bind(session.user.id, body.ciphertext, body.iv, body.salt, name, now)
+          .run()
+
+        return withCors(json({ ok: true, updatedAt: now, name }), request)
+      }
+
+      if (request.method === 'DELETE' && url.pathname === '/api/cv') {
+        await env.DB.prepare('DELETE FROM cv_backups WHERE user_id = ?')
+          .bind(session.user.id)
+          .run()
+        return withCors(json({ ok: true }), request)
+      }
+
+      return withCors(json({ error: 'Method not allowed.' }, 405), request)
+    }
+
+    if (url.pathname === '/api/migrate' && request.method === 'POST') {
+      if (!env.MIGRATION_SECRET || request.headers.get('x-migration-secret') !== env.MIGRATION_SECRET) {
+        return json({ error: 'Forbidden' }, 403)
+      }
+      try {
+        const { toBeCreated, toBeAdded, runMigrations } = await getMigrations(auth.options)
+        if (toBeCreated.length === 0 && toBeAdded.length === 0) {
+          await ensureAppTables()
+          return json({ message: 'No migrations needed.' })
+        }
+        await runMigrations()
+        await ensureAppTables()
+        return json({
+          message: 'Migrations completed.',
+          created: toBeCreated.map((table) => table.table),
+          added: toBeAdded.map((table) => table.table),
+        })
+      } catch (error) {
+        return json(
+          { error: error instanceof Error ? error.message : 'Migration failed.' },
+          500,
+        )
+      }
+    }
+
+    if (url.pathname.startsWith('/api/auth')) {
+      return withCors(await auth.handler(request), request)
+    }
+
+    return json({ error: 'Not found' }, 404)
+  },
+}

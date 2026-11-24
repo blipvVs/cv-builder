@@ -1,0 +1,28 @@
+name = "cv-builder-auth"
+main = "worker/index.ts"
+compatibility_date = "2026-11-01"
+compatibility_flags = ["nodejs_compat"]
+workers_dev = true
+
+# After creating the D1 database, replace the placeholder below with the ID
+# printed by `npx wrangler d1 create cv-builder-auth`.
+[[d1_databases]]
+binding = "DB"
+database_name = "cv-builder-auth"
+database_id = "b7558097-ed15-4bdf-a242-71da09cf6f75"
+
+[vars]
+BETTER_AUTH_URL = "https://cv-builder.app"
+APP_URL = "https://cv-builder.app"
+TRUSTED_ORIGINS = "https://cv-builder.app,https://www.cv-builder.app"
+EMAIL_FROM = "cv-builder <login@cv-builder.app>"
+
+# Production should route /api/* on the same custom domain to this Worker so
+# session cookies stay same-origin. Uncomment after the domain is on Cloudflare:
+#
+# routes = [
+#   { pattern = "cv-builder.app/api/*", zone_name = "cv-builder.app" }
+# ]
+
+[observability]
+enabled = true

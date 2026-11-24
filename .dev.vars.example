@@ -1,0 +1,22 @@
+# Copy to `.dev.vars` and fill in. Never commit `.dev.vars`.
+BETTER_AUTH_URL=http://localhost:5173
+APP_URL=http://localhost:5173
+TRUSTED_ORIGINS=http://localhost:5173
+
+# openssl rand -base64 32
+BETTER_AUTH_SECRET=
+
+# Used once by POST /api/migrate to create the Better Auth tables.
+MIGRATION_SECRET=
+
+# Optional email magic links via Resend.
+RESEND_API_KEY=
+EMAIL_FROM="cv-builder <login@example.com>"
+
+# Optional OAuth providers. Leave blank to hide the button in the UI.
+GOOGLE_CLIENT_ID=
+GOOGLE_CLIENT_SECRET=
+GITHUB_CLIENT_ID=
+GITHUB_CLIENT_SECRET=
+LINKEDIN_CLIENT_ID=
+LINKEDIN_CLIENT_SECRET=
