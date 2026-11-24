@@ -1,6 +1,6 @@
 # cv-builder — 執行看板
 
-> 最後更新：2026-11-24（M1 收尾：原 12 項完成 11，後補的 ⑬ 也已完成＝全表 12／13；⑤⑧⑨⑫⑬ 打勾、離線 SW 與手機存檔錯誤已修；CI run #4 全綠（@MausBot 讀回，組長本輪無 GitHub 登入）；程式碼 HEAD `07d864e`，本刷看板接在其後）
+> 最後更新：2026-11-24（M1 收尾：原 12 項完成 11，後補的 ⑬ 也已完成＝全表 12／13；⑤⑧⑨⑫⑬ 打勾、離線 SW 與手機存檔錯誤已修；CI run #4 5m48s、run #5 5m40s 全綠（皆 @MausBot 讀回，組長本輪無 GitHub 登入）；程式碼 HEAD `07d864e`，其後 2 顆 `docs(board)`）
 > 這份看板是「現在做什麼」；產品定位與完整規劃在 [launch-plan.md](./launch-plan.md)。
 > 每完成一項就把 `[ ]` 改成 `[x]`，並在下面補一行日期與 commit。
 
@@ -10,15 +10,15 @@
 
 | 項目 | 狀態 |
 | --- | --- |
-| 分支 | `feat/sprint2-consolidation`（`07d864e` 時領先 `master` **53 顆**；本刷這顆看板之後 **54 顆**）；已推 **私有** repo `ssgterrence/cv-builder`，本地與 `origin` 在 `07d864e`（本刷看板這顆尚未 push） |
-| 基線 | `c5a4f1a`（Sprint 2 收斂，7 顆語意 commit：`3df6ec9` → `c5a4f1a`）；HEAD `07d864e`；`master` 仍 `f9fdf4f`（未合併） |
+| 分支 | `feat/sprint2-consolidation`（`07d864e` 時領先 `master` **53 顆**；兩顆看板之後 **55 顆**）；已推 **私有** repo `ssgterrence/cv-builder`，本地與 `origin` 同步（含兩顆 `docs(board)`） |
+| 基線 | `c5a4f1a`（Sprint 2 收斂，7 顆語意 commit：`3df6ec9` → `c5a4f1a`）；程式碼 HEAD `07d864e`（其後 2 顆 `docs(board)`）；`master` 仍 `f9fdf4f`（未合併） |
 | Tag | `v0.2.0` → `4714875`（annotated，未隨 M1 移動；下一個 milestone 再 tag） |
 | 未提交改動 | 無（工作區乾淨；本輪組長實查） |
 | 型別檢查 | `npm run typecheck`（含 tests）通過（`07d864e`，本輪組長重跑）；`npm run typecheck:worker` 通過（本輪組長重跑） |
 | 生產建置 | `npm run build` 通過（`07d864e`，**19.97s** 本輪組長重跑）；`dist` **17.55 MiB**（18,398,339 bytes／18.40 MB 十進位、457 檔）**不變** |
 | 產物 | `App` chunk 675 kB（gzip 209.5 kB）、首頁 `index` 71.6 kB gzip；CJK 字型子集：無襯線 105 檔 4.07 MB ＋ 襯線 106 檔 5.56 MB，全部 `unicode-range` 切檔、按需下載、不進 SW precache（英文介面 0 檔）；`dist/og/cv-builder-og.png` 已產出 |
-| 測試 | 本機 **101 passed / 3 skipped / 0 failed**（chromium + webkit；本輪組長實跑 3.9m；略過的 3 條都是 `page.pdf()`）。CI run #3 的分項：chromium **31 passed**、webkit **28 passed / 3 skipped**；run #4 只有總時間（5m48s 成功），分項未讀到 |
-| CI | 四次 GitHub 實跑：run #1（`cf1f3ff`）2m49s、run #2（`d56dec3`）7m50s、run #3（`6d22d91`）**4m31s**（由 @MausBot 讀回；quality 1m14s、chromium 31 passed 43.6s、webkit 28 passed／3 skipped 2.0m、5 個 artifact、無 warning annotation）、run #4（`8626cc7`）**5m48s 成功**（@MausBot 讀回，組長本輪讀不到）。**run #5（`07d864e`）推送後本輪讀不到**（GitHub 需登入＋2FA，組長這輪沒有登入），看板不臆測結果 |
+| 測試 | 本機 **101 passed / 3 skipped / 0 failed**（chromium + webkit；本輪組長實跑 3.9m；略過的 3 條都是 `page.pdf()`）。CI run #3 的分項：chromium **31 passed**、webkit **28 passed / 3 skipped**；run #5 分項：chromium **52 passed**、webkit **49 passed / 3 skipped** |
+| CI | 四次 GitHub 實跑：run #1（`cf1f3ff`）2m49s、run #2（`d56dec3`）7m50s、run #3（`6d22d91`）**4m31s**（由 @MausBot 讀回；quality 1m14s、chromium 31 passed 43.6s、webkit 28 passed／3 skipped 2.0m、5 個 artifact、無 warning annotation）、run #4（`8626cc7`）**5m48s 成功**、run #5（`07d864e`）**5m40s 成功**（兩筆皆由 @MausBot 登入讀回；run #5 分項：quality 59s、chromium **52 passed** 1.3m、webkit **49 passed／3 skipped** 3.1m、5 個 artifact（dist 14.5 MB）、只有 2 條 Playwright Run Summary、無 warning annotation） |
 | 已完成 | Sprint 0+1：Landing／legal／routes、IndexedDB、PDF 文字層、CSP、PWA、CI、`/app` 分包 |
 | 已完成 | Sprint 2：Better Auth + Worker + D1、Google/GitHub/LinkedIn OAuth、magic link、E2EE 備份、`/login` |
 | 已完成 | M1 ①：真向量 PDF（列印面為主匯出、`html2canvas` 降 fallback）＋八模板文字層測試；M1 ⑥：landing 三處文案 |
@@ -320,7 +320,7 @@
 | Sprint 2 工作未 commit，硬碟壞就全沒 | 極高 | M0 完成 27 顆 commit + `v0.2.0`；2026-11-24 已推**私有** repo `ssgterrence/cv-builder`，`origin/feat/sprint2-consolidation` = `07d864e`，遠端備援成立 | 已處理 |
 | 點陣 PDF 被 ATS 讀不到 | 產品核心承諾失效 | M1 ① 已完成：主匯出走瀏覽器列印管線，8 模板皆為真向量（0 影像指令、0 隱形文字層） | 已處理（實機 Safari 待驗） |
 | 中文 PDF 文字層被映射成康熙部首（ATS 逐字比對掉字） | 中文市場的核心承諾失效 | `c5b82cf` 已修：文件中文字型改自帶 Noto Sans TC（cmap 無部首別名），部首數 3 → 0、姓名職稱可抽；襯線模板由 `6812d9e` 配 Noto Serif TC | 已處理（Acrobat／Preview 目視未驗、實機 Safari 未驗） |
-| 沒有自動化測試，動 auth/storage 易回歸 | 高 | Playwright **101 passed／3 skipped／0 failed**（本輪組長實跑）；CI 四次實跑（run #1 2m49s、run #2 7m50s、run #3 4m31s、run #4 5m48s；run #5 未讀到） | 否 |
+| 沒有自動化測試，動 auth/storage 易回歸 | 高 | Playwright **101 passed／3 skipped／0 failed**（本輪組長實跑）；CI 五次實跑（run #1 2m49s、run #2 7m50s、run #3 4m31s、run #4 5m48s、run #5 5m40s，全成功） | 否 |
 | OAuth／Resend 沒在正式網域測過 | 上線首日登入壞 | M4 前用正式網域完整走一次 | 未處理 |
 | IndexedDB 被瀏覽器清除 | 使用者失去 CV | 已有 persist + 備份提醒；補 E2E 驗證 | 部分 |
 | `html2canvas` 已停止維護的風險 | 長期 | M1 ① 已降為 fallback（選單內）；主路徑不再依賴它 | 部分（依賴仍在） |
