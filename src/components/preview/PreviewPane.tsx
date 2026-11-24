@@ -253,7 +253,10 @@ export function PreviewPane() {
 
   const printPdf = useCallback(async () => {
     try {
-      toast('Opening the print dialog — choose “Save as PDF”.', 'info')
+      toast(
+        `In the print dialog choose “Save as PDF”, paper ${theme.pageSize}, margins None, and turn headers and footers off.`,
+        'info',
+      )
       await printResumePdf(safeFilename(data.personal.fullName))
     } catch (error) {
       console.error('Vector PDF print failed', error)

@@ -109,6 +109,7 @@ export function TopBar({
     (state) => state.futureStates.length > 0,
   );
   const theme = useUiStore((state) => state.theme);
+  const pageSize = useResumeStore((state) => state.theme.pageSize);
   const toggleTheme = useUiStore((state) => state.toggleTheme);
   const designOpen = useUiStore((state) => state.designOpen);
   const setDesignOpen = useUiStore((state) => state.setDesignOpen);
@@ -398,6 +399,12 @@ export function TopBar({
               </button>
             </DropdownTrigger>
             <DropdownContent align="end">
+              {/* The print dialog keeps its own defaults (Letter, headers with
+                  the page URL and date). Nothing in CSS can override them, so
+                  the settings have to be said out loud, next to the button. */}
+              <div className="menu__label">
+                Print settings: {pageSize} · Margins None · Headers off
+              </div>
               <DropdownItem className="menu__item" onSelect={triggerVectorPdf}>
                 <Printer size={13} aria-hidden="true" />
                 Print / Save as PDF — vector text
