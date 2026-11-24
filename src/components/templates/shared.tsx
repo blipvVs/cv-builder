@@ -8,7 +8,7 @@ import type {
   ThemeConfig,
 } from '@/types/resume'
 import { FONT_OPTIONS, MARGIN_MM, fontStackFor } from '@/lib/constants'
-import { formatDateRange, formatDateValue, stripHtml, withProtocol } from '@/lib/utils'
+import { formatDateRange, formatDateValue, safePhotoDataUrl, stripHtml, withProtocol } from '@/lib/utils'
 import {
   InlineRichText,
   InlineText,
@@ -158,12 +158,13 @@ export function ContactList({
 }
 
 export function Photo({ personal, className = '' }: { personal: PersonalDetails; className?: string }) {
-  if (!personal.photo || !personal.photoVisible) return null
+  const photo = safePhotoDataUrl(personal.photo)
+  if (!photo || !personal.photoVisible) return null
   return (
     <img
       className={`doc-photo ${className}`.trim()}
       data-shape={personal.photoShape}
-      src={personal.photo}
+      src={photo}
       alt={personal.fullName ? `${personal.fullName} portrait` : 'Profile photo'}
       style={{ objectPosition: `50% ${personal.photoPosition}%` }}
     />

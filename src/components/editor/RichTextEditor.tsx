@@ -38,6 +38,7 @@ export function RichTextEditor({
 }) {
   const [fontSize, setFontSize] = useState('')
   const editor = useEditor({
+    immediatelyRender: false,
     extensions: [
       StarterKit.configure({
         heading: false,
@@ -61,20 +62,22 @@ export function RichTextEditor({
       },
     },
     onUpdate: ({ editor: instance }) => {
+      if (instance.isDestroyed) return
       onChange(instance.getHTML())
     },
   })
 
   useEffect(() => {
-    if (!editor) return
+    if (!editor || editor.isDestroyed) return
     if (value !== editor.getHTML()) {
       editor.commands.setContent(value || '', { emitUpdate: false })
     }
   }, [editor, value])
 
   useEffect(() => {
-    if (!editor) return
+    if (!editor || editor.isDestroyed) return
     const syncFontSize = () => {
+      if (editor.isDestroyed) return
       const current = editor.getAttributes('paragraph').fontSize
       setFontSize(typeof current === 'string' ? current : '')
     }
@@ -87,7 +90,7 @@ export function RichTextEditor({
     }
   }, [editor])
 
-  if (!editor) {
+  if (!editor || editor.isDestroyed) {
     return <div className="rich-shell rich-content" />
   }
 
