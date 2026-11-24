@@ -4,6 +4,11 @@ import { APIError } from 'better-auth/api'
 import { magicLink } from 'better-auth/plugins'
 import { getMigrations } from 'better-auth/db/migration'
 import { checkBackupPayload } from '../src/lib/backupLimits'
+import {
+  CSP_REPORT_LIMIT_BYTES,
+  parseCspReport,
+  type CspReportSummary,
+} from '../src/lib/cspReport'
 
 declare global {
   namespace Cloudflare {
@@ -268,19 +273,11 @@ async function ensureAppTables() {
 }
 
 /**
- * CSP reports are telemetry, not content. The rules below are the whole point
- * of the endpoint, so keep them in one place:
- *
- *   - only a directive token and scheme://host are kept
- *   - blocked-uri is reduced to its origin; paths, queries and fragments drop
- *   - data: and blob: are reduced to the scheme, because a blocked data: URI
- *     can be a photo or a whole document
- *   - script-sample, document-uri, referrer, source-file and line numbers are
- *     never read, so page content cannot reach D1 through this path
- *   - no IP, User-Agent or cookies are read or stored
+ * CSP reports are telemetry, not content. The parsing and the privacy rules
+ * live in `src/lib/cspReport.ts` so a test can drive them; the comment there
+ * lists what is kept and what is never read. What stays here is only the
+ * streaming read, which needs a `Request`.
  */
-const CSP_REPORT_LIMIT_BYTES = 8 * 1024
-
 function readBodyWithinLimit(request: Request, limit: number): Promise<string | null> {
   return (async () => {
     if (!request.body) return null
@@ -309,71 +306,7 @@ function readBodyWithinLimit(request: Request, limit: number): Promise<string | 
   })()
 }
 
-function asRecord(value: unknown): Record<string, unknown> | null {
-  return value && typeof value === 'object' && !Array.isArray(value)
-    ? (value as Record<string, unknown>)
-    : null
-}
-
-function pickString(source: Record<string, unknown>, keys: string[]): string | undefined {
-  for (const key of keys) {
-    const value = source[key]
-    if (typeof value === 'string' && value.length > 0) return value
-  }
-  return undefined
-}
-
-/** A directive name is a short lowercase token, nothing else. */
-function normalizeDirective(value: string | undefined): string {
-  if (!value) return 'unknown'
-  const token = value.trim().toLowerCase()
-  return /^[a-z][a-z0-9-]{0,63}$/.test(token) ? token : 'unknown'
-}
-
-/** scheme://host only; never a path, query, fragment or payload. */
-function normalizeBlockedOrigin(value: string | undefined): string {
-  if (!value) return 'unknown'
-  const raw = value.trim()
-  const lower = raw.toLowerCase()
-  if (['inline', 'eval', 'wasm-eval', 'self', 'none'].includes(lower)) return lower
-  if (lower.startsWith('data:')) return 'data:'
-  if (lower.startsWith('blob:')) return 'blob:'
-  try {
-    const parsed = new URL(raw)
-    return (parsed.host ? `${parsed.protocol}//${parsed.host}` : parsed.protocol).slice(0, 100)
-  } catch {
-    return 'unknown'
-  }
-}
-
-/**
- * Accepts both shapes a browser can send: the legacy `{ "csp-report": {} }`
- * wrapper used by `report-uri`, and the Reporting API array with a `body`.
- */
-function parseCspReport(raw: string): { directive: string; blockedOrigin: string } | null {
-  let data: unknown
-  try {
-    data = JSON.parse(raw)
-  } catch {
-    return null
-  }
-
-  const entry = Array.isArray(data) ? data[0] : data
-  const top = asRecord(entry)
-  if (!top) return null
-  const body = asRecord(top['csp-report']) ?? asRecord(top.body) ?? top
-
-  const directive = pickString(body, ['effective-directive', 'effectiveDirective', 'violated-directive', 'violatedDirective'])
-  const blocked = pickString(body, ['blocked-uri', 'blockedURL', 'blockedUri'])
-  if (!directive && !blocked) return null
-
-  return {
-    directive: normalizeDirective(directive),
-    blockedOrigin: normalizeBlockedOrigin(blocked),
-  }
-}
-
-async function recordCspReport(report: { directive: string; blockedOrigin: string }) {
+async function recordCspReport(report: CspReportSummary) {
   if (!env.DB) return
   const now = Date.now()
   try {

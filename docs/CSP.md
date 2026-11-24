@@ -75,6 +75,10 @@ E2E 的 CSP 測試守著這件事：若有人把 `jitless` 拿掉，`/app` 會�
 
 端點行為（`worker/index.ts`）：
 
+- 解析與隱私縮減在 `src/lib/cspReport.ts`（無框架依賴、Worker 以相對路徑
+  import），由 `tests/unit/csp-report.spec.ts` 直接驅動——「path／query／
+  `data:` 內容永不進 D1」是測出來的，不是只寫在文件裡。`worker/index.ts`
+  只留需要 `Request` 的 stream 讀取。
 - `POST /api/csp-report` **一律 204**，包含非 JSON、超過上限、缺表、D1 寫入
   失敗；報告管道壞掉不會變成使用者看到的錯誤。
 - body 上限 8 KB，用 stream 讀，超過就丟，不會整包讀進記憶體。
