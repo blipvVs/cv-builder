@@ -14,6 +14,7 @@ import { BrandMark } from '@/components/marketing/SiteShell'
 import { EncryptedBackup } from '@/components/account/EncryptedBackup'
 import { applyPageMeta } from '@/lib/pageMeta'
 import { SESSION_HINT_KEY } from '@/lib/accessGate'
+import { signInErrorMessage } from '@/lib/authError'
 import { authClient, useSession, type AuthCapabilities, type SocialProvider } from '@/lib/auth-client'
 
 const PROVIDERS: Array<{ id: SocialProvider; label: string; glyph: string }> = [
@@ -32,7 +33,14 @@ export function LoginPage() {
   const [serverState, setServerState] = useState<'loading' | 'ready' | 'unavailable'>('loading')
   const [email, setEmail] = useState('')
   const [busy, setBusy] = useState<string | null>(null)
-  const [error, setError] = useState('')
+  const [error, setError] = useState(() =>
+    typeof window === 'undefined'
+      ? ''
+      : (() => {
+          const code = new URLSearchParams(window.location.search).get('error')
+          return code ? signInErrorMessage(code) : ''
+        })(),
+  )
   const [sentTo, setSentTo] = useState('')
 
   useEffect(() => {

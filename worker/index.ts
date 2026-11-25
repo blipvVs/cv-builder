@@ -11,6 +11,7 @@ import {
 } from '../src/lib/cspReport'
 import { fetchStaticAsset, type StaticAssetsBinding } from '../src/lib/assetFallback'
 import { wwwRedirect } from '../src/lib/canonicalHost'
+import { loginErrorPath } from '../src/lib/authError'
 
 declare global {
   namespace Cloudflare {
@@ -578,6 +579,17 @@ export default {
     }
 
     if (url.pathname.startsWith('/api/auth')) {
+      // better-auth renders its own bare error page here; a person who just
+      // came back from Google deserves our page with a sentence instead.
+      if (url.pathname === '/api/auth/error' && request.method === 'GET') {
+        return new Response(null, {
+          status: 302,
+          headers: {
+            Location: loginErrorPath(url.searchParams.get('error')),
+            'Cache-Control': 'no-store',
+          },
+        })
+      }
       return withCors(await auth.handler(request), request)
     }
 
