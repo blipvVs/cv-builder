@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type APIRequestContext, type Page } from '@playwright/test'
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import { attachConsoleGuard } from '../support/console-guard'
@@ -61,7 +61,8 @@ const ROUTES: RouteCase[] = [
       await expect(page.getByRole('heading', { level: 1 })).toHaveText(
         /Sign in to cv-builder/,
       )
-      await expect(page.locator('#auth-email')).toBeVisible()
+      // 信箱欄位只存在於有 magic link 的環境；實際可用的登入方式由
+      // `/api/auth/capabilities` 決定，另一條測試依它斷言（見檔尾）。
       await expect(page.getByText(/Sign-in is never required/i)).toBeVisible()
     },
   },
@@ -155,6 +156,82 @@ for (const route of ROUTES) {
     await guard.assertClean(`smoke ${route.path}`)
   })
 }
+
+/**
+ * `/login` changes shape with what the Worker reports. The old smoke test
+ * asserted `#auth-email` unconditionally, which fails on any deployment
+ * without a mail provider — the exact state of the public beta. Ask the
+ * server what is available and pin that, instead of assuming a configuration.
+ */
+interface AuthCapabilities {
+  providers?: Record<string, boolean>
+  magicLink?: boolean
+}
+
+async function readCapabilities(
+  request: APIRequestContext,
+): Promise<AuthCapabilities | null> {
+  try {
+    const response = await request.get('/api/auth/capabilities')
+    if (!response.ok()) return null
+    if (!(response.headers()['content-type'] ?? '').includes('application/json')) return null
+    return (await response.json()) as AuthCapabilities
+  } catch {
+    // Local preview serves dist only, so there is no JSON API to ask.
+    return null
+  }
+}
+
+test.describe('login page against the configured auth providers', () => {
+  test('offers a real next step and no operator instructions', async ({ page, request }) => {
+    const guard = await attachConsoleGuard(page)
+    const capabilities = await readCapabilities(request)
+
+    await page.goto('/login', { waitUntil: 'domcontentloaded' })
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Sign in to cv-builder/)
+
+    const body = page.locator('body')
+
+    // Whatever is configured, leaving without an account must stay possible.
+    await expect(page.getByRole('link', { name: /Continue without an account/i })).toBeVisible()
+    await expect(page.getByRole('link', { name: /Continue to the local editor/i })).toBeVisible()
+
+    if (capabilities?.magicLink === true) {
+      await expect(page.locator('#auth-email')).toBeVisible()
+    } else {
+      await expect(page.locator('#auth-email')).toHaveCount(0)
+    }
+
+    if (capabilities) {
+      for (const provider of ['google', 'github', 'linkedin'] as const) {
+        const button = page.getByRole('button', {
+          name: new RegExp(`Continue with ${provider}`, 'i'),
+        })
+        if (capabilities.providers?.[provider] === true) {
+          await expect(button, `${provider} 已設定卻沒有按鈕`).toHaveCount(1)
+        } else {
+          await expect(button, `${provider} 未設定卻露出按鈕`).toHaveCount(0)
+        }
+      }
+
+      const anyConfigured =
+        Object.values(capabilities.providers ?? {}).some(Boolean) ||
+        capabilities.magicLink === true
+      if (!anyConfigured) {
+        await expect(body).toContainText(/Sign in with Google is coming soon/i)
+      }
+    }
+
+    // Read after the capability-dependent branch has settled, otherwise the
+    // notice that carries the strings may not be rendered yet.
+    const text = await body.innerText()
+    // A public page must never tell a visitor which variable an operator
+    // forgot: no secret names, CLI commands or "the Worker".
+    expect(text).not.toMatch(/RESEND_API_KEY|EMAIL_FROM|auth Worker|wrangler|npm run/i)
+
+    await guard.assertClean('login configured-state')
+  })
+})
 
 /**
  * The absolute URLs are literal in the static files (Vite copies `public/`

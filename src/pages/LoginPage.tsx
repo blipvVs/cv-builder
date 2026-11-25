@@ -22,7 +22,7 @@ const PROVIDERS: Array<{ id: SocialProvider; label: string; glyph: string }> = [
 ]
 
 function providerErrorMessage(provider: SocialProvider) {
-  return `We could not start ${provider} sign-in. Check that the provider is configured in the auth Worker and that this origin is trusted.`
+  return `We could not start ${provider} sign-in. Try again in a moment, or continue in the local editor.`
 }
 
 export function LoginPage() {
@@ -131,6 +131,13 @@ export function LoginPage() {
   }
 
   const signedIn = Boolean(session?.user)
+  // Only offer what the server actually reports. A disabled button whose title
+  // explains which variable to set is an operator message on a public page.
+  const configuredProviders =
+    serverState === 'ready'
+      ? PROVIDERS.filter((provider) => capabilities?.providers?.[provider.id] === true)
+      : []
+  const magicLinkEnabled = serverState === 'ready' && capabilities?.magicLink === true
   const unifiedError = error
 
   return (
@@ -175,109 +182,109 @@ export function LoginPage() {
               <div className="auth-providers">
                 {serverState === 'unavailable' ? (
                   <div className="auth-notice auth-notice--warning" role="status">
-                    <strong>The auth server is not running in this build.</strong>
+                    <strong>Sign-in is unavailable right now.</strong>
                     <span>
-                      Start it with <code>npm run worker:dev</code> and Vite will proxy{' '}
-                      <code>/api</code> to it. You can still use the local editor.
+                      You can keep working in the editor — your CV stays in this browser and is
+                      never uploaded.
                     </span>
                   </div>
-                ) : null}
-
-                {PROVIDERS.map((provider) => {
-                  const configured =
-                    serverState === 'ready' && capabilities?.providers?.[provider.id] === true
-                  return (
-                    <button
-                      key={provider.id}
-                      type="button"
-                      className="auth-provider"
-                      disabled={!configured || busy !== null}
-                      title={
-                        configured
-                          ? `Continue with ${provider.label}`
-                          : `${provider.label} is not configured on the auth Worker yet.`
-                      }
-                      onClick={() => void signInWith(provider.id)}
-                    >
-                      <span
-                        className={`auth-provider__glyph auth-provider__glyph--${provider.id}`}
-                        aria-hidden="true"
-                      >
-                        {provider.glyph}
-                      </span>
-                      <span>
-                        {busy === provider.id ? 'Opening…' : `Continue with ${provider.label}`}
-                      </span>
-                      {busy === provider.id ? (
-                        <Loader2 size={14} className="auth-spin" aria-hidden="true" />
-                      ) : (
-                        <ArrowRight size={14} aria-hidden="true" />
-                      )}
-                    </button>
-                  )
-                })}
-
-                {serverState === 'ready' ? (
-                  <p className="auth-hint">
-                    {PROVIDERS.some((provider) => capabilities?.providers?.[provider.id])
-                      ? 'OAuth opens in this tab. You will return to the editor after signing in.'
-                      : 'No OAuth provider is configured yet. Use an email link below, or continue locally.'}
-                  </p>
-                ) : null}
-              </div>
-
-              <div className="auth-divider">
-                <span>or use an email link</span>
-              </div>
-
-              {serverState === 'ready' && capabilities?.magicLink === false ? (
-                <div className="auth-notice">
-                  <strong>Email links are not configured yet.</strong>
-                  <span>
-                    Add <code>RESEND_API_KEY</code> and <code>EMAIL_FROM</code> to the auth
-                    Worker, or continue with a social provider.
-                  </span>
-                </div>
-              ) : (
-                <form className="auth-form" onSubmit={sendMagicLink}>
-                  <label htmlFor="auth-email">Email address</label>
-                  <div className="auth-form__row">
-                    <div className="auth-form__input">
-                      <Mail size={15} aria-hidden="true" />
-                      <input
-                        id="auth-email"
-                        type="email"
-                        inputMode="email"
-                        autoComplete="email"
-                        placeholder="you@example.com"
-                        value={email}
-                        onChange={(event) => setEmail(event.target.value)}
-                        required
-                        aria-describedby={sentTo ? 'auth-email-sent' : undefined}
-                      />
-                    </div>
-                    <button
-                      type="submit"
-                      className="site-btn site-btn--primary"
-                      disabled={serverState !== 'ready' || busy !== null || !email.trim()}
-                    >
-                      {busy === 'email' ? (
-                        <Loader2 size={15} className="auth-spin" aria-hidden="true" />
-                      ) : null}
-                      Send link
-                    </button>
+                ) : serverState === 'loading' ? (
+                  <div className="auth-loading" role="status">
+                    <Loader2 size={15} className="auth-spin" aria-hidden="true" />
+                    Checking available sign-in options…
                   </div>
-                  <p className="auth-hint">
-                    No password. The link expires in 10 minutes and can be used once.
-                  </p>
-                  {sentTo ? (
-                    <p className="auth-success" id="auth-email-sent" role="status">
-                      <Check size={15} aria-hidden="true" />
-                      Check {sentTo} for the sign-in link.
+                ) : configuredProviders.length === 0 && !magicLinkEnabled ? (
+                  <div className="auth-notice" role="status">
+                    <strong>Sign in with Google is coming soon.</strong>
+                    <span>
+                      You do not need an account to write or export a CV — the editor keeps the
+                      document in this browser.
+                    </span>
+                  </div>
+                ) : configuredProviders.length === 0 ? (
+                  <p className="auth-hint">Use the email link below to sign in.</p>
+                ) : (
+                  <>
+                    {configuredProviders.map((provider) => (
+                      <button
+                        key={provider.id}
+                        type="button"
+                        className="auth-provider"
+                        disabled={busy !== null}
+                        title={`Continue with ${provider.label}`}
+                        onClick={() => void signInWith(provider.id)}
+                      >
+                        <span
+                          className={`auth-provider__glyph auth-provider__glyph--${provider.id}`}
+                          aria-hidden="true"
+                        >
+                          {provider.glyph}
+                        </span>
+                        <span>
+                          {busy === provider.id ? 'Opening…' : `Continue with ${provider.label}`}
+                        </span>
+                        {busy === provider.id ? (
+                          <Loader2 size={14} className="auth-spin" aria-hidden="true" />
+                        ) : (
+                          <ArrowRight size={14} aria-hidden="true" />
+                        )}
+                      </button>
+                    ))}
+                    <p className="auth-hint">
+                      You will return to the editor after signing in.
                     </p>
-                  ) : null}
-                </form>
-              )}
+                  </>
+                )}
+              </div>
+
+              {magicLinkEnabled ? (
+                <>
+                  <div className="auth-divider">
+                    <span>or use an email link</span>
+                  </div>
+
+                  <form className="auth-form" onSubmit={sendMagicLink}>
+                    <label htmlFor="auth-email">Email address</label>
+                    <div className="auth-form__row">
+                      <div className="auth-form__input">
+                        <Mail size={15} aria-hidden="true" />
+                        <input
+                          id="auth-email"
+                          type="email"
+                          inputMode="email"
+                          autoComplete="email"
+                          placeholder="you@example.com"
+                          value={email}
+                          onChange={(event) => setEmail(event.target.value)}
+                          required
+                          aria-describedby={sentTo ? 'auth-email-sent' : undefined}
+                        />
+                      </div>
+                      <button
+                        type="submit"
+                        className="site-btn site-btn--primary"
+                        disabled={serverState !== 'ready' || busy !== null || !email.trim()}
+                      >
+                        {busy === 'email' ? (
+                          <Loader2 size={15} className="auth-spin" aria-hidden="true" />
+                        ) : null}
+                        Send link
+                      </button>
+                    </div>
+                    <p className="auth-hint">
+                      No password. The link expires in 10 minutes and can be used once.
+                    </p>
+                    {sentTo ? (
+                      <p className="auth-success" id="auth-email-sent" role="status">
+                        <Check size={15} aria-hidden="true" />
+                        Check {sentTo} for the sign-in link.
+                      </p>
+                    ) : null}
+                  </form>
+                </>
+              ) : serverState === 'ready' && configuredProviders.length > 0 ? (
+                <p className="auth-hint">More ways to sign in are coming soon.</p>
+              ) : null}
             </>
           ) : (
             <div className="auth-actions">
@@ -364,7 +371,7 @@ export function LoginPage() {
             </li>
             <li>
               <Check size={14} aria-hidden="true" />
-              No passwords to store — OAuth or a one-time email link.
+              No passwords to remember — nothing to store or leak.
             </li>
             <li>
               <Check size={14} aria-hidden="true" />

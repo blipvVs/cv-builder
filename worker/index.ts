@@ -376,7 +376,7 @@ export default {
     // public/_headers and the SPA fallback for /app and deep links). Without
     // the binding, for example in a bare local harness, the request keeps the
     // old /api-only behaviour below.
-    const assetResponse = fetchStaticAsset(request, env.ASSETS)
+    const assetResponse = await fetchStaticAsset(request, env.ASSETS)
     if (assetResponse) return assetResponse
 
     // Fire-and-forget telemetry: this route must never answer 5xx, even when
