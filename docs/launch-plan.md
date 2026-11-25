@@ -133,7 +133,11 @@
 - 若目標是「隱私品牌要做到極致、長期不付固定月費」→ **Better Auth + D1**。
 - **不建議 Supabase 當唯一auth**，因為早期零使用者時專案會 idle pause，第一個使用者可能看到登入壞掉。
 
-### 3.2 建議的正式架構（Clerk + Cloudflare）
+> **已決策（2026-11-24）：選 Better Auth 自建於同一個 Cloudflare Worker ＋ D1。** 下面 3.2 的 Clerk 架構保留為「當初的選項比較」，不是現況；現況見 `docs/deploy.md` 與 `worker/index.ts`。也沒有接 Turnstile。
+
+### 3.2 建議的正式架構（Clerk + Cloudflare）— **未採用，保留作比較**
+
+> 現況：登入頁與 `/api/auth/*` 同一個 origin，session 是 HttpOnly cookie（Better Auth），沒有第三方 script、沒有 Clerk JWKS。以下圖只記錄當初的評估。
 
 ```
 Browser (Cloudflare Pages, static)
@@ -174,7 +178,7 @@ Resend: magic link / 通知
 3. **IndexedDB + PWA + 備份／還原 + 配額與清除警告**。
 4. **Landing page + 品牌 + 法律頁 + OG/SEO**。
 5. **Onboarding + 模板畫廊 + 範例資料 + 空白狀態**。
-6. **錯誤監控（Sentry）+ 隱私 analytics（Cloudflare Web Analytics）**。
+6. **錯誤監控與隱私 analytics**：beta 決議不接 Sentry（2026-11-25），用 Worker 端聚合計數；Cloudflare Web Analytics 未啟用，啟用前要寫進 Privacy。
 7. **安全性標頭／CSP、匯入大小限制、JSON schema 驗證**。
 8. **Playwright smoke test + CI**。
 9. **i18n 架構**（至少 en + zh-TW；日期與 CV 慣例要分市場）。
@@ -230,13 +234,13 @@ Resend: magic link / 通知
 | ------------ | ------------------------------ | ------------------- | ------------ |
 | 前端託管     | Cloudflare Pages               | 無限靜態流量        | 幾乎不會超   |
 | 網域         | Cloudflare Registrar / Porkbun | —                   | ~US$10–12/年 |
-| 身分驗證     | Clerk Hobby                    | 50,000 MRU          | US$25/月     |
+| 身分驗證     | Better Auth（自建 Worker）     | Workers 免費額度    | —            |
 | 可選同步 API | Cloudflare Workers             | 100,000 req/日      | US$5/月      |
 | 同步資料庫   | Cloudflare D1                  | 5GB                 | US$0.75/GB   |
 | 大型備份     | Cloudflare R2                  | 10GB、egress 免費   | US$0.015/GB  |
 | 登入信       | Resend                         | 3,000 封/月、100/日 | US$20/月     |
-| Analytics    | Cloudflare Web Analytics       | 免費、無 cookie     | —            |
-| 錯誤追蹤     | Sentry Free                    | 5,000 errors/月     | US$26/月     |
+| Analytics    | Cloudflare Web Analytics       | 免費、無 cookie     | 未啟用（待決）|
+| 錯誤追蹤     | 不接第三方（beta）             | Worker 端聚合計數   | 需要時再評估 |
 | uptime       | Better Stack Free              | 10 monitors         | —            |
 | CI           | GitHub Actions                 | 公開 repo 免費      | —            |
 
@@ -256,10 +260,10 @@ Resend: magic link / 通知
    ```
 4. 加 `public/_headers`（見第 6.4 節）。
 5. 綁自訂網域，開 Always Use HTTPS、HSTS、Brotli。
-6. Clerk：設定 production domain、allowed origins、OAuth redirect URI。
-7. Worker：`/api/*`、D1 binding、R2 binding、Clerk JWKS 驗證。
+6. Better Auth：`BETTER_AUTH_URL`／`APP_URL`／`TRUSTED_ORIGINS` 一次改完，三個 OAuth redirect URI 指向正式網域。
+7. Worker：`/api/*`、D1 binding、R2 binding；先跑 `wrangler d1 migrations apply --remote`。
 8. Resend：驗證網域，設 SPF / DKIM / DMARC。
-9. Cloudflare Web Analytics + Sentry + Better Stack。
+9. uptime（Better Stack）；Analytics 與 Sentry 未啟用（見 6.4）。
 10. 上線前跑：Lighthouse、securityheaders.com、Safari iOS / Chrome Android / Firefox 實機。
 
 ### 5.4 快取策略
@@ -292,34 +296,43 @@ Resend: magic link / 通知
 
 ### 6.2 現有程式碼的具體發現
 
-- ✅ `sanitizeHtml` 使用 DOMPurify 白名單與 URI 正則，方向正確。
+> 本節 2026-11-24 寫成，2026-11-25 依 M0／M1 實作更新。清單只寫現況，不重複歷史。
+> 安全標頭以 `public/_headers` 為單一來源，見 `docs/CSP.md`。
+
+- ✅ `sanitizeHtml` 使用 DOMPurify 白名單與 URI 正則（`src/lib/utils.ts`）。
 - ✅ 外部連結有 `rel="noreferrer noopener"`。
-- ⚠️ **照片**：`Photo` 直接 `<img src={personal.photo}>`。若 JSON 匯入 `https://tracker/x.png` 或 `data:image/svg+xml`，會產生外部請求／潛在風險。應只接受壓縮後的 JPEG/PNG/WebP data URL。
-- ⚠️ **檔案大小**：`ImportDialog` 沒有看到 `file.size` 上限。加 10–15MB，並在 Worker 內解析。
-- ⚠️ **localStorage**：`saveSnapshot` 每次 `JSON.stringify` 全部版本；資料一大就會卡頓與爆 quota。
-- ⚠️ **CSP 衝突**：`index.html` 有 inline theme script，未來加嚴格 CSP 需 hash 或搬到外部檔。
-- ⚠️ **沒有 `_headers`／CSP／HSTS**。
-- ⚠️ **沒有 schema 驗證**：`importResume` 直接接受 JSON；壞資料可能讓 renderer 崩潰。
-- ⚠️ **沒有遷移**：`version: 1` 但沒有 migration runner。
+- ✅ **照片**：只接受 `data:image/(jpeg|jpg|png|webp);base64,…`，其他一律拒絕（`src/lib/utils.ts`），無外部 URL、無 SVG。
+- ✅ **檔案大小**：匯入在 `file.size` 就擋，上限 15 MB（`MAX_JSON_BYTES`／`MAX_JSON_CHARS`，`src/lib/schemaMigrations.ts`）。
+- ✅ **儲存**：草稿在 IndexedDB（不再用 localStorage 存整份文件）；`saveSnapshot` 為 async，失敗會設 `saveState: 'error'`，桌機與手機都有可見徽章。
+- ✅ **CSP**：主題腳本已外置成 `/theme-init.js`，`public/_headers` 有完整強制 CSP（`script-src 'self'`，無 hash、無 inline）；`style-src` 是唯一放寬（`'unsafe-inline'`，React inline style）。Report-Only 走 `/api/csp-report`，只存聚合。
+- ✅ **HSTS／frame 保護／permissions policy**：都在 `public/_headers`。
+- ✅ **Schema 驗證與遷移**：匯入走 zod 驗證＋`schemaVersion` 向前遷移（`src/lib/schemaMigrations.ts`），未知版本與壞資料不會進 renderer。
+- ⚠️ **未解（不擋 beta）**：`/api/csp-report` 無頻率限制；`style-src 'unsafe-inline'`；真 HTTP 404 仍回 200（前端已顯示 NotFound 頁，catch-all 留 M4）。
 
 ### 6.3 安全標頭（Cloudflare Pages `public/_headers`）
 
+現況：**已上線，`public/_headers` 是唯一來源**（2026-11-24，`docs/CSP.md`）。本節只留摘要，實際政策以該檔為準，不要在兩處各寫一份。
+
+現行強制政策（逐字）：
+
 ```
-/*
-  X-Content-Type-Options: nosniff
-  X-Frame-Options: DENY
-  Referrer-Policy: strict-origin-when-cross-origin
-  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
-  Cross-Origin-Opener-Policy: same-origin
-  Strict-Transport-Security: max-age=31536000; includeSubDomains; preload
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-<theme-script-hash>' https://*.clerk.accounts.dev https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://api.clerk.com https://*.clerk.accounts.dev; worker-src 'self' blob:; frame-src https://challenges.cloudflare.com https://*.clerk.accounts.dev; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'
+default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline';
+img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self';
+worker-src 'self' blob:; frame-src 'self' blob: data: about:;
+object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'
 ```
 
-> 注意：Clerk 的實際 CSP 需求以其文件為準；上線前用 Report-Only 模式跑一週，確認沒有漏掉網域。`style-src 'unsafe-inline'` 是因為 React inline style；可接受，但 script 不要 `unsafe-inline`。
+同檔另有：`X-Content-Type-Options: nosniff`、`X-Frame-Options: DENY`、`Referrer-Policy: strict-origin-when-cross-origin`、`Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()`、`Cross-Origin-Opener-Policy: same-origin-allow-popups`、`Strict-Transport-Security: max-age=31536000; includeSubDomains; preload`，以及一列 `Content-Security-Policy-Report-Only`（same directives ＋ `report-uri /api/csp-report`）。
+
+跟 2026-11-24 版本的差異（當初的範例已失效，別照抄）：
+- 沒有 Clerk／Turnstile 網域：身分驗證是自建 Better Auth（`worker/index.ts`），登入在同一個 origin，不需要第三方 script 或 frame。
+- 不需要 `'sha256-<theme-script-hash>'`：主題腳本已外置。
+- `style-src 'unsafe-inline'` 是唯一放寬項，原因是 React inline style；`script-src` 沒有 `unsafe-inline`、沒有 `unsafe-eval`（zod 用 `jitless`）。
+- 上線前報告窗口：Report-Only 一週，判讀日 2026-12-01（判準見 `docs/PROJECT-BOARD.md`）。
 
 ### 6.4 隱私／法律清單
 
-- Privacy Policy：明確寫出「CV 內容預設只存在瀏覽器」；若開帳號／同步，寫出存什麼密文、哪些 subprocessor（Cloudflare、Clerk、Resend、Sentry）。
+- Privacy Policy：明確寫出「CV 內容預設只存在瀏覽器」；若開帳號／同步，寫出存什麼密文、哪些 subprocessor（現況：Cloudflare、Resend；Better Auth 自建、不列為 subprocessor；**beta 不接 Sentry**）。Draft 文案見 `docs/legal/DRAFT-cookie-and-subprocessors.md`。
 - Terms of Service、Cookie Policy（只有 essential cookie 就不需要 cookie banner；analytics 用 cookieless）。
 - GDPR/CCPA：資料匯出、刪除、處理者清單、DPA。
 - 年齡 16+。
@@ -336,7 +349,8 @@ Resend: magic link / 通知
 - [ ] 匯入 10MB / 惡意 JSON / 惡意 PDF 測試
 - [ ] 分享連結過期與撤銷測試
 - [ ] 刪除帳號會刪除 D1/R2 所有資料
-- [ ] Sentry 已關閉 PII / 遮罩 email
+- [ ] Sentry：beta 決議**不接**（2026-11-25，@測試上線）；若日後接，必須先過 `beforeSend` 去識別清單，並把 Sentry 加進 subprocessor 與 Privacy 頁
+- [ ] `docs/.well-known/security.txt` 換上真實 `Contact` 與未來 `Expires`（草稿：`docs/legal/DRAFT-security.txt`）
 - [ ] 備份還原演練一次
 
 ---
@@ -408,7 +422,7 @@ Resend: magic link / 通知
 - Cloudflare Pages 部署 + `_redirects` + `_headers`。
 - Landing page（可先用現有 design tokens）。
 - Privacy / Terms / Contact / Status。
-- Cloudflare Analytics + Sentry + uptime。
+- Worker 端聚合計數 + uptime；Analytics／Sentry 未啟用。
 
 ### Sprint 1（5–7 天）：能信任
 
