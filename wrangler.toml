@@ -2,24 +2,27 @@ name = "cv-builder-auth"
 main = "worker/index.ts"
 compatibility_date = "2026-11-01"
 compatibility_flags = ["nodejs_compat"]
-# Production is served from the custom domain only; the temporary
-# *.workers.dev host cannot hold a session cookie and must not be used for
-# sign-in testing.
+# Everything is served from the apex custom domain; the temporary *.workers.dev
+# host cannot hold a session cookie and must not be used for sign-in testing.
+# custom_domain = true makes `wrangler deploy` create the apex DNS record and
+# certificate itself, so no DNS write permission is needed.
 workers_dev = false
 
 # One Worker serves the whole apex: /api/* is handled by worker/index.ts and
 # everything else by the built static assets. Serving both from one origin is
-# what keeps the session cookie same-origin; www should 301 to the apex in the
-# Cloudflare dashboard (a redirect rule, not a route).
+# what keeps the session cookie same-origin. www is not served yet: it needs a
+# second custom domain plus a host redirect in the Worker (docs/deploy.md §6.2).
 # (Root key: keep this block above [vars], or TOML swallows it into [vars].)
 routes = [
-  { pattern = "localcvbuilder.com/*", zone_name = "localcvbuilder.com" }
+  { pattern = "localcvbuilder.com", custom_domain = true }
 ]
 
 # `npm run build` writes ./dist first; `wrangler deploy` uploads it and the
 # Worker falls through to these assets for anything that is not /api/*.
-# _headers and _redirects in public/ are applied by the assets layer, and
-# single-page-application makes /app and deep links return index.html.
+# _headers in public/ is applied by the assets layer, and
+# single-page-application makes /app and deep links return index.html. There is
+# no public/_redirects: `/* /index.html 200` is rejected by the assets layer as
+# an infinite loop and this setting already does the same job.
 # Workers static assets replaced the separate Pages project: on wrangler 4.166
 # `pages project create` deploys a Worker of the same name instead of creating
 # an empty project, so there is nothing left to create in the dashboard.

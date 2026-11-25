@@ -1,7 +1,7 @@
 # 部署與回滾 — cv-builder（單一 Worker ＋ 靜態資產 ＋ D1）
 
 > 狀態：正式網域 **`localcvbuilder.com`**（2026-11-25 定案，zone 已 active）。
-> 事實來源：`wrangler.toml`（`f0243cb`）、`worker/index.ts`、`public/_redirects`、`public/_headers`、`migrations/0001_csp_reports.sql`，以及 2026-11-25 對 production 帳號的實查（D1 migration、Workers／Pages 清單）。
+> 事實來源：`wrangler.toml`、`worker/index.ts`、`public/_headers`、`migrations/0001_csp_reports.sql`，以及 2026-11-25 對 production 帳號的實查（首次 deploy、`/api/migrate`、D1 表清單）。
 > 這份文件只寫「變數名稱／用途／在哪裡設」，**不含任何值**。
 
 ---
@@ -13,14 +13,16 @@
   └── https://localcvbuilder.com
         └── Worker：cv-builder-auth（同一個 origin，同一支程式）
               ├── /api/*        → worker/index.ts（better-auth、CV 備份、CSP 回報、health、migrate）
-              └── 其餘路徑      → 靜態資產 dist/（SPA、字型、_headers、_redirects、sw.js）
+              └── 其餘路徑      → 靜態資產 dist/（SPA、字型、_headers、sw.js）
                                     └── D1: cv-builder-auth
                                         ├── better-auth：user / session / account / verification
                                         ├── cv_backups（加密備份，`/api/migrate` 建立）
                                         └── csp_reports（0001 migration，已套用）
 ```
 
-**沒有 Cloudflare Pages 專案**：wrangler 4.166 的 `pages project create` 會直接部署一個同名 Worker（§10），而 Workers 的靜態資產功能已能提供和 Pages 等價的 `_headers`／`_redirects`／SPA fallback（`f0243cb` 已用一次性探針實測）。所以靜態站與 API **一次 `wrangler deploy` 一起上**。
+**沒有 Cloudflare Pages 專案**：wrangler 4.166 的 `pages project create` 會直接部署一個同名 Worker（§10），而 Workers 的靜態資產功能已能提供和 Pages 等價的 `_headers`／SPA fallback（`f0243cb` 已用一次性探針實測）。所以靜態站與 API **一次 `wrangler deploy` 一起上**。
+
+**沒有 `public/_redirects`**：`/* /index.html 200` 會讓資產層回 `100324 Infinite loop detected`，整個 deploy 失敗（2026-11-25 首次上線實測）。SPA fallback 由 `wrangler.toml` 的 `not_found_handling = "single-page-application"` 提供，`/app`、`/app/deep/path` 實測 200。
 
 **同網域是預設且必要的做法**：session cookie 是 same-origin，`VITE_AUTH_URL` 不用設，CSP 的 `connect-src 'self'` 也不用改。`workers_dev = false`，所以**不要**用 `*.workers.dev` 測登入。
 
@@ -267,24 +269,24 @@ npx wrangler d1 execute cv-builder-auth --remote --command \
 | Pages 的功能 | Workers 靜態資產的對應 |
 | --- | --- |
 | `public/_headers` | ✅ 一樣套用（CSP 實測有送出） |
-| `public/_redirects` | ✅ 一樣套用 |
+| `public/_redirects` | ❌ 不再使用（`/* /index.html 200` 被資產層判為無限迴圈，deploy 失敗）；改用 `not_found_handling = "single-page-application"` |
 | SPA fallback（深層網址回 index.html） | ✅ `not_found_handling = "single-page-application"`，`/app/...` 實測 200 |
 | 自訂網域 | ✅ Worker route／Custom Domain |
 | 建置（`npm run build`） | ⚠️ 要在本機或 CI 先跑，Worker 不代跑建置 |
 
 代價只有一個：建置不再由 Cloudflare 代跑，**`dist/` 沒建好就 deploy 會上舊版**（§7 步驟 3 的檢查點）。
 
-### 6.2 自訂網域與 www（業主在 dashboard）
+### 6.2 自訂網域與 www
 
-token 不能寫 DNS，以下由業主操作：
+**apex 已用 Workers Custom Domain 上線**：`wrangler.toml` 的 `routes = [{ pattern = "localcvbuilder.com", custom_domain = true }]`，`wrangler deploy` 會自己建立 DNS 記錄與憑證，**不需要 DNS 寫入權限，也不必在 dashboard 手動加 A 記錄**（2026-11-25 實測：deploy 後 `dig` 直接回 Cloudflare 兩顆 anycast IP、`/api/health` 200）。
 
-1. **apex 記錄**：DNS → 加 `A`，name `@`，content `192.0.2.1`（佔位值，Workers route 會接手），**proxied（橙雲）**。
-   - 或用 Workers & Pages → `cv-builder-auth` → Settings → Domains & Routes → **Add custom domain** `localcvbuilder.com`，由 Cloudflare 自動建記錄。
-2. **`www` 記錄**：`CNAME` name `www` → `localcvbuilder.com`，**proxied**。
-3. **Redirect Rule**：`www.localcvbuilder.com/*` → `https://localcvbuilder.com/$1`，301。
-4. SSL/TLS → Edge Certificates：開 Always Use HTTPS、HSTS（`_headers` 已有 HSTS，仍建議 edge 再開）。
+`www` 目前**沒有** DNS 記錄（`dig www.localcvbuilder.com` 空），要三步：
 
-> 順序很重要：先讓 `localcvbuilder.com` 解析且 proxied，route 才會生效；`www` 的 301 也要在記錄存在後才成立。
+1. `wrangler.toml` 的 `routes` 加 `{ pattern = "www.localcvbuilder.com", custom_domain = true }`。
+2. Worker 對 `www.` 開頭的 host 回 301 到 apex（不能只加 custom domain，否則 www 是第二個 origin，session cookie 會對不上）。
+3. 重新 `wrangler deploy`，驗 `curl -I https://www.localcvbuilder.com/` 是 301 且 `Location` 指 apex。
+
+> 順序很重要：先有記錄（custom domain 會建）才有 301；`www` 沒記錄時瀏覽器直接失敗，不是 301。
 
 ### 6.3 部署指令
 
@@ -294,7 +296,7 @@ npm run build          # 產生 ./dist，Worker 會上傳它
 npx wrangler deploy
 ```
 
-- `public/_headers`、`public/_redirects`、`public/sw.js`、`.well-known/` 會被 Vite 原樣複製到 `dist/`；不要在 dashboard 另設一套 redirect，避免兩套規則打架。
+- `public/_headers`、`public/sw.js`、`.well-known/` 會被 Vite 原樣複製到 `dist/`；不要在 dashboard 另設一套 redirect，避免兩套規則打架。
 - **不要**再用 `wrangler pages deploy`；靜態檔已由 `wrangler deploy` 一起帶上。
 
 ---

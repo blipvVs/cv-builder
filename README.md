@@ -59,28 +59,27 @@ field, so the Node version is only enforced by CI and Pages.
 | `/terms` | Terms of service |
 | `/contact` | Contact and security disclosure |
 
-The app is a static SPA. `public/_redirects` provides the Cloudflare Pages fallback:
-
-```
-/*    /index.html   200
-```
+The app is a static SPA. The SPA fallback comes from the Workers assets setting
+`not_found_handling = "single-page-application"` in `wrangler.toml`; there is no
+`public/_redirects` (its `/* /index.html 200` rule is rejected by the assets layer as an
+infinite loop and the fallback setting already does the same job).
 
 `public/_headers` ships CSP, HSTS, frame protection, permissions policy and immutable
 asset caching. The theme bootstrap is an external `/theme-init.js` file, so the production
 CSP can keep `script-src` at `'self'` without an inline hash.
 
-### Deploy to Cloudflare Pages
+### Deploy: one Worker serves the site and the API
 
-1. Push the repository to GitHub.
-2. Create a Pages project: **Build command** `npm run build`, **Output** `dist`,
-   `NODE_VERSION=22`.
-3. Add the custom domain and enable Always Use HTTPS.
-4. Keep `public/_redirects` and `public/_headers` in the build.
-5. Verify `/app`, `/privacy` and `/terms` on a hard refresh.
+Production is `https://localcvbuilder.com`, served by the `cv-builder-auth` Worker: `/api/*`
+runs `worker/index.ts`, everything else is the built `dist/`. There is no Pages project.
 
-Cloudflare Pages’ free plan includes unlimited static requests, 500 builds per month,
-20,000 files and 100 custom domains. Because the CV is local, there is no database or
-document storage to pay for at launch.
+1. `npm ci && npm run build` — `dist/` must exist before deploying.
+2. `npx wrangler deploy` — uploads the assets and the Worker, and the
+   `localcvbuilder.com` custom domain route creates its own DNS record and certificate.
+3. Verify `https://localcvbuilder.com/api/health`, `/`, `/app` and `/privacy`.
+
+`docs/deploy.md` has the full runbook (secrets, D1 migration, rollback). Because the CV is
+local, there is no document storage to pay for at launch.
 
 ---
 
