@@ -28,7 +28,12 @@ routes = [
 # Workers static assets replaced the separate Pages project: on wrangler 4.166
 # `pages project create` deploys a Worker of the same name instead of creating
 # an empty project, so there is nothing left to create in the dashboard.
-assets = { directory = "./dist", binding = "ASSETS", not_found_handling = "single-page-application" }
+# run_worker_first: the SPA fallback answers *navigation* requests with
+# index.html before the Worker ever runs, so a browser hitting
+# /api/auth/callback/google after Google's consent screen got the shell (200
+# text/html), the SPA booted on an unknown path and showed "Page not found" —
+# sign-in could never complete. /api/* must always reach worker/index.ts.
+assets = { directory = "./dist", binding = "ASSETS", not_found_handling = "single-page-application", run_worker_first = ["/api/*", "/api"] }
 
 # Created 2026-11-21; the ID below is the production database.
 [[d1_databases]]

@@ -24,6 +24,15 @@
 
 **沒有 `public/_redirects`**：`/* /index.html 200` 會讓資產層回 `100324 Infinite loop detected`，整個 deploy 失敗（2026-11-25 首次上線實測）。SPA fallback 由 `wrangler.toml` 的 `not_found_handling = "single-page-application"` 提供，`/app`、`/app/deep/path` 實測 200。
 
+**`run_worker_first = ["/api/*", "/api"]` 不可以拿掉**：SPA fallback 會在 Worker 之前接走「導覽請求」（瀏覽器上一頁的 GET，帶 `Sec-Fetch-Mode: navigate`），把 `index.html` 以 200 回給任何找不到檔案的路徑。OAuth 回呼 `GET /api/auth/callback/google` 正是這種請求，2026-11-25 首次真登入就因此被 SPA 接走、前端以未知路徑渲染 404「Page not found」，登入永遠走不完（`curl` 不帶 `Sec-Fetch-*` 時看不到，所以先前驗證漏掉）。加上這個設定後 `/api/*` 一律先進 `worker/index.ts`，其他路徑仍由資產層的 SPA fallback 服務。驗證方式必須帶瀏覽器標頭：
+
+```sh
+curl -s -o /dev/null -w '%{http_code} %{redirect_url}\n' \
+  -H 'Accept: text/html' -H 'Sec-Fetch-Mode: navigate' -H 'Sec-Fetch-Dest: document' \
+  'https://localcvbuilder.com/api/auth/callback/google?code=x&state=y'
+# 必須是 302（到 /api/auth/error 或 /login），不能是 200 text/html
+```
+
 **同網域是預設且必要的做法**：session cookie 是 same-origin，`VITE_AUTH_URL` 不用設，CSP 的 `connect-src 'self'` 也不用改。`workers_dev = false`，所以**不要**用 `*.workers.dev` 測登入。
 
 ### 0.1 目前 production 實況（2026-11-25）
@@ -190,7 +199,7 @@ routes = [
   { pattern = "localcvbuilder.com/*", zone_name = "localcvbuilder.com" }
 ]
 
-assets = { directory = "./dist", binding = "ASSETS", not_found_handling = "single-page-application" }
+assets = { directory = "./dist", binding = "ASSETS", not_found_handling = "single-page-application", run_worker_first = ["/api/*", "/api"] }
 
 [[d1_databases]]
 binding = "DB"
