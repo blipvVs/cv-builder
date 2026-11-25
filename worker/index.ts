@@ -9,6 +9,7 @@ import {
   parseCspReport,
   type CspReportSummary,
 } from '../src/lib/cspReport'
+import { fetchStaticAsset, type StaticAssetsBinding } from '../src/lib/assetFallback'
 
 declare global {
   namespace Cloudflare {
@@ -27,6 +28,8 @@ declare global {
       GITHUB_CLIENT_SECRET?: string
       LINKEDIN_CLIENT_ID?: string
       LINKEDIN_CLIENT_SECRET?: string
+      /** Workers static assets (`assets` in wrangler.toml). Absent in a bare test harness. */
+      ASSETS?: StaticAssetsBinding
     }
   }
 }
@@ -354,6 +357,14 @@ async function sessionFor(request: Request) {
 export default {
   async fetch(request: Request): Promise<Response> {
     const url = new URL(request.url)
+
+    // One Worker serves the whole apex: everything that is not /api/* is the
+    // built site uploaded as Workers static assets (this layer also applies
+    // public/_headers and the SPA fallback for /app and deep links). Without
+    // the binding, for example in a bare local harness, the request keeps the
+    // old /api-only behaviour below.
+    const assetResponse = fetchStaticAsset(request, env.ASSETS)
+    if (assetResponse) return assetResponse
 
     // Fire-and-forget telemetry: this route must never answer 5xx, even when
     // D1 is missing or the body is hostile. It is handled before the binding
