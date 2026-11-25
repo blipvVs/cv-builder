@@ -10,11 +10,13 @@ workers_dev = false
 
 # One Worker serves the whole apex: /api/* is handled by worker/index.ts and
 # everything else by the built static assets. Serving both from one origin is
-# what keeps the session cookie same-origin. www is not served yet: it needs a
-# second custom domain plus a host redirect in the Worker (docs/deploy.md §6.2).
+# what keeps the session cookie same-origin. www is a second custom domain that
+# exists only to 301 onto the apex (worker/index.ts → src/lib/canonicalHost.ts),
+# so cookies never land on two origins.
 # (Root key: keep this block above [vars], or TOML swallows it into [vars].)
 routes = [
-  { pattern = "localcvbuilder.com", custom_domain = true }
+  { pattern = "localcvbuilder.com", custom_domain = true },
+  { pattern = "www.localcvbuilder.com", custom_domain = true }
 ]
 
 # `npm run build` writes ./dist first; `wrangler deploy` uploads it and the
