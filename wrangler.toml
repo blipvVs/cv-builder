@@ -2,27 +2,31 @@ name = "cv-builder-auth"
 main = "worker/index.ts"
 compatibility_date = "2026-11-01"
 compatibility_flags = ["nodejs_compat"]
-workers_dev = true
+# Production is served from the custom domain only; the temporary
+# *.workers.dev host cannot hold a session cookie and must not be used for
+# sign-in testing.
+workers_dev = false
 
-# After creating the D1 database, replace the placeholder below with the ID
-# printed by `npx wrangler d1 create cv-builder-auth`.
+# /api/* on the same custom domain must reach this Worker, otherwise the Pages
+# site answers them with index.html and sign-in plus backups fail. The apex
+# pattern keeps the session cookie same-origin; www should 301 to the apex.
+# (Root key: keep this block above [vars], or TOML swallows it into [vars].)
+routes = [
+  { pattern = "localcvbuilder.com/api/*", zone_name = "localcvbuilder.com" }
+]
+
+# Created 2026-11-21; the ID below is the production database.
 [[d1_databases]]
 binding = "DB"
 database_name = "cv-builder-auth"
 database_id = "b7558097-ed15-4bdf-a242-71da09cf6f75"
 
 [vars]
-BETTER_AUTH_URL = "https://cv-builder.app"
-APP_URL = "https://cv-builder.app"
-TRUSTED_ORIGINS = "https://cv-builder.app,https://www.cv-builder.app"
-EMAIL_FROM = "cv-builder <login@cv-builder.app>"
-
-# Production should route /api/* on the same custom domain to this Worker so
-# session cookies stay same-origin. Uncomment after the domain is on Cloudflare:
-#
-# routes = [
-#   { pattern = "cv-builder.app/api/*", zone_name = "cv-builder.app" }
-# ]
+BETTER_AUTH_URL = "https://localcvbuilder.com"
+APP_URL = "https://localcvbuilder.com"
+TRUSTED_ORIGINS = "https://localcvbuilder.com,https://www.localcvbuilder.com"
+# Resend has to verify localcvbuilder.com before this sender works.
+EMAIL_FROM = "cv-builder <login@localcvbuilder.com>"
 
 [observability]
 enabled = true
