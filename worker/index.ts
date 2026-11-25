@@ -10,6 +10,7 @@ import {
   type CspReportSummary,
 } from '../src/lib/cspReport'
 import { fetchStaticAsset, type StaticAssetsBinding } from '../src/lib/assetFallback'
+import { wwwRedirect } from '../src/lib/canonicalHost'
 
 declare global {
   namespace Cloudflare {
@@ -357,6 +358,18 @@ async function sessionFor(request: Request) {
 export default {
   async fetch(request: Request): Promise<Response> {
     const url = new URL(request.url)
+
+    // Apex is canonical. www gets a permanent redirect before anything else —
+    // ahead of the assets layer — so it never renders a second copy of the app
+    // or splits the session cookie. 301 for GET/HEAD, 308 for other methods so
+    // a future POST is not silently turned into a GET.
+    const redirect = wwwRedirect(url)
+    if (redirect) {
+      return Response.redirect(
+        redirect.toString(),
+        request.method === 'GET' || request.method === 'HEAD' ? 301 : 308,
+      )
+    }
 
     // One Worker serves the whole apex: everything that is not /api/* is the
     // built site uploaded as Workers static assets (this layer also applies
