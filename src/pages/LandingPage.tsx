@@ -14,6 +14,7 @@ import {
   WifiOff,
 } from 'lucide-react'
 import { SiteLayout } from '@/components/marketing/SiteShell'
+import { applyPageMeta } from '@/lib/pageMeta'
 import { TEMPLATES } from '@/lib/constants'
 
 const FEATURES = [
@@ -203,6 +204,7 @@ function TemplatePreview({ id }: { id: string }) {
 export function LandingPage() {
   useEffect(() => {
     document.title = 'cv-builder — A private, local-first CV builder'
+    applyPageMeta({ path: '/' })
     const description = document.querySelector('meta[name="description"]')
     description?.setAttribute(
       'content',

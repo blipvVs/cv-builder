@@ -25,6 +25,10 @@ test('not found: an unknown path renders the 404 page, not the landing page', as
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Page not found')
   await expect(page).toHaveTitle(/page not found/i)
 
+  // An unknown address must not claim the landing page as its canonical.
+  await expect(page.locator('link[rel="canonical"]')).toHaveCount(0)
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex, follow')
+
   // The landing hero must be gone — this is the bug, not just a title change.
   await expect(page.getByRole('heading', { level: 1 })).not.toHaveText(/A CV that never/)
 

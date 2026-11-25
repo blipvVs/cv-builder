@@ -6,6 +6,11 @@
     <meta name="color-scheme" content="light dark" />
     <meta name="theme-color" content="#1e3a5f" />
     <meta name="robots" content="index, follow" />
+    <!-- SITE_ORIGIN is https://localcvbuilder.com, from src/lib/site.ts. These
+         four URLs are literal because Vite copies static HTML verbatim;
+         tests/smoke/routes.spec.ts fails if they drift from the constant. -->
+    <link rel="canonical" href="https://localcvbuilder.com/" />
+    <meta property="og:url" content="https://localcvbuilder.com/" />
     <meta
       name="description"
       content="Build an ATS-ready CV with a live canvas, eight templates and local PDF import. Your CV stays in your browser unless you enable encrypted backup. No AI rewriting."
@@ -17,10 +22,9 @@
       property="og:description"
       content="A precise CV editor that runs in your browser. Eight ATS-aware templates, one-page guidance, and no document upload unless you enable encrypted backup."
     />
-    <!-- 1200×630 PNG at public/og/cv-builder-og.png. Relative while the production
-         domain is undecided; most scrapers (Facebook, LinkedIn, Slack, WhatsApp)
-         need an absolute https:// URL, so switch these three paths before launch. -->
-    <meta property="og:image" content="/og/cv-builder-og.png" />
+    <!-- 1200×630 PNG at public/og/cv-builder-og.png. Absolute https:// URL:
+         Facebook, LinkedIn, Slack and WhatsApp need one for rich previews. -->
+    <meta property="og:image" content="https://localcvbuilder.com/og/cv-builder-og.png" />
     <meta property="og:image:type" content="image/png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
@@ -29,7 +33,7 @@
       content="cv-builder — a local-first CV editor where the document stays in your browser"
     />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:image" content="/og/cv-builder-og.png" />
+    <meta name="twitter:image" content="https://localcvbuilder.com/og/cv-builder-og.png" />
     <meta
       name="twitter:image:alt"
       content="cv-builder — a local-first CV editor where the document stays in your browser"
@@ -41,6 +45,25 @@
     />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="manifest" href="/manifest.webmanifest" />
+    <!-- Only verifiable fields: no rating, review, user count or author. -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": "cv-builder",
+        "applicationCategory": "BusinessApplication",
+        "operatingSystem": "Any (web browser)",
+        "url": "https://localcvbuilder.com/",
+        "description": "A local-first CV editor. Your document stays in your browser unless you enable encrypted backup.",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+        "featureList": [
+          "Eight ATS-aware templates",
+          "Local PDF and DOCX import",
+          "PDF export with a selectable text layer",
+          "Opt-in encrypted backup"
+        ]
+      }
+    </script>
     <meta name="application-name" content="cv-builder" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />

@@ -10,6 +10,7 @@ import { ImportDialog } from '@/components/editor/ImportDialog'
 import { VersionManagerDialog } from '@/components/editor/VersionManagerDialog'
 import { StorageNotice } from '@/components/app/StorageNotice'
 import { useUiStore } from '@/store/useUiStore'
+import { applyPageMeta } from '@/lib/pageMeta'
 import { redo, saveSnapshot, saveSnapshotQuietly, undo, useResumeStore } from '@/store/useResumeStore'
 
 const SUPPORTED_FILE = /\.(pdf|docx?|txt|md|json)$/i
@@ -25,6 +26,12 @@ export default function App() {
   const activeVersionName = useResumeStore(
     (state) => state.versions.find((version) => version.id === state.activeVersionId)?.name,
   )
+
+  useEffect(() => {
+    // The editor is private data, not a landing page: drop the landing
+    // canonical and keep the URL out of the index.
+    applyPageMeta({ noindex: true })
+  }, [])
 
   useEffect(() => {
     document.title = activeVersionName

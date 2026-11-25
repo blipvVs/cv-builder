@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { ArrowRight, FileQuestion } from "lucide-react";
 import { SiteLayout } from "@/components/marketing/SiteShell";
+import { applyPageMeta } from "@/lib/pageMeta";
 
 /**
  * Shown for any path the hand-written router does not know (src/Root.tsx).
@@ -13,6 +14,8 @@ import { SiteLayout } from "@/components/marketing/SiteShell";
 export function NotFoundPage() {
   useEffect(() => {
     document.title = "Page not found — cv-builder";
+    // An unknown address has no canonical form; keep it out of the index.
+    applyPageMeta({ noindex: true });
   }, []);
 
   return (

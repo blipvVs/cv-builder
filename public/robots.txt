@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-# No sitemap until the production domain is fixed.
+Sitemap: https://localcvbuilder.com/sitemap.xml

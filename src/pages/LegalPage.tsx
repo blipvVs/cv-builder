@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { ArrowLeft, Mail, ShieldCheck } from "lucide-react";
 import { SiteLayout } from "@/components/marketing/SiteShell";
+import { applyPageMeta } from "@/lib/pageMeta";
 
 export const CONTACT_EMAIL = "blipvvs@gmail.com";
 const EFFECTIVE_DATE = "17 November 2026";
@@ -293,6 +294,7 @@ function Contact() {
 export function LegalPage({ kind }: { kind: LegalKind }) {
   useEffect(() => {
     document.title = `${TITLES[kind]} — cv-builder`;
+    applyPageMeta({ path: `/${kind}` });
   }, [kind]);
 
   return (

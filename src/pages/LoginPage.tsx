@@ -12,6 +12,7 @@ import {
 } from 'lucide-react'
 import { BrandMark } from '@/components/marketing/SiteShell'
 import { EncryptedBackup } from '@/components/account/EncryptedBackup'
+import { applyPageMeta } from '@/lib/pageMeta'
 import { authClient, useSession, type AuthCapabilities, type SocialProvider } from '@/lib/auth-client'
 
 const PROVIDERS: Array<{ id: SocialProvider; label: string; glyph: string }> = [
@@ -35,6 +36,8 @@ export function LoginPage() {
 
   useEffect(() => {
     document.title = 'Sign in — cv-builder'
+    // Account pages must not be indexed or treated as a duplicate of the landing page.
+    applyPageMeta({ noindex: true })
     let cancelled = false
     fetch('/api/auth/capabilities', { credentials: 'include' })
       .then(async (response) => {
