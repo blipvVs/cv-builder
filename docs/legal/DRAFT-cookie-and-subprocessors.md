@@ -9,6 +9,10 @@
 | --- | --- | --- |
 | 2026-11-25 | M2 **不接 Sentry**；beta 期用 Worker 端聚合計數 | @測試上線 |
 | 2026-11-25 | Cloudflare Web Analytics 尚未啟用，先不列進 subprocessor | 待業主 |
+| 2026-11-25 | 營運主體：**LocalCVBuilder（香港獨資）**；公開地址只寫 Hong Kong SAR | 業主 |
+| 2026-11-25 | 準據法與管轄：**香港法律／香港法院專屬管轄** | 業主 |
+| 2026-11-25 | **不使用 Resend**；email sign-in 在 beta 未啟用，subprocessor 不列 | 業主 |
+| 2026-11-25 | 對外信箱：`hello@`（客服／隱私）、`security@`（安全）；**mailbox routing pending owner confirmation** | 業主 |
 
 ## 2. 可直接替換 Privacy §5 的文字
 
@@ -28,12 +32,13 @@
 
 | Provider | Role | Data it processes | Region |
 | --- | --- | --- | --- |
-| Cloudflare | Static hosting, CDN, DNS, D1 database, auth Worker, email routing | Request metadata (IP, user agent, URL, timestamp); account email and session records; encrypted backup ciphertext | Global edge; D1 location per account configuration |
-| Resend | Delivers sign-in emails | Your email address, the message content (a one-time sign-in link) | United States |
+| Cloudflare | Static hosting, CDN, DNS, D1 database, auth Worker | Request metadata (IP, user agent, URL, timestamp); account email and session records; encrypted backup ciphertext | Global edge; D1 location per account configuration |
+
+~~Resend~~ — **不列**：業主 2026-11-25 決定不使用 Resend，email sign-in 未啟用（`/api/auth/capabilities` 回 `magicLink: false`）。若之後改用其他寄信服務，先更新 Privacy §6 再開啟功能。
 
 共用規則：
-- 只列**已啟用**的服務。沒有接 Sentry、沒有接 analytics、沒有接支付，就不要列「for future use」。
-- 每個 provider 都要有 DPA 狀態；上線前向 Cloudflare／Resend 各確認一次 Standard DPA 已接受（兩家都有標準條款，不需要客製合約）。
+- 只列**已啟用**的服務。沒有接 Sentry、沒有接 analytics、沒有接支付、沒有寄信服務，就不要列「for future use」。
+- 每個 provider 都要有 DPA 狀態；上線前向 Cloudflare 確認一次 Standard DPA 已接受（標準條款，不需要客製合約）。
 - 若是香港使用者為主，補一句 PDPO 的資料當事人權利；若是歐盟，補 GDPR Art. 6 的法律依據（目前是「履行合約」＋「正當利益：安全與防濫用」）。
 
 ## 4. 不要寫的句子
@@ -45,6 +50,8 @@
 
 ## 5. 待業主決定
 
-1. 正式營運主體與地址（Privacy／Terms 的「we」是誰）——目前頁面沒有公司名，上線前要補，這是法律要求。
-2. 準據法與管轄地（Terms 目前寫什麼請與我確認後再定稿）。
-3. `security@` 信箱（見 `docs/legal/DRAFT-security.txt`）。
+1. ~~正式營運主體與地址~~ → **已定 2026-11-25**：LocalCVBuilder（香港獨資），公開只寫 Hong Kong SAR（見 `PRIVACY.md` §12）。
+2. ~~準據法與管轄地~~ → **已定 2026-11-25**：香港法律／香港法院專屬管轄（見 `TERMS.md` §10）。
+3. ~~`security@` 信箱~~ → **已定 2026-11-25**：`security@localcvbuilder.com`；**mailbox routing pending owner confirmation**（要業主點 Cloudflare 驗證信）。
+4. **Cookie 名稱實查**：`better-auth.session_token` 這個名字要 @程式開發 在正式站 DevTools 確認（Better Auth 升版可能改前綴）。在確認前，Privacy 只寫「strictly necessary session cookie」，不寫名稱。
+5. **Cloudflare Web Analytics 要不要開**：開了就要在 Privacy §3／§6 指名並更新本檔；不開就維持現狀。

@@ -54,7 +54,7 @@
 
 - **正式名稱：cv-builder**。所有 UI、儲存 key、IndexedDB 名稱與事件已統一。
 - 舊 `Dossier` 命名只保留在遷移路徑（`dossier.cv`、`dossier.cv.v1`），資料搬移成功後自動刪除。
-- 對外聯絡：`blipvvs@gmail.com`（已套用到 Privacy / Terms / Contact）。
+- 對外聯絡：`hello@localcvbuilder.com`（客服／隱私）、`security@localcvbuilder.com`（安全）；營運主體 **LocalCVBuilder**（香港獨資，2026-11-25 定案，已套用到 Privacy / Terms / Contact）。
 - 上線前仍需：商標檢索、網域與社交帳號一致性、Logo／wordmark／OG image。`cv-builder` 偏 generic，若之後要更強的 SEO／商標辨識，可再評估一個更獨特的名稱，但不要在 Sprint 2 中途改名。
 
 ---
@@ -464,7 +464,7 @@ object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'
 1. **品牌**：cv-builder；移除 Dossier。
 2. **登入策略**：Better Auth + Cloudflare Workers + D1。
 3. **登入不強制**：本地編輯與 PDF 匯出永遠不需要帳號。
-4. **聯絡 email**：blipvvs@gmail.com。
+4. **聯絡 email**：`hello@localcvbuilder.com`（客服）、`security@localcvbuilder.com`（安全）；營運主體 LocalCVBuilder（香港獨資）。
 5. **雲端備份**：接受，但只存 E2EE 密文。
 
 待決定：

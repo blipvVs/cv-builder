@@ -3,8 +3,10 @@ import { ArrowLeft, Mail, ShieldCheck } from "lucide-react";
 import { SiteLayout } from "@/components/marketing/SiteShell";
 import { applyPageMeta } from "@/lib/pageMeta";
 
-export const CONTACT_EMAIL = "blipvvs@gmail.com";
-const EFFECTIVE_DATE = "17 November 2026";
+export const CONTACT_EMAIL = "hello@localcvbuilder.com";
+export const SECURITY_EMAIL = "security@localcvbuilder.com";
+const OPERATOR = "LocalCVBuilder";
+const EFFECTIVE_DATE = "25 November 2026";
 
 type LegalKind = "privacy" | "terms" | "contact";
 
@@ -18,10 +20,12 @@ function Privacy() {
   return (
     <>
       <p className="legal-lead">
-        cv-builder is a local-first CV editor. The document you create is stored
-        in your browser, not on a cv-builder document server. This policy
-        explains the small amount of data that does leave your device when you
-        use the hosted site.
+        cv-builder is a local-first CV editor operated by {OPERATOR}, a sole
+        proprietorship established in the Hong Kong Special Administrative
+        Region (“we”, “us”, “our”). The document you create is stored in your
+        browser, not on a cv-builder document server. This policy explains the
+        small amount of data that does leave your device when you use the hosted
+        site.
       </p>
 
       <h2>1. The short version</h2>
@@ -53,8 +57,7 @@ function Privacy() {
         The hosted site is delivered by a static hosting provider. Like any web
         server, that provider may process request metadata such as your IP
         address, user agent, requested URL and timestamp for delivery, security
-        and abuse prevention. We do not attach your CV content to those requests
-        because the CV is never uploaded.
+        and abuse prevention. Those requests do not carry your CV content.
       </p>
       <p>
         The public beta does not include third-party advertising, cross-site
@@ -70,8 +73,8 @@ function Privacy() {
         if you explicitly create one — an encrypted backup of your document. The
         encryption key is derived from a passphrase in your browser. We receive
         the ciphertext, IV and salt, but not the passphrase or the plaintext;
-        without the passphrase or your recovery code, the backup cannot be read
-        by us.
+        without the passphrase, the backup cannot be read by us, and there is no
+        recovery mechanism if it is lost.
       </p>
       <p>
         Deleting your account removes the identity, sessions and encrypted
@@ -90,15 +93,17 @@ function Privacy() {
       <h2>6. Service providers</h2>
       <ul>
         <li>
-          <strong>Cloudflare</strong> — static hosting, CDN, D1 database and the
-          auth Worker. Request metadata may be processed to deliver and protect
-          the site.
-        </li>
-        <li>
-          <strong>Resend</strong> — sends email sign-in links when you request
-          one. Your email address is shared with Resend for delivery.
+          <strong>Cloudflare</strong> — static hosting, CDN, DNS, D1 database and
+          the auth Worker. Request metadata may be processed to deliver and
+          protect the site.
         </li>
       </ul>
+      <p>
+        Email sign-in is not enabled during the public beta, so no email
+        delivery provider is listed. If we enable it, or add any other
+        processor, this page will name the provider and the data it receives
+        before it is switched on.
+      </p>
 
       <h2>7. Retention</h2>
       <p>
@@ -133,10 +138,21 @@ function Privacy() {
         The effective date at the top will change with each material revision.
       </p>
 
-      <h2>12. Contact</h2>
+      <h2>12. Who we are</h2>
       <p>
-        Privacy questions:{" "}
+        The controller of the personal data described in this policy is{" "}
+        {OPERATOR}, a sole proprietorship established in the Hong Kong Special
+        Administrative Region. We do not maintain a public street address; use
+        the email addresses below for any privacy request or legal notice.
+      </p>
+
+      <h2>13. Contact</h2>
+      <p>
+        Privacy questions and data requests:{" "}
         <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
+        <br />
+        Security reports:{" "}
+        <a href={`mailto:${SECURITY_EMAIL}`}>{SECURITY_EMAIL}</a>
       </p>
     </>
   );
@@ -146,9 +162,11 @@ function Terms() {
   return (
     <>
       <p className="legal-lead">
-        These terms govern your use of the hosted cv-builder site and editor. By
-        using the service, you agree to them. The editor is offered as a public
-        beta.
+        These terms are an agreement between you and {OPERATOR}, a sole
+        proprietorship established in the Hong Kong Special Administrative
+        Region (“we”, “us”, “our”), which operates cv-builder. By using the
+        hosted site and editor, you agree to these terms. The editor is offered
+        as a public beta.
       </p>
 
       <h2>1. The service</h2>
@@ -223,17 +241,22 @@ function Terms() {
         at any time and keep your exported files.
       </p>
 
-      <h2>10. Governing law</h2>
+      <h2>10. Governing law and jurisdiction</h2>
       <p>
-        These terms are governed by the laws applicable at the operator’s
-        principal place of business, without regard to conflict-of-law rules.
-        Mandatory consumer protections in your country of residence still apply.
+        These terms are governed by the laws of the Hong Kong Special
+        Administrative Region. You and we submit to the exclusive jurisdiction
+        of the courts of the Hong Kong Special Administrative Region. Nothing in
+        this section limits any right you have under mandatory consumer
+        protection law in your country of residence.
       </p>
 
       <h2>11. Contact</h2>
       <p>
         Questions about these terms:{" "}
         <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
+        <br />
+        Security reports:{" "}
+        <a href={`mailto:${SECURITY_EMAIL}`}>{SECURITY_EMAIL}</a>
       </p>
     </>
   );
@@ -243,9 +266,10 @@ function Contact() {
   return (
     <>
       <p className="legal-lead">
-        cv-builder is a small, independent product. If something is broken,
-        unclear or missing, a short message with the browser and what you were
-        doing is the fastest way to fix it.
+        cv-builder is a small, independent product operated by {OPERATOR}, a
+        sole proprietorship in the Hong Kong Special Administrative Region. If
+        something is broken, unclear or missing, a short message with the
+        browser and what you were doing is the fastest way to fix it.
       </p>
 
       <div className="legal-contact-grid">
@@ -254,18 +278,23 @@ function Contact() {
           href={`mailto:${CONTACT_EMAIL}?subject=cv-builder%20feedback`}
         >
           <Mail size={18} aria-hidden="true" />
-          <strong>Product feedback</strong>
+          <strong>Product and privacy</strong>
           <span>{CONTACT_EMAIL}</span>
         </a>
         <a
           className="legal-contact-card"
-          href={`mailto:${CONTACT_EMAIL}?subject=cv-builder%20security`}
+          href={`mailto:${SECURITY_EMAIL}?subject=cv-builder%20security`}
         >
           <ShieldCheck size={18} aria-hidden="true" />
           <strong>Security disclosure</strong>
-          <span>Please do not include a real CV or personal data.</span>
+          <span>{SECURITY_EMAIL}</span>
         </a>
       </div>
+
+      <p className="mt-4 text-[12.5px] leading-relaxed text-ink-3">
+        Please do not include a real CV or personal data in a security report.
+        For privacy requests, write to {CONTACT_EMAIL}.
+      </p>
 
       <h2>What to include</h2>
       <ul>
@@ -284,7 +313,7 @@ function Contact() {
 
       <h2>Response time</h2>
       <p>
-        This is a beta run by a small team. We aim to reply within a few working
+        This is a beta run by one person. We aim to reply within a few working
         days. Security reports are prioritised.
       </p>
     </>

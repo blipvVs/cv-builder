@@ -74,6 +74,17 @@ const ROUTES: RouteCase[] = [
       await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Privacy Policy/)
       // 法律頁不能是空殼：至少三段實質內容。
       expect(await page.locator('main p').count()).toBeGreaterThanOrEqual(3)
+      // 營運主體與準據地必須出現；沒有公司名等於沒有告訴使用者「we」是誰。
+      await expect(page.locator('main')).toContainText('LocalCVBuilder')
+      await expect(page.locator('main')).toContainText('Hong Kong Special Administrative Region')
+      // 對外信箱必須是網域信箱，不能退回個人 Gmail。
+      await expect(page.locator('main')).toContainText('hello@localcvbuilder.com')
+      await expect(page.locator('main')).toContainText('security@localcvbuilder.com')
+      expect(await page.getByText('blipvvs@gmail.com').count()).toBe(0)
+      // 生效日要與條款頁一致（同一常數）。
+      await expect(page.locator('.site-eyebrow').first()).toHaveText(
+        /Effective 25 November 2026/,
+      )
     },
   },
   {
@@ -84,6 +95,26 @@ const ROUTES: RouteCase[] = [
     expectVisible: async (page) => {
       await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Terms of Service/)
       expect(await page.locator('main p').count()).toBeGreaterThanOrEqual(3)
+      await expect(page.locator('main')).toContainText('LocalCVBuilder')
+      await expect(page.locator('main')).toContainText(
+        'governed by the laws of the Hong Kong Special Administrative Region',
+      )
+      await expect(page.locator('.site-eyebrow').first()).toHaveText(
+        /Effective 25 November 2026/,
+      )
+    },
+  },
+  {
+    path: '/contact',
+    name: 'contact',
+    title: /contact/i,
+    canonical: `${SITE_ORIGIN}/contact`,
+    expectVisible: async (page) => {
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Contact/)
+      await expect(page.locator('main')).toContainText('LocalCVBuilder')
+      await expect(page.locator('main')).toContainText('hello@localcvbuilder.com')
+      await expect(page.locator('main')).toContainText('security@localcvbuilder.com')
+      expect(await page.getByText('blipvvs@gmail.com').count()).toBe(0)
     },
   },
 ]

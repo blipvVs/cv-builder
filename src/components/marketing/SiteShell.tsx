@@ -111,7 +111,10 @@ export function SiteFooter() {
         </div>
       </div>
       <div className="site-footer__bottom">
-        <span>© {new Date().getFullYear()} cv-builder. All rights reserved.</span>
+        <span>
+          © {new Date().getFullYear()} LocalCVBuilder. cv-builder is a product of
+          LocalCVBuilder, Hong Kong SAR.
+        </span>
         <span>Built for people who would rather not upload their CV.</span>
       </div>
     </footer>
