@@ -1,6 +1,6 @@
 # cv-builder — 執行看板
 
-> 最後更新：2026-11-24（M1 收尾：原 12 項完成 11，後補的 ⑬ 也已完成＝全表 12／13；⑤⑧⑨⑫⑬ 打勾、離線 SW 與手機存檔錯誤已修；CI run #4 5m48s、run #5 5m40s 全綠（皆 @MausBot 讀回，組長本輪無 GitHub 登入）；程式碼 HEAD `07d864e`，其後 2 顆 `docs(board)`）
+> 最後更新：2026-11-25（正式站上線 `551d0b1`：localcvbuilder.com、Google 登入、編輯器鎖登入；M1 收尾紀錄見下：原 12 項完成 11，後補的 ⑬ 也已完成＝全表 12／13；⑤⑧⑨⑫⑬ 打勾、離線 SW 與手機存檔錯誤已修；CI run #4 5m48s、run #5 5m40s 全綠（皆 @MausBot 讀回，組長本輪無 GitHub 登入）；程式碼 HEAD `07d864e`，其後 2 顆 `docs(board)`）
 > 這份看板是「現在做什麼」；產品定位與完整規劃在 [launch-plan.md](./launch-plan.md)。
 > 每完成一項就把 `[ ]` 改成 `[x]`，並在下面補一行日期與 commit。
 
@@ -30,6 +30,8 @@
 | 最大缺口 | ⑦ 實機 Safari「另存為 PDF」**業主已表示暫緩、不擋 M1 收尾**，標「待使用者實機」；正式網域與環境變數（M4，業主決策：所有 feature／bug 完成後才買）；`/api/csp-report` 無頻率限制（只影響報告窗口） |
 
 **結論：M0 收工；M1 原 12 項完成 11（①②③④⑤⑥⑧⑨⑩⑪⑫），只剩 ⑦ 實機目視（業主暫緩，不擋收尾）；後補的 ⑬ 也已完成，全表 12／13。CSP 強制政策一字未改，只多一行 Report-Only；報告端點只存 `directive`＋`scheme://host` 聚合，路徑／query／`data:` 內容／script-sample／IP／UA 全不收，且解析規則現在有 18 條單元測試守著。⑨ 掃出的離線 P3（主題腳本／manifest）與 ⑤ 延伸的手機靜默失敗都已修掉，各有一條紅→綠的測試釘住。下一顆 milestone tag 等 M1 全關再打（`v0.2.0` 停在 `4714875` 不動）。**
+
+**2026-11-25 正式站現況（M4 提前發生，程式碼 HEAD `551d0b1`）：** 業主買下 `localcvbuilder.com` 後直接上線，M4 的「網域／部署」已提前完成，但 M1 ⑦ 實機列印仍未驗。單一 Worker ＋ 靜態資產（`routes` 兩個 custom domain：apex 與 www，www 由 Worker 301／308 轉 apex）；D1 `cv-builder-auth` 已 migrate（`user`／`session`／`account`／`verification`／`cv_backups`／`csp_reports`）。登入只走 OAuth：**magic link 永久關閉（業主不接 Resend）**，Google 憑證已設、`capabilities` 回 `google: true`。**產品決策變更：編輯器改為必須登入**（`551d0b1`，`/app`、`/app/*`、`/editor` 未登入只顯示登入牆，DOM 不載入編輯器；`/login` 的匿名入口已移除）。這推翻 §0 舊列「免登入可編輯／列印／匯出」的敘述，舊審查段落保留為當時紀錄。已知未關：Cloudflare Web Analytics 自動注入 `static.cloudflareinsights.com` 被 CSP 擋（每頁 2 則 console error，production 煙霧測試紅在 console guard，內容斷言全過；需業主在 dashboard 關 RUM），`csp_reports` 現有列即此噪音。
 
 **CSP 一週報告窗口（2026-11-24 起算）：** 強制政策現在已生效，Report-Only 這條只是把「被擋掉的東西」聚合成列。看板 §3 那條「Report-Only 一週無異常」要等到 12/01 再判；判準是 `csp_reports` 只有已知噪音（目前預期：0 列）或全部落在可解釋的 directive，且沒有 `script-src` 的 `blocked_origin` 是我們不認得的網域。
 
