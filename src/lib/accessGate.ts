@@ -11,17 +11,62 @@
 
 export const DEFAULT_EDITOR_PATH = '/app'
 
+/**
+ * Local memory of the last sign-in the server confirmed.
+ *
+ * The document never leaves the browser, so the editor itself needs no
+ * network — but the session check does. Without this, a reload with no
+ * connection put a signed-in person on the sign-in wall. The hint is written
+ * only after the server answered with a user, and cleared as soon as the
+ * server says "no session" (or on sign-out), so it can never outlive the
+ * truth while the network is reachable.
+ */
+export const SESSION_HINT_KEY = 'cvbuilder.session-hint.v1'
+
+export interface SessionHint {
+  email: string
+  confirmedAt: number
+}
+
 export type AccessState = 'pending' | 'signedIn' | 'signedOut'
+
+export function parseSessionHint(raw: string | null | undefined): SessionHint | null {
+  if (typeof raw !== 'string' || raw.length === 0) return null
+  try {
+    const value: unknown = JSON.parse(raw)
+    if (!value || typeof value !== 'object') return null
+    const { email, confirmedAt } = value as Record<string, unknown>
+    if (typeof email !== 'string' || email.length === 0) return null
+    if (typeof confirmedAt !== 'number' || !Number.isFinite(confirmedAt)) return null
+    return { email, confirmedAt }
+  } catch {
+    return null
+  }
+}
+
+export function serializeSessionHint(hint: SessionHint): string {
+  return JSON.stringify(hint)
+}
 
 /** What the session atom reports → what the route renders. Never renders the
  *  editor while the session is still unknown: that would flash the workspace
- *  (and boot the store) for a signed-out visitor. */
+ *  (and boot the store) for a signed-out visitor. The one exception is a
+ *  connection that is already gone: then the check may never resolve, and a
+ *  confirmed earlier sign-in is the best answer available. */
 export function accessState(input: {
   isPending: boolean
   hasSession: boolean
+  offline?: boolean
+  hasHint?: boolean
 }): AccessState {
-  if (input.isPending) return 'pending'
-  return input.hasSession ? 'signedIn' : 'signedOut'
+  const offline = input.offline === true
+  const hasHint = input.hasHint === true
+  if (input.isPending) {
+    return offline && hasHint && !input.hasSession ? 'signedIn' : 'pending'
+  }
+  if (input.hasSession) return 'signedIn'
+  if (offline && hasHint) return 'signedIn'
+  return 'signedOut'
 }
 
 /** `//evil.com` is a different origin as far as a browser is concerned, and

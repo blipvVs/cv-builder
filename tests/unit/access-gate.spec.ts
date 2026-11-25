@@ -2,8 +2,11 @@ import { expect, test } from '@playwright/test'
 import {
   accessState,
   isEditorPath,
+  parseSessionHint,
   safeEditorNext,
   safeNextPath,
+  serializeSessionHint,
+  SESSION_HINT_KEY,
 } from '../../src/lib/accessGate'
 
 /**
@@ -92,5 +95,56 @@ test.describe('next path whitelist', () => {
     expect(safeEditorNext('/editor')).toBe('/editor')
     expect(safeEditorNext('/privacy')).toBe('/app')
     expect(safeEditorNext(null)).toBe('/app')
+  })
+})
+
+test.describe('offline session hint', () => {
+  test('a confirmed sign-in still opens the editor when the network is gone', () => {
+    expect(
+      accessState({ isPending: false, hasSession: false, offline: true, hasHint: true }),
+    ).toBe('signedIn')
+    // The check may never resolve offline; the hint must not leave the boot
+    // screen spinning forever.
+    expect(
+      accessState({ isPending: true, hasSession: false, offline: true, hasHint: true }),
+    ).toBe('signedIn')
+  })
+
+  test('offline with no confirmed sign-in still shows the wall, never the editor', () => {
+    expect(
+      accessState({ isPending: false, hasSession: false, offline: true, hasHint: false }),
+    ).toBe('signedOut')
+    expect(
+      accessState({ isPending: true, hasSession: false, offline: true, hasHint: false }),
+    ).toBe('pending')
+  })
+
+  test('a reachable server always outranks the hint', () => {
+    expect(
+      accessState({ isPending: false, hasSession: false, offline: false, hasHint: true }),
+    ).toBe('signedOut')
+    expect(
+      accessState({ isPending: true, hasSession: false, offline: false, hasHint: true }),
+    ).toBe('pending')
+  })
+
+  test('the stored hint round-trips and rejects anything malformed', () => {
+    const hint = { email: 'qa@localcvbuilder.test', confirmedAt: 1_700_000_000_000 }
+    expect(parseSessionHint(serializeSessionHint(hint))).toEqual(hint)
+    expect(SESSION_HINT_KEY).toBe('cvbuilder.session-hint.v1')
+    for (const raw of [
+      null,
+      undefined,
+      '',
+      'not json',
+      '{}',
+      '{"email":"a@b.c"}',
+      '{"confirmedAt":1}',
+      '{"email":"","confirmedAt":1}',
+      '{"email":"a@b.c","confirmedAt":"soon"}',
+      '[]',
+    ]) {
+      expect(parseSessionHint(raw as string | null | undefined), String(raw)).toBeNull()
+    }
   })
 })

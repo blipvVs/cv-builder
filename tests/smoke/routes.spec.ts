@@ -365,6 +365,68 @@ test.describe('editor access gate', () => {
     await expect(page.getByTestId('editor-sign-in-wall')).toBeVisible()
     await expectNoWorkspace(page)
   })
+
+  test('offline: a confirmed sign-in still opens the local editor', async ({ page }) => {
+    // The document lives in this browser, so losing the network must not lock
+    // the owner out of it. Simulate an offline reload: no connection, the
+    // session check fails, and the earlier confirmed sign-in is on record.
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, 'onLine', { get: () => false })
+      try {
+        window.localStorage.setItem(
+          'cvbuilder.session-hint.v1',
+          JSON.stringify({ email: 'qa@localcvbuilder.test', confirmedAt: Date.now() }),
+        )
+      } catch {
+        /* storage disabled: the test then fails on the wall below */
+      }
+    })
+    await page.route('**/api/auth/get-session*', (route) => route.abort())
+
+    await page.goto('/app', { waitUntil: 'domcontentloaded' })
+
+    await expect(page.locator('[aria-label="Resume preview"]')).toBeVisible({ timeout: 30_000 })
+    await expect(page.locator('#personal-name')).toBeVisible()
+    await expect(page.getByTestId('editor-sign-in-wall')).toHaveCount(0)
+  })
+
+  test('offline without a confirmed sign-in: the wall says so', async ({ page }) => {
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, 'onLine', { get: () => false })
+    })
+    await page.route('**/api/auth/get-session*', (route) => route.abort())
+
+    await page.goto('/app', { waitUntil: 'domcontentloaded' })
+
+    const wall = page.getByTestId('editor-sign-in-wall')
+    await expect(wall).toBeVisible()
+    await expect(wall).toContainText(/You are offline/i)
+    await expectNoWorkspace(page)
+  })
+
+  test('online, the server outranks a stale hint', async ({ page }) => {
+    await page.addInitScript(() => {
+      try {
+        window.localStorage.setItem(
+          'cvbuilder.session-hint.v1',
+          JSON.stringify({ email: 'stale@localcvbuilder.test', confirmedAt: Date.now() }),
+        )
+      } catch {
+        /* storage disabled */
+      }
+    })
+    await stubSignedOutSession(page)
+    await stubAuthCapabilities(page, GOOGLE_ONLY)
+
+    await page.goto('/app', { waitUntil: 'domcontentloaded' })
+
+    await expect(page.getByTestId('editor-sign-in-wall')).toBeVisible()
+    await expectNoWorkspace(page)
+    // A revoked or expired session must not leave the hint behind.
+    expect(
+      await page.evaluate(() => window.localStorage.getItem('cvbuilder.session-hint.v1')),
+    ).toBeNull()
+  })
 })
 
 /**

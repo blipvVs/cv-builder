@@ -4,8 +4,12 @@ import { BrandMark } from '@/components/marketing/SiteShell'
 import { applyPageMeta } from '@/lib/pageMeta'
 import {
   accessState,
+  parseSessionHint,
   safeEditorNext,
+  serializeSessionHint,
+  SESSION_HINT_KEY,
   type AccessState,
+  type SessionHint,
 } from '@/lib/accessGate'
 import {
   authClient,
@@ -36,7 +40,15 @@ type CapabilityState =
   | { status: 'ready'; capabilities: AuthCapabilities }
   | { status: 'unavailable' }
 
-function SignInWall() {
+function readSessionHint(): SessionHint | null {
+  try {
+    return parseSessionHint(window.localStorage.getItem(SESSION_HINT_KEY))
+  } catch {
+    return null
+  }
+}
+
+function SignInWall({ offline }: { offline: boolean }) {
   const [nextPath] = useState(() =>
     safeEditorNext(
       typeof window === 'undefined'
@@ -114,7 +126,15 @@ function SignInWall() {
           </p>
 
           <div className="auth-providers">
-            {state.status === 'loading' ? (
+            {offline ? (
+              <div className="auth-notice auth-notice--warning" role="status">
+                <strong>You are offline.</strong>
+                <span>
+                  Signing in needs a connection. Once this browser has confirmed a sign-in, the
+                  editor opens without one.
+                </span>
+              </div>
+            ) : state.status === 'loading' ? (
               <div className="auth-loading" role="status">
                 <Loader2 size={15} className="auth-spin" aria-hidden="true" />
                 Checking sign-in options…
@@ -240,9 +260,56 @@ interface EditorAccessGateProps {
  */
 export function EditorAccessGate({ children }: EditorAccessGateProps) {
   const { data: session, isPending } = useSession()
+  const [hint, setHint] = useState<SessionHint | null>(() =>
+    typeof window === 'undefined' ? null : readSessionHint(),
+  )
+  const [online, setOnline] = useState(() =>
+    typeof navigator === 'undefined' ? true : navigator.onLine,
+  )
+
+  useEffect(() => {
+    const goOnline = () => setOnline(true)
+    const goOffline = () => setOnline(false)
+    window.addEventListener('online', goOnline)
+    window.addEventListener('offline', goOffline)
+    return () => {
+      window.removeEventListener('online', goOnline)
+      window.removeEventListener('offline', goOffline)
+    }
+  }, [])
+
+  useEffect(() => {
+    const email = session?.user?.email
+    if (email) {
+      // The server confirmed this person a moment ago: remember it so a later
+      // reload without a connection still opens the local editor.
+      if (hint?.email === email) return
+      const next: SessionHint = { email, confirmedAt: Date.now() }
+      try {
+        window.localStorage.setItem(SESSION_HINT_KEY, serializeSessionHint(next))
+      } catch {
+        /* private mode / storage full: the gate simply falls back to online */
+      }
+      setHint(next)
+      return
+    }
+    // Only an answer from the server may withdraw the hint. A pending or
+    // failed check (offline) says nothing about the session.
+    if (!isPending && online) {
+      try {
+        window.localStorage.removeItem(SESSION_HINT_KEY)
+      } catch {
+        /* nothing stored */
+      }
+      if (hint) setHint(null)
+    }
+  }, [session, isPending, online, hint])
+
   const state: AccessState = accessState({
     isPending,
     hasSession: Boolean(session?.user),
+    offline: !online,
+    hasHint: Boolean(hint),
   })
 
   useEffect(() => {
@@ -255,6 +322,6 @@ export function EditorAccessGate({ children }: EditorAccessGateProps) {
   }, [])
 
   if (state === 'pending') return <EditorBootScreen />
-  if (state === 'signedOut') return <SignInWall />
+  if (state === 'signedOut') return <SignInWall offline={!online} />
   return <>{children}</>
 }

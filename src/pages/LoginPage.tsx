@@ -13,6 +13,7 @@ import {
 import { BrandMark } from '@/components/marketing/SiteShell'
 import { EncryptedBackup } from '@/components/account/EncryptedBackup'
 import { applyPageMeta } from '@/lib/pageMeta'
+import { SESSION_HINT_KEY } from '@/lib/accessGate'
 import { authClient, useSession, type AuthCapabilities, type SocialProvider } from '@/lib/auth-client'
 
 const PROVIDERS: Array<{ id: SocialProvider; label: string; glyph: string }> = [
@@ -101,6 +102,12 @@ export function LoginPage() {
     setBusy('signout')
     try {
       await authClient.signOut()
+      // The offline hint must not survive an explicit sign-out.
+      try {
+        window.localStorage.removeItem(SESSION_HINT_KEY)
+      } catch {
+        /* nothing stored */
+      }
       window.location.href = '/app'
     } finally {
       setBusy(null)
