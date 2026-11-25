@@ -7,13 +7,23 @@ compatibility_flags = ["nodejs_compat"]
 # sign-in testing.
 workers_dev = false
 
-# /api/* on the same custom domain must reach this Worker, otherwise the Pages
-# site answers them with index.html and sign-in plus backups fail. The apex
-# pattern keeps the session cookie same-origin; www should 301 to the apex.
+# One Worker serves the whole apex: /api/* is handled by worker/index.ts and
+# everything else by the built static assets. Serving both from one origin is
+# what keeps the session cookie same-origin; www should 301 to the apex in the
+# Cloudflare dashboard (a redirect rule, not a route).
 # (Root key: keep this block above [vars], or TOML swallows it into [vars].)
 routes = [
-  { pattern = "localcvbuilder.com/api/*", zone_name = "localcvbuilder.com" }
+  { pattern = "localcvbuilder.com/*", zone_name = "localcvbuilder.com" }
 ]
+
+# `npm run build` writes ./dist first; `wrangler deploy` uploads it and the
+# Worker falls through to these assets for anything that is not /api/*.
+# _headers and _redirects in public/ are applied by the assets layer, and
+# single-page-application makes /app and deep links return index.html.
+# Workers static assets replaced the separate Pages project: on wrangler 4.166
+# `pages project create` deploys a Worker of the same name instead of creating
+# an empty project, so there is nothing left to create in the dashboard.
+assets = { directory = "./dist", binding = "ASSETS", not_found_handling = "single-page-application" }
 
 # Created 2026-11-21; the ID below is the production database.
 [[d1_databases]]
