@@ -3,6 +3,11 @@ import { LandingPage } from '@/pages/LandingPage'
 import { LegalPage } from '@/pages/LegalPage'
 import { LoginPage } from '@/pages/LoginPage'
 import { NotFoundPage } from '@/pages/NotFoundPage'
+import {
+  EditorAccessGate,
+  EditorBootScreen,
+} from '@/components/app/EditorAccessGate'
+import { isEditorPath } from '@/lib/accessGate'
 
 const EditorApp = lazy(() => import('@/App'))
 
@@ -25,22 +30,19 @@ function usePathname() {
 }
 
 function EditorFallback() {
-  return (
-    <div className="boot-screen" role="status" aria-live="polite">
-      <span className="boot-screen__mark" aria-hidden="true" />
-      <span>Opening your local workspace…</span>
-    </div>
-  )
+  return <EditorBootScreen />
 }
 
 export function Root() {
   const pathname = usePathname()
   const normalized = pathname.replace(/\/+$/, '') || '/'
 
-  if (normalized === '/app' || normalized === '/editor') {
+  if (isEditorPath(normalized)) {
     return (
       <Suspense fallback={<EditorFallback />}>
-        <EditorApp />
+        <EditorAccessGate>
+          <EditorApp />
+        </EditorAccessGate>
       </Suspense>
     )
   }

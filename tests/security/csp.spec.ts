@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import { attachConsoleGuard } from '../support/console-guard'
+import { stubSignedInSession } from '../support/session'
 import {
   CSP_RUNNABLE,
   CSP_URL,
@@ -74,6 +75,9 @@ async function assertNoViolations(page: Page, step: string) {
 }
 
 async function openEditor(page: Page) {
+  // The editor is behind a sign-in; this build has no auth Worker, so the
+  // session is answered locally (the same stub the smoke suite uses).
+  await stubSignedInSession(page)
   await page.goto('/app', { waitUntil: 'domcontentloaded' })
   await expect(page.locator('[aria-label="Resume preview"]')).toBeVisible()
   const dismiss = page.getByRole('button', { name: 'Dismiss local storage notice' })
@@ -339,7 +343,9 @@ test.describe('enforced CSP: zero violations', () => {
       })
     })
 
-    await page.goto('/login', { waitUntil: 'domcontentloaded' })
+    // The account view now lives behind `?manage=1`: a signed-in visitor who
+    // lands on plain `/login` is sent to the editor instead.
+    await page.goto('/login?manage=1', { waitUntil: 'domcontentloaded' })
     await expect(page.getByRole('heading', { name: 'Encrypted cloud backup' })).toBeVisible()
     await page.getByRole('button', { name: 'Create encrypted backup' }).click()
     await page.getByPlaceholder('At least 10 characters').fill(passphrase)

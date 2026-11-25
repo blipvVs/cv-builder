@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { attachConsoleGuard } from '../support/console-guard'
+import { stubSignedInSession } from '../support/session'
 import { inspectPdf } from '../support/pdf-text'
 
 /**
@@ -40,6 +41,7 @@ const TEMPLATES = [
 ]
 
 async function openEditor(page: import('@playwright/test').Page) {
+  await stubSignedInSession(page)
   await page.goto('/app', { waitUntil: 'domcontentloaded' })
   await expect(page.locator('[aria-label="Resume preview"]')).toBeVisible()
   const dismiss = page.getByRole('button', { name: 'Dismiss local storage notice' })

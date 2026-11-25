@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises'
 import { expect, test, type Page } from '@playwright/test'
 import { attachConsoleGuard } from '../support/console-guard'
+import { stubSignedInSession } from '../support/session'
 
 /**
  * M1 ⑤ — `saveSnapshot()` is async, so every caller has to treat it as one.
@@ -33,6 +34,7 @@ test('storage failure: the save badge turns to error and stays on error', async 
   test.setTimeout(120_000)
   const guard = await attachConsoleGuard(page)
   await blockIndexedDb(page)
+  await stubSignedInSession(page)
 
   await page.goto('/app', { waitUntil: 'domcontentloaded' })
   await expect(page.locator('[aria-label="Resume preview"]')).toBeVisible()
@@ -62,6 +64,7 @@ test('storage failure: the editor stays usable and an explicit save explains why
   test.setTimeout(120_000)
   const guard = await attachConsoleGuard(page)
   await blockIndexedDb(page)
+  await stubSignedInSession(page)
 
   await page.goto('/app', { waitUntil: 'domcontentloaded' })
   await expect(page.locator('[aria-label="Resume preview"]')).toBeVisible()
@@ -115,6 +118,7 @@ test('storage failure: the error is visible at 360px and does not overflow', asy
   const guard = await attachConsoleGuard(page)
   await page.setViewportSize({ width: 360, height: 640 })
   await blockIndexedDb(page)
+  await stubSignedInSession(page)
 
   await page.goto('/app', { waitUntil: 'domcontentloaded' })
   // At 360px the mobile view starts on the editor form, not the preview.

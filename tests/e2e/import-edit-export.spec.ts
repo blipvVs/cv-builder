@@ -1,6 +1,7 @@
 import { readFile, stat } from 'node:fs/promises'
 import { expect, test } from '@playwright/test'
 import { attachConsoleGuard } from '../support/console-guard'
+import { stubSignedInSession } from '../support/session'
 
 /**
  * 核心 E2E：/app → 匯入 JSON → 改欄位 → 匯出 PDF → 檔案真的落地。
@@ -79,6 +80,9 @@ test('e2e: 匯入 JSON → 改姓名 → 匯出 PDF（非 0 byte）', async ({ p
   test.setTimeout(180_000)
   const guard = await attachConsoleGuard(page)
 
+  // The editor is behind a sign-in; the preview has no auth Worker, so the
+  // session comes from the same stub the smoke suite uses.
+  await stubSignedInSession(page)
   await page.goto('/app', { waitUntil: 'domcontentloaded' })
   await expect(page.locator('[aria-label="Resume preview"]')).toBeVisible()
 

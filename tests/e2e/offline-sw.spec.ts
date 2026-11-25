@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import { attachConsoleGuard } from '../support/console-guard'
+import { installSignedInSession } from '../support/session'
 
 /**
  * M1 ⑨ — the offline shell.
@@ -91,6 +92,10 @@ test('⑨ 離線：SW 快取 /app、斷網 reload 仍可編輯、新分頁也可
 }) => {
   test.setTimeout(240_000)
   const guard = await attachConsoleGuard(page)
+  // Context-level, answered inside the page: Playwright routing misses
+  // requests on a SW-controlled page, and the offline reload must still find
+  // a session, which the static preview cannot provide.
+  await installSignedInSession(context)
 
   // 1. Online load, then a second load so the shell controls the page and the
   //    hashed assets are fetched *through* the worker and cached. A first load

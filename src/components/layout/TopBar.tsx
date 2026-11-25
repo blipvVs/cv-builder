@@ -256,7 +256,7 @@ export function TopBar({
         </div>
 
         <a
-          href="/login"
+          href={session ? "/login?manage=1" : "/login"}
           className={session ? "account-chip" : "icon-btn hide-sm"}
           aria-label={
             session

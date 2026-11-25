@@ -22,7 +22,7 @@ const PROVIDERS: Array<{ id: SocialProvider; label: string; glyph: string }> = [
 ]
 
 function providerErrorMessage(provider: SocialProvider) {
-  return `We could not start ${provider} sign-in. Try again in a moment, or continue in the local editor.`
+  return `We could not start ${provider} sign-in. Try again in a moment.`
 }
 
 export function LoginPage() {
@@ -131,6 +131,18 @@ export function LoginPage() {
   }
 
   const signedIn = Boolean(session?.user)
+
+  // The editor now requires a signed-in session, so a visitor who already has
+  // one has nothing to do on the sign-in form. `?manage=1` is the account
+  // view the editor's account chip links to (backup, sign out, delete).
+  useEffect(() => {
+    if (isPending || !signedIn) return
+    const managing =
+      typeof window !== 'undefined' &&
+      new URLSearchParams(window.location.search).get('manage') === '1'
+    if (!managing) window.location.replace('/app')
+  }, [isPending, signedIn])
+
   // Only offer what the server actually reports. A disabled button whose title
   // explains which variable to set is an operator message on a public page.
   const configuredProviders =
@@ -144,20 +156,20 @@ export function LoginPage() {
     <div className="auth-page">
       <header className="auth-top">
         <BrandMark />
-        <a href="/app" className="auth-top__back">
+        <a href="/" className="auth-top__back">
           <ArrowLeft size={14} aria-hidden="true" />
-          Continue to the local editor
+          Back to the homepage
         </a>
       </header>
 
       <main className="auth-main">
         <section className="auth-panel" aria-labelledby="auth-title">
-          <span className="site-eyebrow">Optional account</span>
+          <span className="site-eyebrow">Beta account</span>
           <h1 id="auth-title">{signedIn ? 'Your account' : 'Sign in to cv-builder'}</h1>
           <p className="auth-lead">
             {signedIn
               ? 'The account only covers the cloud layer. Your CV still lives in this browser unless you explicitly enable encrypted backup.'
-              : 'Sign-in is never required to write or export a CV. It exists for encrypted backup, cross-device sync and share links when those features are enabled.'}
+              : 'Signing in opens the editor during the private beta. Your CV is still written and stored in this browser — signing in never uploads its content.'}
           </p>
 
           {isPending ? (
@@ -184,8 +196,8 @@ export function LoginPage() {
                   <div className="auth-notice auth-notice--warning" role="status">
                     <strong>Sign-in is unavailable right now.</strong>
                     <span>
-                      You can keep working in the editor — your CV stays in this browser and is
-                      never uploaded.
+                      Refresh this page in a moment, or go back to the homepage and try again
+                      shortly.
                     </span>
                   </div>
                 ) : serverState === 'loading' ? (
@@ -197,8 +209,8 @@ export function LoginPage() {
                   <div className="auth-notice" role="status">
                     <strong>Sign in with Google is coming soon.</strong>
                     <span>
-                      You do not need an account to write or export a CV — the editor keeps the
-                      document in this browser.
+                      The editor is opening to invited beta users shortly. Your CV stays in this
+                      browser in the meantime.
                     </span>
                   </div>
                 ) : configuredProviders.length === 0 ? (
@@ -317,13 +329,13 @@ export function LoginPage() {
               <LockKeyhole size={16} />
             </span>
             <div>
-              <strong>Prefer to stay completely local?</strong>
+              <strong>Just looking around?</strong>
               <p>
-                You never need an account to edit or export. Open the editor and your document
-                stays in this browser.
+                The homepage explains what cv-builder does. The editor opens here once you are
+                signed in.
               </p>
-              <a href="/app" className="auth-local__link">
-                Continue without an account
+              <a href="/" className="auth-local__link">
+                Back to the homepage
                 <ArrowRight size={13} aria-hidden="true" />
               </a>
             </div>
@@ -346,28 +358,27 @@ export function LoginPage() {
             <span className="site-eyebrow site-eyebrow--light">Editorial note 01</span>
             <h2>Authenticate the cloud, not the document.</h2>
             <p>
-              The editor is designed around a simple boundary: the browser owns the CV. An account
-              only becomes useful when you ask it to carry an encrypted copy, a share link or a
-              subscription.
+              The editor is designed around a simple boundary: the browser owns the CV. The account
+              is the door to the workspace; the document itself never travels with it.
             </p>
           </div>
           <div className="auth-aside__diagram">
             <div className="auth-aside__node">
               <ShieldCheck size={16} aria-hidden="true" />
               <strong>Local working copy</strong>
-              <span>IndexedDB · no upload · no account gate</span>
+              <span>IndexedDB · no upload</span>
             </div>
             <div className="auth-aside__line" aria-hidden="true" />
             <div className="auth-aside__node auth-aside__node--optional">
               <LockKeyhole size={16} aria-hidden="true" />
-              <strong>Optional account</strong>
+              <strong>Beta account</strong>
               <span>E2EE backup · cross-device · share links</span>
             </div>
           </div>
           <ul className="auth-aside__list">
             <li>
               <Check size={14} aria-hidden="true" />
-              Editing and PDF export stay free of sign-in.
+              The CV stays in this browser, never on our server.
             </li>
             <li>
               <Check size={14} aria-hidden="true" />

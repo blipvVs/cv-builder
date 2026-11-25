@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { attachConsoleGuard } from '../support/console-guard'
+import { stubSignedInSession } from '../support/session'
 
 /**
  * M1 ⑫ — unknown paths must not render the landing page.
@@ -41,6 +42,7 @@ test('not found: an unknown path renders the 404 page, not the landing page', as
 
 test('not found: the editor link opens the editor', async ({ page }) => {
   const guard = await attachConsoleGuard(page)
+  await stubSignedInSession(page)
 
   await page.goto(UNKNOWN, { waitUntil: 'domcontentloaded' })
   await page.getByTestId('not-found').getByRole('link', { name: /Open the editor/i }).click()
@@ -63,6 +65,7 @@ test('not found: a trailing slash is also unknown', async ({ page }) => {
 
 test('routes still work: hard refresh on /app and the known pages', async ({ page }) => {
   const guard = await attachConsoleGuard(page)
+  await stubSignedInSession(page)
 
   // The case that would break if the router were "fix"ed carelessly.
   await page.goto('/app', { waitUntil: 'domcontentloaded' })

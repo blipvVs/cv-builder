@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import { attachConsoleGuard } from '../support/console-guard'
+import { stubSignedInSession } from '../support/session'
 
 /**
  * M1 ② — the JSON import must refuse a broken file in words a person can act
@@ -120,6 +121,7 @@ async function readStore(page: Page): Promise<StoreSnapshot> {
 }
 
 async function openEditor(page: Page) {
+  await stubSignedInSession(page)
   await page.goto('/app', { waitUntil: 'domcontentloaded' })
   await expect(page.locator('[aria-label="Resume preview"]')).toBeVisible()
   const dismiss = page.getByRole('button', { name: 'Dismiss local storage notice' })

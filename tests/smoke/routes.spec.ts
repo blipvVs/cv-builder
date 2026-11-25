@@ -2,6 +2,11 @@ import { expect, test, type APIRequestContext, type Page } from '@playwright/tes
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import { attachConsoleGuard } from '../support/console-guard'
+import {
+  stubAuthCapabilities,
+  stubSignedInSession,
+  stubSignedOutSession,
+} from '../support/session'
 import { SITE_ORIGIN } from '../../src/lib/site'
 
 /**
@@ -41,15 +46,19 @@ const ROUTES: RouteCase[] = [
   },
   {
     path: '/app',
-    name: 'editor',
+    name: 'editor gate',
     title: /cv-builder/i,
     canonical: null,
     expectVisible: async (page) => {
-      // lazy chunk 載完才會出現；這是「真的進到編輯器」最可靠的訊號。
-      await expect(page.locator('[aria-label="Resume preview"]')).toBeVisible()
-      await expect(page.getByRole('button', { name: 'PDF', exact: true })).toBeVisible()
-      // 至少一個可編輯欄位，確認編輯面板不是空的。
-      await expect(page.locator('#personal-name')).toBeVisible()
+      // No session in preview, and the editor now requires one: the wall is
+      // the expected page, and the workspace must not exist in the DOM.
+      await expect(page.getByTestId('editor-sign-in-wall')).toBeVisible()
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+        /Sign in to open the editor/,
+      )
+      expect(await page.locator('[aria-label="Resume preview"]').count()).toBe(0)
+      expect(await page.locator('#personal-name').count()).toBe(0)
+      expect(await page.getByRole('button', { name: 'PDF', exact: true }).count()).toBe(0)
     },
   },
   {
@@ -61,9 +70,10 @@ const ROUTES: RouteCase[] = [
       await expect(page.getByRole('heading', { level: 1 })).toHaveText(
         /Sign in to cv-builder/,
       )
-      // 信箱欄位只存在於有 magic link 的環境；實際可用的登入方式由
-      // `/api/auth/capabilities` 決定，另一條測試依它斷言（見檔尾）。
-      await expect(page.getByText(/Sign-in is never required/i)).toBeVisible()
+      // The copy now explains the beta gate instead of promising an accountless
+      // editor; the capability-dependent parts are asserted in the describe
+      // block below.
+      await expect(page.getByText(/Signing in opens the editor/i)).toBeVisible()
     },
   },
   {
@@ -162,8 +172,7 @@ for (const route of ROUTES) {
  * asserted `#auth-email` unconditionally, which fails on any deployment
  * without a mail provider — the exact state of the public beta. Ask the
  * server what is available and pin that, instead of assuming a configuration.
- */
-interface AuthCapabilities {
+ */interface AuthCapabilities {
   providers?: Record<string, boolean>
   magicLink?: boolean
 }
@@ -192,9 +201,12 @@ test.describe('login page against the configured auth providers', () => {
 
     const body = page.locator('body')
 
-    // Whatever is configured, leaving without an account must stay possible.
-    await expect(page.getByRole('link', { name: /Continue without an account/i })).toBeVisible()
-    await expect(page.getByRole('link', { name: /Continue to the local editor/i })).toBeVisible()
+    // The editor requires a sign-in now, so the only anonymous exit is the
+    // public site — never a link that looks like it opens the workspace.
+    await expect(
+      page.getByRole('link', { name: /Back to the homepage/i }).first(),
+    ).toBeVisible()
+    expect(await page.locator('a[href="/app"]').count()).toBe(0)
 
     if (capabilities?.magicLink === true) {
       await expect(page.locator('#auth-email')).toBeVisible()
@@ -230,6 +242,128 @@ test.describe('login page against the configured auth providers', () => {
     expect(text).not.toMatch(/RESEND_API_KEY|EMAIL_FROM|auth Worker|wrangler|npm run/i)
 
     await guard.assertClean('login configured-state')
+  })
+})
+
+/**
+ * The editor route is now the one page a signed-out visitor must not reach.
+ * The preview has no auth Worker, so both states are produced by answering
+ * `/api/auth/get-session` the way the Worker would — no skip, no env flag.
+ */
+test.describe('editor access gate', () => {
+  const GOOGLE_ONLY = {
+    providers: { google: true, github: false, linkedin: false },
+    magicLink: false,
+  }
+
+  async function expectNoWorkspace(page: Page) {
+    // Absent from the DOM, not merely hidden: the lazy chunk never loaded.
+    expect(await page.locator('[aria-label="Resume preview"]').count()).toBe(0)
+    expect(await page.locator('#personal-name').count()).toBe(0)
+    expect(await page.getByRole('button', { name: 'PDF', exact: true }).count()).toBe(0)
+  }
+
+  test('signed out: the wall replaces the workspace and offers Google', async ({ page }) => {
+    const guard = await attachConsoleGuard(page)
+    await stubSignedOutSession(page)
+    await stubAuthCapabilities(page, GOOGLE_ONLY)
+
+    await page.goto('/app', { waitUntil: 'domcontentloaded' })
+
+    await expect(page.getByTestId('editor-sign-in-wall')).toBeVisible()
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+      /Sign in to open the editor/,
+    )
+    await expect(page.getByRole('button', { name: /Continue with Google/i })).toBeVisible()
+
+    // Only configured providers appear: no disabled stand-ins.
+    await expect(page.getByRole('button', { name: /Continue with GitHub/i })).toHaveCount(0)
+    await expect(page.getByRole('button', { name: /Continue with LinkedIn/i })).toHaveCount(0)
+
+    await expectNoWorkspace(page)
+
+    const wall = page.getByTestId('editor-sign-in-wall')
+    await expect(wall).toContainText(/never uploads its content/i)
+    await expect(wall).toContainText(/stored in this browser/i)
+
+    const text = await page.locator('body').innerText()
+    expect(text).not.toMatch(/RESEND_API_KEY|EMAIL_FROM|auth Worker|wrangler|npm run/i)
+
+    await guard.assertClean('editor wall')
+  })
+
+  test('signed out: a deep /app path is gated too', async ({ page }) => {
+    await stubSignedOutSession(page)
+    await stubAuthCapabilities(page, GOOGLE_ONLY)
+
+    await page.goto('/app/deep/path?next=%2Fapp', { waitUntil: 'domcontentloaded' })
+
+    await expect(page.getByTestId('editor-sign-in-wall')).toBeVisible()
+    await expectNoWorkspace(page)
+  })
+
+  test('signed in: the workspace renders as before', async ({ page }) => {
+    const guard = await attachConsoleGuard(page)
+    await stubSignedInSession(page)
+
+    await page.goto('/app', { waitUntil: 'domcontentloaded' })
+
+    await expect(page.locator('[aria-label="Resume preview"]')).toBeVisible()
+    await expect(page.getByRole('button', { name: 'PDF', exact: true })).toBeVisible()
+    await expect(page.locator('#personal-name')).toBeVisible()
+    await expect(page.getByTestId('editor-sign-in-wall')).toHaveCount(0)
+
+    // Still private: the editor must not advertise the landing canonical.
+    await expect(page.locator('link[rel="canonical"]')).toHaveCount(0)
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
+      'content',
+      'noindex, follow',
+    )
+
+    await guard.assertClean('editor signed in')
+  })
+
+  test('while the session is pending only the boot screen shows', async ({ page }) => {
+    // Delay the answer so the pending state is observable instead of a race:
+    // the workspace must not exist during it, not even for one frame.
+    await page.route('**/api/auth/get-session*', async (route) => {
+      await new Promise((resolve) => setTimeout(resolve, 1500))
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: 'null',
+      })
+    })
+
+    await page.goto('/app', { waitUntil: 'domcontentloaded' })
+
+    await expect(page.getByRole('status')).toContainText('Opening your local workspace')
+    expect(await page.locator('[aria-label="Resume preview"]').count()).toBe(0)
+    expect(await page.locator('#personal-name').count()).toBe(0)
+
+    await expect(page.getByTestId('editor-sign-in-wall')).toBeVisible()
+    await expectNoWorkspace(page)
+  })
+
+  test('signing out returns the same /app to the wall', async ({ page }) => {
+    await stubSignedInSession(page)
+    await page.route('**/api/auth/sign-out', (route) =>
+      route.fulfill({ status: 200, contentType: 'application/json', body: '{}' }),
+    )
+
+    // The account view is the only place with a sign-out button now.
+    await page.goto('/login?manage=1', { waitUntil: 'domcontentloaded' })
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Your account/)
+
+    // Registered last so it wins for the document load after sign-out: the
+    // session check must come back empty, exactly like the real Worker.
+    await stubSignedOutSession(page)
+
+    await page.getByRole('button', { name: 'Sign out' }).click()
+    await page.waitForURL(/\/app$/)
+
+    await expect(page.getByTestId('editor-sign-in-wall')).toBeVisible()
+    await expectNoWorkspace(page)
   })
 })
 

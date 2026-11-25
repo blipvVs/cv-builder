@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises'
 import { expect, test, type Page } from '@playwright/test'
 import { attachConsoleGuard } from '../support/console-guard'
+import { stubSignedInSession } from '../support/session'
 import {
   makeLargeResumeJson,
   makeOversizeResumeJson,
@@ -79,6 +80,7 @@ async function frameLatency(page: Page): Promise<number> {
 }
 
 async function openEditor(page: Page) {
+  await stubSignedInSession(page)
   await page.goto('/app', { waitUntil: 'domcontentloaded' })
   // The lazy /app chunk is large; after the 5 MB case WebKit needs more than
   // the suite default to finish the next cold load.
