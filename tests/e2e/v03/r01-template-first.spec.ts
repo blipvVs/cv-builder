@@ -3,7 +3,9 @@ import { stubSignedInSession } from '../../support/session'
 import {
   createFromTemplate,
   draftCount,
+  draftsDialog,
   openDrafts,
+  PREVIEW,
   openEditor,
   pendingV03,
   templatePicker,
@@ -71,23 +73,26 @@ test.describe('requirement 1 — a new CV always starts from a template', () => 
       'doc--executive',
     )
 
+    // The picker closes with its parent dialog, but the drafts dialog stays
+    // open; close it so the fields below are the ones a person would type into.
+    await page.keyboard.press('Escape')
+    await expect(draftsDialog(page)).toBeHidden()
+
     // Template, not sample content: the name field is blank and typable.
     const name = page.locator('#personal-name')
     await expect(name).toHaveValue('')
     await name.fill('Typed by the owner')
     await expect(
-      page.locator('[aria-label="Resume preview"]').getByText('Typed by the owner').first(),
+      page.locator(PREVIEW).getByText('Typed by the owner').first(),
     ).toBeVisible()
   })
 
   /**
-   * KNOWN PRODUCT BUG (reported, not a test defect): `createVersion('blank')`
-   * builds its theme from `DEFAULT_THEME` and drops `options.template`, so a
-   * blank CV always renders Executive whatever the picker says. The Executive
-   * case above passes only because Executive *is* the default; this test pins
-   * the requirement that exposed it.
+   * `createVersion('blank')` used to drop `options.template`, so every blank CV
+   * rendered Executive; the Executive case above passed only because it is the
+   * default. This pins the requirement that exposed it.
    */
-  test.fixme('any chosen template is applied, not only the default', async ({ page }) => {
+  test('any chosen template is applied, not only the default', async ({ page }) => {
     pendingV03('#1')
     await createFromTemplate(page, 'Modern Tech')
     expect(await renderedTemplateClass(page), 'Modern Tech was chosen but not rendered').toBe(

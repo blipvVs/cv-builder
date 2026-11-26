@@ -105,15 +105,12 @@ const openDraft = (page: Page) =>
     .click()
 
 /**
- * KNOWN PRODUCT BUG (reported to the lead, not a test defect): importing a
- * ~5 MB JSON makes the Chromium renderer crash ("Target crashed") right after
- * the primary button is pressed. The same fixture and the same probe pass on
- * the v0.3 baseline `15395ff` in ~2.8 s, so this is a regression introduced by
- * the multi-page preview (`fix/print-multipage`): `PreviewPane` renders one
- * full `DocumentRenderer` per page, and a large document needs many pages.
- * `fixme` keeps the suite honest until the product fix lands.
+ * Regression guard for the v0.3 crash: importing a ~5 MB JSON used to take the
+ * renderer down because `PreviewPane` drew one full `DocumentRenderer` per
+ * measured page and a large document needed hundreds. The preview is now capped
+ * at the page budget (three sheets), so this must stay green.
  */
-test.fixme('⑧1 匯入 5 MB 合法 JSON（480px 照片）→ 內容正確、主執行緒仍可回應', async ({
+test('⑧1 匯入 5 MB 合法 JSON（480px 照片）→ 內容正確、主執行緒仍可回應', async ({
   page,
 }, testInfo) => {
   test.setTimeout(300_000)

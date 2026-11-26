@@ -199,11 +199,12 @@ test.describe('login page against the configured auth providers', () => {
     const body = page.locator('body')
 
     // A signed-out visitor must not be told an account is required: the page
-    // explains the one-CV guest editor and points back to the site, whose CTA
-    // is the entry point. (A direct /app link here is a copy decision for the
-    // product owner, not a gate.)
+    // explains the one-CV guest editor and offers the editor directly as well
+    // as the way back to the site.
     await expect(page.getByText(/One CV works without an account/i)).toBeVisible()
-    await expect(page.locator('a[href="/app"]')).toHaveCount(0)
+    const straightToEditor = page.locator('a[href="/app"]')
+    await expect(straightToEditor).toHaveCount(1)
+    await expect(straightToEditor).toHaveText(/Open the editor/i)
 
     if (capabilities?.magicLink === true) {
       await expect(page.locator('#auth-email')).toBeVisible()
