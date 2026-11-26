@@ -519,6 +519,7 @@ export const useResumeStore = create<ResumeState>()(
                 },
                 'import-overwrite',
                 existing.updatedAt,
+                now,
               ),
             }
             set({
@@ -732,6 +733,7 @@ export const useResumeStore = create<ResumeState>()(
               sourceType: target.sourceType,
             },
             'restore',
+            now,
             now,
           ),
         }

@@ -13,36 +13,63 @@ import type { ResumeVersion, SnapshotReason, VersionSnapshot } from '@/types/res
 export const SNAPSHOT_TTL_MS = 30 * 24 * 60 * 60 * 1000
 
 /**
+ * Start of a stored snapshot's 30-day window.
+ *
+ * `keptAt` is when the copy was made, so an old draft that is only now being
+ * overwritten gets the full window. Snapshots written before that field existed
+ * fall back to `savedAt`, which was the only timestamp they had; a record with
+ * neither is not readable.
+ */
+function snapshotKeptAt(previous: VersionSnapshot): number | undefined {
+  if (typeof previous.keptAt === 'number' && Number.isFinite(previous.keptAt)) {
+    return previous.keptAt
+  }
+  if (typeof previous.savedAt === 'number' && Number.isFinite(previous.savedAt)) {
+    return previous.savedAt
+  }
+  return undefined
+}
+
+/**
  * Whether a stored snapshot may still be offered or restored.
  *
- * A clock moved backwards can make `savedAt` newer than `now`; that is treated
- * as fresh (the copy exists and is only months old at worst) rather than making
- * a snapshot disappear for everyone whose date is corrected. A missing or
- * non-numeric `savedAt` from an older build is not readable.
+ * A clock moved backwards can make the window start newer than `now`; that is
+ * treated as fresh (the copy exists and is only months old at worst) rather
+ * than making a snapshot disappear for everyone whose date is corrected.
  */
 export function isSnapshotFresh(
   previous: VersionSnapshot | undefined,
   now: number,
 ): previous is VersionSnapshot {
   if (!previous) return false
-  if (typeof previous.savedAt !== 'number' || !Number.isFinite(previous.savedAt)) return false
-  return now - previous.savedAt <= SNAPSHOT_TTL_MS
+  const keptAt = snapshotKeptAt(previous)
+  if (keptAt === undefined) return false
+  return now - keptAt <= SNAPSHOT_TTL_MS
 }
 
-/** Build a snapshot from the content that is about to stop being current. */
+/**
+ * Build a snapshot from the content that is about to stop being current.
+ *
+ * `savedAt` labels the content ("when it was last the live draft") and
+ * `keptAt` starts the 30-day window ("when this copy was made"). They are
+ * usually equal but must not be conflated: an overwrite of a draft edited a
+ * month ago keeps the old `savedAt` for the label and starts the window now.
+ */
 export function snapshotFromVersion(
   source: Pick<
     ResumeVersion,
     'name' | 'data' | 'theme' | 'updatedAt' | 'sourceFileName' | 'sourceType'
   >,
   reason: SnapshotReason,
-  savedAt: number = source.updatedAt,
+  savedAt: number,
+  keptAt: number,
 ): VersionSnapshot {
   return {
     data: structuredClone(source.data),
     theme: { ...source.theme },
     name: source.name,
     savedAt,
+    keptAt,
     reason,
     sourceFileName: source.sourceFileName,
     sourceType: source.sourceType,

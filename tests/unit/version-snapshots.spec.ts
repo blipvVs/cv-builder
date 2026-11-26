@@ -36,7 +36,9 @@ function draft(
   id: string,
   name: string,
   fullName: string,
-  updatedAt = Date.UTC(2026, 10, 1),
+  // Relative, never a fixed date: a constant would silently age past the
+  // 30-day window and turn these tests red on a calendar day.
+  updatedAt = Date.now() - 3 * DAY,
 ): ResumeVersion {
   return { id, name, updatedAt, data: resume(fullName), theme: theme() }
 }
@@ -61,13 +63,29 @@ test.describe('snapshot window', () => {
     install([draft('a', 'Alpha', 'Alpha')], 'a')
     const base = byId('a')
 
-    const at29 = snapshotFromVersion(base, 'import-overwrite', now - 29 * DAY)
-    const at30 = snapshotFromVersion(base, 'import-overwrite', now - SNAPSHOT_TTL_MS)
-    const at31 = snapshotFromVersion(base, 'import-overwrite', now - 31 * DAY)
+    // Content timestamps and the window start are passed separately: only
+    // `keptAt` decides freshness.
+    const at29 = snapshotFromVersion(base, 'import-overwrite', now - 29 * DAY, now - 29 * DAY)
+    const at30 = snapshotFromVersion(base, 'import-overwrite', now - SNAPSHOT_TTL_MS, now - SNAPSHOT_TTL_MS)
+    const at31 = snapshotFromVersion(base, 'import-overwrite', now - 31 * DAY, now - 31 * DAY)
 
     expect(isSnapshotFresh(at29, now)).toBe(true)
     expect(isSnapshotFresh(at30, now)).toBe(true)
     expect(isSnapshotFresh(at31, now)).toBe(false)
+  })
+
+  test('a record written before `keptAt` existed falls back to its savedAt', () => {
+    const now = Date.UTC(2026, 10, 26)
+    install([draft('a', 'Alpha', 'Alpha')], 'a')
+    const base = byId('a')
+
+    const fresh = { ...snapshotFromVersion(base, 'import-overwrite', now - 2 * DAY, now - 2 * DAY) }
+    const old = { ...snapshotFromVersion(base, 'import-overwrite', now - 31 * DAY, now - 31 * DAY) }
+    delete (fresh as { keptAt?: number }).keptAt
+    delete (old as { keptAt?: number }).keptAt
+
+    expect(isSnapshotFresh(fresh, now)).toBe(true)
+    expect(isSnapshotFresh(old, now)).toBe(false)
   })
 
   test('a draft from an older build without `previous` is simply not fresh', () => {
@@ -80,9 +98,9 @@ test.describe('snapshot window', () => {
   test('pruning removes only expired snapshots and leaves the draft intact', () => {
     const now = Date.UTC(2026, 10, 26)
     const fresh = draft('a', 'Alpha', 'Alpha')
-    fresh.previous = snapshotFromVersion(fresh, 'import-overwrite', now - 2 * DAY)
+    fresh.previous = snapshotFromVersion(fresh, 'import-overwrite', now - 2 * DAY, now - 2 * DAY)
     const expired = draft('b', 'Beta', 'Beta')
-    expired.previous = snapshotFromVersion(expired, 'import-overwrite', now - 31 * DAY)
+    expired.previous = snapshotFromVersion(expired, 'import-overwrite', now - 31 * DAY, now - 31 * DAY)
     const untouched = draft('c', 'Gamma', 'Gamma')
 
     const state = { version: 1 as const, versions: [fresh, expired, untouched], activeVersionId: 'a' }
@@ -107,6 +125,7 @@ test.describe('snapshot window', () => {
 test.describe('overwrite keeps the live content', () => {
   test('the open draft is snapshotted from state.data, not the lagging version copy', () => {
     install([draft('a', 'Alpha', 'On Disk')], 'a')
+    const diskUpdatedAt = byId('a').updatedAt
     // Simulate an edit that is already on the page but not yet in versions[].
     useResumeStore.setState({ data: resume('Live Edit') })
 
@@ -122,7 +141,10 @@ test.describe('overwrite keeps the live content', () => {
     expect(version.previous?.data.personal.fullName).toBe('Live Edit')
     expect(version.previous?.reason).toBe('import-overwrite')
     expect(version.previous?.name).toBe('Alpha')
-    expect(version.previous?.savedAt).toBe(Date.UTC(2026, 10, 1))
+    // The label keeps the content's own timestamp…
+    expect(version.previous?.savedAt).toBe(diskUpdatedAt)
+    // …while the 30-day window starts at the overwrite.
+    expect(version.previous?.keptAt).toBeGreaterThan(diskUpdatedAt)
     expect(version.previous?.sourceFileName).toBeUndefined()
     expect(current().data.personal.fullName).toBe('Imported')
     expect(current().activeVersionId).toBe('a')
@@ -147,6 +169,28 @@ test.describe('overwrite keeps the live content', () => {
 
     const version = byId('a')
     expect(version.previous?.data.personal.fullName).toBe('Second')
+  })
+
+  test('overwriting a draft last edited 40 days ago still leaves a restorable copy', () => {
+    // The failure this pins: the window used to start at the draft's own
+    // `updatedAt`, so this snapshot was already expired the moment it was made.
+    const stale = Date.now() - 40 * DAY
+    install([draft('a', 'Alpha', 'Old Content', stale)], 'a')
+
+    current().importResume(resume('Imported'), theme(), undefined, { replaceVersionId: 'a' })
+
+    const previous = byId('a').previous
+    expect(previous?.savedAt).toBe(stale)
+    expect(isSnapshotFresh(previous, Date.now())).toBe(true)
+    expect(
+      pruneExpiredSnapshots(
+        { version: 1 as const, versions: current().versions, activeVersionId: 'a' },
+        Date.now(),
+      ).pruned,
+    ).toBe(0)
+
+    expect(current().restoreSnapshot('a')).toBe('ok')
+    expect(current().data.personal.fullName).toBe('Old Content')
   })
 })
 
@@ -188,7 +232,12 @@ test.describe('restore is a swap', () => {
   test('an expired snapshot is refused even if the UI still shows the button', () => {
     install([draft('a', 'Alpha', 'Alpha')], 'a')
     const version = byId('a')
-    version.previous = snapshotFromVersion(version, 'import-overwrite', Date.now() - 31 * DAY)
+    version.previous = snapshotFromVersion(
+      version,
+      'import-overwrite',
+      Date.now() - 31 * DAY,
+      Date.now() - 31 * DAY,
+    )
 
     expect(current().restoreSnapshot('a')).toBe('expired')
     expect(current().data.personal.fullName).toBe('Alpha')

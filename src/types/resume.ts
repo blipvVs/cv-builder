@@ -141,6 +141,13 @@ export interface VersionSnapshot {
   name: string
   /** When this content was still the live draft (= the `updatedAt` it had). */
   savedAt: number
+  /**
+   * When this copy was made. The 30-day window starts here, not at `savedAt`:
+   * overwriting a draft nobody edited for months still gives a full window.
+   * Missing on records written before the field existed, so readers fall back
+   * to `savedAt` for those.
+   */
+  keptAt: number
   reason: SnapshotReason
   sourceFileName?: string
   sourceType?: ImportSource
