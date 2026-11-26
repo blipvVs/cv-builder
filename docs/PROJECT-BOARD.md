@@ -1,6 +1,6 @@
 # cv-builder — 執行看板
 
-> 最後更新：2026-11-26 第六輪（landing 範例履歷＋徽章窄寬壓字修正，`feat/landing-mock-polish`，**未合併、未部署**）。
+> 最後更新：2026-11-26 第七輪（landing 範例履歷加厚＋四版型自動輪播，`feat/landing-mock-polish`，**未合併、未部署**）。
 > 第四輪（**文案修正 `fix/public-copy` 已合併（`1cab306`）並部署到正式站**：Worker `605903fb-8be1-4ce7-ab0b-71ad78d7fd04`、首頁 `index-B6qDaW0c.js`；i18n 5 語系已在 localcvbuilder.com 可用，M3 i18n 上線。仍等業主在 dashboard 關掉 Cloudflare RUM 注入（`beacon.min.js` 實查仍在）。M1 全表仍是 12／13）
 > 這份看板是「現在做什麼」；產品定位與完整規劃在 [launch-plan.md](./launch-plan.md)。
 > 每完成一項就把 `[ ]` 改成 `[x]`，並在下面補一行日期與 commit。
@@ -49,6 +49,7 @@
 
 **2026-11-26 第六輪（landing 徽章在手機壓字修正）：** @測試上線 逐寬度量出第五輪的漏洞：`.landing-paper__badge` 是固定 px（高 30、寬 150.8）卻絕對定位在紙張左下，窄寬時蓋住最後一行 Languages——320px 壓 14.1px、360 9.3、390 5.1、414 2.0，600 以上 0。修法只有 CSS：在 `.landing-paper-wrap` 的容器查詢 `@container (max-width: 400px)`（＝紙寬 ≤400px）內把徽章改成 `position: static`，掉到紙張下方 12px、左對齊紙張邊（`margin: 12px 0 0 2px`），不再與紙面重疊；門檻刻意收在 400 而不是 430，因為 480–820 的紙寬是 412–420、本來就 0 重疊，820 的外觀要維持不變（容器查詢只看紙寬，420 的 820 與 600 分不出來，用 400 才不會誤傷）。驗證（本機 dev，Chromium）：320–700 每 10px 一格＋768／820／1024／1280／1440 共 44 寬，徽章與紙內任何文字 0 交集（0.5px 容差）、`scrollWidth == innerWidth`、紙張 `scrollHeight == clientHeight`、徽章與 caption 間距 14–30px；1440／820／1024 徽章幾何與修改前完全相同（`left:-14px; bottom:10px`）。`npm run typecheck`／`npm run build` 綠。只動 `src/index.css`（＋看板），未動 dist、未合併、未部署。
 
+**2026-11-26 第七輪（landing 範例履歷加厚＋四版型 7 秒輪播）：** 業主要求「sample 內容多一點、格式好看」＋「每隔一段時間換不同 template 讓訪客看到會輪播」。新增 `src/components/marketing/ResumeShowcase.tsx`（一份 `SAMPLE` 資料、四個版型 Executive／Modern Tech／Split Sidebar／Career Timeline、輪播控制），`LandingPage.tsx` 刪掉 `ResumeMock` 改掛 `<ResumeShowcase />`，`index.css` 新增 `.rs-*` 與 `.landing-paper--{executive|modern|sidebar|timeline}`（保留既有 `.landing-paper*` 與 400px 徽章容器查詢），五語系各 +3 鍵（`landing.mock.tabs|pause|play`），未新增 dependency、無網路請求、零 `rotate`。內容加厚成 4 段經歷（Nimbus Labs 單行／timeline 全列）、每段 1–3 條量化 bullet、Summary 兩句、四個指標（−38% p95／80k writers／12 teams／WCAG AA）、Skills 分 Core／Craft／Tools（sidebar 另有 5 點等級）、Education＋Certifications（CPACC）、三種語言程度、Selected work。輪播 7000ms、500ms opacity＋8px 位移交叉淡入（無 scale／rotate），pointerenter／focus-within／`document.hidden` 停錶，`prefers-reduced-motion` 完全不自動輪播（`matchMedia` 並監聽變化）、tablist roving tabindex＋`←`／`→`／`Home`／`End`、播放鈕 `aria-pressed`、四張紙絕對定位在同一個 `aspect-ratio: 210/297` 舞台（零 CLS）。驗證（`npm run build` 後 preview，Chromium）：320／360／390／414／480／600／820／1024／1440 × 四版型共 **36 組** `scrollHeight-clientHeight = 0`、`scrollWidth-clientWidth = 0`、徽章與紙內文字交集 0、`scrollWidth == innerWidth`、紙內最後一行距紙底最小 **37.6px**（320 的 sidebar）；輪播 7.4s +1、hover 8s 不動、離開後恢復、點 tab 重置計時、reduced-motion 15s 不動且 tab 仍可切、四寬 console 全空；全站載入只有同源請求（外部 0）。`Root` chunk gzip **175,829 → 178,176（+2,347，+1.3%）**、CSS **148,962 → 150,593**。只動上述 8 檔＋看板，未動 `dist/`、未合併、未部署。
 **CSP 一週報告窗口（2026-11-24 起算）：** 強制政策現在已生效，Report-Only 這條只是把「被擋掉的東西」聚合成列。看板 §3 那條「Report-Only 一週無異常」要等到 12/01 再判；判準是 `csp_reports` 只有已知噪音（目前預期：0 列）或全部落在可解釋的 directive，且沒有 `script-src` 的 `blocked_origin` 是我們不認得的網域。
 
 **匯入版本口徑（2026-11-24 拍板）：** `schemaVersion` 缺失或 `0` 一律視為已知舊版、自動升到 1（舊檔升級是硬需求，與「未知版本要擋」不衝突）；只有 `999`／非數字／負數／非整數才報錯。
