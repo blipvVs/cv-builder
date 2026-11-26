@@ -2869,6 +2869,15 @@ button:disabled {
 .site-btn--light:hover {
   background: #fff;
 }
+.site-btn--danger {
+  background: var(--danger);
+  color: #fff;
+  border-color: var(--danger);
+}
+.site-btn--danger:hover {
+  background: color-mix(in srgb, var(--danger) 86%, #000);
+  border-color: color-mix(in srgb, var(--danger) 86%, #000);
+}
 .site-pill {
   display: inline-flex;
   align-items: center;
@@ -4374,6 +4383,56 @@ button:disabled {
 }
 .auth-delete:hover:not(:disabled) {
   opacity: 1;
+}
+
+/* ---------- signs out: remove this account's local drafts ------------------ */
+.auth-remove-local {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 18px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface-2);
+  cursor: pointer;
+}
+.auth-remove-local input {
+  margin-top: 2px;
+  flex: none;
+}
+.auth-remove-local > span {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--ink-2);
+}
+.auth-remove-local strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* ---------- signed-out drafts offered at sign-in -------------------------- */
+.guest-claim__count {
+  margin: 0 0 14px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+.guest-claim__option + .guest-claim__option {
+  margin-top: 14px;
+}
+.guest-claim__option strong {
+  font-size: 13px;
+  color: var(--ink);
+}
+.guest-claim__option p {
+  margin: 4px 0 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--ink-2);
 }
 
 /* ---------- encrypted backup ---------- */
