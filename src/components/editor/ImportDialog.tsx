@@ -235,7 +235,7 @@ export function ImportDialog({
 
   const startBlank = () => {
     if (atCap) {
-      toast(t("versions.addBlocked", { limit: VERSION_SOFT_CAP }), "danger");
+      toast(t("versions.addBlocked", { limit: documentLimit }), "danger");
       return;
     }
     setTemplateOpen(true);
@@ -244,7 +244,7 @@ export function ImportDialog({
   const createBlank = (template: TemplateId) => {
     setTemplateOpen(false);
     if (!createVersion("blank", { template })) {
-      toast(t("versions.addBlocked", { limit: VERSION_SOFT_CAP }), "danger");
+      toast(t("versions.addBlocked", { limit: documentLimit }), "danger");
       return;
     }
     toast(t("import.blankAdded"));

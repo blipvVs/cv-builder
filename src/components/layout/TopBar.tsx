@@ -181,14 +181,6 @@ export function TopBar({
         >
           {versionsCount} / {documentLimit}
         </span>
-        </span>
-        <span
-          className="chip hide-md tabular"
-          data-testid="draft-count"
-          title={t("topbar.draftCountTitle")}
-        >
-          {versionsCount} / {documentLimit}
-        </span>
         {!session ? (
           <a href="/login" className="chip hide-md" title={t("topbar.guestTitle")}>
             <UserRound size={11} aria-hidden="true" />
