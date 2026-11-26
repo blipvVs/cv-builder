@@ -25,7 +25,8 @@
 ```ts
 interface VersionSnapshot {
   data: ResumeData; theme: ThemeConfig; name: string
-  savedAt: number                    // 內容還是現行版的最後時間
+  savedAt: number                    // 內容還是現行版的最後時間（標籤用）
+  keptAt: number                     // 這份副本建立時間（30 天 TTL 起算）
   reason: 'import-overwrite' | 'restore'
   sourceFileName?: string; sourceType?: ImportSource
 }
@@ -34,7 +35,7 @@ interface ResumeVersion { /* … */ previous?: VersionSnapshot }
 
 - 不另開 map：同一筆 `put`、刪草稿即刪快照、不會有孤兒。
 - 單層：第二次覆蓋直接取代上一個快照。
-- `savedAt` 是「被覆蓋前該草稿的 `updatedAt`」；還原時新快照的 `savedAt = now`（現在這份內容的最後現行時間）。
+- `savedAt` 是「被覆蓋前該草稿的 `updatedAt`」；還原時新快照的 `savedAt = now`（現在這份內容的最後現行時間）。`keptAt` 一律是建立副本的當下。
 
 ### 2.2 覆蓋（`importResume` + `replaceVersionId`）
 
@@ -50,7 +51,7 @@ interface ResumeVersion { /* … */ previous?: VersionSnapshot }
 
 ### 2.4 30 天
 
-- `pruneExpiredSnapshots(state, now)` 只刪 `previous` 欄位；`now - savedAt > 30 天` 才算過期（剛好 30 天仍可用）。`savedAt` 非數字（畸形舊資料）視為不可用。
+- `pruneExpiredSnapshots(state, now)` 只刪 `previous` 欄位；`now - keptAt > 30 天` 才算過期（剛好 30 天仍可用）；沒有 `keptAt` 的舊資料退化用 `savedAt`，兩者都不是數字（畸形舊資料）視為不可用。
 - 時機：`bootstrapStorage` 讀到資料／認領舊資料後、`saveSnapshot` 產 payload 後。兩者都在 `saveSnapshot` 的 `!editorMounted` 與 boot-scope 兩道前置**之後**；`editorMounted`、`hydratedScope` 沒有拿掉。
 - 沒有 timer；UI 每次 render 用 `isSnapshotFresh` 判斷，過期就不顯示。`restoreSnapshot` 自己再檢查一次（R13）。
 
@@ -109,3 +110,40 @@ interface ResumeVersion { /* … */ previous?: VersionSnapshot }
 - 真實 30 天牆鐘時間、Safari 驅逐、配額壓力（R12）都沒模擬；兩份快照的用量只在 R12 記錄，T2 才做用量列。
 - 還原非開啟中的草稿會順便切換到它（實作選擇，設計未明講）；若組長要「只交換不切換」，改 `confirmRestore` 一行即可。
 - 正式站／兩個真帳號與部署驗證不在本輪（未 push、未部署）。
+
+## 8. 審查修正（第二輪，2026-11-26）
+
+審查 `.handoff/t3-review.md` 判 REQUEST CHANGES，兩項必修＋一項一併修：
+
+### 8.1 F1 — TTL 改由 `keptAt` 起算（必修）
+
+- `src/types/resume.ts`：`VersionSnapshot` 新增 `keptAt: number`（副本建立時間）；`savedAt` 保留給「內容最後現行時間」標籤。
+- `src/lib/versionSnapshots.ts`：`isSnapshotFresh` 改看 `keptAt`；沒有 `keptAt` 的舊資料退化用 `savedAt`（兩者皆非有限數字 → 不可用，維持原行為）。`snapshotFromVersion(source, reason, savedAt, keptAt)` 兩個時間都必須明確傳入，不再有隱含的 `Date.now()`。
+- `src/store/useResumeStore.ts`：覆蓋時 `savedAt = existing.updatedAt`、`keptAt = now`；還原時兩者都是 `now`。
+- 開機 prune（`storage.ts:332`）、認領 prune（`storage.ts:270`）、存檔 prune（`useResumeStore.ts:814`）都走同一個 `pruneExpiredSnapshots`／`isSnapshotFresh`，因此一併改用 `keptAt`，else 分支不改。
+- 沒有 migration：T3 未上線；舊紀錄缺 `keptAt` 時由 fallback 讀懂。
+- 新增測試 `overwriting a draft last edited 40 days ago still leaves a restorable copy`：40 天未編輯的草稿被同名覆蓋 → 快照 `savedAt` 仍是 40 天前、`isSnapshotFresh` 為 true、`pruneExpiredSnapshots` 不刪、`restoreSnapshot` 回 `'ok'` 且內容回到舊版。
+
+### 8.2 F2 — 單元測試改相對時間（必修）
+
+- `tests/unit/version-snapshots.spec.ts`：`draft()` 預設 `updatedAt` 由 `Date.UTC(2026,10,1)` 改成 `Date.now() - 3 * DAY`；原本釘 `savedAt` 為固定日期的斷言改成釘「安裝時那份草稿的 `updatedAt`」。
+- 視窗邊界測試（29／30／31 天）與 prune 測試改成同時明確傳 `savedAt`、`keptAt`，不再依賴真實時鐘。
+- 新增 `a record written before keptAt existed falls back to its savedAt`：移除 `keptAt` 後，2 天前仍新鮮、31 天前已過期。
+- 保留 `savedAt` 語意斷言（`savedAt` 是內容時間、`keptAt` 是副本時間，兩者不可混用）。
+
+### 8.3 F3 — 還原存檔失敗文案（一併）
+
+- `src/components/editor/VersionManagerDialog.tsx`：`saveSnapshot()` 失敗時改顯示新 key `versions.previousRestoredUnsaved`（danger tone），成功才用 `versions.previousRestored`；與 `import.replaced` / `import.replacedUnsaved` 的切法一致。
+- 五語系（en / ja / ko / zh-CN / zh-TW）都補 `versions.previousRestoredUnsaved`，placeholder 只有 `{date}`。
+
+### 8.4 本輪驗證
+
+| 指令 | 結果 |
+| --- | --- |
+| `npm run typecheck` | 0 error |
+| `npm run typecheck:worker` | 0 error |
+| `npm run build` | ✓ 6.72s（只有既有 >500 kB chunk 警告） |
+| `PLAYWRIGHT_PORT=4299 CSP_PORT=4298 npm test` | **293 passed / 3 skipped**（3.8m，chromium + webkit） |
+
+- `version-snapshots.spec.ts` 由 17 條增至 19 條 × 2 projects，全綠。
+- 仍需人工／部署後才看得到：真實 30 天牆鐘、瀏覽器配額失敗時的 F3 文案（沒有 e2e 讓 `put` 失敗）、舊資料（真的缺 `keptAt`）只以單元測試的合成資料驗過。
