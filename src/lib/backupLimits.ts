@@ -14,6 +14,24 @@ export const MAX_BACKUP_CIPHERTEXT_LENGTH = 1_200_000
 export const MAX_IV_LENGTH = 64
 export const MAX_SALT_LENGTH = 128
 
+/**
+ * Per-account document limits, in the same unit as the single-copy ceiling:
+ * base64 characters of ciphertext.
+ *
+ * 8,000,000 characters is ≈ 8 MB. Because one document may hold 1.2M, a person
+ * with six or seven full copies reaches the account total before the ten-copy
+ * count. That is deliberate: it caps what one account can cost and how much
+ * `SUM(length(ciphertext))` has to scan on every save.
+ *
+ * The server is the authority. The browser reads the same numbers only to
+ * pre-check and to show the same advice before a request is made.
+ */
+export const MAX_DOCUMENTS_PER_USER = 10
+export const MAX_TOTAL_CIPHERTEXT_LENGTH = 8_000_000
+
+/** Longest label stored with a copy. The label is not encrypted. */
+export const MAX_DOCUMENT_NAME_LENGTH = 120
+
 export type BackupPayloadRejection =
   | { ok: false; status: 400; error: string }
   | { ok: false; status: 413; error: string }
@@ -77,4 +95,67 @@ export function checkBackupPayload(payload: BackupPayloadInput): BackupPayloadCh
   }
 
   return { ok: true }
+}
+
+/** Shown when an account already holds the maximum number of cloud copies. */
+export function documentLimitMessage(): string {
+  return (
+    `This account already holds ${MAX_DOCUMENTS_PER_USER} cloud copies — the limit. ` +
+    'Delete a cloud copy you no longer need, then try again. Nothing on this device was changed.'
+  )
+}
+
+/**
+ * Shown when one more copy would push the account over the total ceiling.
+ * `projectedCharacters` is the account total after the save.
+ */
+export function totalTooLargeMessage(projectedCharacters: number): string {
+  const sizeMb = (projectedCharacters / 1_000_000).toFixed(1)
+  return (
+    `These cloud copies would total about ${sizeMb} MB once encrypted — over the ` +
+    `${MAX_TOTAL_CIPHERTEXT_LENGTH / 1_000_000} MB account limit. Delete a cloud copy you no ` +
+    'longer need, or remove or shrink the photo (480 px is plenty), and try again.'
+  )
+}
+
+export interface DocumentQuotaInput {
+  /** How many copies the account holds now, including the one being replaced. */
+  documentCount: number
+  /** True when the id already exists and this save replaces it. */
+  isUpdate: boolean
+  /** Current account total, base64 characters. */
+  totalCharacters: number
+  /** Ciphertext characters of the copy being replaced; 0 for a new copy. */
+  existingCharacters: number
+  /** Ciphertext characters about to be stored. */
+  incomingCharacters: number
+}
+
+export type DocumentQuotaRejection =
+  | { ok: false; status: 409; code: 'document_limit'; error: string }
+  | { ok: false; status: 413; code: 'total_too_large'; error: string }
+
+export type DocumentQuotaCheck =
+  | { ok: true; documents: number; characters: number }
+  | DocumentQuotaRejection
+
+/**
+ * The count and total rules in one place, so the Worker and the browser cannot
+ * disagree about which one fired. The Worker still enforces this atomically in
+ * SQL; this function exists for the pre-check and for unit tests.
+ */
+export function checkDocumentQuota(input: DocumentQuotaInput): DocumentQuotaCheck {
+  const documents = input.documentCount + (input.isUpdate ? 0 : 1)
+  const characters = Math.max(
+    0,
+    input.totalCharacters - Math.max(0, input.existingCharacters) + input.incomingCharacters,
+  )
+
+  if (documents > MAX_DOCUMENTS_PER_USER) {
+    return { ok: false, status: 409, code: 'document_limit', error: documentLimitMessage() }
+  }
+  if (characters > MAX_TOTAL_CIPHERTEXT_LENGTH) {
+    return { ok: false, status: 413, code: 'total_too_large', error: totalTooLargeMessage(characters) }
+  }
+  return { ok: true, documents, characters }
 }
