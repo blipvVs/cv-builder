@@ -19,15 +19,17 @@
   覆蓋前存單層 `previous`（`keptAt` 起算 30 天、交換式還原、undo 不跨界）；unit 19 條、e2e 3 條，`npm test` 293 passed / 3 skipped。
   審查兩輪：第一輪 REQUEST CHANGES（TTL 起算點、測試固定日期）→ 第二輪 F1／F2／F3 全部 PASS（`.handoff/t3-review.md`）。
   細節、偏離設計（7 項）、舊資料相容、回滾 → `.handoff/t3-import-snapshot.md`。**未部署、未跑正式 D1 migration。**
+- **T2 完成 2026-11-26**（分支 `feat/t2-multi-cv-ui`，基底 master `03362db`，6 顆 commit，head `1999775`）：25 份提示／30 份擋新增（不擋覆蓋）、版本視窗份數＋origin 級用量列、同名上傳三選一（保留兩份 `(2)`／`(3)`）、版本列來源標籤、landing 五語系改「最多 30 份」。unit 14 條、e2e 2 條 × 兩引擎；`npm test` **329 passed / 3 skipped / 0 failed**。
+  細節、偏離設計（7 項）、測不到（真機 Safari estimate、25 份畫面只有 unit、雲端還原可超過 30）→ `.handoff/t2-multi-cv-ui.md`。**未 merge、未 push、未部署。**
 - 一任務一 thread；正式部署與正式 D1 migration 待 Chief 核准。
 
 ## 待使用者
 - 在 Cloudflare dashboard 關閉 Web Analytics 自動注入
 
 ## 下一步
-1. **T2 接棒**：從 master `c4b07c3` 開 `feat/t2-multi-cv-ui`（30 份軟上限、用量列、同名三選一；`conflictChoice`／`keepBoth*` 仍待做）。T3 已合併並 push。
+1. **審查／合併 T2**：`feat/t2-multi-cv-ui`（head `1999775`）待組長審查；合併後才從新 master 開 T4。
 2. **依序開 T4 thread + 分支**（不可並行，`ImportDialog.tsx` 與 `i18n/locales/*` 會撞）：
    - `feat/t4-cloud-documents` → T4（`0002_cv_documents.sql`、多份 API、legacy lazy 遷移、跨帳號測試）
-3. **卡在使用者**（不擋 T3／T2）：Q4 第二個測試 Google 帳號（T4 跨帳號驗證必需）；T1（2026-11-26）：上線前用兩個真帳號在正式站或 `wrangler dev` 走一次 A/B。
+3. **卡在使用者**（不擋 T4）：Q4 第二個測試 Google 帳號（T4 跨帳號驗證必需）；T1（2026-11-26）：上線前用兩個真帳號在正式站或 `wrangler dev` 走一次 A/B。
 4. **仍等 Chief 明示**：正式部署、`wrangler d1 migrations apply --remote`。T4 只跑 `--local`。
 5. **T1 上線清單**（部署時一起做）：`public/sw.js` 的 cache 升 `cvbuilder-shell-v2` 並在 activate 刪 v1（設計 R2③，本輪刻意未動）；法務生效日由業主決定。
