@@ -12,9 +12,11 @@ import {
 } from 'lucide-react'
 import { BrandMark } from '@/components/marketing/SiteShell'
 import { EncryptedBackup } from '@/components/account/EncryptedBackup'
+import { Dialog, DialogContent } from '@/components/ui/dialog'
 import { applyPageMeta } from '@/lib/pageMeta'
-import { SESSION_HINT_KEY } from '@/lib/accessGate'
+import { removeSessionHint } from '@/lib/accessGate'
 import { signInErrorKey } from '@/lib/authError'
+import { deleteScopeDatabase } from '@/lib/storage'
 import { authClient, useSession, type AuthCapabilities, type SocialProvider } from '@/lib/auth-client'
 import { useT } from '@/i18n'
 import type { MessageKey } from '@/i18n'
@@ -47,6 +49,8 @@ export function LoginPage() {
     return code ? { key: signInErrorKey(code) } : null
   })
   const [sentTo, setSentTo] = useState('')
+  const [removeLocal, setRemoveLocal] = useState(false)
+  const [confirmSignOut, setConfirmSignOut] = useState(false)
 
   useEffect(() => {
     document.title = t('login.metaTitle')
@@ -120,19 +124,49 @@ export function LoginPage() {
   }
 
   const signOut = async () => {
+    if (removeLocal) {
+      setConfirmSignOut(true)
+      return
+    }
+    await performSignOut(false)
+  }
+
+  const performSignOut = async (remove: boolean) => {
+    setConfirmSignOut(false)
     setBusy('signout')
+    setError(null)
+    const userId = session?.user?.id
     try {
       await authClient.signOut()
-      // The offline hint must not survive an explicit sign-out.
-      try {
-        window.localStorage.removeItem(SESSION_HINT_KEY)
-      } catch {
-        /* nothing stored */
-      }
-      window.location.href = '/app'
-    } finally {
+    } catch {
       setBusy(null)
+      setError({ key: 'login.serviceFailed' })
+      return
     }
+
+    // Deleting the whole database is the only honest way to keep the promise:
+    // drafts, theme and any future import snapshot for this account disappear
+    // together. Other accounts on this browser are separate databases.
+    let removalFailed = false
+    if (remove && userId) {
+      try {
+        await deleteScopeDatabase({ kind: 'user', userId })
+      } catch (error) {
+        console.warn('The local drafts for this account could not be removed', error)
+        removalFailed = true
+      }
+    }
+
+    // The offline hint must not survive an explicit sign-out.
+    removeSessionHint()
+
+    if (removalFailed) {
+      // Signed out, but do not claim the drafts are gone.
+      setBusy(null)
+      setError({ key: 'login.signOutRemoveFailed' })
+      return
+    }
+    window.location.replace('/app')
   }
 
   const deleteAccount = async () => {
@@ -140,13 +174,25 @@ export function LoginPage() {
       return
     }
     setBusy('delete')
+    const userId = session?.user?.id
     try {
       const result = await authClient.deleteUser({ callbackURL: '/' })
       if (result.error) {
         setError(result.error.message ? { text: result.error.message } : { key: 'login.deleteFailed' })
         return
       }
-      window.location.href = '/'
+      // The account is gone from the server; leaving a complete local copy of
+      // the same person behind would contradict the privacy page. A failure is
+      // reported, never silently swallowed.
+      if (userId) {
+        try {
+          await deleteScopeDatabase({ kind: 'user', userId })
+        } catch (error) {
+          console.warn('The local drafts for the deleted account could not be removed', error)
+        }
+      }
+      removeSessionHint()
+      window.location.replace('/')
     } catch {
       setError({ key: 'login.deleteFailedLong' })
     } finally {
@@ -317,24 +363,65 @@ export function LoginPage() {
               ) : null}
             </>
           ) : (
-            <div className="auth-actions">
-              <a href="/app" className="site-btn site-btn--primary">
-                {t('login.openEditor')}
-                <ArrowRight size={15} aria-hidden="true" />
-              </a>
-              <button
-                type="button"
-                className="site-btn site-btn--secondary"
-                disabled={busy !== null}
-                onClick={() => void signOut()}
-              >
-                {busy === 'signout' ? <Loader2 size={15} className="auth-spin" aria-hidden="true" /> : null}
-                {t('login.signOut')}
-              </button>
-            </div>
+            <>
+              <div className="auth-actions">
+                <a href="/app" className="site-btn site-btn--primary">
+                  {t('login.openEditor')}
+                  <ArrowRight size={15} aria-hidden="true" />
+                </a>
+                <button
+                  type="button"
+                  className="site-btn site-btn--secondary"
+                  disabled={busy !== null}
+                  onClick={() => void signOut()}
+                >
+                  {busy === 'signout' ? <Loader2 size={15} className="auth-spin" aria-hidden="true" /> : null}
+                  {t('login.signOut')}
+                </button>
+              </div>
+              <label className="auth-remove-local">
+                <input
+                  type="checkbox"
+                  checked={removeLocal}
+                  disabled={busy !== null}
+                  onChange={(event) => setRemoveLocal(event.target.checked)}
+                />
+                <span>
+                  <strong>{t('login.signOutRemove')}</strong>
+                  <span>{t('login.signOutRemoveHint', { email: session?.user.email ?? '' })}</span>
+                </span>
+              </label>
+            </>
           )}
 
           {signedIn ? <EncryptedBackup userEmail={session?.user.email ?? ''} /> : null}
+
+          <Dialog open={confirmSignOut} onOpenChange={setConfirmSignOut}>
+            <DialogContent
+              title={t('login.signOutRemoveConfirmTitle')}
+              description={t('login.signOutRemoveHint', { email: session?.user.email ?? '' })}
+              footer={
+                <>
+                  <button
+                    type="button"
+                    className="site-btn site-btn--secondary"
+                    onClick={() => setConfirmSignOut(false)}
+                  >
+                    {t('common.cancel')}
+                  </button>
+                  <button
+                    type="button"
+                    className="site-btn site-btn--danger"
+                    onClick={() => void performSignOut(true)}
+                  >
+                    {t('login.signOutRemoveConfirm')}
+                  </button>
+                </>
+              }
+            >
+              <p>{t('login.signOutRemoveConfirmBody', { email: session?.user.email ?? '' })}</p>
+            </DialogContent>
+          </Dialog>
 
           {unifiedError ? (
             <p className="auth-error" role="alert">
