@@ -181,7 +181,7 @@ Resend: magic link / 通知
 6. **錯誤監控與隱私 analytics**：beta 決議不接 Sentry（2026-11-25），用 Worker 端聚合計數；Cloudflare Web Analytics 未啟用，啟用前要寫進 Privacy。
 7. **安全性標頭／CSP、匯入大小限制、JSON schema 驗證**。
 8. **Playwright smoke test + CI**。
-9. **i18n 架構**（至少 en + zh-TW；日期與 CV 慣例要分市場）。
+9. **i18n 架構**（5 語系：en／ja／ko／zh-TW／zh-CN，預設英文；日期與 CV 慣例依 locale）。
 10. **效能**：初始 JS 目標 <250KB（gzip），pdfjs/mammoth 延遲載入。
 
 ### 4.2 P1：差異化與成長
@@ -446,7 +446,7 @@ object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'
 - LinkedIn PDF 匯入。
 - 唯讀分享連結（E2EE、到期、撤銷）。
 - Cover letter（可選）。
-- i18n（en + zh-TW）。
+- i18n：5 語系（en／ja／ko／zh-TW／zh-CN），字串集中、日期格式依 locale，預設英文。
 - 模板畫廊 + 2–4 個新模板。
 
 ### 之後
@@ -463,16 +463,17 @@ object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'
 
 1. **品牌**：cv-builder；移除 Dossier。
 2. **登入策略**：Better Auth + Cloudflare Workers + D1。
-3. **登入不強制**：本地編輯與 PDF 匯出永遠不需要帳號。
+3. **登入與本機編輯的關係**（2026-11-25 修正）：**編輯器需登入**（private beta），`/app`、`/editor` 未登入只顯示登入牆；CV 內容仍只留在瀏覽器，登入只用於身分與可選的 E2EE 備份。離線時以「伺服器上次確認過的登入」放行（`cvbuilder.session-hint.v1`）。原「免登入可編輯」的敘述已失效。
 4. **聯絡 email**：`hello@localcvbuilder.com`（客服）、`security@localcvbuilder.com`（安全）；營運主體 LocalCVBuilder（香港獨資）。
 5. **雲端備份**：接受，但只存 E2EE 密文。
+6. **正式網域**：`localcvbuilder.com`（2026-11-25 上線；apex 為 canonical，www 301）。
+7. **公開範圍**（2026-11-26）：先開放給大眾使用；**不做價格頁、不做首發市場決策**；介面 5 語系（English／日本語／한국어／繁體中文／简体中文），預設英文；全部功能免費。
 
 待決定：
 
-1. **首發市場／語言**：全球英文、台灣繁中，還是兩者？
-2. **是否開源客户端**：開源能強化隱私信任與獲客，但會增加維護與抄襲風險。
-3. **正式網域**：`cv-builder.app` 是否可用？若否，OG/Resend/Worker routes 要一起改。
-4. **付費模式**：暫緩；先驗證 activation 與備份使用率。
+1. **是否開源客户端**：開源能強化隱私信任與獲客，但會增加維護與抄襲風險。
+2. **品牌最終名稱／商標**：先用 cv-builder；公開後再做一次商標檢索，屆時網域／OG／社群要一起評估。
+3. **何時開始談付費**：公開版全免費；建議先看 30 天的啟用率與備份使用率，再決定要不要做價格頁。
 
 ---
 
