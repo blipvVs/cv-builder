@@ -803,11 +803,9 @@ export const zhCN: Dict = {
   'versions.description':
     '还原最近导入的草稿，或在不同用途的简历之间切换。所有草稿只存储在这个浏览器。',
   'versions.saveDraft': '保存草稿',
-  'versions.exportJson': '导出 JSON',
   'versions.uploadFile': '导入文件',
   'versions.sample': '示例',
   'versions.newBlank': '新空白',
-  'versions.jsonDownloaded': '已下载 JSON 备份。',
   'versions.versionName': '版本名称',
   'versions.saveName': '保存名称',
   'versions.cancelRename': '取消重命名',
@@ -849,8 +847,7 @@ export const zhCN: Dict = {
   'versions.sourceSample': '示例',
   'versions.sourceDuplicate': '复制',
   'versions.sourceCreated': '在此创建',
-  'versions.footer':
-    '撤销记录按版本分开，切换时会重置。清除网站数据前请先导出 JSON 备份 — cv-builder 不会同步到服务器。',
+  'versions.footer': '撤销记录按版本分开，切换版本会重置。清除网站数据前先下载备份文件——cv-builder 不会同步到服务器。',
 
   'backup.title': '加密云端备份',
   'backup.description':
@@ -912,11 +909,10 @@ export const zhCN: Dict = {
     '草稿还在这个浏览器，请不要清除网站数据。重新加载再试 — 若一直如此，请关闭这个网站的其他标签页，并确认无痕模式没有阻止存储。',
   'storage.unavailableRetry': '重新加载再试',
   'storage.title': '你的简历只存储在这个浏览器。',
-  'storage.body':
-    '清除网站数据、使用无痕模式或更换设备都不会带过去。请导出 JSON 备份以保留可携带副本。',
-  'storage.export': '导出备份',
+  'storage.body': '清除网站数据、使用隐私模式或更换设备都不会带走它。下载备份文件即可保留可携带的副本。',
+  'storage.export': '下载备份文件',
   'storage.downloaded': '已下载备份 — {file}',
-  'storage.failed': '无法导出备份。请打开“草稿与简历”再试。',
+  'storage.failed': '备份文件下载失败。请打开“草稿与简历”再试一次。',
   'storage.dismiss': '关闭本地存储提示',
 
   'inline.toolbar': '行内文字格式',

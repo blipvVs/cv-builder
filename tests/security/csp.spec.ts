@@ -201,7 +201,7 @@ test.describe('enforced CSP: zero violations', () => {
     await guard.assertClean('CSP 列印面')
   })
 
-  test('4. 匯入 JSON 備份、匯出 JSON 備份', async ({ page }) => {
+  test('4. 匯入 JSON 備份（一般 UI 不再提供 JSON 匯出）', async ({ page }) => {
     const guard = await attachConsoleGuard(page)
     await openEditor(page)
 
@@ -221,22 +221,12 @@ test.describe('enforced CSP: zero violations', () => {
     await expect(page.locator('#personal-name')).toHaveValue('QA CSP Candidate')
     await assertNoViolations(page, '匯入 JSON')
 
-    const downloadPromise = page.waitForEvent('download', { timeout: 30_000 })
+    // v0.3: the general UI has no Export JSON action; the rescue download
+    // still exists behind the storage-failure notice.
     await page.locator('.version-btn').click()
-    await page.getByRole('button', { name: 'Export JSON', exact: true }).click()
-    const download = await downloadPromise
-    expect(await download.failure()).toBeNull()
-    const stream = await download.createReadStream()
-    const chunks: Buffer[] = []
-    for await (const chunk of stream) chunks.push(chunk as Buffer)
-    const parsed = JSON.parse(Buffer.concat(chunks).toString('utf8')) as {
-      app?: string
-      personal?: { fullName?: string }
-    }
-    expect(parsed.app).toBe('cv-builder')
-    expect(parsed.personal?.fullName).toBe('QA CSP Candidate')
-    await assertNoViolations(page, '匯出 JSON')
-    await guard.assertClean('CSP 匯入與匯出 JSON')
+    await expect(page.getByRole('button', { name: 'Export JSON', exact: true })).toHaveCount(0)
+    await assertNoViolations(page, '開啟草稿對話框')
+    await guard.assertClean('CSP 匯入 JSON')
   })
 
   // 這條要攔 /api/cv 的請求；WebKit 一旦有 service worker 控制頁面，SW 發出的

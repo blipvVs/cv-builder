@@ -859,11 +859,9 @@ export const en = {
   'versions.description':
     'Restore a draft from your last upload, or switch between tailored resumes. Every draft is stored in this browser only.',
   'versions.saveDraft': 'Save draft',
-  'versions.exportJson': 'Export JSON',
   'versions.uploadFile': 'Upload file',
   'versions.sample': 'Sample',
   'versions.newBlank': 'New blank',
-  'versions.jsonDownloaded': 'JSON backup downloaded.',
   'versions.versionName': 'Version name',
   'versions.saveName': 'Save name',
   'versions.cancelRename': 'Cancel rename',
@@ -907,8 +905,7 @@ export const en = {
   'versions.sourceSample': 'Sample',
   'versions.sourceDuplicate': 'Copy',
   'versions.sourceCreated': 'Created here',
-  'versions.footer':
-    'Undo history is per version and resets when you switch. Export a JSON backup before clearing site data — cv-builder does not sync to a server.',
+  'versions.footer': 'Undo history is per version and resets when you switch. Download a backup file before clearing site data — cv-builder does not sync to a server.',
 
   // --- encrypted backup -----------------------------------------------------
   'backup.title': 'Encrypted cloud backup',
@@ -1013,11 +1010,10 @@ export const en = {
     'They are still in this browser, so do not clear site data. Reload to try again — if it keeps happening, close other tabs of this site and check that private mode is not blocking storage.',
   'storage.unavailableRetry': 'Reload and try again',
   'storage.title': 'Your CV is saved in this browser only.',
-  'storage.body':
-    'Clearing site data, using private mode or switching devices will not carry it over. Export a JSON backup to keep a portable copy.',
-  'storage.export': 'Export backup',
+  'storage.body': 'Clearing site data, using private mode or switching devices will not carry it over. Download a backup file to keep a portable copy.',
+  'storage.export': 'Download backup file',
   'storage.downloaded': 'Backup downloaded — {file}',
-  'storage.failed': 'Could not export a backup. Open Drafts & resumes and try again.',
+  'storage.failed': 'Could not download a backup file. Open Drafts & resumes and try again.',
   'storage.dismiss': 'Dismiss local storage notice',
 
   // --- inline editing on the paper -----------------------------------------

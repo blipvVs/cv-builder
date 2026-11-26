@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import {
   Check,
   Copy,
-  Download,
   FilePlus2,
   Pencil,
   RotateCcw,
@@ -27,7 +26,6 @@ import {
   versionCapacity,
 } from "@/lib/versionLimits";
 import { toast } from "@/components/ui/toast";
-import { exportActiveResumeJson } from "@/lib/backup";
 import type { ImportSource, ResumeVersion } from "@/types/resume";
 import { useT } from "@/i18n";
 
@@ -159,11 +157,6 @@ export function VersionManagerDialog({
     onOpenChange(false);
   };
 
-  const exportJson = () => {
-    exportActiveResumeJson();
-    toast(t("versions.jsonDownloaded"));
-  };
-
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
@@ -184,10 +177,6 @@ export function VersionManagerDialog({
               >
                 <Save size={13} aria-hidden="true" />
                 {t("versions.saveDraft")}
-              </Button>
-              <Button variant="secondary" size="sm" onClick={exportJson}>
-                <Download size={13} aria-hidden="true" />
-                {t("versions.exportJson")}
               </Button>
               <Button variant="ghost" size="sm" onClick={onOpenImport}>
                 {t("versions.uploadFile")}

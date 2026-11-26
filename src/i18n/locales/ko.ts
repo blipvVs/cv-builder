@@ -819,11 +819,9 @@ export const ko: Dict = {
   'versions.description':
     '최근 가져온 초안을 복원하거나 용도별 이력서를 전환하세요. 모든 초안은 이 브라우저에만 저장됩니다.',
   'versions.saveDraft': '초안 저장',
-  'versions.exportJson': 'JSON 내보내기',
   'versions.uploadFile': '파일 가져오기',
   'versions.sample': '예시',
   'versions.newBlank': '새 빈 문서',
-  'versions.jsonDownloaded': 'JSON 백업을 내려받았습니다.',
   'versions.versionName': '버전 이름',
   'versions.saveName': '이름 저장',
   'versions.cancelRename': '이름 변경 취소',
@@ -866,8 +864,7 @@ export const ko: Dict = {
   'versions.sourceSample': '샘플',
   'versions.sourceDuplicate': '복사본',
   'versions.sourceCreated': '여기서 만듦',
-  'versions.footer':
-    '실행 취소 기록은 버전별이며 전환하면 초기화됩니다. 사이트 데이터를 지우기 전에 JSON 백업을 내보내세요. cv-builder는 서버에 동기화하지 않습니다.',
+  'versions.footer': '실행 취소 기록은 버전마다 따로이며 전환하면 초기화됩니다. 사이트 데이터를 지우기 전에 백업 파일을 내려받으세요. cv-builder는 서버와 동기화하지 않습니다.',
 
   'backup.title': '암호화 클라우드 백업',
   'backup.description':
@@ -931,11 +928,10 @@ export const ko: Dict = {
     '초안은 이 브라우저에 그대로 있습니다. 사이트 데이터를 지우지 마세요. 새로고침해서 다시 시도하세요. 반복되면 이 사이트의 다른 탭을 닫고 시크릿 모드가 저장을 막고 있지 않은지 확인하세요.',
   'storage.unavailableRetry': '새로고침해서 다시 시도',
   'storage.title': 'CV는 이 브라우저에만 저장됩니다.',
-  'storage.body':
-    '사이트 데이터 삭제, 시크릿 모드, 기기 변경 시에는 이어지지 않습니다. 휴대 가능한 사본으로 JSON 백업을 내보내세요.',
-  'storage.export': '백업 내보내기',
+  'storage.body': '사이트 데이터를 지우거나 시크릿 모드를 쓰거나 기기를 바꾸면 함께 이동하지 않습니다. 백업 파일을 내려받아 휴대할 수 있는 사본을 남기세요.',
+  'storage.export': '백업 파일 내려받기',
   'storage.downloaded': '백업을 내려받았습니다 — {file}',
-  'storage.failed': '백업을 내보내지 못했습니다. 초안 및 이력서를 열어 다시 시도하세요.',
+  'storage.failed': '백업 파일을 내려받지 못했습니다. ‘초안과 이력서’를 열어 다시 시도하세요.',
   'storage.dismiss': '로컬 저장 알림 닫기',
 
   'inline.toolbar': '인라인 텍스트 서식',
