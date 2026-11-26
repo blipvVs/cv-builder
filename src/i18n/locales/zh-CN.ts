@@ -160,7 +160,7 @@ export const zhCN: Dict = {
   'landing.compare.account.novo': '需要',
   'landing.compare.account.canva': '需要',
   'landing.compare.limit.label': '免费方案文件上限',
-  'landing.compare.limit.us': '本地草稿不限',
+  'landing.compare.limit.us': '本地草稿最多 30 份',
   'landing.compare.limit.novo': '一份简历、一页',
   'landing.compare.limit.canva': '未公布简历上限',
   'landing.compare.brand.label': '免费下载的品牌标识',
@@ -771,7 +771,10 @@ export const zhCN: Dict = {
   'import.conflictTitle': '已有同名草稿',
   'import.conflictBody':
     '“{name}”最后编辑于 {time}。替换会把现有内容存为上一版，保留 30 天；其他草稿不受影响。',
-  'import.conflictChoice': '选“替换”以覆盖，或选“放弃这次导入”以保留现有草稿。',
+  'import.conflictChoice': '选“替换”、“保留两份”，或“放弃这次导入”。',
+  'import.keepBoth': '保留两份',
+  'import.keepBothNamed': '保留两份 — 存为“{name}”',
+  'import.keepBothDone': '已保留两份：新增“{newName}”，“{name}”不变。',
   'import.jsonRestored': '已识别格式。备份的样式设置也会一并还原。',
   'import.reviewWarnings': '导出前请先检查',
   'import.reviewNote':
@@ -829,6 +832,19 @@ export const zhCN: Dict = {
   'versions.previousRestoredUnsaved':
     '已还原 {date} 的版本，但无法保存草稿 — 重新加载页面后会回到还原前的内容。',
   'versions.previousExpired': '该上一版已不再保留 — 副本只存 30 天。',
+  'versions.count': '{count}/{limit} 份草稿',
+  'versions.spaceUsed': '这个网站在这个浏览器已用 {used}，可用上限约 {quota}',
+  'versions.nearLimitTitle': '已有 {count} 份草稿 — 距上限还有 {remaining} 份',
+  'versions.nearLimitBody':
+    '请把草稿导出成 JSON，或删除一份。到 {limit} 份时，新建与复制会被阻止；覆盖现有草稿的导入仍可使用。',
+  'versions.limitTitle': '这个浏览器的上限是 {limit} 份草稿',
+  'versions.limitBody':
+    '新建前请先删除一份草稿或导出成 JSON。覆盖现有草稿的导入仍然可用。',
+  'versions.addBlocked': '未添加：这个浏览器已有 {limit} 份草稿。',
+  'versions.sourceBlank': '空白',
+  'versions.sourceSample': '示例',
+  'versions.sourceDuplicate': '复制',
+  'versions.sourceCreated': '在此创建',
   'versions.footer':
     '撤销记录按版本分开，切换时会重置。清除网站数据前请先导出 JSON 备份 — cv-builder 不会同步到服务器。',
 

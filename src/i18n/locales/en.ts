@@ -172,7 +172,7 @@ export const en = {
   'landing.compare.account.novo': 'Yes',
   'landing.compare.account.canva': 'Yes',
   'landing.compare.limit.label': 'Free-tier document limit',
-  'landing.compare.limit.us': 'No limit on local drafts',
+  'landing.compare.limit.us': 'Up to 30 local drafts',
   'landing.compare.limit.novo': 'One resume, one page',
   'landing.compare.limit.canva': 'No resume limit published',
   'landing.compare.brand.label': 'Branding on the free download',
@@ -816,7 +816,10 @@ export const en = {
   'import.conflictTitle': 'A draft with this name already exists',
   'import.conflictBody':
     '“{name}” was last edited {time}. Replacing it keeps the current version as “previous” for 30 days; other drafts are untouched.',
-  'import.conflictChoice': 'Choose Replace to overwrite it, or Discard new import to keep the existing draft.',
+  'import.conflictChoice': 'Replace it, keep both, or discard the new import.',
+  'import.keepBoth': 'Keep both',
+  'import.keepBothNamed': 'Keep both — save as “{name}”',
+  'import.keepBothDone': 'Kept both: “{newName}” added, “{name}” unchanged.',
   'import.jsonRestored': 'Format recognised. Styling settings from the backup will be restored too.',
   'import.reviewWarnings': 'Review before exporting',
   'import.reviewNote':
@@ -881,6 +884,19 @@ export const en = {
     'Restored the version from {date}, but the draft could not be saved — reloading the page goes back to the content before the restore.',
   'versions.previousExpired':
     'That previous version is no longer available — copies are kept for 30 days.',
+  'versions.count': '{count} of {limit} drafts',
+  'versions.spaceUsed': '{used} of about {quota} — storage this site uses in this browser',
+  'versions.nearLimitTitle': '{count} drafts — {remaining} more before the limit',
+  'versions.nearLimitBody':
+    'Export a draft as JSON or delete one. At {limit} drafts, new drafts and duplicates are blocked; importing over an existing draft still works.',
+  'versions.limitTitle': '{limit} drafts is the limit for this browser',
+  'versions.limitBody':
+    'Delete a draft or export it as JSON before adding another. Importing over an existing draft is still allowed.',
+  'versions.addBlocked': 'Not added: this browser already holds {limit} drafts.',
+  'versions.sourceBlank': 'Blank',
+  'versions.sourceSample': 'Sample',
+  'versions.sourceDuplicate': 'Copy',
+  'versions.sourceCreated': 'Created here',
   'versions.footer':
     'Undo history is per version and resets when you switch. Export a JSON backup before clearing site data — cv-builder does not sync to a server.',
 
