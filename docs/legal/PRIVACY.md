@@ -13,9 +13,9 @@ cv-builder is a local-first CV editor operated by LocalCVBuilder, a sole proprie
 
 ## 1. The short version
 
-- Your CV, photos, drafts and theme stay in your browser (IndexedDB) unless you create an encrypted backup.
+- Your CVs, photos, drafts and theme stay in this browser’s storage, separated by the account signed in there, unless you upload an encrypted backup.
 - Importing a PDF, DOCX, TXT or JSON file happens on your device.
-- You do not need an account to edit or export a CV.
+- A free sign-in is needed to open the editor; the CV is still written, stored and exported in this browser.
 - We do not sell personal data or use advertising cookies.
 - Clearing site data deletes the local working copy. Export a backup first.
 

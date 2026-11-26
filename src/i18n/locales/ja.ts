@@ -87,7 +87,7 @@ export const ja: Dict = {
     '多くの履歴書ツールは、テンプレートを見せる前に職歴のアップロードを求めます。cv-builder は、書類がすでにあなたの端末にある状態から始まります。',
   'landing.feature.local.title': '既定でローカル',
   'landing.feature.local.body':
-    'CVはこのブラウザーの IndexedDB に保存され、書類のアップロードも、書き出す前のアカウント必須の壁もありません。暗号化バックアップは任意で、暗号文だけを保存します。',
+    '履歴書はこのブラウザーの IndexedDB に保存されます。下書きはここでログインしたアカウントごとに分かれ、既定では何もアップロードされません。暗号化バックアップは任意で、暗号文のみを保存します。',
   'landing.feature.ats.title': 'ATSを意識した出力',
   'landing.feature.ats.body':
     '1段組のテンプレート、選択できるPDFテキスト、本物の見出し、控えめな字間。履歴書パーサーに耐えるよう設計しています。',
@@ -272,7 +272,7 @@ export const ja: Dict = {
     'cv-builder が何をするかはホームページで説明しています。エディターはログイン後にここで開きます。',
   'login.deleteAccount': 'アカウントを削除',
   'login.deleteConfirm':
-    'cv-builder アカウントを削除しますか？ログイン情報と暗号化バックアップが削除されます。このブラウザー内のCVは変更されません。',
+    'cv-builder アカウントを削除しますか？ログイン情報、暗号化バックアップ、このブラウザーがこのアカウント用に保存した下書きが削除されます。元に戻せません。',
   'login.deleteFailed': 'アカウントを削除できませんでした。',
   'login.deleteFailedLong':
     'アカウントを削除できませんでした。もう一度試すか、サポートにお問い合わせください。',
@@ -287,7 +287,7 @@ export const ja: Dict = {
   'login.asideLocal': 'ローカルの作業コピー',
   'login.asideLocalSub': 'IndexedDB · アップロードなし',
   'login.asideAccount': 'あなたのアカウント',
-  'login.asideAccountSub': 'E2EEバックアップ · 端末間 · 共有リンク',
+  'login.asideAccountSub': 'E2EE バックアップ · 手動で復元 · 自動同期なし',
   'login.asideList1': 'CVはこのブラウザーに留まり、サーバーには置かれません。',
   'login.asideList2': '覚えるパスワードはありません。保存も漏洩もありません。',
   'login.asideList3': 'アカウントを削除しても、ローカルのCVは削除されません。',
@@ -296,6 +296,15 @@ export const ja: Dict = {
   'login.legalAnd': 'および',
   'login.legalPrivacy': 'プライバシーポリシー',
   'login.legalSuffix': 'に同意したものとみなされます。',
+  'login.signOutRemove': 'この端末から履歴書も削除する',
+  'login.signOutRemoveHint':
+    'このブラウザーが {email} 用に保存している下書きを削除します。暗号化されたクラウドバックアップと他のアカウントには影響しません。',
+  'login.signOutRemoveConfirmTitle': 'この端末から履歴書を削除しますか？',
+  'login.signOutRemoveConfirmBody':
+    'このブラウザーに {email} 用として保存された下書きを削除します。元に戻せず、こちらでも復元できません（サーバーにはコピーがありません）。暗号化されたクラウドバックアップはサーバーに残ります。',
+  'login.signOutRemoveConfirm': '削除してログアウト',
+  'login.signOutRemoveFailed':
+    'ログアウトしましたが、下書きを削除できませんでした。ブラウザーの設定でこのサイトのデータを消去してください。',
 
   'auth.accessDenied': 'ログインは取り消されました。準備ができたら、いつでも再試行できます。',
   'auth.stateMismatch':
@@ -328,6 +337,9 @@ export const ja: Dict = {
   'gate.localBody':
     'ここで書いたCVは、このブラウザーのローカルストレージに保存されます。アカウントはエディターへの扉にすぎず、書類を持ち運ぶものではありません。',
   'gate.readPrivacy': 'プライバシーポリシーを読む',
+  'gate.storageBlockedTitle': 'このブラウザーはログイン状態を記憶できません。',
+  'gate.storageBlockedBody':
+    'エディターは、このブラウザーで開いたアカウントを保存する必要がありますが、ブラウザーがその保存を妨げています（プライベートモードやサイトデータのブロックが原因です）。このサイトのサイトデータを許可してから再読み込みしてください。',
   'gate.asideLabel': 'エディターにログインが必要な理由',
   'gate.asideEyebrow': 'プライバシー 01',
   'gate.asideTitle': 'ログインが開くのはエディターであり、あなたのファイルではありません。',
@@ -856,6 +868,27 @@ export const ja: Dict = {
   'backup.deleted': '暗号化クラウドバックアップを削除しました。',
   'backup.errDelete': 'バックアップを削除できませんでした。',
 
+  // --- ログイン前の下書き -----------------------------------------------
+  'guest.title': 'ログイン前に作成した下書き',
+  'guest.body':
+    'このブラウザーには、ログアウト状態のワークスペースの下書きが残っています。どうするかを選んでください。自動で統合されることはありません。',
+  'guest.countOne': '{count} 件の下書き',
+  'guest.countOther': '{count} 件の下書き',
+  'guest.bringTitle': '{email} に移す',
+  'guest.bringBody':
+    'このブラウザーのアカウントで開き、ログアウト状態のワークスペースからは削除します。このブラウザーの別のアカウントには表示されません。',
+  'guest.exportTitle': 'コピーを保存してから削除',
+  'guest.exportBody':
+    '各下書きを JSON ファイルとしてダウンロードし、このブラウザーから削除します。ファイルはどのアカウントからでも読み込めます。',
+  'guest.moveFailed':
+    '下書きを移動できなかったため、何も変更されておらず、このブラウザーに残っています。もう一度試すか、コピーをダウンロードしてください。',
+  'guest.exportFailed':
+    'ダウンロードが完了しなかったため、下書きはこのブラウザーに残しました。このサイトのダウンロードを許可して、もう一度お試しください。',
+
+  'storage.unavailableTitle': 'ローカルの下書きを開けませんでした。',
+  'storage.unavailableBody':
+    '下書きはこのブラウザーに残っています。サイトデータは消去しないでください。再読み込みしてやり直してください。繰り返す場合は、このサイトの他のタブを閉じ、プライベートモードが保存を妨げていないか確認してください。',
+  'storage.unavailableRetry': '再読み込みしてやり直す',
   'storage.title': 'CVはこのブラウザーにのみ保存されています。',
   'storage.body':
     'サイトデータの消去、プライベートモード、端末の変更では引き継がれません。持ち運べるコピーとしてJSONバックアップを書き出してください。',

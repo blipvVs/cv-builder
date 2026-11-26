@@ -33,11 +33,15 @@ function Privacy() {
       <h2>1. The short version</h2>
       <ul>
         <li>
-          Your CV, photos, drafts and theme stay in your browser (IndexedDB)
-          unless you create an encrypted backup.
+          Your CVs, photos, drafts and theme stay in this browser’s storage,
+          separated by the account signed in there, unless you upload an
+          encrypted backup.
         </li>
         <li>Importing a PDF, DOCX, TXT or JSON file happens on your device.</li>
-        <li>You do not need an account to edit or export a CV.</li>
+        <li>
+          A free sign-in is needed to open the editor; the CV is still written,
+          stored and exported in this browser.
+        </li>
         <li>We do not sell personal data or use advertising cookies.</li>
         <li>
           Clearing site data deletes the local working copy. Export a backup
@@ -190,8 +194,9 @@ function Terms() {
       <p>
         You retain all rights to the CV content you create. You are responsible
         for its accuracy and for having the right to use any text, image or link
-        you include. We claim no licence to your CV because we do not receive
-        it.
+        you include. We claim no licence to your CV. If you upload an encrypted
+        backup, we store and transmit it only to return it to you; we cannot
+        read it.
       </p>
 
       <h2>4. Acceptable use</h2>

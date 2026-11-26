@@ -97,7 +97,7 @@ export const en = {
     'Most resume tools ask you to upload your career history before they show you a template. cv-builder starts with the document already on your device.',
   'landing.feature.local.title': 'Local by default',
   'landing.feature.local.body':
-    'Your CV lives in this browser’s IndexedDB, with no document upload and no account wall before you can export. Encrypted backup is opt-in and stores ciphertext only.',
+    'Your CV lives in this browser’s IndexedDB. Drafts are separated by the account signed in here, nothing is uploaded by default, and encrypted backup is opt-in and stores ciphertext only.',
   'landing.feature.ats.title': 'ATS-aware output',
   'landing.feature.ats.body':
     'Single-column templates, selectable PDF text, real headings and restrained letter-spacing. Designed to survive resume parsers.',
@@ -289,7 +289,7 @@ export const en = {
     'The homepage explains what cv-builder does. The editor opens here once you are signed in.',
   'login.deleteAccount': 'Delete account',
   'login.deleteConfirm':
-    'Delete your cv-builder account? This removes the sign-in identity and any encrypted backups. The CV in this browser is not touched.',
+    'Delete your cv-builder account? This removes the sign-in identity, any encrypted backups, and the drafts this browser stored for the account. This cannot be undone.',
   'login.deleteFailed': 'The account could not be deleted.',
   'login.deleteFailedLong': 'The account could not be deleted. Try again or contact support.',
   'login.providerError': 'We could not start {provider} sign-in. Try again in a moment.',
@@ -303,7 +303,7 @@ export const en = {
   'login.asideLocal': 'Local working copy',
   'login.asideLocalSub': 'IndexedDB · no upload',
   'login.asideAccount': 'Your account',
-  'login.asideAccountSub': 'E2EE backup · cross-device · share links',
+  'login.asideAccountSub': 'E2EE backup · manual restore · no auto-sync',
   'login.asideList1': 'The CV stays in this browser, never on our server.',
   'login.asideList2': 'No passwords to remember — nothing to store or leak.',
   'login.asideList3': 'Deleting the account never deletes the local CV.',
@@ -312,6 +312,15 @@ export const en = {
   'login.legalAnd': 'and',
   'login.legalPrivacy': 'Privacy Policy',
   'login.legalSuffix': '.',
+  'login.signOutRemove': 'Also remove my CVs from this device',
+  'login.signOutRemoveHint':
+    'Deletes the drafts this browser stores for {email}. Encrypted cloud backups and other accounts are not affected.',
+  'login.signOutRemoveConfirmTitle': 'Remove your CVs from this device?',
+  'login.signOutRemoveConfirmBody':
+    'The drafts stored in this browser for {email} will be deleted. This cannot be undone, and we cannot restore them — the server never had a copy. Encrypted cloud backups stay on the server.',
+  'login.signOutRemoveConfirm': 'Remove and sign out',
+  'login.signOutRemoveFailed':
+    'You are signed out, but the drafts could not be removed. Clear this site’s data in your browser settings to remove them.',
 
   'auth.accessDenied': 'Sign-in was cancelled. You can try again whenever you are ready.',
   'auth.stateMismatch':
@@ -346,6 +355,9 @@ export const en = {
   'gate.localBody':
     'The CV you write here is kept in this browser’s local storage. An account is only the door to the editor; it does not carry the document.',
   'gate.readPrivacy': 'Read the privacy policy',
+  'gate.storageBlockedTitle': 'This browser will not remember your sign-in.',
+  'gate.storageBlockedBody':
+    'The editor has to remember which account this browser opened, and this browser is blocking that storage — private mode or blocked site data can cause it. Allow site data for this site, then reload.',
   'gate.asideLabel': 'Why the editor needs a sign-in',
   'gate.asideEyebrow': 'Privacy 01',
   'gate.asideTitle': 'Sign-in opens the editor, not your file.',
@@ -887,7 +899,28 @@ export const en = {
   'backup.deleted': 'The encrypted cloud backup was deleted.',
   'backup.errDelete': 'The backup could not be deleted.',
 
+  // --- signed-out drafts at sign-in ----------------------------------------
+  'guest.title': 'Drafts from before you signed in',
+  'guest.body':
+    'This browser still holds drafts from the signed-out workspace. Choose what happens to them — nothing is merged automatically.',
+  'guest.countOne': '{count} draft',
+  'guest.countOther': '{count} drafts',
+  'guest.bringTitle': 'Move them into {email}',
+  'guest.bringBody':
+    'They open in your account on this browser and are removed from the signed-out workspace. Other accounts on this browser never see them.',
+  'guest.exportTitle': 'Save a copy, then remove them',
+  'guest.exportBody':
+    'Downloads each draft as a JSON file, then deletes it from this browser. Import the file again from any account.',
+  'guest.moveFailed':
+    'The drafts could not be moved, so nothing changed and they are still in this browser. Try again, or download a copy instead.',
+  'guest.exportFailed':
+    'The download did not finish, so the drafts were left in this browser. Allow downloads for this site and try again.',
+
   // --- storage notice -------------------------------------------------------
+  'storage.unavailableTitle': 'Your local drafts could not be opened.',
+  'storage.unavailableBody':
+    'They are still in this browser, so do not clear site data. Reload to try again — if it keeps happening, close other tabs of this site and check that private mode is not blocking storage.',
+  'storage.unavailableRetry': 'Reload and try again',
   'storage.title': 'Your CV is saved in this browser only.',
   'storage.body':
     'Clearing site data, using private mode or switching devices will not carry it over. Export a JSON backup to keep a portable copy.',

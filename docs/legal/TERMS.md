@@ -22,7 +22,7 @@ Features may change or be withdrawn during the beta. The service is provided “
 
 ## 3. Your content
 
-You retain all rights to the CV content you create. You are responsible for its accuracy and for having the right to use any text, image or link you include. We claim no licence to your CV because we do not receive it.
+You retain all rights to the CV content you create. You are responsible for its accuracy and for having the right to use any text, image or link you include. We claim no licence to your CV. If you upload an encrypted backup, we store and transmit it only to return it to you; we cannot read it.
 
 ## 4. Acceptable use
 
