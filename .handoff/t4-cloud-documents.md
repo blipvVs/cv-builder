@@ -1,7 +1,8 @@
 # T4 — 雲端多份備份（實作交接）
 
 - 分支：`feat/t4-cloud-documents`（基底 `master` `41400e8`）
-- 狀態：**未 merge、未 push、未部署、未跑正式 D1 migration**；`dist/` 未 commit
+- 狀態：**已合併 2026-11-26（見 `.handoff/t4-review.md`）**；合併前 5 顆實作 commit（程式 head `de9cebf`）＋ 1 顆審查補修（`42c3fdf`）。**未部署、未跑正式 D1 migration。**
+- 審查補修（組長，`42c3fdf`）：① 兩條 PUT 改成先看 `Content-Length`、再限長 stream、最後才 parse（原碼直接 `request.json()`）；② 回滾窗口內舊 Worker 寫的 `cv_backups` 會自動覆蓋較舊的 `legacy`，已刪的仍不會復活。以下 §2/§7 的敘述已含這兩點。
 - 範圍：`migrations/0002`、`/api/cv/*` 多份 API＋舊相容、lazy 遷移、帳號頁列表、T2 上限缺口、T2 文案 high/medium
 - 驗證：typecheck／typecheck:worker／build 全綠；`npm test` **357 passed / 3 skipped / 0 failed**；`npm run test:d1` 全 PASS；`wrangler dev` 真請求 20 項 PASS
 

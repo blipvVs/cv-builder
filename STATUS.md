@@ -23,7 +23,9 @@
   25 份提示／30 份擋新增（不擋覆蓋）、版本視窗份數＋「這個網站在這個瀏覽器」用量列、同名上傳三選一（保留兩份 `(2)`／`(3)`）、版本列來源標籤、landing 五語系改「最多 30 份」。
   審查八項全部 PASS（覆核表與 file:line → `.handoff/t2-review.md`）；`npm test` **329 passed / 3 skipped / 0 failed**（我是用 4299／4298 重跑，預設 4173 會被其他 worktree 的 preview 搶走）。
   **雲端還原可超過 30 份，由 T4 收斂**（`importResume` 非覆蓋分支、`storageMigration` 的訪客併入）；同批交接：`storageMigration` 第二份命名實作、雲端還原來源標籤、多分頁 → `.handoff/t2-review.md` §3。
-- **T4 實作完成 2026-11-26（未合併）**：分支 `feat/t4-cloud-documents`（基底 `41400e8`）。`0002_cv_documents.sql`（複合 PK、`migrated_at`、只增不改＋回滾步驟）、`/api/cv/list`／`PUT/GET/DELETE :id`＋舊 `/api/cv` 相容、lazy 遷移（`DO NOTHING` 幂等）、10 份／1.2 MB／8 MB 三種上限（409/413 可行動）、帳號頁列表／上傳／下載／刪除／還原、device-vs-cloud 文案。**同時收斂 T2 缺口**：雲端還原與訪客併入都計入 30 份（超過整批擋下、不刪資料）、份數列不再出現「31 of 30」、`storageMigration` 改用 `uniqueVersionName`。驗證：typecheck／typecheck:worker／build 綠、`npm test` 357 passed／3 skipped、`npm run test:d1` 14 項 PASS、`wrangler dev` 真請求 20 項 PASS（含跨帳號 404、legacy 不重複、舊端點仍可用、帳號刪除兩表歸零、表不存在 503）。細節與回滾 → `.handoff/t4-cloud-documents.md`。**未 push、未 merge、未部署、未跑正式 D1 migration。**
+- **T4 合併完成 2026-11-26（待部署）**：`feat/t4-cloud-documents` 已 `--no-ff` 併入 master（分支基底 `41400e8`，5 顆實作 commit＋組長 1 顆審查補修 `42c3fdf`），已 push `origin/master`。`0002_cv_documents.sql`（複合 PK、`migrated_at`、只增不改＋回滾步驟）、`/api/cv/list`／`PUT/GET/DELETE :id`＋舊 `/api/cv` 相容、lazy 遷移、10 份／1.2 MB／8 MB 三種上限（409/413 可行動）、帳號頁列表／上傳／下載／刪除／還原、device-vs-cloud 文案；同時收斂 T2 缺口（雲端還原與訪客併入都計入 30 份、份數列不再出現「31 of 30」）。
+  **九項資安／API 審查全部 PASS**（逐項 file:line → `.handoff/t4-review.md`）。第一輪第 7 項 FAIL（body 沒有先擋再讀），組長在分支補修後重跑：typecheck／typecheck:worker／build 綠、`npm test` **369 passed／3 skipped／0 failed**、`npm run test:d1` **21 項 PASS**、全新 local state `wrangler d1 migrations apply --local` 過、回滾 SQL 三步實跑成功、自寫 SQL 上限壓力（10 份、8 MB 邊界）全過。
+  **待部署：正式 D1 migration 與 Worker 上線需業主核准**。順序：`wrangler d1 export --remote` → 記現行 Worker version → `wrangler d1 migrations apply --remote` → `wrangler deploy` → 兩個真帳號跑 A/B。回滾：`wrangler rollback <上一個 version id>`（SQL 不用退，表只增不改；要清才跑 `0002` 檔尾三步）。**未跑 `--remote` migration、未部署。**
 - **T2 文案 QA** → `.handoff/copy-review-t2.md`：high 4／medium 7 已於 T4 一併套用（五語系同一顆 commit）；low 7 條未做，清單記在 T4 handoff §7。**`src/` 已改，不再是建議稿。**
 - 一任務一 thread；正式部署與正式 D1 migration 待 Chief 核准。
 
@@ -32,9 +34,9 @@
 - 第二個可登入的測試帳號（T4 真跨帳號驗證用；local test session 已完成，正式站仍需兩個真帳號）
 
 ## 下一步
-1. **T4 審查**：`feat/t4-cloud-documents`（5 顆 commit，head 見 `git log`）。重點：409/413 的原子性、legacy 遷移失敗的 fallback、`cv_backups` 何時用 `0003` 清理、UI 的 401 不清本機資料。審查完再 merge；**不可與其他分支同時改 `worker/index.ts`**。
-2. **T4 上線清單**：先 `wrangler d1 export` → `wrangler d1 migrations apply --local` 已驗 → Chief 核准後 `--remote` → 部署 Worker → 用兩個真帳號跑 A/B（A 建 id、B GET/DELETE 皆 404）→ 記 `.handoff/t4-verify.md`。本地/正式都不要把 `previous` 或明文送上伺服器。
-3. **卡在使用者**（不擋 T4）：Q4 第二個測試 Google 帳號（T4 跨帳號驗證必需）；T1（2026-11-26）：上線前用兩個真帳號在正式站或 `wrangler dev` 走一次 A/B。
-4. **仍等 Chief 明示**：正式部署、`wrangler d1 migrations apply --remote`。T4 只跑 `--local`。
+1. **T4 已合併、待部署**：master 含 `0002` schema＋新 API。**不可在部署前再改 `worker/index.ts`**（下一個任務先 rebase）。正式上線需業主核准：`wrangler d1 export --remote` → 記 Worker version → `wrangler d1 migrations apply --remote` → `wrangler deploy` → 兩個真帳號 A/B。回滾步驟在 `.handoff/t4-review.md` §5。
+2. **T4 上線清單**：`--local` 已驗（全新 state）；`--remote` 未跑。部署後記 `.handoff/t4-verify.md`。本地/正式都不要把 `previous` 或明文送上伺服器。
+3. **卡在使用者**：Q4 第二個測試 Google 帳號（T4 跨帳號驗證必需）；T1（2026-11-26）：上線前用兩個真帳號在正式站或 `wrangler dev` 走一次 A/B。
+4. **仍等 Chief 明示**：正式部署、`wrangler d1 migrations apply --remote`。T4 只跑了 `--local`。
 5. **T1 上線清單**（部署時一起做）：`public/sw.js` 的 cache 升 `cvbuilder-shell-v2` 並在 activate 刪 v1（設計 R2③，本輪刻意未動）；法務生效日由業主決定。
-6. **後續（非 T4 阻擋）**：T2 文案 low 7 條；T2 review §3.5 雲端還原來源標籤；`cv_document_usage` 計數表（若上傳量變大）；`cv_backups` 正式清理用 `0003`（D10）。
+6. **後續（非 T4 阻擋）**：T2 文案 low 7 條；T2 review §3.5 雲端還原來源標籤；`cv_document_usage` 計數表（若上傳量變大）；`cv_backups` 正式清理用 `0003`（D10）；遷移前的舊 label 可能含草稿名（T4 審查 §4，是否清理由業主決定）。
