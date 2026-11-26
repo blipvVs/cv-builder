@@ -3207,6 +3207,15 @@ button:disabled {
 .landing-paper__badge svg {
   color: var(--success);
 }
+/* The badge is a fixed px size, so on narrow sheets it would cover the last
+   lines of the mock. Below the desktop sheet width it drops out of the overlay
+   and sits under the paper instead. */
+@container (max-width: 400px) {
+  .landing-paper__badge {
+    position: static;
+    margin: 12px 0 0 2px;
+  }
+}
 
 /* ---------- proof strip ---------- */
 .landing-proof {

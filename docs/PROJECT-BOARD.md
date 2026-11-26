@@ -1,6 +1,6 @@
 # cv-builder — 執行看板
 
-> 最後更新：2026-11-26 第五輪（landing hero 範例履歷重做，`feat/landing-mock-polish`，**未合併、未部署**）。
+> 最後更新：2026-11-26 第六輪（landing 範例履歷＋徽章窄寬壓字修正，`feat/landing-mock-polish`，**未合併、未部署**）。
 > 第四輪（**文案修正 `fix/public-copy` 已合併（`1cab306`）並部署到正式站**：Worker `605903fb-8be1-4ce7-ab0b-71ad78d7fd04`、首頁 `index-B6qDaW0c.js`；i18n 5 語系已在 localcvbuilder.com 可用，M3 i18n 上線。仍等業主在 dashboard 關掉 Cloudflare RUM 注入（`beacon.min.js` 實查仍在）。M1 全表仍是 12／13）
 > 這份看板是「現在做什麼」；產品定位與完整規劃在 [launch-plan.md](./launch-plan.md)。
 > 每完成一項就把 `[ ]` 改成 `[x]`，並在下面補一行日期與 commit。
@@ -45,7 +45,9 @@
 
 **2026-11-26 第四輪（文案修正合併＋正式站部署 i18n）：** `fix/public-copy`（4 顆、head `c85a16f`）已合併進 `master`（merge commit **`1cab306`**）並部署：Worker version **`605903fb-8be1-4ce7-ab0b-71ad78d7fd04`**，可回滾點 **`a15eec98-c710-4728-8fb6-2a03b8254a5e`**；首頁從 `index-BbZKXljH.js` 換成 **`index-B6qDaW0c.js`**。文案共改 **22 個 key × 5 語系**（landing 8、gate 6、login 7、footer 1），把「不用帳號／受邀 beta／未來付費方案」全部改成事實句：**免費、用 Google 登入即可開編輯器、履歷內容仍只留在瀏覽器**。同批收掉 PR #2 的 7 條建議：`aria-current`＋`✓` 加 `aria-hidden`、`useLayoutEffect` 設 `<html lang>`、登入錯誤改存 key 再翻、月份改 `Intl.DateTimeFormat`、移除 `dict[key] ?? en[key]` 靜默 fallback（缺 key 只在 dev `console.warn`、回 key 本身，不回英文）、刪 `DEFAULT_SIGN_IN_ERROR`、補 placeholder parity 單元測試。**本輪組長在 `1cab306` 重跑**：typecheck／typecheck:worker／build 全綠（33.77s）、Playwright **213 passed／3 skipped／0 failed**（4.8m）、5 份字典各 **781 key** 且 key 集合與 placeholder 集合完全相同、正式站實切 zh-TW 正常且舊文案在 served bundle 中 0 次。**法律頁本文（`/terms`、`/privacy`）仍是英文的 public beta／付費敘述**，屬法務文字，未翻也未改，列為公開後的文案待辦。
 
-**2026-11-26 第五輪（landing hero 範例履歷重做）：** 業主反映 hero 的範例履歷「看起來斜斜的、不夠專業」且下半頁空白。`feat/landing-mock-polish`（從 `d596e6b` 開）改 2 檔：`src/pages/LandingPage.tsx` 把 mock 重排成置中版型（姓名／職稱／聯絡列、Summary、3 段經歷＋項目符號、Skills、Education、Languages），`src/index.css` 移除 `rotate(1.1deg)` 與 `perspective`（斜斜的來源就是那一行），紙張改用 `container-type: inline-size` ＋ em 等比縮放，任何寬度都不會跑版；`Sample` 標籤從絕對定位移進頂部列，不再壓到年份；「Stored on this device」徽章改錨在紙張下緣內側，不壓內文。驗證：`npm run typecheck`／`npm run build` 綠；Playwright 截 1440／820／390 三種寬度，內文底部留白 55／54／41px、全部水平、無裁切。未動任何 i18n key、未新增網路請求、未部署。**站內 `/app` 預覽本來就沒有旋轉**（全 repo 只有 hero 這一行有 `rotate`），第二張截圖的斜是拍照角度，不是程式。
+**2026-11-26 第五輪（landing hero 範例履歷重做）：** 業主反映 hero 的範例履歷「看起來斜斜的、不夠專業」且下半頁空白。`feat/landing-mock-polish`（從 `d596e6b` 開）改 2 檔：`src/pages/LandingPage.tsx` 把 mock 重排成置中版型（姓名／職稱／聯絡列、Summary、3 段經歷＋項目符號、Skills、Education、Languages），`src/index.css` 移除 `rotate(1.1deg)` 與 `perspective`（斜斜的來源就是那一行），紙張改用 `container-type: inline-size` ＋ em 等比縮放，任何寬度都不會跑版；`Sample` 標籤從絕對定位移進頂部列，不再壓到年份；「Stored on this device」徽章改錨在紙張下緣內側（**這句在窄寬是錯的，見第六輪**）。驗證：`npm run typecheck`／`npm run build` 綠；Playwright 截 1440／820／390 三種寬度，內文底部留白 55／54／41px、全部水平、無裁切。未動任何 i18n key、未新增網路請求、未部署。**站內 `/app` 預覽本來就沒有旋轉**（全 repo 只有 hero 這一行有 `rotate`），第二張截圖的斜是拍照角度，不是程式。
+
+**2026-11-26 第六輪（landing 徽章在手機壓字修正）：** @測試上線 逐寬度量出第五輪的漏洞：`.landing-paper__badge` 是固定 px（高 30、寬 150.8）卻絕對定位在紙張左下，窄寬時蓋住最後一行 Languages——320px 壓 14.1px、360 9.3、390 5.1、414 2.0，600 以上 0。修法只有 CSS：在 `.landing-paper-wrap` 的容器查詢 `@container (max-width: 400px)`（＝紙寬 ≤400px）內把徽章改成 `position: static`，掉到紙張下方 12px、左對齊紙張邊（`margin: 12px 0 0 2px`），不再與紙面重疊；門檻刻意收在 400 而不是 430，因為 480–820 的紙寬是 412–420、本來就 0 重疊，820 的外觀要維持不變（容器查詢只看紙寬，420 的 820 與 600 分不出來，用 400 才不會誤傷）。驗證（本機 dev，Chromium）：320–700 每 10px 一格＋768／820／1024／1280／1440 共 44 寬，徽章與紙內任何文字 0 交集（0.5px 容差）、`scrollWidth == innerWidth`、紙張 `scrollHeight == clientHeight`、徽章與 caption 間距 14–30px；1440／820／1024 徽章幾何與修改前完全相同（`left:-14px; bottom:10px`）。`npm run typecheck`／`npm run build` 綠。只動 `src/index.css`（＋看板），未動 dist、未合併、未部署。
 
 **CSP 一週報告窗口（2026-11-24 起算）：** 強制政策現在已生效，Report-Only 這條只是把「被擋掉的東西」聚合成列。看板 §3 那條「Report-Only 一週無異常」要等到 12/01 再判；判準是 `csp_reports` 只有已知噪音（目前預期：0 列）或全部落在可解釋的 directive，且沒有 `script-src` 的 `blocked_origin` 是我們不認得的網域。
 
