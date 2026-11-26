@@ -4,8 +4,24 @@
    (/theme-init.js, /manifest.webmanifest) are network-first with a cache
    fallback: online they always come from the network, so a deploy is picked
    up on the next visit, and offline the last copy keeps the theme and the
-   manifest working. */
-const CACHE = 'cvbuilder-shell-v1'
+   manifest working.
+
+   Cache versioning: the cache name is a version tag. Bump it whenever the
+   shell's contract changes (v2: user-scoped storage, `/api/*` untouched).
+   `activate` keeps only the current name and deletes every other cache, so an
+   older worker's shell cannot linger and mix old and new chunks.
+
+   No client is ever reloaded from here. A tab that is already open keeps
+   running the code it loaded; its next navigation is network-first, so it
+   gets the new document and new hashed assets. Nothing in this worker caches
+   `/sw.js` itself: the request falls through to the browser's own handling,
+   and `_headers` serves it `no-cache`, so the update check sees the new file. */
+const CACHE = 'cvbuilder-shell-v2'
+
+/* Whitelist of caches that survive `activate`. Everything else this origin
+   holds was written by an older version of this worker and is stale by
+   definition — v1 today, whatever comes after v2 tomorrow. */
+const KEEP = [CACHE]
 
 /* Unhashed public files: precached at install (so the very first offline visit
    has them even if the worker only gained control after they were fetched) and
@@ -39,6 +55,17 @@ function networkFirst(request) {
     .catch(async () => (await caches.match(request)) ?? Response.error())
 }
 
+/** Delete every cache whose name is not on the whitelist. */
+function dropStaleCaches() {
+  return caches
+    .keys()
+    .then((keys) =>
+      Promise.all(
+        keys.filter((key) => !KEEP.includes(key)).map((key) => caches.delete(key)),
+      ),
+    )
+}
+
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches
@@ -52,15 +79,17 @@ self.addEventListener('install', (event) => {
         ),
       )
       .catch(() => undefined)
+      // Take over now rather than on the next full close of every tab: open
+      // tabs keep running (no reload is forced) and their next navigation is
+      // network-first, so it lands on the new deploy.
       .then(() => self.skipWaiting()),
   )
 })
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches
-      .keys()
-      .then((keys) => Promise.all(keys.filter((key) => key !== CACHE).map((key) => caches.delete(key))))
+    dropStaleCaches()
+      .catch(() => undefined)
       .then(() => self.clients.claim()),
   )
 })
@@ -71,6 +100,10 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(request.url)
   if (url.origin !== self.location.origin) return
+
+  // Never intercept the worker script: it must stay a plain network request
+  // so the browser's own update check always sees the deployed copy.
+  if (url.pathname === '/sw.js') return
 
   if (request.mode === 'navigate') {
     event.respondWith(
