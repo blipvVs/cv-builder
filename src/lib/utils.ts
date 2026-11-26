@@ -3,7 +3,7 @@ import { twMerge } from 'tailwind-merge'
 import DOMPurify from 'dompurify'
 import type { DateFormat, PageSize } from '@/types/resume'
 import { PAGE_DIMENSIONS } from '@/lib/constants'
-import { HTML_LANG, getLocale, translatorFor } from '@/i18n/core'
+import { HTML_LANG, getLocale, translatorFor, type Locale } from '@/i18n/core'
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs))
@@ -21,20 +21,25 @@ export function clamp(value: number, min: number, max: number) {
   return Math.min(max, Math.max(min, value))
 }
 
-const MONTHS = [
-  'Jan',
-  'Feb',
-  'Mar',
-  'Apr',
-  'May',
-  'Jun',
-  'Jul',
-  'Aug',
-  'Sep',
-  'Oct',
-  'Nov',
-  'Dec',
-]
+/**
+ * Month names follow the interface language, not the document: a Japanese
+ * reader should see `2021年3月`, never the mixed `Mar 2021 — 現在`. Formatters
+ * are cached per locale because the preview formats dozens of dates a render.
+ */
+const MONTH_YEAR_FORMATTERS = new Map<Locale, Intl.DateTimeFormat>()
+
+function formatMonthYear(year: number, month: number, locale: Locale): string {
+  let formatter = MONTH_YEAR_FORMATTERS.get(locale)
+  if (!formatter) {
+    formatter = new Intl.DateTimeFormat(HTML_LANG[locale], {
+      month: 'short',
+      year: 'numeric',
+      timeZone: 'UTC',
+    })
+    MONTH_YEAR_FORMATTERS.set(locale, formatter)
+  }
+  return formatter.format(Date.UTC(year, month - 1, 1))
+}
 
 const MONTH_LOOKUP: Record<string, number> = {
   jan: 1,
@@ -92,15 +97,18 @@ export function parseDateValue(value: string): ParsedDate | null {
   return null
 }
 
-export function formatDateValue(value: string, format: DateFormat): string {
+export function formatDateValue(
+  value: string,
+  format: DateFormat,
+  locale: Locale = getLocale(),
+): string {
   if (!value.trim()) return ''
   const parsed = parseDateValue(value)
   if (!parsed) return value.trim()
   if (format === 'YYYY' || !parsed.month) return String(parsed.year)
-  const month = MONTHS[parsed.month - 1] ?? ''
   return format === 'MM/YYYY'
     ? `${String(parsed.month).padStart(2, '0')}/${parsed.year}`
-    : `${month} ${parsed.year}`
+    : formatMonthYear(parsed.year, parsed.month, locale)
 }
 
 export function formatDateRange(
@@ -108,9 +116,12 @@ export function formatDateRange(
   end: string,
   current: boolean,
   format: DateFormat,
+  locale: Locale = getLocale(),
 ): string {
-  const startLabel = formatDateValue(start, format)
-  const endLabel = current ? translatorFor(getLocale())('date.present') : formatDateValue(end, format)
+  const startLabel = formatDateValue(start, format, locale)
+  const endLabel = current
+    ? translatorFor(locale)('date.present')
+    : formatDateValue(end, format, locale)
   if (startLabel && endLabel) return `${startLabel} — ${endLabel}`
   return startLabel || endLabel
 }

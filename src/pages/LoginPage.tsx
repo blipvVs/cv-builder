@@ -14,9 +14,19 @@ import { BrandMark } from '@/components/marketing/SiteShell'
 import { EncryptedBackup } from '@/components/account/EncryptedBackup'
 import { applyPageMeta } from '@/lib/pageMeta'
 import { SESSION_HINT_KEY } from '@/lib/accessGate'
-import { signInErrorMessage } from '@/lib/authError'
+import { signInErrorKey } from '@/lib/authError'
 import { authClient, useSession, type AuthCapabilities, type SocialProvider } from '@/lib/auth-client'
 import { useT } from '@/i18n'
+import type { MessageKey } from '@/i18n'
+
+/**
+ * An error is stored as a message key (or, for a sentence only the server can
+ * word, as text) and translated while rendering. Freezing a translated string
+ * in state would leave the message in the previous language after a switch.
+ */
+type LoginError =
+  | { key: MessageKey; vars?: Record<string, string | number> }
+  | { text: string }
 
 const PROVIDERS: Array<{ id: SocialProvider; label: string; glyph: string }> = [
   { id: 'google', label: 'Google', glyph: 'G' },
@@ -31,14 +41,11 @@ export function LoginPage() {
   const [serverState, setServerState] = useState<'loading' | 'ready' | 'unavailable'>('loading')
   const [email, setEmail] = useState('')
   const [busy, setBusy] = useState<string | null>(null)
-  const [error, setError] = useState(() =>
-    typeof window === 'undefined'
-      ? ''
-      : (() => {
-          const code = new URLSearchParams(window.location.search).get('error')
-          return code ? signInErrorMessage(code) : ''
-        })(),
-  )
+  const [error, setError] = useState<LoginError | null>(() => {
+    if (typeof window === 'undefined') return null
+    const code = new URLSearchParams(window.location.search).get('error')
+    return code ? { key: signInErrorKey(code) } : null
+  })
   const [sentTo, setSentTo] = useState('')
 
   useEffect(() => {
@@ -68,11 +75,13 @@ export function LoginPage() {
     }
   }, [])
 
-  const providerErrorMessage = (provider: SocialProvider) =>
-    t('login.providerError', { provider })
+  const providerErrorMessage = (provider: SocialProvider): LoginError => ({
+    key: 'login.providerError',
+    vars: { provider },
+  })
 
   const signInWith = async (provider: SocialProvider) => {
-    setError('')
+    setError(null)
     setBusy(provider)
     try {
       const result = await authClient.signIn.social({
@@ -80,7 +89,7 @@ export function LoginPage() {
         callbackURL: '/app',
         errorCallbackURL: '/login',
       })
-      if (result.error) setError(result.error.message ?? providerErrorMessage(provider))
+      if (result.error) setError(result.error.message ? { text: result.error.message } : providerErrorMessage(provider))
     } catch {
       setError(providerErrorMessage(provider))
     } finally {
@@ -90,7 +99,7 @@ export function LoginPage() {
 
   const sendMagicLink = async (event: FormEvent) => {
     event.preventDefault()
-    setError('')
+    setError(null)
     setSentTo('')
     setBusy('email')
     try {
@@ -99,12 +108,12 @@ export function LoginPage() {
         callbackURL: '/app',
       })
       if (result.error) {
-        setError(result.error.message ?? t('login.magicLinkFailed'))
+        setError(result.error.message ? { text: result.error.message } : { key: 'login.magicLinkFailed' })
         return
       }
       setSentTo(email.trim())
     } catch {
-      setError(t('login.serviceFailed'))
+      setError({ key: 'login.serviceFailed' })
     } finally {
       setBusy(null)
     }
@@ -134,12 +143,12 @@ export function LoginPage() {
     try {
       const result = await authClient.deleteUser({ callbackURL: '/' })
       if (result.error) {
-        setError(result.error.message ?? t('login.deleteFailed'))
+        setError(result.error.message ? { text: result.error.message } : { key: 'login.deleteFailed' })
         return
       }
       window.location.href = '/'
     } catch {
-      setError(t('login.deleteFailedLong'))
+      setError({ key: 'login.deleteFailedLong' })
     } finally {
       setBusy(null)
     }
@@ -165,7 +174,13 @@ export function LoginPage() {
       ? PROVIDERS.filter((provider) => capabilities?.providers?.[provider.id] === true)
       : []
   const magicLinkEnabled = serverState === 'ready' && capabilities?.magicLink === true
+  // Translated here, on every render, so a language switch re-words the
+  // message that is already on screen.
   const unifiedError = error
+    ? 'key' in error
+      ? t(error.key, error.vars)
+      : error.text
+    : ''
 
   return (
     <div className="auth-page">
