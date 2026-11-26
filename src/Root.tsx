@@ -8,6 +8,7 @@ import {
   EditorBootScreen,
 } from '@/components/app/EditorAccessGate'
 import { isEditorPath } from '@/lib/accessGate'
+import { LocaleProvider } from '@/i18n'
 
 const EditorApp = lazy(() => import('@/App'))
 
@@ -34,6 +35,14 @@ function EditorFallback() {
 }
 
 export function Root() {
+  return (
+    <LocaleProvider>
+      <Routes />
+    </LocaleProvider>
+  )
+}
+
+function Routes() {
   const pathname = usePathname()
   const normalized = pathname.replace(/\/+$/, '') || '/'
 
