@@ -877,6 +877,8 @@ export const en = {
     'Replace what is on the page with the version from {date}? The current content is kept as the previous version.',
   'versions.previousRestored':
     'Restored the version from {date}. The newer content is kept as the previous version.',
+  'versions.previousRestoredUnsaved':
+    'Restored the version from {date}, but the draft could not be saved — reloading the page goes back to the content before the restore.',
   'versions.previousExpired':
     'That previous version is no longer available — copies are kept for 30 days.',
   'versions.footer':

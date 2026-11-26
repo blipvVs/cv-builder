@@ -847,6 +847,8 @@ export const ja: Dict = {
     'ページの内容を {date} のバージョンに置き換えますか？現在の内容は前のバージョンとして保持されます。',
   'versions.previousRestored':
     '{date} のバージョンに戻しました。新しい内容は前のバージョンとして保持されています。',
+  'versions.previousRestoredUnsaved':
+    '{date} のバージョンに戻しましたが、下書きを保存できませんでした — ページを再読み込みすると復元前の内容に戻ります。',
   'versions.previousExpired': 'その前のバージョンは利用できません。保持期間は 30 日です。',
   'versions.footer':
     '取り消し履歴はバージョンごとで、切り替えるとリセットされます。サイトデータを消す前にJSONバックアップを書き出してください。cv-builder はサーバーに同期しません。',

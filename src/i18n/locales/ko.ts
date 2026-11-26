@@ -843,6 +843,8 @@ export const ko: Dict = {
     '페이지 내용을 {date} 버전으로 바꿀까요? 현재 내용은 이전 버전으로 보관됩니다.',
   'versions.previousRestored':
     '{date} 버전으로 복원했습니다. 더 새로운 내용은 이전 버전으로 보관됩니다.',
+  'versions.previousRestoredUnsaved':
+    '{date} 버전으로 복원했지만 초안을 저장하지 못했습니다 — 페이지를 새로 고치면 복원 전 내용으로 돌아갑니다.',
   'versions.previousExpired': '그 이전 버전은 더 이상 없습니다. 보관 기간은 30일입니다.',
   'versions.footer':
     '실행 취소 기록은 버전별이며 전환하면 초기화됩니다. 사이트 데이터를 지우기 전에 JSON 백업을 내보내세요. cv-builder는 서버에 동기화하지 않습니다.',

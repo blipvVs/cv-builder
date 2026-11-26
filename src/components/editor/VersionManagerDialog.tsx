@@ -100,8 +100,12 @@ export function VersionManagerDialog({
     // otherwise the page would keep looking unchanged.
     if (!wasActive) switchVersion(targetId);
     const saved = await saveSnapshot();
+    // A failed write leaves the restore in memory only, so it must not claim
+    // the copy is safe — same split as import.replaced vs replacedUnsaved.
     toast(
-      t("versions.previousRestored", { date: relativeTime(date) }),
+      saved
+        ? t("versions.previousRestored", { date: relativeTime(date) })
+        : t("versions.previousRestoredUnsaved", { date: relativeTime(date) }),
       saved ? "success" : "danger",
     );
     onOpenChange(false);

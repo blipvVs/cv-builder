@@ -826,6 +826,8 @@ export const zhCN: Dict = {
   'versions.restorePreviousConfirm':
     '要用 {date} 的版本替换当前内容吗？现有内容会存为上一版。',
   'versions.previousRestored': '已还原 {date} 的版本。较新的内容已存为上一版。',
+  'versions.previousRestoredUnsaved':
+    '已还原 {date} 的版本，但无法保存草稿 — 重新加载页面后会回到还原前的内容。',
   'versions.previousExpired': '该上一版已不再保留 — 副本只存 30 天。',
   'versions.footer':
     '撤销记录按版本分开，切换时会重置。清除网站数据前请先导出 JSON 备份 — cv-builder 不会同步到服务器。',
