@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import {
   Check,
   Copy,
+  Download,
   FilePlus2,
   Pencil,
   RotateCcw,
@@ -27,6 +28,7 @@ import {
   versionCapacity,
 } from "@/lib/versionLimits";
 import { toast } from "@/components/ui/toast";
+import { exportActiveResumeJson } from "@/lib/backup";
 import type { ImportSource, ResumeVersion, TemplateId } from "@/types/resume";
 import { useT } from "@/i18n";
 
@@ -187,6 +189,15 @@ export function VersionManagerDialog({
     onOpenChange(false);
   };
 
+  const downloadBackup = () => {
+    try {
+      const filename = exportActiveResumeJson();
+      toast(t("storage.downloaded", { file: filename }));
+    } catch {
+      toast(t("storage.failed"), "danger");
+    }
+  };
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
@@ -210,6 +221,15 @@ export function VersionManagerDialog({
               </Button>
               <Button variant="ghost" size="sm" onClick={onOpenImport}>
                 {t("versions.uploadFile")}
+              </Button>
+              <Button
+                variant="ghost"
+                size="sm"
+                data-testid="backup-download"
+                onClick={downloadBackup}
+              >
+                <Download size={13} aria-hidden="true" />
+                {t("storage.export")}
               </Button>
             </div>
             <div className="flex items-center gap-1.5">

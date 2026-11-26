@@ -25,9 +25,16 @@ test.describe('requirement 8 — JSON is not a user-facing word', () => {
       await page.addInitScript((value) => {
         window.localStorage.setItem('cvbuilder.locale.v1', value)
       }, locale)
-      await openEditor(page)
+      // `openEditor` waits for the English aria-label; the stage class is the
+      // same landmark in every locale, so the five-locale loop can use it.
+      await page.goto('/app', { waitUntil: 'domcontentloaded' })
+      await expect(page.locator('.stage')).toBeVisible({ timeout: 60_000 })
       const dialog = await openDrafts(page)
 
+      await expect(
+        dialog.getByTestId('backup-download'),
+        `${locale}: no backup download entry in the drafts dialog`,
+      ).toBeVisible()
       expect(
         await dialog.innerText(),
         `${locale}: the drafts dialog still offers JSON`,
@@ -38,6 +45,24 @@ test.describe('requirement 8 — JSON is not a user-facing word', () => {
       ).toHaveCount(0)
       await page.keyboard.press('Escape')
     }
+  })
+
+  test('the drafts dialog downloads the open CV as a backup file', async ({ page }) => {
+    await stubSignedInSession(page)
+    await openEditor(page)
+    const dialog = await openDrafts(page)
+    const button = dialog.getByTestId('backup-download')
+    const label = ((await button.textContent()) ?? '').trim()
+    expect(label, 'the backup button must not say JSON').not.toMatch(/json/i)
+
+    const downloadPromise = page.waitForEvent('download')
+    await button.click()
+    const download = await downloadPromise
+    const path = await download.path()
+    expect(path).toBeTruthy()
+    const parsed = JSON.parse(readFileSync(path as string, 'utf8')) as { app?: string }
+    expect(parsed.app).toBe('cv-builder')
+    expect(download.suggestedFilename()).toMatch(/\.json$/)
   })
 
   test('the rescue copy is a "backup file" and still downloads real data', async ({ page }) => {
