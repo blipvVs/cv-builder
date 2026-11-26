@@ -520,7 +520,12 @@ export function ResumeShowcase() {
       onBlur={onBlur}
     >
       <div className="rs-paper-holder">
-        <div className="rs-stage" id={stageId}>
+        <div
+          className="rs-stage"
+          id={stageId}
+          role="tabpanel"
+          aria-labelledby={`${stageId}-${ORDER[index]}`}
+        >
           {ORDER.map((id, position) => {
             const Paper = PAPERS[id]
             return (
