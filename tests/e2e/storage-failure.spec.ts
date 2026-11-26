@@ -209,7 +209,7 @@ test('an unreadable account workspace refuses the move and keeps both copies', a
   await page.getByRole('button', { name: /Move them into/i }).click()
 
   // F4: an unreadable target is not an empty target.
-  await expect(dialog.getByRole('alert')).toContainText(/could not be moved/i)
+  await expect(dialog.getByRole('alert')).toContainText(/not fully moved/i)
 
   const names = await page.evaluate(async () =>
     (await indexedDB.databases()).map((database) => database.name ?? ''),
