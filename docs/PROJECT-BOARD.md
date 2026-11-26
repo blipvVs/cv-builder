@@ -32,6 +32,21 @@
 - 組長補修：模板選擇器開在父對話框之上，父對話框關閉時 picker 不跟著關（Escape 後殘留）→ 兩個入口（草稿對話框、匯入對話框）都補同步關閉。
 - 驗證：`typecheck`／`typecheck:worker`／`build` 全綠；5 份字典各 815 key、0 重複、0 缺漏；v0.3 十條 E2E **21/25**，4 條失敗皆為測試定位器假設（開啟中的 modal 上點 topbar、已不存在的「Open now」按鈕、英文 aria-label），產品行為另行實查。
 
+## v0.3 上線與 v0.3.1 缺陷修復（2026-11-26 深夜）
+
+- **v0.3 已上線**：`master` = `d29a653` → Worker `c31b91e8-9e22-4e2c-b5b6-db9578bde29b`，首頁 `index-DeptSvSw.js`；正式站 `/api/cv*` 404、免登入可開 `/app`、標題列 `v0.3.0` ＋ `x/y`。migration 0002 **未套用**（功能已移除）。
+- **備份下載入口**：`fix/backup-download`（`1573775`）已審查合併 → `master` = `2c94fe3`，草稿對話框有 `backup-download` 次要按鈕（不寫 JSON 字樣）。typecheck／typecheck:worker／build 全綠。
+- **QA 驗收後找到 3 個缺陷**（不在舊 spec 內，都是 v0.3 整合造成的迴歸）：
+
+| # | 嚴重度 | 症狀 | 根因（組長實查） | 狀態 |
+| --- | --- | --- | --- | --- |
+| BUG-1 | P1 | 5 MB JSON 匯入 renderer crash | `PreviewPane.tsx` 每頁完整渲染一份 `DocumentRenderer`，頁數由內容高度算出、無上限 | `fix/v03-defects` 修復中 |
+| BUG-2 | P1 | 訪客草稿登入後沒有「帶進帳號／下載」 | `LocalDraftsClaim` 在 `ee7eae3` 後沒有任何地方 render（基線在 `EditorAccessGate.tsx:437`） | 同上 |
+| BUG-3 | P2 | 選非 Executive 模板仍渲染 Executive | `useResumeStore.ts:640` blank 分支丟掉 `options.template` | 同上 |
+
+- 工單：`.handoff/task-fix-v03-defects.md`。修完 → 組長實跑 typecheck／build → 部署 → @測試上線 複驗（含正式站）。
+- **尚未驗證**：正式站 A/B 帳號隔離（需第二個真 Google 帳號，屬業主）；WebKit 在本機有輸入座標偏移（基線同樣重現，非產品）；實機 Safari iOS／Chrome Android。
+
 ---
 
 ## 0. 現況（2026-11-26 實測）
