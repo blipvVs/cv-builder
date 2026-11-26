@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { HardDriveDownload, ShieldCheck, X } from 'lucide-react'
 import { exportActiveResumeJson } from '@/lib/backup'
 import { toast } from '@/components/ui/toast'
+import { useT } from '@/i18n'
 
 const DISMISS_KEY = 'cvbuilder.storage-notice.v1'
 
@@ -11,6 +12,7 @@ const DISMISS_KEY = 'cvbuilder.storage-notice.v1'
  * backup path must be impossible to miss.
  */
 export function StorageNotice() {
+  const t = useT()
   const [visible, setVisible] = useState(() => {
     try {
       return localStorage.getItem(DISMISS_KEY) !== '1'
@@ -36,11 +38,7 @@ export function StorageNotice() {
         <ShieldCheck size={15} />
       </span>
       <p className="storage-notice__copy">
-        <strong>Your CV is saved in this browser only.</strong>{' '}
-        <span>
-          Clearing site data, using private mode or switching devices will not carry it over.
-          Export a JSON backup to keep a portable copy.
-        </span>
+        <strong>{t('storage.title')}</strong> <span>{t('storage.body')}</span>
       </p>
       <div className="storage-notice__actions">
         <button
@@ -49,19 +47,19 @@ export function StorageNotice() {
           onClick={() => {
             try {
               const filename = exportActiveResumeJson()
-              toast(`Backup downloaded — ${filename}`)
+              toast(t('storage.downloaded', { file: filename }))
             } catch {
-              toast('Could not export a backup. Open Drafts & resumes and try again.', 'danger')
+              toast(t('storage.failed'), 'danger')
             }
           }}
         >
           <HardDriveDownload size={13} aria-hidden="true" />
-          Export backup
+          {t('storage.export')}
         </button>
         <button
           type="button"
           className="icon-btn"
-          aria-label="Dismiss local storage notice"
+          aria-label={t('storage.dismiss')}
           onClick={dismiss}
         >
           <X size={14} aria-hidden="true" />

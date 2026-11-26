@@ -4,8 +4,11 @@ import { useResumeStore } from '@/store/useResumeStore'
 import { Input } from '@/components/ui/field'
 import { SKILL_LEVELS } from '@/lib/constants'
 import type { ResumeItem, ResumeSection, SkillLevel } from '@/types/resume'
+import { useT } from '@/i18n'
+import { skillLevelLabel } from '@/i18n/content'
 
 export function SkillGroupEditor({ section, item }: { section: ResumeSection; item: ResumeItem }) {
+  const t = useT()
   const updateItem = useResumeStore((state) => state.updateItem)
   const addSkill = useResumeStore((state) => state.addSkill)
   const updateSkill = useResumeStore((state) => state.updateSkill)
@@ -25,23 +28,26 @@ export function SkillGroupEditor({ section, item }: { section: ResumeSection; it
     <div className="flex flex-col gap-2.5">
       <div>
         <label className="field-label" htmlFor={`${item.id}-group`}>
-          Group name
+          {t('skills.groupName')}
         </label>
         <Input
           id={`${item.id}-group`}
           value={item.title}
-          placeholder="Languages, Frameworks, Tools…"
+          placeholder={t('skills.groupPlaceholder')}
           onChange={(event) => updateItem(section.id, item.id, { title: event.target.value })}
         />
       </div>
 
       {item.skills.length ? (
-        <ul className="flex flex-col gap-1.5" aria-label={`${item.title || 'Skill group'} entries`}>
+        <ul
+          className="flex flex-col gap-1.5"
+          aria-label={t('skills.entries', { title: item.title || t('skills.groupName') })}
+        >
           {item.skills.map((skill) => (
             <li key={skill.id} className="flex items-center gap-1.5">
               <Input
                 value={skill.name}
-                aria-label={`${skill.name || 'Skill'} name`}
+                aria-label={t('skills.name', { name: skill.name || t('item.language') })}
                 onChange={(event) =>
                   updateSkill(section.id, item.id, skill.id, { name: event.target.value })
                 }
@@ -49,7 +55,9 @@ export function SkillGroupEditor({ section, item }: { section: ResumeSection; it
               <select
                 className="select !w-[112px] !flex-none text-[11px]"
                 value={skill.level}
-                aria-label={`${skill.name || 'Skill'} proficiency`}
+                aria-label={t('skills.proficiency', {
+                  name: skill.name || t('item.language'),
+                })}
                 onChange={(event) =>
                   updateSkill(section.id, item.id, skill.id, {
                     level: event.target.value as SkillLevel,
@@ -58,14 +66,14 @@ export function SkillGroupEditor({ section, item }: { section: ResumeSection; it
               >
                 {SKILL_LEVELS.map((level) => (
                   <option key={level.value} value={level.value}>
-                    {level.label}
+                    {skillLevelLabel(t, level.label)}
                   </option>
                 ))}
               </select>
               <button
                 type="button"
                 className="icon-btn icon-btn--sm text-ink-3 hover:text-danger"
-                aria-label={`Remove ${skill.name || 'skill'}`}
+                aria-label={t('skills.remove', { name: skill.name || t('item.language') })}
                 onClick={() => removeSkill(section.id, item.id, skill.id)}
               >
                 <X size={13} aria-hidden="true" />
@@ -74,14 +82,14 @@ export function SkillGroupEditor({ section, item }: { section: ResumeSection; it
           ))}
         </ul>
       ) : (
-        <p className="empty-inline">No skills in this group yet.</p>
+        <p className="empty-inline">{t('skills.empty')}</p>
       )}
 
       <div className="flex items-center gap-1.5">
         <Input
           value={draft}
-          placeholder="Add a skill, then press Enter"
-          aria-label="Add a skill"
+          placeholder={t('skills.addPlaceholder')}
+          aria-label={t('skills.addAria')}
           onChange={(event) => setDraft(event.target.value)}
           onKeyDown={(event) => {
             if (event.key === 'Enter' || event.key === ',') {
@@ -97,7 +105,7 @@ export function SkillGroupEditor({ section, item }: { section: ResumeSection; it
           disabled={!draft.trim()}
         >
           <Plus size={13} aria-hidden="true" />
-          Add
+          {t('skills.add')}
         </button>
       </div>
     </div>

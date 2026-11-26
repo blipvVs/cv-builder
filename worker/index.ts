@@ -11,7 +11,7 @@ import {
 } from '../src/lib/cspReport'
 import { fetchStaticAsset, type StaticAssetsBinding } from '../src/lib/assetFallback'
 import { wwwRedirect } from '../src/lib/canonicalHost'
-import { loginErrorPath } from '../src/lib/authError'
+import { loginErrorPath } from '../src/lib/loginErrorPath'
 
 declare global {
   namespace Cloudflare {

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Bold, Check, Italic, Strikethrough, Underline } from 'lucide-react'
+import { useT } from '@/i18n'
 
 const FONT_SIZES = [
   { value: '0.85em', label: '85%' },
@@ -35,6 +36,7 @@ function applyFontSize(size: string) {
 }
 
 export function InlineFormatBar() {
+  const t = useT()
   const [visible, setVisible] = useState(false)
   const [active, setActive] = useState({
     bold: false,
@@ -88,14 +90,14 @@ export function InlineFormatBar() {
     <div
       className="inline-format-bar"
       role="toolbar"
-      aria-label="Inline text formatting"
+      aria-label={t('inline.toolbar')}
       onMouseDown={(event) => event.preventDefault()}
     >
       <button
         type="button"
         className="icon-btn icon-btn--sm"
         data-active={active.bold}
-        aria-label="Bold"
+        aria-label={t('rich.bold')}
         aria-pressed={active.bold}
         onClick={() => command('bold')}
       >
@@ -105,7 +107,7 @@ export function InlineFormatBar() {
         type="button"
         className="icon-btn icon-btn--sm"
         data-active={active.italic}
-        aria-label="Italic"
+        aria-label={t('rich.italic')}
         aria-pressed={active.italic}
         onClick={() => command('italic')}
       >
@@ -115,7 +117,7 @@ export function InlineFormatBar() {
         type="button"
         className="icon-btn icon-btn--sm"
         data-active={active.underline}
-        aria-label="Underline"
+        aria-label={t('rich.underline')}
         aria-pressed={active.underline}
         onClick={() => command('underline')}
       >
@@ -125,14 +127,14 @@ export function InlineFormatBar() {
         type="button"
         className="icon-btn icon-btn--sm"
         data-active={active.strike}
-        aria-label="Strikethrough"
+        aria-label={t('rich.strike')}
         aria-pressed={active.strike}
         onClick={() => command('strikeThrough')}
       >
         <Strikethrough size={12} aria-hidden="true" />
       </button>
       <span className="inline-format-bar__sep" aria-hidden="true" />
-      <span className="inline-format-bar__label">Size</span>
+      <span className="inline-format-bar__label">{t('inline.size')}</span>
       {FONT_SIZES.map((size) => (
         <button
           key={size.value}
@@ -147,8 +149,8 @@ export function InlineFormatBar() {
       <button
         type="button"
         className="icon-btn icon-btn--sm"
-        aria-label="Finish editing this paragraph"
-        title="Done"
+        aria-label={t('inline.finish')}
+        title={t('inline.done')}
         onClick={() => {
           if (document.activeElement instanceof HTMLElement) document.activeElement.blur()
         }}

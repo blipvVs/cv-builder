@@ -42,7 +42,7 @@ interface ResumeState {
   updateTheme: (patch: Partial<ThemeConfig>) => void
   resetTheme: () => void
   updateSection: (sectionId: string, patch: Partial<ResumeSection>) => void
-  addSection: (type: SectionType) => void
+  addSection: (type: SectionType, title?: string) => void
   removeSection: (sectionId: string) => void
   duplicateSection: (sectionId: string) => void
   toggleSection: (sectionId: string) => void
@@ -199,11 +199,11 @@ export const useResumeStore = create<ResumeState>()(
           },
         })),
 
-      addSection: (type) =>
+      addSection: (type, title) =>
         set((state) => {
           const restricted = type === 'summary' || type === 'skills'
           if (restricted && state.data.sections.some((section) => section.type === type)) return state
-          const section = createSection(type, SECTION_LABELS[type])
+          const section = createSection(type, title ?? SECTION_LABELS[type])
           if (type === 'skills') {
             section.items = [{ ...createItem(), title: 'Core Skills' }]
           }

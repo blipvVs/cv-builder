@@ -1,3 +1,9 @@
+import { getLocale, translatorFor } from '@/i18n/core'
+import type { MessageKey } from '@/i18n/core'
+import { loginErrorPath } from './loginErrorPath'
+
+export { loginErrorPath }
+
 /**
  * Sign-in error codes → one sentence a person can act on.
  *
@@ -8,38 +14,25 @@
  * instead of a raw code on a public page.
  */
 
-const MESSAGES: Record<string, string> = {
-  access_denied: 'Sign-in was cancelled. You can try again whenever you are ready.',
-  state_mismatch:
-    'That sign-in attempt expired or was opened in another tab. Start again from this page.',
-  state_not_found:
-    'That sign-in attempt expired. Start again from this page — it only takes a moment.',
-  please_restart_the_process:
-    'That sign-in attempt expired. Start again from this page — it only takes a moment.',
-  invalid_code:
-    'Google could not confirm the sign-in. Try again, and pick the same account you started with.',
-  oauth_code_verifier_not_found:
-    'That sign-in attempt expired. Start again from this page — it only takes a moment.',
-  email_not_found: 'That account did not share an email address, so it cannot be used here.',
+const MESSAGE_KEYS: Record<string, MessageKey> = {
+  access_denied: 'auth.accessDenied',
+  state_mismatch: 'auth.stateMismatch',
+  state_not_found: 'auth.expired',
+  please_restart_the_process: 'auth.expired',
+  invalid_code: 'auth.invalidCode',
+  oauth_code_verifier_not_found: 'auth.expired',
+  email_not_found: 'auth.emailNotFound',
 }
 
-export const DEFAULT_SIGN_IN_ERROR =
-  'Sign-in did not finish. Try again — nothing you wrote has been lost.'
+export const DEFAULT_SIGN_IN_ERROR = translatorFor(getLocale())('auth.default')
 
 /** Codes are echoed back by the provider, so only a small, known shape reaches
  *  the page: anything else is collapsed to the default sentence. */
 export function signInErrorMessage(raw: string | null | undefined): string {
-  if (typeof raw !== 'string') return DEFAULT_SIGN_IN_ERROR
+  const t = translatorFor(getLocale())
+  if (typeof raw !== 'string') return t('auth.default')
   const code = raw.trim().toLowerCase()
-  if (!/^[a-z0-9_]{1,64}$/.test(code)) return DEFAULT_SIGN_IN_ERROR
-  return MESSAGES[code] ?? DEFAULT_SIGN_IN_ERROR
-}
-
-/** The Worker forwards better-auth's error page here; keep the code when it is
- *  well formed so the sentence can be specific. */
-export function loginErrorPath(raw: string | null | undefined): string {
-  if (typeof raw !== 'string') return '/login'
-  const code = raw.trim().toLowerCase()
-  if (!/^[a-z0-9_]{1,64}$/.test(code)) return '/login'
-  return `/login?error=${code}`
+  if (!/^[a-z0-9_]{1,64}$/.test(code)) return t('auth.default')
+  const key = MESSAGE_KEYS[code]
+  return key ? t(key) : t('auth.default')
 }

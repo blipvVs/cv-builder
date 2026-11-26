@@ -181,7 +181,7 @@ Resend: magic link / 通知
 6. **錯誤監控與隱私 analytics**：beta 決議不接 Sentry（2026-11-25），用 Worker 端聚合計數；Cloudflare Web Analytics 未啟用，啟用前要寫進 Privacy。
 7. **安全性標頭／CSP、匯入大小限制、JSON schema 驗證**。
 8. **Playwright smoke test + CI**。
-9. **i18n 架構**（5 語系：en／ja／ko／zh-TW／zh-CN，預設英文；日期與 CV 慣例依 locale）。
+9. **i18n 架構**（5 語系：en／ja／ko／zh-TW／zh-CN，預設英文；日期與 CV 慣例依 locale）。字典目前內嵌（landing 首屏 gzip +99.5 kB）；上線後再把非英文字典拆成 `import()` chunk。
 10. **效能**：初始 JS 目標 <250KB（gzip），pdfjs/mammoth 延遲載入。
 
 ### 4.2 P1：差異化與成長
@@ -463,7 +463,7 @@ object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'
 
 1. **品牌**：cv-builder；移除 Dossier。
 2. **登入策略**：Better Auth + Cloudflare Workers + D1。
-3. **登入與本機編輯的關係**（2026-11-25 修正）：**編輯器需登入**（private beta），`/app`、`/editor` 未登入只顯示登入牆；CV 內容仍只留在瀏覽器，登入只用於身分與可選的 E2EE 備份。離線時以「伺服器上次確認過的登入」放行（`cvbuilder.session-hint.v1`）。原「免登入可編輯」的敘述已失效。
+3. **登入與本機編輯的關係**（2026-11-25 修正）：**編輯器需登入**（private beta），`/app`、`/editor` 未登入只顯示登入牆；CV 內容仍只留在瀏覽器，登入只用於身分與可選的 E2EE 備份。離線時以「伺服器上次確認過的登入」放行（`cvbuilder.session-hint.v1`）。原「免登入可編輯」的敘述已失效，**landing 與 gate 的文案必須一致**（2026-11-26：PR #2 仍寫「不用帳號／受邀 beta」，公開前要改）。
 4. **聯絡 email**：`hello@localcvbuilder.com`（客服）、`security@localcvbuilder.com`（安全）；營運主體 LocalCVBuilder（香港獨資）。
 5. **雲端備份**：接受，但只存 E2EE 密文。
 6. **正式網域**：`localcvbuilder.com`（2026-11-25 上線；apex 為 canonical，www 301）。

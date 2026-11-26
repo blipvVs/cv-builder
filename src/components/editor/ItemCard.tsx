@@ -8,6 +8,7 @@ import { ItemFields } from '@/components/editor/ItemFields'
 import { SkillGroupEditor } from '@/components/editor/SkillsEditor'
 import { toast } from '@/components/ui/toast'
 import { formatDateRange } from '@/lib/utils'
+import { useT } from '@/i18n'
 
 export function ItemCard({
   section,
@@ -18,6 +19,7 @@ export function ItemCard({
   item: ResumeItem
   index: number
 }) {
+  const t = useT()
   const [open, setOpen] = useState(() => !item.title.trim() && !item.subtitle.trim())
   const toggleItem = useResumeStore((state) => state.toggleItem)
   const duplicateItem = useResumeStore((state) => state.duplicateItem)
@@ -34,11 +36,14 @@ export function ItemCard({
 
   const heading =
     section.type === 'skills'
-      ? item.title || 'Untitled group'
-      : item.title || `Untitled ${section.type === 'education' ? 'degree' : 'entry'}`
+      ? item.title || t('item.untitledGroup')
+      : item.title ||
+        (section.type === 'education' ? t('item.untitledDegree') : t('item.untitledEntry'))
   const sub =
     section.type === 'skills'
-      ? `${item.skills.length} ${item.skills.length === 1 ? 'skill' : 'skills'}`
+      ? item.skills.length === 1
+        ? t('item.skillCountOne', { count: item.skills.length })
+        : t('item.skillCountOther', { count: item.skills.length })
       : [item.subtitle, formatDateRange(item.startDate, item.endDate, item.current, theme.dateFormat)]
           .filter(Boolean)
           .join(' · ')
@@ -56,7 +61,7 @@ export function ItemCard({
           type="button"
           className="drag-handle !h-6 !w-5 !flex-none"
           ref={setActivatorNodeRef}
-          aria-label={`Reorder or move ${heading}`}
+          aria-label={t('item.reorder', { name: heading })}
           {...attributes}
           {...listeners}
         >
@@ -72,12 +77,16 @@ export function ItemCard({
           onClick={() => setOpen((value) => !value)}
         >
           <strong>{heading}</strong>
-          <span>{sub || 'No details yet'}</span>
+          <span>{sub || t('item.noDetails')}</span>
         </button>
         <button
           type="button"
           className="icon-btn icon-btn--sm"
-          aria-label={item.visible ? `Hide ${heading}` : `Show ${heading}`}
+          aria-label={
+            item.visible
+              ? t('item.hideNamed', { name: heading })
+              : t('item.showNamed', { name: heading })
+          }
           aria-pressed={!item.visible}
           onClick={() => toggleItem(section.id, item.id)}
         >
@@ -86,10 +95,10 @@ export function ItemCard({
         <button
           type="button"
           className="icon-btn icon-btn--sm"
-          aria-label={`Duplicate ${heading}`}
+          aria-label={t('item.duplicate', { name: heading })}
           onClick={() => {
             duplicateItem(section.id, item.id)
-            toast('Entry duplicated.')
+            toast(t('item.duplicated'))
           }}
         >
           <Copy size={13} aria-hidden="true" />
@@ -97,10 +106,10 @@ export function ItemCard({
         <button
           type="button"
           className="icon-btn icon-btn--sm hover:!text-danger"
-          aria-label={`Delete ${heading}`}
+          aria-label={t('item.deleteNamed', { name: heading })}
           onClick={() => {
             removeItem(section.id, item.id)
-            toast('Entry deleted. Undo is available in the top bar.', 'info')
+            toast(t('item.deleted'), 'info')
           }}
         >
           <Trash2 size={13} aria-hidden="true" />
@@ -108,7 +117,7 @@ export function ItemCard({
         <button
           type="button"
           className="icon-btn icon-btn--sm"
-          aria-label={open ? 'Collapse entry' : 'Expand entry'}
+          aria-label={open ? t('item.collapse') : t('item.expand')}
           aria-expanded={open}
           onClick={() => setOpen((value) => !value)}
         >

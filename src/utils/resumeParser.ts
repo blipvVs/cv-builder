@@ -17,6 +17,7 @@ import type {
   TemplateId,
   ThemeConfig,
 } from '@/types/resume'
+import type { MessageKey } from '@/i18n/core'
 
 export interface ParsedLine {
   text: string
@@ -29,7 +30,7 @@ export interface ParseResult {
   data: ResumeData
   theme: ThemeConfig
   stats: { lines: number; sections: number; items: number }
-  warnings: string[]
+  warnings: MessageKey[]
   source: 'pdf' | 'docx' | 'json' | 'text'
 }
 
@@ -434,7 +435,7 @@ function cleanSkillName(name: string) {
   return name.replace(/\.$/, '').trim()
 }
 
-function parsePersonal(headerLines: string[], warnings: string[]): PersonalDetails {
+function parsePersonal(headerLines: string[], warnings: MessageKey[]): PersonalDetails {
   const personal: PersonalDetails = {
     fullName: '',
     headline: '',
@@ -513,8 +514,8 @@ function parsePersonal(headerLines: string[], warnings: string[]): PersonalDetai
   })
   if (headlineCandidate) personal.headline = headlineCandidate.trim()
 
-  if (!personal.fullName) warnings.push('No name was detected in the document header.')
-  if (!personal.email) warnings.push('No email address was detected — add one before exporting.')
+  if (!personal.fullName) warnings.push('import.warn.noName')
+  if (!personal.email) warnings.push('import.warn.noEmail')
 
   return personal
 }
@@ -539,7 +540,7 @@ function splitBlocks(lines: ParsedLine[]): Block[] {
 }
 
 export function parseResumeText(rawLines: string[], source: 'pdf' | 'docx' | 'text' = 'text'): ParseResult {
-  const warnings: string[] = []
+  const warnings: MessageKey[] = []
   const lines = rawLines
     .map((line) => line.replace(/\u00ad/g, '').replace(/\s+/g, ' ').trim())
     .filter((line, index, array) => !(line === '' && array[index - 1] === ''))
@@ -602,14 +603,12 @@ export function parseResumeText(rawLines: string[], source: 'pdf' | 'docx' | 'te
     if (items.length) {
       sections.push(createSection('custom', 'Imported Content', { layout: 'bullets', items }))
       itemCount += items.length
-      warnings.push('No section headings were recognised. Content was placed in a custom section — reorganise as needed.')
+      warnings.push('import.warn.noSections')
     }
   }
 
   if (lines.length === 0) {
-    warnings.push(
-      'No selectable text was found. The file may be a scanned image; this tool does not run OCR.',
-    )
+    warnings.push('import.warn.noText')
   }
 
   return {

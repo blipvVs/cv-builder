@@ -3,6 +3,7 @@ import { twMerge } from 'tailwind-merge'
 import DOMPurify from 'dompurify'
 import type { DateFormat, PageSize } from '@/types/resume'
 import { PAGE_DIMENSIONS } from '@/lib/constants'
+import { HTML_LANG, getLocale, translatorFor } from '@/i18n/core'
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs))
@@ -109,7 +110,7 @@ export function formatDateRange(
   format: DateFormat,
 ): string {
   const startLabel = formatDateValue(start, format)
-  const endLabel = current ? 'Present' : formatDateValue(end, format)
+  const endLabel = current ? translatorFor(getLocale())('date.present') : formatDateValue(end, format)
   if (startLabel && endLabel) return `${startLabel} — ${endLabel}`
   return startLabel || endLabel
 }
@@ -256,15 +257,19 @@ export function safeFilename(fullName: string): string {
 }
 
 export function relativeTime(timestamp: number): string {
+  const locale = getLocale()
+  const t = translatorFor(locale)
   const seconds = Math.max(1, Math.round((Date.now() - timestamp) / 1000))
-  if (seconds < 60) return 'just now'
+  if (seconds < 60) return t('time.justNow')
   const minutes = Math.round(seconds / 60)
-  if (minutes < 60) return `${minutes}m ago`
+  if (minutes < 60) return t('time.minutesAgo', { count: minutes })
   const hours = Math.round(minutes / 60)
-  if (hours < 24) return `${hours}h ago`
+  if (hours < 24) return t('time.hoursAgo', { count: hours })
   const days = Math.round(hours / 24)
-  if (days < 30) return `${days}d ago`
-  return new Intl.DateTimeFormat('en', { month: 'short', day: 'numeric' }).format(timestamp)
+  if (days < 30) return t('time.daysAgo', { count: days })
+  return new Intl.DateTimeFormat(HTML_LANG[locale], { month: 'short', day: 'numeric' }).format(
+    timestamp,
+  )
 }
 
 /** Downscale an uploaded portrait to a crisp 480px data URL so localStorage stays small. */

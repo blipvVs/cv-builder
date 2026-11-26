@@ -2,24 +2,28 @@ import type { ReactNode } from 'react'
 import { useEffect } from 'react'
 import { FileText, Moon, Sun } from 'lucide-react'
 import { useUiStore } from '@/store/useUiStore'
+import { useT } from '@/i18n'
+import type { MessageKey } from '@/i18n'
+import { LanguageSwitcher } from '@/components/i18n/LanguageSwitcher'
 
-export const SITE_LINKS = [
-  { href: '/#features', label: 'Features' },
-  { href: '/#templates', label: 'Templates' },
-  { href: '/#privacy', label: 'Privacy' },
-  { href: '/#faq', label: 'FAQ' },
+const SITE_LINKS: Array<{ href: string; key: MessageKey }> = [
+  { href: '/#features', key: 'site.nav.features' },
+  { href: '/#templates', key: 'site.nav.templates' },
+  { href: '/#privacy', key: 'site.nav.privacy' },
+  { href: '/#faq', key: 'site.nav.faq' },
 ]
 
 export function BrandMark({ compact = false }: { compact?: boolean }) {
+  const t = useT()
   return (
-    <a href="/" className="site-brand" aria-label="cv-builder home">
+    <a href="/" className="site-brand" aria-label={t('site.brandHome')}>
       <span className="site-brand__mark" aria-hidden="true">
         <FileText size={17} strokeWidth={2} />
       </span>
       {compact ? null : (
         <span className="site-brand__text">
           <span className="site-brand__name">cv-builder</span>
-          <span className="site-brand__sub">Local-first CV studio</span>
+          <span className="site-brand__sub">{t('site.brandSub')}</span>
         </span>
       )}
     </a>
@@ -29,6 +33,7 @@ export function BrandMark({ compact = false }: { compact?: boolean }) {
 function ThemeToggle() {
   const theme = useUiStore((state) => state.theme)
   const toggleTheme = useUiStore((state) => state.toggleTheme)
+  const t = useT()
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', theme === 'dark')
@@ -38,8 +43,8 @@ function ThemeToggle() {
     <button
       type="button"
       className="site-icon-btn"
-      aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
-      title={theme === 'dark' ? 'Light theme' : 'Dark theme'}
+      aria-label={theme === 'dark' ? t('site.theme.lightTitle') : t('site.theme.darkTitle')}
+      title={theme === 'dark' ? t('site.theme.light') : t('site.theme.dark')}
       onClick={toggleTheme}
     >
       {theme === 'dark' ? <Sun size={16} aria-hidden="true" /> : <Moon size={16} aria-hidden="true" />}
@@ -48,24 +53,26 @@ function ThemeToggle() {
 }
 
 export function SiteHeader() {
+  const t = useT()
   return (
     <header className="site-header">
       <div className="site-header__inner">
         <BrandMark />
-        <nav className="site-nav" aria-label="Primary">
+        <nav className="site-nav" aria-label={t('site.nav.primary')}>
           {SITE_LINKS.map((link) => (
             <a key={link.href} href={link.href} className="site-nav__link">
-              {link.label}
+              {t(link.key)}
             </a>
           ))}
         </nav>
         <div className="site-header__actions">
           <ThemeToggle />
+          <LanguageSwitcher />
           <a href="/login" className="site-header__signin">
-            Sign in
+            {t('site.nav.signIn')}
           </a>
           <a href="/app" className="site-btn site-btn--primary site-btn--sm">
-            Open editor
+            {t('site.nav.openEditor')}
           </a>
         </div>
       </div>
@@ -74,58 +81,54 @@ export function SiteHeader() {
 }
 
 export function SiteFooter() {
+  const t = useT()
   return (
     <footer className="site-footer">
       <div className="site-footer__inner">
         <div className="site-footer__brand">
           <BrandMark />
-          <p>
-            A private, deterministic CV builder. Your document stays in your browser unless you
-            explicitly export or back it up.
-          </p>
+          <p>{t('footer.tagline')}</p>
           <span className="site-footer__badge">
             <span className="site-dot" aria-hidden="true" />
-            Local-first by design
+            {t('footer.badge')}
           </span>
         </div>
         <div className="site-footer__col">
-          <h2>Product</h2>
-          <a href="/app">Open editor</a>
-          <a href="/#templates">Templates</a>
-          <a href="/#features">Features</a>
-          <a href="/#faq">FAQ</a>
+          <h2>{t('footer.product')}</h2>
+          <a href="/app">{t('footer.openEditor')}</a>
+          <a href="/#templates">{t('footer.templates')}</a>
+          <a href="/#features">{t('footer.features')}</a>
+          <a href="/#faq">{t('footer.faq')}</a>
         </div>
         <div className="site-footer__col">
-          <h2>Trust</h2>
-          <a href="/privacy">Privacy</a>
-          <a href="/terms">Terms</a>
-          <a href="/contact">Contact</a>
-          <a href="/login">Sign in</a>
-          <a href="/#privacy">How local storage works</a>
+          <h2>{t('footer.trust')}</h2>
+          <a href="/privacy">{t('footer.privacy')}</a>
+          <a href="/terms">{t('footer.terms')}</a>
+          <a href="/contact">{t('footer.contact')}</a>
+          <a href="/login">{t('footer.signIn')}</a>
+          <a href="/#privacy">{t('footer.howStorage')}</a>
         </div>
         <div className="site-footer__col">
-          <h2>Status</h2>
-          <span className="site-footer__muted">Public beta</span>
-          <span className="site-footer__muted">No account required</span>
-          <span className="site-footer__muted">No CV uploads</span>
+          <h2>{t('footer.status')}</h2>
+          <span className="site-footer__muted">{t('footer.publicBeta')}</span>
+          <span className="site-footer__muted">{t('footer.noAccount')}</span>
+          <span className="site-footer__muted">{t('footer.noUploads')}</span>
         </div>
       </div>
       <div className="site-footer__bottom">
-        <span>
-          © {new Date().getFullYear()} LocalCVBuilder. cv-builder is a product of
-          LocalCVBuilder, Hong Kong SAR.
-        </span>
-        <span>Built for people who would rather not upload their CV.</span>
+        <span>{t('footer.copyright', { year: new Date().getFullYear() })}</span>
+        <span>{t('footer.builtFor')}</span>
       </div>
     </footer>
   )
 }
 
 export function SiteLayout({ children }: { children: ReactNode }) {
+  const t = useT()
   return (
     <div className="site-shell">
       <a href="#main" className="skip-link">
-        Skip to content
+        {t('site.skip')}
       </a>
       <SiteHeader />
       <main id="main">{children}</main>

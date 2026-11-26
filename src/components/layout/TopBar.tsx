@@ -36,8 +36,11 @@ import { relativeTime } from "@/lib/utils";
 import { toast } from "@/components/ui/toast";
 import { triggerPdfDownload, triggerVectorPdf } from "@/components/preview/PreviewPane";
 import { useOptionalSession } from "@/hooks/useOptionalSession";
+import { useT } from "@/i18n";
+import { LanguageSwitcher } from "@/components/i18n/LanguageSwitcher";
 
 function SaveState() {
+  const t = useT();
   const lastSavedAt = useUiStore((state) => state.lastSavedAt);
   const saveState = useUiStore((state) => state.saveState);
   const [, setTick] = useState(0);
@@ -52,23 +55,18 @@ function SaveState() {
 
   const label =
     saveState === "saving"
-      ? "Saving draft…"
+      ? t("topbar.saving")
       : saveState === "dirty"
-        ? "Unsaved changes"
+        ? t("topbar.dirty")
         : saveState === "error"
-          ? "Could not save"
+          ? t("topbar.saveError")
           : lastSavedAt
-            ? `Draft saved ${relativeTime(lastSavedAt)}`
-            : "Saved locally";
+            ? t("topbar.savedAgo", { time: relativeTime(lastSavedAt) })
+            : t("topbar.savedLocally");
 
   const saveNow = () => {
     void saveSnapshot().then((ok) => {
-      toast(
-        ok
-          ? "Draft saved locally."
-          : "Draft could not be saved — browser storage may be full.",
-        ok ? "success" : "danger",
-      );
+      toast(ok ? t("app.saved") : t("app.saveFailed"), ok ? "success" : "danger");
     });
   };
 
@@ -79,7 +77,7 @@ function SaveState() {
         className="save-state hide-md"
         data-state={saveState}
         aria-live="polite"
-        title="Save draft now (⌘S)"
+        title={t("topbar.saveNowTitle")}
         onClick={saveNow}
       >
         <span className="save-dot" data-state={saveState} aria-hidden="true" />
@@ -94,12 +92,12 @@ function SaveState() {
           className="save-state save-state--mobile"
           data-state="error"
           aria-live="polite"
-          aria-label="Could not save — browser storage may be full. Tap to retry."
-          title="Could not save — browser storage may be full. Tap to retry."
+          aria-label={t("topbar.couldNotSave")}
+          title={t("topbar.couldNotSave")}
           onClick={saveNow}
         >
           <span className="save-dot" data-state="error" aria-hidden="true" />
-          <span>Not saved</span>
+          <span>{t("topbar.notSaved")}</span>
         </button>
       ) : null}
     </>
@@ -113,12 +111,13 @@ export function TopBar({
   onOpenVersions: () => void;
   onOpenImport: () => void;
 }) {
+  const t = useT();
   const versionName =
     useResumeStore(
       (state) =>
         state.versions.find((version) => version.id === state.activeVersionId)
           ?.name,
-    ) ?? "Untitled";
+    ) ?? t("topbar.untitled");
   const canUndo = useStore(
     useResumeStore.temporal,
     (state) => state.pastStates.length > 0,
@@ -143,13 +142,13 @@ export function TopBar({
   return (
     <header className="topbar">
       <div className="flex items-center gap-2.5">
-        <a href="/" className="flex items-center gap-2.5" title="Back to cv-builder home">
+        <a href="/" className="flex items-center gap-2.5" title={t("topbar.home")}>
           <span className="brand-mark" aria-hidden="true">
             <FileText size={17} strokeWidth={2} />
           </span>
           <div className="brand-text">
             <div className="brand-word">cv-builder</div>
-            <div className="brand-sub">CV Studio</div>
+            <div className="brand-sub">{t("topbar.brandSub")}</div>
           </div>
         </a>
       </div>
@@ -164,7 +163,7 @@ export function TopBar({
         className="version-btn"
         onClick={onOpenVersions}
         aria-haspopup="dialog"
-        title={`Manage drafts & resumes — ${versionName}`}
+        title={t("topbar.manageVersions", { name: versionName })}
       >
         <span className="version-name">{versionName}</span>
         <ChevronDown size={13} aria-hidden="true" />
@@ -173,25 +172,20 @@ export function TopBar({
       <div className="ml-auto flex items-center gap-1">
         <span
           className="chip hide-md"
-          title="Your document is stored in this browser's IndexedDB. It is only uploaded if you turn on encrypted backup."
+          title={t("topbar.localTitle")}
         >
           <HardDrive size={11} aria-hidden="true" />
-          Local only
+          {t("topbar.localOnly")}
         </span>
         <SaveState />
         <button
           type="button"
           className="icon-btn hide-sm"
-          aria-label="Save draft now"
-          title="Save draft (⌘S)"
+          aria-label={t("topbar.saveNow")}
+          title={t("topbar.saveShort")}
           onClick={() => {
             void saveSnapshot().then((ok) => {
-              toast(
-                ok
-                  ? "Draft saved locally."
-                  : "Draft could not be saved — browser storage may be full.",
-                ok ? "success" : "danger",
-              );
+              toast(ok ? t("app.saved") : t("app.saveFailed"), ok ? "success" : "danger");
             });
           }}
         >
@@ -202,8 +196,8 @@ export function TopBar({
           <button
             type="button"
             className="icon-btn"
-            aria-label="Undo"
-            title="Undo (⌘Z)"
+            aria-label={t("topbar.undo")}
+            title={t("topbar.undoHint")}
             disabled={!canUndo}
             onClick={undo}
           >
@@ -212,8 +206,8 @@ export function TopBar({
           <button
             type="button"
             className="icon-btn"
-            aria-label="Redo"
-            title="Redo (⇧⌘Z)"
+            aria-label={t("topbar.redo")}
+            title={t("topbar.redoHint")}
             disabled={!canRedo}
             onClick={redo}
           >
@@ -229,29 +223,29 @@ export function TopBar({
         <div
           className="mobile-switch seg !h-8 !py-0.5"
           role="group"
-          aria-label="Editor view"
+          aria-label={t("topbar.viewLabel")}
         >
           <button
             type="button"
             className="seg__btn !h-6 gap-1 !text-[10.5px]"
             data-active={mobileView === "edit"}
             aria-pressed={mobileView === "edit"}
-            aria-label="Edit"
+            aria-label={t("topbar.edit")}
             onClick={() => setMobileView("edit")}
           >
             <Pencil size={11} aria-hidden="true" />
-            <span className="switch-label">Edit</span>
+            <span className="switch-label">{t("topbar.edit")}</span>
           </button>
           <button
             type="button"
             className="seg__btn !h-6 gap-1 !text-[10.5px]"
             data-active={mobileView === "preview"}
             aria-pressed={mobileView === "preview"}
-            aria-label="Preview"
+            aria-label={t("topbar.preview")}
             onClick={() => setMobileView("preview")}
           >
             <FileText size={11} aria-hidden="true" />
-            <span className="switch-label">Preview</span>
+            <span className="switch-label">{t("topbar.preview")}</span>
           </button>
         </div>
 
@@ -260,10 +254,10 @@ export function TopBar({
           className={session ? "account-chip" : "icon-btn hide-sm"}
           aria-label={
             session
-              ? `Account: ${session.user.email}`
-              : "Sign in or manage account"
+              ? t("topbar.account", { email: session.user.email })
+              : t("topbar.signInAccount")
           }
-          title={session ? session.user.email : "Sign in / account"}
+          title={session ? session.user.email : t("topbar.signInAccountShort")}
         >
           {session ? (
             <>
@@ -283,9 +277,9 @@ export function TopBar({
           type="button"
           className="icon-btn hide-sm"
           aria-label={
-            theme === "dark" ? "Switch to light theme" : "Switch to dark theme"
+            theme === "dark" ? t("topbar.switchLight") : t("topbar.switchDark")
           }
-          title={theme === "dark" ? "Light theme" : "Dark theme"}
+          title={theme === "dark" ? t("topbar.lightTheme") : t("topbar.darkTheme")}
           onClick={toggleTheme}
         >
           {theme === "dark" ? (
@@ -295,15 +289,17 @@ export function TopBar({
           )}
         </button>
 
+        <LanguageSwitcher variant="app" />
+
         <Button
           variant="ghost"
           size="sm"
           className="hide-sm"
           onClick={onOpenImport}
-          title="Upload an existing PDF, DOCX or JSON resume"
+          title={t("topbar.uploadTitle")}
         >
           <FileUp size={14} aria-hidden="true" />
-          <span className="hidden lg:inline">Upload PDF</span>
+          <span className="hidden lg:inline">{t("topbar.upload")}</span>
         </Button>
 
         <Button
@@ -314,7 +310,7 @@ export function TopBar({
           onClick={() => setDesignOpen(!designOpen)}
         >
           <SlidersHorizontal size={14} aria-hidden="true" />
-          <span className="hidden lg:inline">Design</span>
+          <span className="hidden lg:inline">{t("topbar.design")}</span>
         </Button>
 
         <Dropdown>
@@ -322,7 +318,7 @@ export function TopBar({
             <button
               type="button"
               className="icon-btn show-mobile"
-              aria-label="More actions"
+              aria-label={t("topbar.moreActions")}
             >
               <MoreHorizontal size={16} aria-hidden="true" />
             </button>
@@ -333,11 +329,11 @@ export function TopBar({
               onSelect={() => setDesignOpen(true)}
             >
               <SlidersHorizontal size={13} aria-hidden="true" />
-              Design settings
+              {t("topbar.designSettings")}
             </DropdownItem>
             <DropdownItem className="menu__item" onSelect={onOpenImport}>
               <FileUp size={13} aria-hidden="true" />
-              Upload a PDF
+              {t("topbar.uploadPdf")}
             </DropdownItem>
             <DropdownItem
               className="menu__item"
@@ -346,27 +342,22 @@ export function TopBar({
               }}
             >
               <UserRound size={13} aria-hidden="true" />
-              Sign in / account
+              {t("topbar.signInAccountShort")}
             </DropdownItem>
             <DropdownItem className="menu__item" onSelect={triggerVectorPdf}>
               <Printer size={13} aria-hidden="true" />
-              Print / Save as PDF
+              {t("topbar.printSave")}
             </DropdownItem>
             <DropdownItem
               className="menu__item"
               onSelect={() => {
                 void saveSnapshot().then((ok) => {
-                  toast(
-                    ok
-                      ? "Draft saved locally."
-                      : "Draft could not be saved — browser storage may be full.",
-                    ok ? "success" : "danger",
-                  );
+                  toast(ok ? t("app.saved") : t("app.saveFailed"), ok ? "success" : "danger");
                 });
               }}
             >
               <Save size={13} aria-hidden="true" />
-              Save draft now
+              {t("topbar.saveDraft")}
             </DropdownItem>
             <DropdownSeparator className="menu__sep" />
             <DropdownItem
@@ -375,7 +366,7 @@ export function TopBar({
               onSelect={undo}
             >
               <Undo2 size={13} aria-hidden="true" />
-              Undo
+              {t("topbar.undo")}
             </DropdownItem>
             <DropdownItem
               className="menu__item"
@@ -383,7 +374,7 @@ export function TopBar({
               onSelect={redo}
             >
               <Redo2 size={13} aria-hidden="true" />
-              Redo
+              {t("topbar.redo")}
             </DropdownItem>
             <DropdownItem className="menu__item" onSelect={toggleTheme}>
               {theme === "dark" ? (
@@ -391,7 +382,7 @@ export function TopBar({
               ) : (
                 <Moon size={13} aria-hidden="true" />
               )}
-              {theme === "dark" ? "Light interface" : "Dark interface"}
+              {theme === "dark" ? t("topbar.lightInterface") : t("topbar.darkInterface")}
             </DropdownItem>
           </DropdownContent>
         </Dropdown>
@@ -401,18 +392,18 @@ export function TopBar({
             variant="primary"
             size="sm"
             onClick={triggerVectorPdf}
-            title="Print or save a vector PDF — selectable, ATS-readable text (⌘P)"
+            title={t("topbar.printHint")}
           >
             <Printer size={14} aria-hidden="true" />
-            <span className="pdf-label">PDF</span>
+            <span className="pdf-label">{t("topbar.pdf")}</span>
           </Button>
           <Dropdown>
             <DropdownTrigger asChild>
               <button
                 type="button"
                 className="icon-btn pdf-split__more"
-                aria-label="PDF export options"
-                title="PDF export options"
+                aria-label={t("topbar.pdfOptions")}
+                title={t("topbar.pdfOptions")}
               >
                 <ChevronDown size={14} aria-hidden="true" />
               </button>
@@ -422,15 +413,15 @@ export function TopBar({
                   the page URL and date). Nothing in CSS can override them, so
                   the settings have to be said out loud, next to the button. */}
               <div className="menu__label">
-                Print settings: {pageSize} · Margins None · Headers off
+                {t("topbar.printSettings", { size: pageSize })}
               </div>
               <DropdownItem className="menu__item" onSelect={triggerVectorPdf}>
                 <Printer size={13} aria-hidden="true" />
-                Print / Save as PDF — vector text
+                {t("topbar.printVector")}
               </DropdownItem>
               <DropdownItem className="menu__item" onSelect={triggerPdfDownload}>
                 <Download size={13} aria-hidden="true" />
-                Download image PDF (fallback)
+                {t("topbar.downloadImage")}
               </DropdownItem>
             </DropdownContent>
           </Dropdown>

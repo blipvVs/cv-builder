@@ -39,7 +39,9 @@ import {
   DropdownSeparator,
   DropdownTrigger,
 } from '@/components/ui/dropdown'
-import { SECTION_LABELS, SECTION_TYPES } from '@/lib/constants'
+import { SECTION_TYPES } from '@/lib/constants'
+import { useT } from '@/i18n'
+import { sectionLabel } from '@/i18n/content'
 
 const SECTION_ICONS: Record<SectionType, typeof Briefcase> = {
   summary: LayoutList,
@@ -65,6 +67,7 @@ const ENTRY_DRAG_TARGETS = new Set<SectionType>([
 ])
 
 export function SectionList() {
+  const t = useT()
   const sections = useResumeStore((state) => state.data.sections)
   const reorderSections = useResumeStore((state) => state.reorderSections)
   const reorderItems = useResumeStore((state) => state.reorderItems)
@@ -101,7 +104,7 @@ export function SectionList() {
 
       const targetSection = sections.find((section) => section.id === toSectionId)
       if (!targetSection || !ENTRY_DRAG_TARGETS.has(targetSection.type)) {
-        toast('Move entries into an entry-based section such as Experience, Education or Projects.', 'danger')
+        toast(t('sections.moveError'), 'danger')
         return
       }
 
@@ -111,7 +114,7 @@ export function SectionList() {
         toSectionId,
         overData?.type === 'item' ? String(over.id) : undefined,
       )
-      toast('Entry moved to another section. Undo is available.', 'info')
+      toast(t('sections.moved'), 'info')
       return
     }
 
@@ -133,9 +136,9 @@ export function SectionList() {
   return (
     <div>
       <div className="editor-subhead">
-        <span className="eyebrow">Sections</span>
+        <span className="eyebrow">{t('sections.heading')}</span>
         <span className="font-mono text-[9px] uppercase tracking-[0.12em] text-ink-3">
-          Drag to reorder — drop entries into other sections
+          {t('sections.dragHint')}
         </span>
       </div>
 
@@ -153,11 +156,11 @@ export function SectionList() {
         <DropdownTrigger asChild>
           <Button variant="dashed" block className="mt-2.5">
             <Plus size={14} aria-hidden="true" />
-            Add section
+            {t('sections.add')}
           </Button>
         </DropdownTrigger>
         <DropdownContent align="start" className="max-h-[330px] overflow-y-auto">
-          <DropdownLabel className="menu__label">Standard sections</DropdownLabel>
+          <DropdownLabel className="menu__label">{t('sections.standard')}</DropdownLabel>
           {SECTION_TYPES.filter((type) => type !== 'custom').map((type) => {
             const Icon = SECTION_ICONS[type]
             const restricted = (type === 'summary' || type === 'skills') && existing.has(type)
@@ -167,29 +170,31 @@ export function SectionList() {
                 className="menu__item"
                 disabled={restricted}
                 onSelect={() => {
-                  addSection(type)
+                  addSection(type, sectionLabel(t, type))
                   setAdding(false)
                 }}
               >
                 <Icon size={13} aria-hidden="true" />
-                {SECTION_LABELS[type]}
+                {sectionLabel(t, type)}
                 {restricted ? (
-                  <span className="ml-auto font-mono text-[9px] uppercase text-ink-3">added</span>
+                  <span className="ml-auto font-mono text-[9px] uppercase text-ink-3">
+                    {t('common.added')}
+                  </span>
                 ) : null}
               </DropdownItem>
             )
           })}
           <DropdownSeparator className="menu__sep" />
-          <DropdownLabel className="menu__label">Build your own</DropdownLabel>
+          <DropdownLabel className="menu__label">{t('sections.buildOwn')}</DropdownLabel>
           <DropdownItem
             className="menu__item"
             onSelect={() => {
-              addSection('custom')
+              addSection('custom', sectionLabel(t, 'custom'))
               setAdding(false)
             }}
           >
             <Layers size={13} aria-hidden="true" />
-            Custom section
+            {t('sections.custom')}
           </DropdownItem>
         </DropdownContent>
       </Dropdown>

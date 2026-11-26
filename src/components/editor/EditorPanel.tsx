@@ -5,6 +5,7 @@ import { useUiStore } from '@/store/useUiStore'
 import { computeCompletion } from '@/lib/completion'
 import { PersonalForm } from '@/components/editor/PersonalForm'
 import { SectionList } from '@/components/editor/SectionList'
+import { useT } from '@/i18n'
 
 function isEmptyResume(data: ReturnType<typeof useResumeStore.getState>['data']) {
   if (data.personal.fullName.trim() || data.personal.email.trim()) return false
@@ -22,6 +23,7 @@ function isEmptyResume(data: ReturnType<typeof useResumeStore.getState>['data'])
 }
 
 export function EditorPanel({ onOpenImport }: { onOpenImport: () => void }) {
+  const t = useT()
   const data = useResumeStore((state) => state.data)
   const editorWidth = useUiStore((state) => state.editorWidth)
   const setEditorWidth = useUiStore((state) => state.setEditorWidth)
@@ -42,22 +44,22 @@ export function EditorPanel({ onOpenImport }: { onOpenImport: () => void }) {
   return (
     <aside
       className="editor-panel"
-      aria-label="Resume editor"
+      aria-label={t('editor.ariaLabel')}
       style={{ ['--editor-width' as string]: `${editorWidth}px` }}
     >
       <div className="editor-panel__head">
         <div className="flex items-start justify-between gap-3">
           <div>
-            <div className="eyebrow">Workspace</div>
-            <h2 className="display mt-1 text-[19px]">Resume content</h2>
+            <div className="eyebrow">{t('editor.workspace')}</div>
+            <h2 className="display mt-1 text-[19px]">{t('editor.heading')}</h2>
           </div>
           <span className="chip chip--success shrink-0">
             <span className="size-1.5 rounded-full bg-success" aria-hidden="true" />
-            {completion.percent}% complete
+            {t('editor.percentComplete', { percent: completion.percent })}
           </span>
         </div>
         <p className="mt-1.5 text-[11.5px] leading-relaxed text-ink-3">
-          Every change is saved in this browser. Nothing is uploaded.
+          {t('editor.savedHint')}
         </p>
       </div>
 
@@ -68,8 +70,8 @@ export function EditorPanel({ onOpenImport }: { onOpenImport: () => void }) {
               <FileUp size={17} />
             </span>
             <span className="import-cta__text">
-              <strong>Upload your existing PDF</strong>
-              <span>Turn a current CV into editable fields. Local-only, saved as a draft.</span>
+              <strong>{t('editor.uploadCta')}</strong>
+              <span>{t('editor.uploadCtaBody')}</span>
             </span>
             <ArrowRight size={15} className="shrink-0" aria-hidden="true" />
           </button>
@@ -85,18 +87,21 @@ export function EditorPanel({ onOpenImport }: { onOpenImport: () => void }) {
             className="ring"
             style={{ ['--value' as string]: completion.percent }}
             role="img"
-            aria-label={`${completion.percent} percent complete`}
+            aria-label={t('editor.percentAria', { percent: completion.percent })}
           >
             <span>{completion.percent}%</span>
           </div>
           <div className="completion__text">
             <strong>
-              {completion.filled} of {completion.total} details complete
+              {t('editor.detailsComplete', {
+                filled: completion.filled,
+                total: completion.total,
+              })}
             </strong>
             <span>
               {completion.essentialsMissing.length
-                ? `Next: ${completion.essentialsMissing[0]}`
-                : 'Ready for a final proofread and export.'}
+                ? t('editor.next', { item: t(completion.essentialsMissing[0]) })
+                : t('editor.ready')}
             </span>
           </div>
           <Sparkles size={14} className="shrink-0 text-ink-3" aria-hidden="true" />

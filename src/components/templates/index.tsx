@@ -19,6 +19,7 @@ import {
   SectionHeading,
 } from '@/components/preview/inlineEditing'
 import { withProtocol } from '@/lib/utils'
+import { useT } from '@/i18n'
 
 export function ExecutiveTemplate({ data, theme }: { data: ResumeData; theme: ThemeConfig }) {
   const sections = visibleSections(data.sections)
@@ -237,6 +238,7 @@ function TimelineEntry({
     <DateRange item={item} theme={theme} className="doc-tl-date__value" />
   )
 
+  const t = useT()
   return (
     <PreviewItem sectionId={section.id} item={item} className="doc-tl-item">
       <div className="doc-tl-date">
@@ -252,7 +254,7 @@ function TimelineEntry({
             id={`item:${section.id}:${item.id}:title`}
             value={item.title}
             href={linkTitle ? withProtocol(item.url) : undefined}
-            placeholder="Title"
+            placeholder={t('item.title')}
           />
         ) : null}
         {item.subtitle ? (
@@ -261,7 +263,7 @@ function TimelineEntry({
             className="doc-org"
             id={`item:${section.id}:${item.id}:subtitle`}
             value={item.subtitle}
-            placeholder="Organisation"
+            placeholder={t('item.organisation')}
           />
         ) : null}
         <RichText

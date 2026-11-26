@@ -2774,6 +2774,46 @@ button:disabled {
   background: var(--surface-3);
   color: var(--ink);
 }
+.site-lang-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 9px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ink-2);
+  font-size: 11.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.site-lang-btn:hover {
+  background: var(--surface-3);
+  color: var(--ink);
+}
+.lang-btn {
+  width: auto;
+  flex: 0 0 auto;
+  gap: 5px;
+  padding: 0 7px;
+}
+.lang-btn__name {
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+@media (max-width: 1180px) {
+  .lang-btn__name {
+    display: none;
+  }
+}
+@media (max-width: 640px) {
+  .site-lang-btn__name {
+    display: none;
+  }
+}
 .site-btn {
   display: inline-flex;
   align-items: center;

@@ -23,6 +23,7 @@ import type {
 import { useResumeStore } from '@/store/useResumeStore'
 import { fontStackFor } from '@/lib/constants'
 import { cn, sanitizeHtml } from '@/lib/utils'
+import { useT } from '@/i18n'
 
 function sectionStyle(section: ResumeSection): CSSProperties {
   const font = fontStackFor(section.fontFamily)
@@ -259,13 +260,14 @@ export function SectionHeading({
   section: ResumeSection
   className?: string
 }) {
+  const t = useT()
   return (
     <InlineText
       as="h2"
       className={className}
       id={`section:${section.id}:title`}
       value={section.title}
-      placeholder="Section title"
+      placeholder={t('inline.sectionTitle')}
     />
   )
 }
@@ -277,13 +279,14 @@ export function PersonalName({
   personal: PersonalDetails
   className?: string
 }) {
+  const t = useT()
   return (
     <InlineText
       as="h1"
       className={className}
       id="personal:fullName"
       value={personal.fullName}
-      placeholder="Your name"
+      placeholder={t('inline.name')}
     />
   )
 }
@@ -295,13 +298,14 @@ export function PersonalHeadline({
   personal: PersonalDetails
   className?: string
 }) {
+  const t = useT()
   return (
     <InlineText
       as="p"
       className={className}
       id="personal:headline"
       value={personal.headline}
-      placeholder="Job title"
+      placeholder={t('inline.jobTitle')}
     />
   )
 }
@@ -354,6 +358,7 @@ export function PreviewSection({
   className?: string
   children: ReactNode
 }) {
+  const t = useT()
   const context = useInlineEdit()
   const [over, setOver] = useState(false)
   const [dragging, setDragging] = useState(false)
@@ -413,15 +418,19 @@ export function PreviewSection({
           type="button"
           className="doc-drag-handle"
           draggable
-          aria-label={`Drag ${section.title} to reorder`}
-          title={`Drag ${section.title}`}
+          aria-label={t('inline.dragSection', { title: section.title })}
+          title={t('inline.dragSectionTitle', { title: section.title })}
           onDragStart={(event) => {
             event.stopPropagation()
             setDragging(true)
             document.body.dataset.previewDragging = 'true'
             event.dataTransfer.setData(SECTION_DRAG_TYPE, section.id)
             event.dataTransfer.effectAllowed = 'move'
-            setDragPreview(event, 'Section', section.title || 'Untitled section')
+            setDragPreview(
+              event,
+              t('inline.section'),
+              section.title || t('inline.untitledSection'),
+            )
           }}
           onDragEnd={() => {
             setDragging(false)
@@ -447,6 +456,7 @@ export function PreviewItem({
   className?: string
   children: ReactNode
 }) {
+  const t = useT()
   const context = useInlineEdit()
   const [over, setOver] = useState(false)
   const [dragging, setDragging] = useState(false)
@@ -508,8 +518,8 @@ export function PreviewItem({
           type="button"
           className="doc-drag-handle doc-drag-handle--item"
           draggable
-          aria-label={`Drag ${item.title || 'entry'} to move it`}
-          title="Drag this entry"
+          aria-label={t('inline.dragEntry', { name: item.title || t('inline.entry') })}
+          title={t('inline.dragEntryTitle')}
           onDragStart={(event) => {
             event.stopPropagation()
             setDragging(true)
@@ -519,8 +529,8 @@ export function PreviewItem({
             event.dataTransfer.effectAllowed = 'move'
             setDragPreview(
               event,
-              'Entry',
-              item.title || 'Untitled entry',
+              t('inline.entry'),
+              item.title || t('inline.untitledEntry'),
               item.subtitle || item.location || undefined,
             )
           }}

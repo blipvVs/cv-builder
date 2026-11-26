@@ -16,15 +16,16 @@ import { toast } from "@/components/ui/toast";
 import { parseResumeFile } from "@/utils/resumeParser";
 import type { ParseResult } from "@/utils/resumeParser";
 import type { ResumeVersion } from "@/types/resume";
+import { useT } from "@/i18n";
 
 type Stage = "idle" | "parsing" | "review" | "error";
 
-function nameFromFile(fileName: string, result: ParseResult) {
+function nameFromFile(fileName: string, result: ParseResult, fallback: string) {
   const base = fileName
     .replace(/\.[^.]+$/, "")
     .replace(/[_-]+/g, " ")
     .trim();
-  return base || `${result.data.personal.fullName || "Imported"} Resume`;
+  return base || result.data.personal.fullName || fallback;
 }
 
 function findExistingDraft(
@@ -55,6 +56,7 @@ export function ImportDialog({
   onOpenChange: (open: boolean) => void;
   initialFile?: File | null;
 }) {
+  const t = useT();
   const [stage, setStage] = useState<Stage>("idle");
   const [drag, setDrag] = useState(false);
   const [result, setResult] = useState<ParseResult | null>(null);
@@ -135,7 +137,7 @@ export function ImportDialog({
     try {
       const parsed = await parseResumeFile(file);
       if (requestId !== requestRef.current) return;
-      const targetName = nameFromFile(file.name, parsed);
+      const targetName = nameFromFile(file.name, parsed, t("import.importedName"));
       const latestVersions = useResumeStore.getState().versions;
       const existing = findExistingDraft(latestVersions, file.name, targetName);
       setResult(parsed);
@@ -163,7 +165,7 @@ export function ImportDialog({
       setError(
         caught instanceof Error
           ? caught.message
-          : "That file could not be read.",
+          : t("import.errorFallback"),
       );
       setStage("error");
     }
@@ -193,7 +195,7 @@ export function ImportDialog({
   }, [open, initialFile]);
 
   const importedName = () =>
-    result ? nameFromFile(fileName, result) : "Imported Resume";
+    result ? nameFromFile(fileName, result, t("import.importedName")) : t("import.importedName");
 
   const findConflict = () => {
     if (!result) return null;
@@ -207,8 +209,8 @@ export function ImportDialog({
     void saveSnapshot().then((saved) => {
       toast(
         saved
-          ? `Opened “${name}”.`
-          : `Opened “${name}”, but the active draft could not be saved — browser storage may be full.`,
+          ? t("import.opened", { name })
+          : t("import.openedUnsaved", { name }),
         saved ? "success" : "danger",
       );
     });
@@ -239,9 +241,9 @@ export function ImportDialog({
     toast(
       saved
         ? replaceVersionId
-          ? `Replaced “${existing?.name ?? name}” with ${fileName}.`
-          : `Imported ${result.stats.sections} sections and saved this draft. You can close the tab and restore it later.`
-        : `Imported ${result.stats.sections} sections, but the draft could not be saved — browser storage may be full.`,
+          ? t("import.replaced", { name: existing?.name ?? name, file: fileName })
+          : t("import.imported", { count: result.stats.sections })
+        : t("import.importedUnsaved", { count: result.stats.sections }),
       saved ? "success" : "danger",
     );
     setConflict(null);
@@ -265,15 +267,15 @@ export function ImportDialog({
   return (
     <Dialog open={open} onOpenChange={close}>
       <DialogContent
-        title="Upload an existing CV"
-        description="Start from your current PDF, DOCX or JSON. Parsing happens locally in this browser, and the import is saved as a draft you can finish later."
+        title={t("import.title")}
+        description={t("import.description")}
         wide
         footer={
           stage === "review" && result ? (
             <>
               <Button variant="ghost" size="sm" onClick={reset}>
                 <RotateCcw size={13} aria-hidden="true" />
-                Choose another file
+                {t("import.chooseAnother")}
               </Button>
               {conflict ? (
                 <div className="flex items-center gap-1.5">
@@ -282,21 +284,19 @@ export function ImportDialog({
                     size="sm"
                     onClick={() => close(false)}
                   >
-                    Discard new import
+                    {t("import.discard")}
                   </Button>
                   <Button
                     variant="danger"
                     size="sm"
                     onClick={() => void performImport(conflict.id)}
                   >
-                    Replace “{conflict.name}”
+                    {t("import.replace", { name: conflict.name })}
                   </Button>
                 </div>
               ) : (
                 <Button variant="primary" size="sm" onClick={confirmImport}>
-                  {savedDraftId
-                    ? "Open draft & continue"
-                    : "Import & save draft"}
+                  {savedDraftId ? t("import.openDraft") : t("import.importSave")}
                   <ArrowRight size={13} aria-hidden="true" />
                 </Button>
               )}
@@ -308,33 +308,31 @@ export function ImportDialog({
                 size="sm"
                 onClick={() => {
                   createVersion("blank");
-                  toast("Blank resume added.");
+                  toast(t("import.blankAdded"));
                   close(false);
                 }}
               >
                 <FileText size={13} aria-hidden="true" />
-                Start blank
+                {t("import.startBlank")}
               </Button>
               <Button
                 variant="secondary"
                 size="sm"
                 onClick={() => {
                   createVersion("sample");
-                  toast("Sample resume added.");
+                  toast(t("import.sampleAdded"));
                   close(false);
                 }}
               >
                 <Sparkles size={13} aria-hidden="true" />
-                Load sample
+                {t("import.loadSample")}
               </Button>
             </>
           ) : (
             <>
-              <span className="text-[11px] text-ink-3">
-                Supported: PDF, DOCX, TXT, JSON
-              </span>
+              <span className="text-[11px] text-ink-3">{t("import.supported")}</span>
               <Button variant="ghost" size="sm" onClick={() => close(false)}>
-                Cancel
+                {t("common.cancel")}
               </Button>
             </>
           )
@@ -346,7 +344,7 @@ export function ImportDialog({
           accept=".pdf,.docx,.doc,.txt,.md,.json"
           className="sr-only"
           id="cv-file"
-          aria-label="Upload a CV file"
+          aria-label={t("import.uploadAria")}
           tabIndex={-1}
           onChange={(event) => void handleFile(event.target.files?.[0])}
         />
@@ -371,27 +369,23 @@ export function ImportDialog({
                 <FileUp size={19} aria-hidden="true" />
               </span>
               <div>
-                <p className="text-[13px] font-medium text-ink">
-                  Drop your existing PDF here
-                </p>
-                <p className="mt-1 text-[11.5px] text-ink-3">
-                  or choose a file — PDF, DOCX, TXT, JSON
-                </p>
+                <p className="text-[13px] font-medium text-ink">{t("import.dropHere")}</p>
+                <p className="mt-1 text-[11.5px] text-ink-3">{t("import.orChoose")}</p>
               </div>
               <button
                 type="button"
                 className="btn btn--secondary btn--sm"
                 onClick={() => inputRef.current?.click()}
               >
-                Choose PDF
+                {t("import.choosePdf")}
               </button>
             </div>
             {recentImports.length ? (
               <div className="draft-list">
                 <div className="draft-list__head">
-                  <span className="eyebrow">Recent imports</span>
+                  <span className="eyebrow">{t("import.recent")}</span>
                   <span className="font-mono text-[9px] uppercase tracking-[0.12em] text-ink-3">
-                    Local only
+                    {t("import.localOnly")}
                   </span>
                 </div>
                 {recentImports.map(({ version, editedAt }) => {
@@ -406,8 +400,8 @@ export function ImportDialog({
                         if (!active) switchVersion(version.id);
                         toast(
                           active
-                            ? `Continuing “${version.name}”.`
-                            : `Restored “${version.name}”.`,
+                            ? t("import.continuing", { name: version.name })
+                            : t("import.restored", { name: version.name }),
                         );
                         close(false);
                       }}
@@ -430,12 +424,12 @@ export function ImportDialog({
                             </>
                           ) : null}
                           {active
-                            ? "Open now"
-                            : `Edited ${relativeTime(editedAt)}`}
+                            ? t("import.openNow")
+                            : t("import.edited", { time: relativeTime(editedAt) })}
                         </span>
                       </span>
                       <span className="draft-row__action">
-                        {active ? "Continue" : "Restore"}
+                        {active ? t("import.continue") : t("import.restore")}
                       </span>
                     </button>
                   );
@@ -448,12 +442,7 @@ export function ImportDialog({
                 className="mt-0.5 shrink-0"
                 aria-hidden="true"
               />
-              <p>
-                Parsing is rule-based: dates, section headings and contact
-                details are matched with regex, not generated. Expect to review
-                and correct a few fields — your draft is saved automatically as
-                soon as parsing finishes.
-              </p>
+              <p>{t("import.ruleNotice")}</p>
             </div>
             <div className="grid gap-2 sm:grid-cols-2">
               <button
@@ -461,16 +450,16 @@ export function ImportDialog({
                 className="rounded-lg border border-line bg-surface-2 p-3 text-left transition-colors hover:border-line-strong hover:bg-surface-3"
                 onClick={() => {
                   createVersion("sample");
-                  toast("Sample resume added.");
+                  toast(t("import.sampleAdded"));
                   close(false);
                 }}
               >
                 <span className="flex items-center gap-2 text-[12px] font-medium text-ink">
                   <Sparkles size={13} aria-hidden="true" />
-                  Explore a sample
+                  {t("import.exploreSample")}
                 </span>
                 <span className="mt-1 block text-[11px] leading-relaxed text-ink-3">
-                  A complete two-page example to test templates and export.
+                  {t("import.exploreSampleBody")}
                 </span>
               </button>
               <button
@@ -478,16 +467,16 @@ export function ImportDialog({
                 className="rounded-lg border border-line bg-surface-2 p-3 text-left transition-colors hover:border-line-strong hover:bg-surface-3"
                 onClick={() => {
                   createVersion("blank");
-                  toast("Blank resume added.");
+                  toast(t("import.blankAdded"));
                   close(false);
                 }}
               >
                 <span className="flex items-center gap-2 text-[12px] font-medium text-ink">
                   <FileText size={13} aria-hidden="true" />
-                  Start from scratch
+                  {t("import.startScratch")}
                 </span>
                 <span className="mt-1 block text-[11px] leading-relaxed text-ink-3">
-                  Empty sections with sensible defaults, ready to fill in.
+                  {t("import.startScratchBody")}
                 </span>
               </button>
             </div>
@@ -499,11 +488,9 @@ export function ImportDialog({
             <span className="spinner" aria-hidden="true" />
             <div className="text-center">
               <p className="text-[13px] font-medium text-ink">
-                Reading {fileName || "your document"}…
+                {t("import.reading", { name: fileName || t("import.readingFallback") })}
               </p>
-              <p className="mt-1 text-[11.5px] text-ink-3">
-                Extracting text lines and matching section headings.
-              </p>
+              <p className="mt-1 text-[11.5px] text-ink-3">{t("import.extracting")}</p>
             </div>
           </div>
         ) : null}
@@ -518,11 +505,7 @@ export function ImportDialog({
               />
               <p>{error}</p>
             </div>
-            <p className="text-[11.5px] leading-relaxed text-ink-3">
-              If this is a scanned PDF, text extraction will not work — there is
-              no OCR in cv-builder. Try the original DOCX export, or start from
-              a blank resume.
-            </p>
+            <p className="text-[11.5px] leading-relaxed text-ink-3">{t("import.errorHint")}</p>
           </div>
         ) : null}
 
@@ -531,27 +514,27 @@ export function ImportDialog({
             <div className="stat-row">
               <div className="stat">
                 <b>{result.stats.lines}</b>
-                <span>Lines read</span>
+                <span>{t("import.lines")}</span>
               </div>
               <div className="stat">
                 <b>{result.stats.sections}</b>
-                <span>Sections</span>
+                <span>{t("import.sections")}</span>
               </div>
               <div className="stat">
                 <b>{result.stats.items}</b>
-                <span>Entries</span>
+                <span>{t("import.entries")}</span>
               </div>
             </div>
 
             <div className="rounded-lg border border-line bg-surface-2 p-3">
               <p className="font-mono text-[9px] uppercase tracking-[0.12em] text-ink-3">
-                Detected
+                {t("import.detected")}
               </p>
               <p className="mt-1.5 text-[13px] font-medium text-ink">
-                {result.data.personal.fullName || "Name not detected"}
+                {result.data.personal.fullName || t("import.nameNotDetected")}
               </p>
               <p className="text-[11.5px] text-ink-2">
-                {result.data.personal.headline || "No headline detected"}
+                {result.data.personal.headline || t("import.headlineNotDetected")}
               </p>
               <p className="mt-1 text-[11px] text-ink-3">
                 {[
@@ -560,7 +543,7 @@ export function ImportDialog({
                   result.data.personal.location,
                 ]
                   .filter(Boolean)
-                  .join(" · ") || "No contact details detected"}
+                  .join(" · ") || t("import.contactNotDetected")}
               </p>
               <div className="mt-2 flex flex-wrap gap-1">
                 {result.data.sections.map((section) => (
@@ -582,11 +565,7 @@ export function ImportDialog({
                     className="mt-0.5 shrink-0"
                     aria-hidden="true"
                   />
-                  <p>
-                    The parsed draft is open in this tab but could not be
-                    written to local storage — browser storage may be full.
-                    Export a JSON backup or free some space.
-                  </p>
+                  <p>{t("import.draftFailed")}</p>
                 </div>
               ) : (
                 <div className="notice">
@@ -596,10 +575,7 @@ export function ImportDialog({
                     aria-hidden="true"
                   />
                   <p>
-                    <strong>Draft saved locally.</strong> You can close this
-                    window now and restore it from{" "}
-                    <strong>Recent imports</strong> or{" "}
-                    <strong>Drafts &amp; resumes</strong>.
+                    <strong>{t("import.draftSavedTitle")}</strong> {t("import.draftSavedBody")}
                   </p>
                 </div>
               )
@@ -613,20 +589,14 @@ export function ImportDialog({
                   aria-hidden="true"
                 />
                 <div>
-                  <p className="font-medium text-ink">
-                    A draft with this name already exists
-                  </p>
+                  <p className="font-medium text-ink">{t("import.conflictTitle")}</p>
                   <p className="mt-1">
-                    “{conflict.name}” was last edited{" "}
-                    {relativeTime(conflictEditedAt ?? conflict.updatedAt)}.
-                    Replacing it overwrites that draft with this upload; other
-                    drafts are untouched.
+                    {t("import.conflictBody", {
+                      name: conflict.name,
+                      time: relativeTime(conflictEditedAt ?? conflict.updatedAt),
+                    })}
                   </p>
-                  <p className="mt-1">
-                    Choose <strong>Replace</strong> to overwrite it, or{" "}
-                    <strong>Discard new import</strong> to keep the existing
-                    draft.
-                  </p>
+                  <p className="mt-1">{t("import.conflictChoice")}</p>
                 </div>
               </div>
             ) : null}
@@ -638,10 +608,7 @@ export function ImportDialog({
                   className="mt-0.5 shrink-0"
                   aria-hidden="true"
                 />
-                <p>
-                  Format recognised. Styling settings from the backup will be
-                  restored too.
-                </p>
+                <p>{t("import.jsonRestored")}</p>
               </div>
             ) : null}
 
@@ -653,21 +620,17 @@ export function ImportDialog({
                   aria-hidden="true"
                 />
                 <div>
-                  <p className="font-medium text-ink">
-                    Review before exporting
-                  </p>
+                  <p className="font-medium text-ink">{t("import.reviewWarnings")}</p>
                   <ul className="mt-1 list-disc space-y-0.5 pl-4">
                     {result.warnings.map((warning) => (
-                      <li key={warning}>{warning}</li>
+                      <li key={warning}>{t(warning)}</li>
                     ))}
                   </ul>
                 </div>
               </div>
             ) : (
               <p className="text-[11.5px] leading-relaxed text-ink-3">
-                Dates and groupings can be imperfect in complex layouts. Open
-                each section after importing to check titles, dates and bullet
-                points.
+                {t("import.reviewNote")}
               </p>
             )}
           </div>

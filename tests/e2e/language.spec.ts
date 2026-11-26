@@ -1,0 +1,59 @@
+import { expect, test } from '@playwright/test'
+import { attachConsoleGuard } from '../support/console-guard'
+import { stubSignedInSession } from '../support/session'
+
+/**
+ * Language switching, end to end.
+ *
+ * These tests pin the contract from the product request: the first visit
+ * follows the browser language, a manual choice changes the visible copy on
+ * the same URL and survives a reload. The default project locale stays en-US,
+ * so every other spec keeps asserting English.
+ */
+
+test('the first visit follows a Japanese browser', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'languages', { get: () => ['ja-JP'] })
+  })
+  await page.goto('/')
+
+  await expect(page.locator('html')).toHaveAttribute('lang', 'ja')
+  await expect(page.locator('.site-nav').getByRole('link', { name: '機能' })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('ブラウザー')
+})
+
+test('a manual choice changes the copy and survives a reload', async ({ page }) => {
+  const guard = await attachConsoleGuard(page)
+  await page.goto('/')
+
+  await expect(page.locator('.site-nav').getByRole('link', { name: 'Features' })).toBeVisible()
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en')
+
+  await page.getByRole('button', { name: 'Language' }).click()
+  await page.getByRole('menuitem', { name: '日本語' }).click()
+
+  await expect(page.locator('html')).toHaveAttribute('lang', 'ja')
+  await expect(page.locator('.site-nav').getByRole('link', { name: '機能' })).toBeVisible()
+  await expect(page.locator('.site-nav').getByRole('link', { name: 'テンプレート' })).toBeVisible()
+
+  await page.reload()
+
+  await expect(page.locator('html')).toHaveAttribute('lang', 'ja')
+  await expect(page.locator('.site-nav').getByRole('link', { name: '機能' })).toBeVisible()
+  await guard.assertClean('language switch + reload')
+})
+
+test('the editor top bar switches language too', async ({ page }) => {
+  await stubSignedInSession(page)
+  const guard = await attachConsoleGuard(page)
+  await page.goto('/app')
+
+  await expect(page.getByRole('button', { name: 'Design', exact: true })).toBeVisible()
+
+  await page.getByRole('button', { name: 'Language', exact: true }).click()
+  await page.getByRole('menuitem', { name: '简体中文' }).click()
+
+  await expect(page.locator('html')).toHaveAttribute('lang', 'zh-Hans')
+  await expect(page.getByRole('button', { name: '设计', exact: true })).toBeVisible()
+  await guard.assertClean('editor language switch')
+})

@@ -1,5 +1,6 @@
 import * as DialogPrimitive from '@radix-ui/react-dialog'
 import { X } from 'lucide-react'
+import { useT } from '@/i18n'
 import type { ReactNode } from 'react'
 import { cn } from '@/lib/utils'
 
@@ -24,6 +25,7 @@ export function DialogContent({
   className?: string
   hideClose?: boolean
 }) {
+  const t = useT()
   return (
     <DialogPrimitive.Portal>
       <DialogPrimitive.Overlay className="overlay" />
@@ -39,7 +41,7 @@ export function DialogContent({
           </div>
           {hideClose ? null : (
             <DialogPrimitive.Close asChild>
-              <button className="icon-btn" aria-label="Close dialog">
+              <button className="icon-btn" aria-label={t('dialog.close')}>
                 <X size={16} aria-hidden="true" />
               </button>
             </DialogPrimitive.Close>

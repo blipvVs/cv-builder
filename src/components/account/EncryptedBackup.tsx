@@ -17,10 +17,12 @@ import {
   saveEncryptedBackup,
   type BackupMeta,
 } from '@/lib/backup-client'
+import { useT } from '@/i18n'
 
 type Mode = 'idle' | 'save' | 'restore'
 
 export function EncryptedBackup({ userEmail }: { userEmail: string }) {
+  const t = useT()
   const [meta, setMeta] = useState<BackupMeta | null>(null)
   const [loading, setLoading] = useState(true)
   const [mode, setMode] = useState<Mode>('idle')
@@ -35,7 +37,7 @@ export function EncryptedBackup({ userEmail }: { userEmail: string }) {
     try {
       setMeta(await getBackupMeta())
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : 'Could not read the backup status.')
+      setError(caught instanceof Error ? caught.message : t('backup.errStatus'))
     } finally {
       setLoading(false)
     }
@@ -58,21 +60,21 @@ export function EncryptedBackup({ userEmail }: { userEmail: string }) {
     setError('')
     setSuccess('')
     if (passphrase.length < 10) {
-      setError('Use a passphrase of at least 10 characters.')
+      setError(t('backup.errShort'))
       return
     }
     if (passphrase !== confirmation) {
-      setError('The passphrases do not match.')
+      setError(t('backup.errMismatch'))
       return
     }
     setBusy(true)
     try {
       const next = await saveEncryptedBackup(passphrase)
       setMeta(next)
-      setSuccess('Encrypted backup saved. The server only received ciphertext.')
+      setSuccess(t('backup.saved'))
       resetForm()
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : 'The backup could not be saved.')
+      setError(caught instanceof Error ? caught.message : t('backup.errSave'))
     } finally {
       setBusy(false)
     }
@@ -85,18 +87,18 @@ export function EncryptedBackup({ userEmail }: { userEmail: string }) {
     setBusy(true)
     try {
       const name = await restoreEncryptedBackup(passphrase)
-      setSuccess(`Restored “${name}” and opened it as a new local version.`)
+      setSuccess(t('backup.restored', { name }))
       setPassphrase('')
       setMode('idle')
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : 'The backup could not be restored.')
+      setError(caught instanceof Error ? caught.message : t('backup.errRestore'))
     } finally {
       setBusy(false)
     }
   }
 
   const remove = async () => {
-    if (!window.confirm('Delete the encrypted cloud backup for this account? This cannot be undone.')) {
+    if (!window.confirm(t('backup.deleteConfirm'))) {
       return
     }
     setBusy(true)
@@ -105,10 +107,10 @@ export function EncryptedBackup({ userEmail }: { userEmail: string }) {
     try {
       await deleteEncryptedBackup()
       setMeta({ exists: false })
-      setSuccess('The encrypted cloud backup was deleted.')
+      setSuccess(t('backup.deleted'))
       resetForm()
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : 'The backup could not be deleted.')
+      setError(caught instanceof Error ? caught.message : t('backup.errDelete'))
     } finally {
       setBusy(false)
     }
@@ -121,22 +123,25 @@ export function EncryptedBackup({ userEmail }: { userEmail: string }) {
           <ShieldCheck size={17} />
         </span>
         <div>
-          <h2 id="backup-title">Encrypted cloud backup</h2>
-          <p>
-            Optional. The backup is encrypted in this tab with your passphrase before it reaches
-            the server. Signed in as {userEmail}.
-          </p>
+          <h2 id="backup-title">{t('backup.title')}</h2>
+          <p>{t('backup.description', { email: userEmail })}</p>
         </div>
         <span className={meta?.exists ? 'site-badge site-badge--success' : 'site-badge'}>
-          {loading ? 'Checking…' : meta?.exists ? 'Backup on' : 'Not set up'}
+          {loading
+            ? t('backup.checking')
+            : meta?.exists
+              ? t('backup.on')
+              : t('backup.notSetUp')}
         </span>
       </div>
 
       {meta?.exists ? (
         <div className="backup-meta">
           <span>
-            <strong>{meta.name || 'Encrypted backup'}</strong>
-            {meta.updatedAt ? ` · updated ${new Date(meta.updatedAt).toLocaleString()}` : ''}
+            <strong>{meta.name || t('backup.defaultName')}</strong>
+            {meta.updatedAt
+              ? t('backup.updated', { date: new Date(meta.updatedAt).toLocaleString() })
+              : ''}
           </span>
           <div className="backup-actions">
             <button
@@ -149,7 +154,7 @@ export function EncryptedBackup({ userEmail }: { userEmail: string }) {
               }}
             >
               <CloudDownload size={14} aria-hidden="true" />
-              Restore
+              {t('backup.restore')}
             </button>
             <button
               type="button"
@@ -161,14 +166,14 @@ export function EncryptedBackup({ userEmail }: { userEmail: string }) {
               }}
             >
               <CloudUpload size={14} aria-hidden="true" />
-              Replace
+              {t('backup.replace')}
             </button>
             <button
               type="button"
               className="backup-delete"
               disabled={busy}
               onClick={() => void remove()}
-              aria-label="Delete encrypted cloud backup"
+              aria-label={t('backup.deleteAria')}
             >
               <Trash2 size={14} aria-hidden="true" />
             </button>
@@ -186,7 +191,7 @@ export function EncryptedBackup({ userEmail }: { userEmail: string }) {
           disabled={loading}
         >
           <CloudUpload size={14} aria-hidden="true" />
-          Create encrypted backup
+          {t('backup.create')}
         </button>
       )}
 
@@ -195,14 +200,12 @@ export function EncryptedBackup({ userEmail }: { userEmail: string }) {
           <div className="backup-warning">
             <TriangleAlert size={14} aria-hidden="true" />
             <span>
-              {mode === 'save'
-                ? 'If you forget this passphrase, nobody — including us — can decrypt the backup.'
-                : 'Enter the passphrase you used when creating this backup.'}
+              {mode === 'save' ? t('backup.warningSave') : t('backup.warningRestore')}
             </span>
           </div>
           <div className="backup-form__fields">
             <label>
-              <span>Passphrase</span>
+              <span>{t('backup.passphrase')}</span>
               <div className="backup-form__input">
                 <KeyRound size={14} aria-hidden="true" />
                 <input
@@ -212,13 +215,13 @@ export function EncryptedBackup({ userEmail }: { userEmail: string }) {
                   onChange={(event) => setPassphrase(event.target.value)}
                   minLength={mode === 'save' ? 10 : 1}
                   required
-                  placeholder={mode === 'save' ? 'At least 10 characters' : 'Your passphrase'}
+                  placeholder={mode === 'save' ? t('backup.phMin') : t('backup.phYour')}
                 />
               </div>
             </label>
             {mode === 'save' ? (
               <label>
-                <span>Confirm passphrase</span>
+                <span>{t('backup.confirmPassphrase')}</span>
                 <div className="backup-form__input">
                   <KeyRound size={14} aria-hidden="true" />
                   <input
@@ -228,7 +231,7 @@ export function EncryptedBackup({ userEmail }: { userEmail: string }) {
                     onChange={(event) => setConfirmation(event.target.value)}
                     minLength={10}
                     required
-                    placeholder="Type it again"
+                    placeholder={t('backup.phAgain')}
                   />
                 </div>
               </label>
@@ -241,7 +244,7 @@ export function EncryptedBackup({ userEmail }: { userEmail: string }) {
               disabled={busy}
             >
               {busy ? <Loader2 size={14} className="auth-spin" aria-hidden="true" /> : null}
-              {mode === 'save' ? 'Encrypt & save' : 'Decrypt & restore'}
+              {mode === 'save' ? t('backup.encryptSave') : t('backup.decryptRestore')}
             </button>
             <button
               type="button"
@@ -249,7 +252,7 @@ export function EncryptedBackup({ userEmail }: { userEmail: string }) {
               onClick={resetForm}
               disabled={busy}
             >
-              Cancel
+              {t('common.cancel')}
             </button>
           </div>
         </form>

@@ -16,106 +16,48 @@ import {
 import { SiteLayout } from '@/components/marketing/SiteShell'
 import { applyPageMeta } from '@/lib/pageMeta'
 import { TEMPLATES } from '@/lib/constants'
+import { useT } from '@/i18n'
+import type { MessageKey } from '@/i18n'
+import { atsLabel, templateDescription, templateName } from '@/i18n/content'
+import type { TemplateId } from '@/types/resume'
 
-const FEATURES = [
-  {
-    icon: HardDrive,
-    title: 'Local by default',
-    body: 'Your CV lives in this browser’s IndexedDB, with no document upload and no account wall before you can export. Encrypted backup is opt-in and stores ciphertext only.',
-  },
-  {
-    icon: ScanText,
-    title: 'ATS-aware output',
-    body: 'Single-column templates, selectable PDF text, real headings and restrained letter-spacing. Designed to survive resume parsers.',
-  },
-  {
-    icon: Wand2,
-    title: 'One-page discipline',
-    body: 'The canvas shows exactly how far you overflow, then Fill page tightens type, leading and spacing in one undoable action.',
-  },
-  {
-    icon: FileUp,
-    title: 'Import in seconds',
-    body: 'Drop a PDF, DOCX or JSON file. pdf.js and mammoth read it locally, and a deterministic parser reconstructs sections and dates.',
-  },
-  {
-    icon: MousePointerClick,
-    title: 'Edit on the paper',
-    body: 'Click a name, heading or bullet and type directly on the page. Drag sections and entries without losing the document structure.',
-  },
-  {
-    icon: FileDown,
-    title: 'Portable by design',
-    body: 'Export a designed PDF with a selectable text layer, a vector print PDF, or a JSON backup. Your data is never trapped in an account.',
-  },
+const FEATURES: Array<{ id: string; icon: typeof HardDrive }> = [
+  { id: 'local', icon: HardDrive },
+  { id: 'ats', icon: ScanText },
+  { id: 'onePage', icon: Wand2 },
+  { id: 'import', icon: FileUp },
+  { id: 'inline', icon: MousePointerClick },
+  { id: 'portable', icon: FileDown },
 ]
 
-const COMPARISON = [
-  { label: 'Account needed to create and save', us: 'No', novo: 'Yes', canva: 'Yes' },
-  {
-    label: 'Free-tier document limit',
-    us: 'No limit on local drafts',
-    novo: 'One resume, one page',
-    canva: 'No resume limit published',
-  },
-  {
-    label: 'Branding on the free download',
-    us: 'None',
-    novo: '“Novoresume branding on your PDF”',
-    canva: 'No Canva branding; premium templates and elements need Pro',
-  },
-  {
-    label: 'AI writing on the free tier',
-    us: 'None',
-    novo: '2 AI credits a month',
-    canva: '“Limited access to Standard and Premium AI”',
-  },
-  {
-    label: 'Where the document lives',
-    us: 'This browser (IndexedDB)',
-    novo: 'Your Novoresume account',
-    canva: 'Your Canva account',
-  },
-  {
-    label: 'Works offline after first load',
-    us: 'Yes',
-    novo: 'Not listed',
-    canva: 'Not verified for resumes',
-  },
+const COMPARISON: Array<{
+  id: string
+  us: MessageKey
+  novo: MessageKey
+  canva: MessageKey
+}> = [
+  { id: 'account', us: 'landing.compare.account.us', novo: 'landing.compare.account.novo', canva: 'landing.compare.account.canva' },
+  { id: 'limit', us: 'landing.compare.limit.us', novo: 'landing.compare.limit.novo', canva: 'landing.compare.limit.canva' },
+  { id: 'brand', us: 'landing.compare.brand.us', novo: 'landing.compare.brand.novo', canva: 'landing.compare.brand.canva' },
+  { id: 'ai', us: 'landing.compare.ai.us', novo: 'landing.compare.ai.novo', canva: 'landing.compare.ai.canva' },
+  { id: 'where', us: 'landing.compare.where.us', novo: 'landing.compare.where.novo', canva: 'landing.compare.where.canva' },
+  { id: 'offline', us: 'landing.compare.offline.us', novo: 'landing.compare.offline.novo', canva: 'landing.compare.offline.canva' },
 ]
 
-const FAQS = [
-  {
-    q: 'Do I need an account?',
-    a: 'No. The editor opens straight into a local document. An optional account exists for encrypted backup, including restoring on another device; share links are planned. It is never a gate on editing or downloading.',
-  },
-  {
-    q: 'Is my CV uploaded anywhere?',
-    a: 'No. Parsing, editing, previewing and PDF generation all run in your browser. If you later enable encrypted backup, only ciphertext leaves the device.',
-  },
-  {
-    q: 'What happens if I clear my browser data?',
-    a: 'The document stored in this browser is removed. That is why the app offers a JSON backup and a one-time reminder. Treat the browser as the working copy, not the only long-term archive.',
-  },
-  {
-    q: 'Can I import my LinkedIn PDF?',
-    a: 'Usually. Export your profile as a PDF from LinkedIn and drop it into the importer; the same local parser reads it and proposes sections you can clean up. A dedicated LinkedIn import is not built yet, so unusual layouts may need more tidying.',
-  },
-  {
-    q: 'Is the PDF really ATS-readable?',
-    a: 'The direct PDF includes a selectable, invisible text layer over the exact template. For a fully vector PDF, use Print / Save as PDF. Both paths keep the visual layout and expose real text to parsers.',
-  },
-  {
-    q: 'How much will it cost?',
-    a: 'The local editor is free during public beta. Paid plans, if introduced, will cover cloud conveniences such as encrypted sync and share links — not the ability to write and export a CV.',
-  },
+const FAQS = ['account', 'upload', 'clear', 'linkedin', 'ats', 'cost'] as const
+
+const STEPS: Array<{ id: string; icon: typeof HardDrive }> = [
+  { id: 'import', icon: FileUp },
+  { id: 'shape', icon: LayoutTemplate },
+  { id: 'export', icon: FileDown },
 ]
 
 function ResumeMock() {
+  const t = useT()
   return (
     <div className="landing-paper-wrap">
       <div className="landing-paper" aria-hidden="true">
-        <span className="landing-paper__sample">Sample</span>
+        <span className="landing-paper__sample">{t('landing.mock.sample')}</span>
         <div className="landing-paper__top">
           <span>Curriculum Vitae</span>
           <span>2026</span>
@@ -169,11 +111,9 @@ function ResumeMock() {
       </div>
       <div className="landing-paper__badge">
         <LockKeyhole size={13} aria-hidden="true" />
-        Stored on this device
+        {t('landing.mock.badge')}
       </div>
-      <p className="landing-paper__caption">
-        Sample resume — name, employers and figures are illustrative.
-      </p>
+      <p className="landing-paper__caption">{t('landing.mock.caption')}</p>
     </div>
   )
 }
@@ -202,15 +142,14 @@ function TemplatePreview({ id }: { id: string }) {
 }
 
 export function LandingPage() {
+  const t = useT()
+
   useEffect(() => {
-    document.title = 'cv-builder — A private, local-first CV builder'
+    document.title = t('landing.meta.title')
     applyPageMeta({ path: '/' })
     const description = document.querySelector('meta[name="description"]')
-    description?.setAttribute(
-      'content',
-      'Build an ATS-ready CV with a live canvas, eight templates and local PDF import. Your CV stays in your browser unless you enable encrypted backup. No AI rewriting.',
-    )
-  }, [])
+    description?.setAttribute('content', t('landing.meta.description'))
+  }, [t])
 
   return (
     <SiteLayout>
@@ -220,36 +159,32 @@ export function LandingPage() {
           <div className="landing-hero__copy">
             <span className="site-pill">
               <span className="site-dot" aria-hidden="true" />
-              Public beta · No account required
+              {t('landing.badge')}
             </span>
             <h1>
-              A CV that never
+              {t('landing.hero.titleA')}
               <br />
-              leaves your browser.
+              {t('landing.hero.titleB')}
             </h1>
-            <p className="landing-lead">
-              A precise, local-first resume editor with a live A4 canvas, eight ATS-aware templates
-              and a deterministic PDF importer. Nothing is uploaded unless you turn on encrypted
-              backup. No AI rewriting. No lock-in.
-            </p>
+            <p className="landing-lead">{t('landing.hero.lead')}</p>
             <div className="landing-cta-row">
               <a href="/app" className="site-btn site-btn--primary">
-                Start writing — free
+                {t('landing.cta.start')}
                 <ArrowRight size={16} aria-hidden="true" />
               </a>
               <a href="#templates" className="site-btn site-btn--secondary">
-                See the templates
+                {t('landing.cta.templates')}
               </a>
             </div>
             <ul className="landing-assurances">
               <li>
-                <ShieldCheck size={14} aria-hidden="true" /> Your document stays on this device
+                <ShieldCheck size={14} aria-hidden="true" /> {t('landing.assurance.device')}
               </li>
               <li>
-                <WifiOff size={14} aria-hidden="true" /> Works offline
+                <WifiOff size={14} aria-hidden="true" /> {t('landing.assurance.offline')}
               </li>
               <li>
-                <FileDown size={14} aria-hidden="true" /> Export anytime
+                <FileDown size={14} aria-hidden="true" /> {t('landing.assurance.export')}
               </li>
             </ul>
           </div>
@@ -257,23 +192,23 @@ export function LandingPage() {
         </div>
       </section>
 
-      <section className="landing-proof" aria-label="Product facts">
+      <section className="landing-proof" aria-label={t('landing.proof.label')}>
         <div className="landing-container landing-proof__inner">
           <div>
-            <strong>0 bytes</strong>
-            <span>of CV content uploaded by default</span>
+            <strong>{t('landing.proof.uploadedValue')}</strong>
+            <span>{t('landing.proof.uploaded')}</span>
           </div>
           <div>
-            <strong>8</strong>
-            <span>templates with ATS grades</span>
+            <strong>{t('landing.proof.templatesValue')}</strong>
+            <span>{t('landing.proof.templates')}</span>
           </div>
           <div>
-            <strong>100%</strong>
-            <span>of parsing runs in the browser</span>
+            <strong>{t('landing.proof.parsingValue')}</strong>
+            <span>{t('landing.proof.parsing')}</span>
           </div>
           <div>
-            <strong>1 page</strong>
-            <span>target with a live overflow budget</span>
+            <strong>{t('landing.proof.pageValue')}</strong>
+            <span>{t('landing.proof.page')}</span>
           </div>
         </div>
       </section>
@@ -281,21 +216,18 @@ export function LandingPage() {
       <section id="features" className="landing-section">
         <div className="landing-container">
           <div className="landing-section__head">
-            <span className="site-eyebrow">Why it feels different</span>
-            <h2>Privacy is the feature, not a setting.</h2>
-            <p>
-              Most resume tools ask you to upload your career history before they show you a
-              template. cv-builder starts with the document already on your device.
-            </p>
+            <span className="site-eyebrow">{t('landing.features.eyebrow')}</span>
+            <h2>{t('landing.features.title')}</h2>
+            <p>{t('landing.features.lead')}</p>
           </div>
           <div className="landing-feature-grid">
-            {FEATURES.map(({ icon: Icon, title, body }) => (
-              <article key={title} className="landing-card">
+            {FEATURES.map(({ id, icon: Icon }) => (
+              <article key={id} className="landing-card">
                 <span className="landing-card__icon" aria-hidden="true">
                   <Icon size={18} />
                 </span>
-                <h3>{title}</h3>
-                <p>{body}</p>
+                <h3>{t(`landing.feature.${id}.title` as MessageKey)}</h3>
+                <p>{t(`landing.feature.${id}.body` as MessageKey)}</p>
               </article>
             ))}
           </div>
@@ -306,16 +238,12 @@ export function LandingPage() {
         <div className="landing-container">
           <div className="landing-section__head landing-section__head--row">
             <div>
-              <span className="site-eyebrow">Eight starting points</span>
-              <h2>Templates that respect the parser.</h2>
-              <p>
-                Every layout uses real headings, readable dates and text that survives PDF
-                extraction. Some are deliberately conservative; Split Sidebar is the one marked
-                Review layout because it uses two columns.
-              </p>
+              <span className="site-eyebrow">{t('landing.templates.eyebrow')}</span>
+              <h2>{t('landing.templates.title')}</h2>
+              <p>{t('landing.templates.lead')}</p>
             </div>
             <a href="/app" className="site-btn site-btn--secondary site-btn--sm">
-              Open the editor
+              {t('landing.templates.cta')}
               <ArrowRight size={14} aria-hidden="true" />
             </a>
           </div>
@@ -325,7 +253,7 @@ export function LandingPage() {
                 <TemplatePreview id={template.id} />
                 <div className="landing-template-card__body">
                   <div className="landing-template-card__title">
-                    <h3>{template.name}</h3>
+                    <h3>{templateName(t, template.id)}</h3>
                     <span
                       className={
                         template.ats === 'Excellent'
@@ -333,10 +261,10 @@ export function LandingPage() {
                           : 'site-badge'
                       }
                     >
-                      {template.ats}
+                      {atsLabel(t, template.ats)}
                     </span>
                   </div>
-                  <p>{template.description}</p>
+                  <p>{templateDescription(t, template.id as TemplateId)}</p>
                 </div>
               </article>
             ))}
@@ -347,34 +275,18 @@ export function LandingPage() {
       <section className="landing-section">
         <div className="landing-container">
           <div className="landing-section__head">
-            <span className="site-eyebrow">From file to final draft</span>
-            <h2>Three steps. No account detour.</h2>
+            <span className="site-eyebrow">{t('landing.steps.eyebrow')}</span>
+            <h2>{t('landing.steps.title')}</h2>
           </div>
           <div className="landing-steps">
-            {[
-              {
-                icon: FileUp,
-                title: 'Bring your current CV',
-                body: 'Drop a PDF, DOCX, TXT or JSON file. The importer reads it locally and proposes sections, dates and contact details.',
-              },
-              {
-                icon: LayoutTemplate,
-                title: 'Shape the one-pager',
-                body: 'Pick a template, edit on the paper, drag sections and use Fill page when the document spills over the budget.',
-              },
-              {
-                icon: FileDown,
-                title: 'Export and keep a copy',
-                body: 'Download a designed PDF with a selectable text layer, a vector print PDF, or a JSON backup you own.',
-              },
-            ].map(({ icon: Icon, title, body }, index) => (
-              <article key={title} className="landing-step">
+            {STEPS.map(({ id, icon: Icon }, index) => (
+              <article key={id} className="landing-step">
                 <span className="landing-step__index">{String(index + 1).padStart(2, '0')}</span>
                 <span className="landing-step__icon" aria-hidden="true">
                   <Icon size={18} />
                 </span>
-                <h3>{title}</h3>
-                <p>{body}</p>
+                <h3>{t(`landing.step.${id}.title` as MessageKey)}</h3>
+                <p>{t(`landing.step.${id}.body` as MessageKey)}</p>
               </article>
             ))}
           </div>
@@ -384,35 +296,28 @@ export function LandingPage() {
       <section id="ats" className="landing-section landing-section--tinted">
         <div className="landing-container">
           <div className="landing-section__head">
-            <span className="site-eyebrow">Parsers, not promises</span>
-            <h2>What “ATS-aware” means here</h2>
-            <p>
-              An applicant tracking system reads your file as text. Our PDF keeps a real text
-              layer, real headings and one reading order — then we stop short of claiming a pass
-              rate.
-            </p>
+            <span className="site-eyebrow">{t('landing.ats.eyebrow')}</span>
+            <h2>{t('landing.ats.title')}</h2>
+            <p>{t('landing.ats.lead')}</p>
           </div>
           <div className="landing-ats">
             <ul>
               <li>
                 <Check size={15} aria-hidden="true" />
-                Both download paths keep real text: the direct PDF carries a selectable text
-                layer, and Print / Save as PDF produces a fully vector file.
+                {t('landing.ats.bullet1')}
               </li>
               <li>
                 <Check size={15} aria-hidden="true" />
-                Seven of eight templates use a single reading order. Split Sidebar is the one
-                exception, labelled Review layout.
+                {t('landing.ats.bullet2')}
               </li>
               <li>
                 <Check size={15} aria-hidden="true" />
-                No text built from images, icon fonts or text boxes.
+                {t('landing.ats.bullet3')}
               </li>
             </ul>
             <p className="landing-ats__limits">
-              No tool can guarantee that a specific ATS will read a specific file. Fonts, job
-              boards and each vendor’s parser change the result. Send yourself the PDF and check
-              that the text can be selected before you apply. <a href="#faq">Read the limits →</a>
+              {t('landing.ats.limits')}{' '}
+              <a href="#faq">{t('landing.ats.limitsLink')}</a>
             </p>
           </div>
         </div>
@@ -421,49 +326,44 @@ export function LandingPage() {
       <section id="privacy" className="landing-section landing-section--dark">
         <div className="landing-container landing-privacy">
           <div>
-            <span className="site-eyebrow site-eyebrow--light">The local-first promise</span>
-            <h2>Your career history is not our dataset.</h2>
-            <p>
-              No server can read your CV. The working copy lives in IndexedDB inside your browser;
-              parsing uses pdf.js and mammoth on your machine. The only opt-in upload is encrypted
-              backup, which the Worker stores as ciphertext it cannot decrypt. Remote fonts,
-              tracking scripts and ad networks are not part of the editor.
-            </p>
+            <span className="site-eyebrow site-eyebrow--light">{t('landing.privacy.eyebrow')}</span>
+            <h2>{t('landing.privacy.title')}</h2>
+            <p>{t('landing.privacy.body')}</p>
             <ul className="landing-privacy__list">
               <li>
                 <Check size={15} aria-hidden="true" />
-                No account needed to write, import or export.
+                {t('landing.privacy.bullet1')}
               </li>
               <li>
                 <Check size={15} aria-hidden="true" />
-                Photos are downscaled locally before they are stored.
+                {t('landing.privacy.bullet2')}
               </li>
               <li>
                 <Check size={15} aria-hidden="true" />
-                Optional encrypted backup stores ciphertext only, and you can delete it at any time.
+                {t('landing.privacy.bullet3')}
               </li>
               <li>
                 <Check size={15} aria-hidden="true" />
-                JSON backup gives you a portable copy at any time.
+                {t('landing.privacy.bullet4')}
               </li>
             </ul>
           </div>
-          <div className="landing-privacy__diagram" aria-label="Data flow diagram">
+          <div className="landing-privacy__diagram" aria-label={t('landing.privacy.diagramLabel')}>
             <div className="landing-privacy__node landing-privacy__node--device">
               <HardDrive size={18} aria-hidden="true" />
-              <strong>This browser</strong>
-              <span>CV · photos · drafts</span>
-              <em>IndexedDB</em>
+              <strong>{t('landing.privacy.browser')}</strong>
+              <span>{t('landing.privacy.browserSub')}</span>
+              <em>{t('landing.privacy.indexeddb')}</em>
             </div>
             <div className="landing-privacy__arrow" aria-hidden="true">
-              <span>optional, encrypted</span>
+              <span>{t('landing.privacy.optionalEncrypted')}</span>
               <ArrowRight size={16} />
             </div>
             <div className="landing-privacy__node">
               <LockKeyhole size={18} aria-hidden="true" />
-              <strong>Backup</strong>
-              <span>ciphertext only</span>
-              <em>no plaintext</em>
+              <strong>{t('landing.privacy.backup')}</strong>
+              <span>{t('landing.privacy.ciphertext')}</span>
+              <em>{t('landing.privacy.noPlaintext')}</em>
             </div>
           </div>
         </div>
@@ -472,39 +372,33 @@ export function LandingPage() {
       <section className="landing-section">
         <div className="landing-container">
           <div className="landing-section__head">
-            <span className="site-eyebrow">A fair comparison</span>
-            <h2>Different defaults, not a different job.</h2>
-            <p>
-              Cloud builders are convenient. This one is for people who would rather keep the
-              document, the account and the AI out of the critical path.
-            </p>
+            <span className="site-eyebrow">{t('landing.compare.eyebrow')}</span>
+            <h2>{t('landing.compare.title')}</h2>
+            <p>{t('landing.compare.lead')}</p>
           </div>
           <div
             className="landing-compare landing-compare--named"
             role="table"
-            aria-label="Comparison with Novoresume and Canva"
+            aria-label={t('landing.compare.tableLabel')}
           >
             <div className="landing-compare__row landing-compare__row--head" role="row">
-              <span role="columnheader">Default behaviour</span>
+              <span role="columnheader">{t('landing.compare.header')}</span>
               <span role="columnheader">cv-builder</span>
-              <span role="columnheader">Novoresume (Basic)</span>
-              <span role="columnheader">Canva (Free)</span>
+              <span role="columnheader">{t('landing.compare.novo')}</span>
+              <span role="columnheader">{t('landing.compare.canva')}</span>
             </div>
             {COMPARISON.map((row) => (
-              <div className="landing-compare__row" role="row" key={row.label}>
-                <span role="cell">{row.label}</span>
-                <span role="cell">{row.us}</span>
-                <span role="cell">{row.novo}</span>
-                <span role="cell">{row.canva}</span>
+              <div className="landing-compare__row" role="row" key={row.id}>
+                <span role="cell">{t(`landing.compare.${row.id}.label` as MessageKey)}</span>
+                <span role="cell">{t(row.us)}</span>
+                <span role="cell">{t(row.novo)}</span>
+                <span role="cell">{t(row.canva)}</span>
               </div>
             ))}
           </div>
-          <p className="landing-compare__note">
-            Comparison describes defaults, not every competitor or paid tier. Cloud tools can be
-            the right choice when collaboration matters more than keeping the file local.
-          </p>
+          <p className="landing-compare__note">{t('landing.compare.note')}</p>
           <p className="landing-compare__note landing-compare__sources">
-            Plan terms read from each vendor’s own pricing page on 24 November 2026:{' '}
+            {t('landing.compare.sources')}{' '}
             <a href="https://novoresume.com/pricing" target="_blank" rel="noopener noreferrer">
               novoresume.com/pricing
             </a>{' '}
@@ -512,7 +406,7 @@ export function LandingPage() {
             <a href="https://www.canva.com/pricing/" target="_blank" rel="noopener noreferrer">
               canva.com/pricing
             </a>
-            . They change; we re-check before launch.
+            .
           </p>
         </div>
       </section>
@@ -520,17 +414,17 @@ export function LandingPage() {
       <section id="faq" className="landing-section landing-section--tinted">
         <div className="landing-container landing-faq">
           <div className="landing-section__head">
-            <span className="site-eyebrow">Questions, answered plainly</span>
-            <h2>What local-first actually means.</h2>
+            <span className="site-eyebrow">{t('landing.faq.eyebrow')}</span>
+            <h2>{t('landing.faq.title')}</h2>
           </div>
           <div className="landing-faq__list">
-            {FAQS.map((item) => (
-              <details key={item.q} className="landing-faq__item">
+            {FAQS.map((id) => (
+              <details key={id} className="landing-faq__item">
                 <summary>
-                  {item.q}
+                  {t(`landing.faq.${id}.q` as MessageKey)}
                   <span aria-hidden="true">+</span>
                 </summary>
-                <p>{item.a}</p>
+                <p>{t(`landing.faq.${id}.a` as MessageKey)}</p>
               </details>
             ))}
           </div>
@@ -540,15 +434,12 @@ export function LandingPage() {
       <section className="landing-final">
         <div className="landing-container landing-final__inner">
           <div>
-            <span className="site-eyebrow site-eyebrow--light">Ready when you are</span>
-            <h2>Write the CV. Keep the data.</h2>
-            <p>
-              Open a sample, import your current file or start from a blank page. Everything is
-              editable, undoable and exportable without an account.
-            </p>
+            <span className="site-eyebrow site-eyebrow--light">{t('landing.final.eyebrow')}</span>
+            <h2>{t('landing.final.title')}</h2>
+            <p>{t('landing.final.body')}</p>
           </div>
           <a href="/app" className="site-btn site-btn--light">
-            Open the editor
+            {t('landing.final.cta')}
             <ArrowRight size={16} aria-hidden="true" />
           </a>
         </div>

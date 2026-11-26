@@ -12,10 +12,12 @@ import { StorageNotice } from '@/components/app/StorageNotice'
 import { useUiStore } from '@/store/useUiStore'
 import { applyPageMeta } from '@/lib/pageMeta'
 import { redo, saveSnapshot, saveSnapshotQuietly, undo, useResumeStore } from '@/store/useResumeStore'
+import { useT } from '@/i18n'
 
 const SUPPORTED_FILE = /\.(pdf|docx?|txt|md|json)$/i
 
 export default function App() {
+  const t = useT()
   const [versionsOpen, setVersionsOpen] = useState(false)
   const [importOpen, setImportOpen] = useState(false)
   const [importFile, setImportFile] = useState<File | null>(null)
@@ -35,9 +37,9 @@ export default function App() {
 
   useEffect(() => {
     document.title = activeVersionName
-      ? `${activeVersionName} — cv-builder`
-      : 'cv-builder — CV Studio'
-  }, [activeVersionName])
+      ? t('app.titleWithVersion', { name: activeVersionName })
+      : t('app.title')
+  }, [activeVersionName, t])
 
   const openImport = () => {
     setImportFile(null)
@@ -88,7 +90,7 @@ export default function App() {
       const file = event.dataTransfer?.files?.[0]
       if (!file) return
       if (!SUPPORTED_FILE.test(file.name)) {
-        toast('Drop a PDF, DOCX, TXT or JSON file.', 'danger')
+        toast(t('app.dropError'), 'danger')
         return
       }
       setVersionsOpen(false)
@@ -125,10 +127,7 @@ export default function App() {
       if (key === 's') {
         event.preventDefault()
         void saveSnapshot().then((ok) => {
-          toast(
-            ok ? 'Draft saved locally.' : 'Draft could not be saved — browser storage may be full.',
-            ok ? 'success' : 'danger',
-          )
+          toast(ok ? t('app.saved') : t('app.saveFailed'), ok ? 'success' : 'danger')
         })
         return
       }
@@ -148,7 +147,7 @@ export default function App() {
 
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [designOpen, setDesignOpen])
+  }, [designOpen, setDesignOpen, t])
 
   return (
     <div className="app-shell">
@@ -164,7 +163,7 @@ export default function App() {
             <button
               type="button"
               className="design-scrim"
-              aria-label="Close design panel"
+              aria-label={t('app.closeDesign')}
               onClick={() => setDesignOpen(false)}
             />
             <DesignPanel />
@@ -179,8 +178,8 @@ export default function App() {
             <span className="drop-overlay__icon">
               <FileUp size={24} aria-hidden="true" />
             </span>
-            <strong>Drop to import your CV</strong>
-            <span>PDF, DOCX, TXT or JSON — parsed locally, never uploaded.</span>
+            <strong>{t('app.dropTitle')}</strong>
+            <span>{t('app.dropBody')}</span>
           </div>
         </div>
       ) : null}

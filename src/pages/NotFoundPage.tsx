@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { ArrowRight, FileQuestion } from "lucide-react";
 import { SiteLayout } from "@/components/marketing/SiteShell";
 import { applyPageMeta } from "@/lib/pageMeta";
+import { useT } from "@/i18n";
 
 /**
  * Shown for any path the hand-written router does not know (src/Root.tsx).
@@ -12,11 +13,13 @@ import { applyPageMeta } from "@/lib/pageMeta";
  * page as if the address were correct.
  */
 export function NotFoundPage() {
+  const t = useT();
+
   useEffect(() => {
-    document.title = "Page not found — cv-builder";
+    document.title = t("notfound.metaTitle");
     // An unknown address has no canonical form; keep it out of the index.
     applyPageMeta({ noindex: true });
-  }, []);
+  }, [t]);
 
   return (
     <SiteLayout>
@@ -24,35 +27,29 @@ export function NotFoundPage() {
         <div className="legal-page__inner">
           <a href="/" className="legal-back">
             <ArrowRight size={14} aria-hidden="true" style={{ transform: "rotate(180deg)" }} />
-            Back to cv-builder
+            {t("notfound.back")}
           </a>
           <span className="site-eyebrow">404</span>
-          <h1>Page not found</h1>
+          <h1>{t("notfound.heading")}</h1>
           <div className="legal-body">
-            <p className="legal-lead">
-              This address does not exist on cv-builder. Nothing was lost — your CV
-              drafts stay in this browser until you clear site data.
-            </p>
+            <p className="legal-lead">{t("notfound.lead")}</p>
             <div className="not-found__actions">
               <a className="not-found__action" href="/app">
                 <FileQuestion size={16} aria-hidden="true" />
                 <span>
-                  <strong>Open the editor</strong>
-                  <span>Continue with the draft already in this browser.</span>
+                  <strong>{t("notfound.openEditor")}</strong>
+                  <span>{t("notfound.openEditorBody")}</span>
                 </span>
               </a>
               <a className="not-found__action" href="/">
                 <ArrowRight size={16} aria-hidden="true" />
                 <span>
-                  <strong>Go to the home page</strong>
-                  <span>Features, templates and the privacy summary.</span>
+                  <strong>{t("notfound.home")}</strong>
+                  <span>{t("notfound.homeBody")}</span>
                 </span>
               </a>
             </div>
-            <p>
-              If a link inside the site brought you here, that link is broken —
-              the contact page is the fastest way to report it.
-            </p>
+            <p>{t("notfound.report")}</p>
           </div>
         </div>
       </div>
