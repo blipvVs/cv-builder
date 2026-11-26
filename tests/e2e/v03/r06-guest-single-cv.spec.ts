@@ -74,10 +74,15 @@ test.describe('requirement 6 — guest editing, account binding', () => {
     await dialog.getByRole('button', { name: /Duplicate / }).first().click()
     await expect.poll(async () => (await draftCount(page)).count).toBe(start.count + 1)
 
-    // Two drafts are listed and the other one can be opened.
-    const openNow = draftsDialog(page).getByRole('button', { name: 'Open now' })
-    await expect(openNow.first()).toBeVisible()
-    await openNow.first().click()
+    // Two drafts are listed and the other one can be opened: the row itself is
+    // the button (the separate "Open now" action no longer exists).
+    // `draftCount` closes the dialog after reading, so open it again.
+    await openDrafts(page)
+    const otherRow = draftsDialog(page)
+      .locator('.version-row__main:not([aria-current="true"])')
+      .first()
+    await expect(otherRow).toBeVisible()
+    await otherRow.click()
     await expect(draftsDialog(page)).toBeHidden()
     await expect(page.locator(PREVIEW)).toBeVisible()
   })

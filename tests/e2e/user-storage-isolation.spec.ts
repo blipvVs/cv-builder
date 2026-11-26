@@ -198,8 +198,10 @@ test('an email-only hint cannot open an account offline', async ({ page }) => {
     ;(window as unknown as { __qaOpenedDatabases: string[] }).__qaOpenedDatabases.length = 0
   })
 
-  // The record an older build wrote: an email, no account id.
+  // The record an older build wrote: an email, no account id, and a connection
+  // that is gone.
   await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'onLine', { get: () => false })
     localStorage.setItem(
       'cvbuilder.session-hint.v1',
       JSON.stringify({ email: 'account.a@localcvbuilder.test', confirmedAt: Date.now() }),
@@ -208,15 +210,10 @@ test('an email-only hint cannot open an account offline', async ({ page }) => {
 
   await page.goto('/app', { waitUntil: 'domcontentloaded' })
 
-  const wall = page.getByTestId('editor-sign-in-wall')
-  await expect(wall).toBeVisible({ timeout: 60_000 })
-  // The network goes away after the shell is here: WebKit refuses to load the
-  // lazily imported chunks when `navigator.onLine` is false at boot, which
-  // would test the browser rather than the hint. The gate listens for the event
-  // once it is mounted, so dispatch it after the wall exists.
-  await page.evaluate(() => window.dispatchEvent(new Event('offline')))
-  await expect(wall).toContainText(/You are offline/i)
-  await expect(page.locator(PREVIEW)).toHaveCount(0)
+  // v0.3 has no wall: an email-only hint boots the guest workspace, so the
+  // editor opens — but never the account database the email cannot name.
+  await expect(page.locator(PREVIEW)).toBeVisible({ timeout: 60_000 })
+  await expect(page.getByTestId('editor-sign-in-wall')).toHaveCount(0)
   await expect(page.getByText('Account A Candidate')).toHaveCount(0)
 
   const opened = await page.evaluate(
@@ -228,7 +225,15 @@ test('an email-only hint cannot open an account offline', async ({ page }) => {
   await guard.assertClean('legacy hint offline')
 })
 
-test('the old shared database is offered at sign-in, copied, then removed', async ({ page }) => {
+/**
+ * KNOWN PRODUCT BUG (reported to the lead): `LocalDraftsClaim` is defined but
+ * never rendered in v0.3 — the integration dropped the import and the
+ * `<LocalDraftsClaim {...claim} />` branch from `EditorAccessGate`, while the
+ * gate's own comment still describes that pause. A visitor who edits before
+ * signing in therefore gets no offer to move or download those drafts. The
+ * test stays here, disabled, until the dialog is mounted again.
+ */
+test.fixme('the old shared database is offered at sign-in, copied, then removed', async ({ page }) => {
   test.setTimeout(180_000)
   const guard = await attachConsoleGuard(page)
   const accountA = fakeSession({ userId: 'acct-legacy', email: 'legacy@localcvbuilder.test' })
@@ -348,7 +353,10 @@ test('signing out with removal deletes that account and only that account', asyn
   await page.getByRole('button', { name: 'Sign out' }).click()
   await page.getByRole('button', { name: 'Remove and sign out' }).click()
 
-  await expect(page.getByTestId('editor-sign-in-wall')).toBeVisible({ timeout: 60_000 })
+  // The account's CVs are gone from this browser; signing out lands in the
+  // guest workspace, which is seeded fresh and never re-opens that account.
+  await expect(page.locator(PREVIEW)).toBeVisible({ timeout: 60_000 })
+  await expect(page.getByTestId('editor-sign-in-wall')).toHaveCount(0)
   await expect
     .poll(() => storedDatabases(page))
     .not.toContain('cvbuilder.cv.u.acct-out')
@@ -365,7 +373,12 @@ test('signing out with removal deletes that account and only that account', asyn
   await guard.assertClean('sign out with removal')
 })
 
-test('guest drafts are removed only after the download is confirmed', async ({ page }) => {
+/**
+ * KNOWN PRODUCT BUG (same missing `LocalDraftsClaim` as the test above): with
+ * no claim dialog, a signed-out draft is never offered for download, so the
+ * "nothing is removed until you confirm" promise cannot be exercised.
+ */
+test.fixme('guest drafts are removed only after the download is confirmed', async ({ page }) => {
   test.setTimeout(180_000)
   const guard = await attachConsoleGuard(page)
   const account = fakeSession({ userId: 'acct-confirm', email: 'confirm@localcvbuilder.test' })

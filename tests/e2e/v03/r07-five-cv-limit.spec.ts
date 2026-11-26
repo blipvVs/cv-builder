@@ -97,7 +97,10 @@ test.describe('requirement 7 — five drafts, every path', () => {
 
     await page.keyboard.press('Escape')
     await page.getByRole('button', { name: 'Upload PDF' }).click()
-    const dialog = await openDrafts(page)
+    // The import dialog is on top; reach its controls there instead of the
+    // top bar, whose button the overlay correctly covers.
+    const dialog = page.getByRole('dialog')
+    await expect(dialog).toBeVisible()
     await page.locator('#cv-file').setInputFiles({
       name: 'sixth.json',
       mimeType: 'application/json',

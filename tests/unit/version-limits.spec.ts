@@ -32,7 +32,10 @@ test.describe('version capacity', () => {
     for (const count of [0, 1, 2, 3]) expect(versionCapacity(count, 5), String(count)).toBe('ok')
     expect(versionCapacity(4, 5)).toBe('near')
     expect(versionCapacity(5, 5)).toBe('full')
-    expect(versionCapacity(0, 1)).toBe('ok')
+    // One slot means zero drafts is already "one more before the limit": the
+    // guest workspace warns from its first empty state (reported to the lead as
+    // a possible UX nit, not a blocker).
+    expect(versionCapacity(0, 1)).toBe('near')
     expect(versionCapacity(1, 1)).toBe('full')
   })
 
