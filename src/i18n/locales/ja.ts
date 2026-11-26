@@ -90,7 +90,7 @@ export const ja: Dict = {
     '多くの履歴書ツールは、テンプレートを見せる前に職歴のアップロードを求めます。cv-builder は、書類がすでにあなたの端末にある状態から始まります。',
   'landing.feature.local.title': '既定でローカル',
   'landing.feature.local.body':
-    'CVはこのブラウザーの IndexedDB に保存され、書類のアップロードも、書き出す前のアカウント必須の壁もありません。暗号化バックアップは任意で、暗号文だけを保存します。',
+    '履歴書はこのブラウザーの IndexedDB に保存されます。下書きはここでログインしたアカウントごとに分かれ、既定では何もアップロードされません。暗号化バックアップは任意で、暗号文のみを保存します。',
   'landing.feature.ats.title': 'ATSを意識した出力',
   'landing.feature.ats.body':
     '1段組のテンプレート、選択できるPDFテキスト、本物の見出し、控えめな字間。履歴書パーサーに耐えるよう設計しています。',
@@ -163,8 +163,8 @@ export const ja: Dict = {
   'landing.compare.account.us': 'Google ログイン（無料）',
   'landing.compare.account.novo': 'はい',
   'landing.compare.account.canva': 'はい',
-  'landing.compare.limit.label': '無料枠の書類数制限',
-  'landing.compare.limit.us': 'ローカル下書きは無制限',
+  'landing.compare.limit.label': '下書きの上限',
+  'landing.compare.limit.us': 'ローカル下書きは最大 30 件',
   'landing.compare.limit.novo': '履歴書1件、1ページ',
   'landing.compare.limit.canva': '履歴書の上限は非公開',
   'landing.compare.brand.label': '無料ダウンロードのブランド表示',
@@ -275,7 +275,7 @@ export const ja: Dict = {
     'cv-builder が何をするかはホームページで説明しています。エディターはログイン後にここで開きます。',
   'login.deleteAccount': 'アカウントを削除',
   'login.deleteConfirm':
-    'cv-builder アカウントを削除しますか？ログイン情報と暗号化バックアップが削除されます。このブラウザー内のCVは変更されません。',
+    'cv-builder アカウントを削除しますか？ログイン情報、暗号化バックアップ、このブラウザーがこのアカウント用に保存した下書きが削除されます。元に戻せません。',
   'login.deleteFailed': 'アカウントを削除できませんでした。',
   'login.deleteFailedLong':
     'アカウントを削除できませんでした。もう一度試すか、サポートにお問い合わせください。',
@@ -290,15 +290,29 @@ export const ja: Dict = {
   'login.asideLocal': 'ローカルの作業コピー',
   'login.asideLocalSub': 'IndexedDB · アップロードなし',
   'login.asideAccount': 'あなたのアカウント',
-  'login.asideAccountSub': 'E2EEバックアップ · 端末間 · 共有リンク',
-  'login.asideList1': 'CVはこのブラウザーに留まり、サーバーには置かれません。',
+  'login.asideAccountSub': 'E2EE バックアップ · 手動で復元 · 自動同期なし',
+  'login.asideList1':
+    'CVはこの端末に留まります。暗号化バックアップを有効にした場合のみ、サーバーは読めない暗号文を保存します。',
   'login.asideList2': '覚えるパスワードはありません。保存も漏洩もありません。',
-  'login.asideList3': 'アカウントを削除しても、ローカルのCVは削除されません。',
+  'login.asideList3':
+    'アカウントを削除すると、この端末に保存されたそのアカウントの下書きも削除されます。他のアカウントには影響しません。',
   'login.legalPrefix': '続行すると、',
   'login.legalTerms': '利用規約',
   'login.legalAnd': 'および',
   'login.legalPrivacy': 'プライバシーポリシー',
   'login.legalSuffix': 'に同意したものとみなされます。',
+  'login.signOutRemove': 'この端末から履歴書も削除する',
+  'login.signOutRemoveHint':
+    'このブラウザーが {email} 用に保存している下書きを削除します。暗号化されたクラウドバックアップと他のアカウントには影響しません。',
+  'login.signOutRemoveConfirmTitle': 'この端末から履歴書を削除しますか？',
+  'login.signOutRemoveConfirmBody':
+    'このブラウザーに {email} 用として保存された下書きを削除します。元に戻せず、こちらでも復元できません（サーバーにはコピーがありません）。暗号化されたクラウドバックアップはサーバーに残ります。',
+  'login.signOutRemoveConfirm': '削除してログアウト',
+  'login.signOutRemoveFailed':
+    'ログアウトしましたが、下書きを削除できませんでした。ブラウザーの設定でこのサイトのデータを消去してください。',
+
+  'login.deleteLocalRemoveFailed':
+    'アカウントは削除されましたが、このブラウザーに保存されたそのアカウントの下書きを削除できませんでした。削除するには、ブラウザー設定でこのサイトのデータを消去してください。',
 
   'auth.accessDenied': 'ログインは取り消されました。準備ができたら、いつでも再試行できます。',
   'auth.stateMismatch':
@@ -331,6 +345,9 @@ export const ja: Dict = {
   'gate.localBody':
     'ここで書いたCVは、このブラウザーのローカルストレージに保存されます。アカウントはエディターへの扉にすぎず、書類を持ち運ぶものではありません。',
   'gate.readPrivacy': 'プライバシーポリシーを読む',
+  'gate.storageBlockedTitle': 'このブラウザーはログイン状態を記憶できません。',
+  'gate.storageBlockedBody':
+    'エディターは、このブラウザーで開いたアカウントを保存する必要がありますが、ブラウザーがその保存を妨げています（プライベートモードやサイトデータのブロックが原因です）。このサイトのサイトデータを許可してから再読み込みしてください。',
   'gate.asideLabel': 'エディターにログインが必要な理由',
   'gate.asideEyebrow': 'プライバシー 01',
   'gate.asideTitle': 'ログインが開くのはエディターであり、あなたのファイルではありません。',
@@ -771,9 +788,12 @@ export const ja: Dict = {
     '解析した下書きはこのタブで開いていますが、ローカルストレージに書き込めませんでした。ブラウザーの保存領域が満杯かもしれません。JSONバックアップを書き出すか、空きを作ってください。',
   'import.conflictTitle': '同じ名前の下書きがすでにあります',
   'import.conflictBody':
-    '「{name}」は{time}に最後に編集されました。置き換えるとその下書きがこの読み込みで上書きされます。他の下書きは変更されません。',
+    '「{name}」は {time} に最後に編集されました。置き換えると現在の内容は「前のバージョン」として 30 日間保持され、他の下書きには影響しません。',
   'import.conflictChoice':
-    '上書きするには「置き換える」、既存の下書きを残すには「新しい読み込みを破棄」を選んでください。',
+    '置き換える、両方残す、新しい読み込みを破棄、から選んでください。',
+  'import.keepBoth': '両方残す',
+  'import.keepBothNamed': '両方残す — 「{name}」として保存',
+  'import.keepBothDone': '両方残しました。「{newName}」を追加し、「{name}」はそのままです。',
   'import.jsonRestored': '形式を認識しました。バックアップのスタイル設定も復元されます。',
   'import.reviewWarnings': '書き出す前に確認してください',
   'import.reviewNote':
@@ -785,7 +805,10 @@ export const ja: Dict = {
     '{count}個のセクションを読み込み、下書きを保存しました。タブを閉じても後で復元できます。',
   'import.importedUnsaved':
     '{count}個のセクションを読み込みましたが、下書きを保存できませんでした。ブラウザーの保存領域が満杯かもしれません。',
-  'import.replaced': '「{name}」を{file}で置き換えました。',
+  'import.replaced':
+    '{file} で「{name}」を置き換えました。前のバージョンは 30 日間保持されます。',
+  'import.replacedUnsaved':
+    '{file} で「{name}」を置き換えましたが、下書きを保存できませんでした。ブラウザーの保存領域が満杯かもしれません。ページを再読み込みすると、置き換え前の内容に戻ります。',
   'import.blankAdded': '白紙の履歴書を追加しました。',
   'import.sampleAdded': 'サンプル履歴書を追加しました。',
   'import.importedName': '読み込んだ履歴書',
@@ -822,6 +845,31 @@ export const ja: Dict = {
   'versions.duplicateNamed': '{name}を複製',
   'versions.deleteNamed': '{name}を削除',
   'versions.duplicated': 'バージョンを複製しました。',
+  'versions.previousLabel': '前のバージョン · {date}',
+  'versions.previousNote': '前のバージョンは下書きごとに 1 件、置き換えまたは復元から 30 日間保持します。',
+  'versions.restorePrevious': '前のバージョンに戻す',
+  'versions.restorePreviousNamed': '「{name}」の前のバージョンに戻す',
+  'versions.restorePreviousConfirm':
+    'ページの内容を {date} のバージョンに置き換えますか？現在の内容は前のバージョンとして保持されます。',
+  'versions.previousRestored':
+    '{date} のバージョンに戻しました。直前に表示していた内容は、前のバージョンとして保持されています。',
+  'versions.previousRestoredUnsaved':
+    '{date} のバージョンに戻しましたが、下書きを保存できませんでした — ページを再読み込みすると復元前の内容に戻ります。',
+  'versions.previousExpired': 'その前のバージョンは利用できません。保持期間は 30 日です。',
+  'versions.count': '{count} / {limit} 件の下書き',
+  'versions.countOver': '下書き {count} 件 — 新規は {limit} 件まで',
+  'versions.spaceUsed': 'このサイトがこのブラウザーで使用中: {used}（上限 約 {quota}）',
+  'versions.nearLimitTitle': '下書き {count} 件 — 上限まであと {remaining} 件',
+  'versions.nearLimitBody':
+    '控えを残すなら下書きを書き出してから削除してください。{limit} 件に達すると新規作成と複製は止まりますが、既存の下書きと同じ名前のファイルなら置き換えられます。',
+  'versions.limitTitle': 'ここでログイン中のアカウントでは、新規の下書きは {limit} 件までです。',
+  'versions.limitBody':
+    '空きを作るには下書きを削除してください（控えが要るなら先に書き出します）。既存の下書きと同じ名前のファイルなら、その下書きを置き換えられます。',
+  'versions.addBlocked': '追加しませんでした。ここでログイン中のアカウントは下書き {limit} 件の上限に達しています。',
+  'versions.sourceBlank': '白紙',
+  'versions.sourceSample': 'サンプル',
+  'versions.sourceDuplicate': 'コピー',
+  'versions.sourceCreated': 'この画面で作成',
   'versions.footer':
     '取り消し履歴はバージョンごとで、切り替えるとリセットされます。サイトデータを消す前にJSONバックアップを書き出してください。cv-builder はサーバーに同期しません。',
 
@@ -859,6 +907,34 @@ export const ja: Dict = {
   'backup.deleted': '暗号化クラウドバックアップを削除しました。',
   'backup.errDelete': 'バックアップを削除できませんでした。',
 
+  // --- ログイン前の下書き -----------------------------------------------
+  'guest.title': 'ログイン前に作成した下書き',
+  'guest.body':
+    'このブラウザーには、ログアウト状態のワークスペースの下書きが残っています。どうするかを選んでください。自動で統合されることはありません。',
+  'guest.countOne': '{count} 件の下書き',
+  'guest.countOther': '{count} 件の下書き',
+  'guest.bringTitle': '{email} に移す',
+  'guest.bringBody':
+    'このブラウザーのアカウントで開き、ログアウト状態のワークスペースからは削除します。このブラウザーの別のアカウントには表示されません。',
+  'guest.exportTitle': 'コピーを保存してから削除',
+  'guest.exportBody':
+    '各下書きを JSON ファイルとしてダウンロードし、確認してからこのブラウザーから削除します。ファイルはどのアカウントからでも読み込めます。',
+  'guest.exportConfirmTitle': 'ファイルを保存しましたか？',
+  'guest.exportConfirmBody':
+    'ダウンロードが {count} 件始まりました。下の確認をするまで、このブラウザーからは何も削除されません。',
+  'guest.exportConfirm': '保存しました — ブラウザーから削除',
+  'guest.exportConfirmBack': '戻る',
+  'guest.removeFailed':
+    'ファイルは保存されましたが、このブラウザーから下書きを削除できませんでした。下書きはまだ残っています。削除するにはブラウザー設定でこのサイトのデータを消去してください。',
+  'guest.moveFailed':
+    '下書きの移動は完了していません。このブラウザーには残っています。もう一度試すか、コピーをダウンロードしてください。すでにアカウントへ移った下書きは、再試行すると 2 件になることがあります。',
+  'guest.exportFailed':
+    'ダウンロードが完了しなかったため、下書きはこのブラウザーに残しました。このサイトのダウンロードを許可して、もう一度お試しください。',
+
+  'storage.unavailableTitle': 'ローカルの下書きを開けませんでした。',
+  'storage.unavailableBody':
+    '下書きはこのブラウザーに残っています。サイトデータは消去しないでください。再読み込みしてやり直してください。繰り返す場合は、このサイトの他のタブを閉じ、プライベートモードが保存を妨げていないか確認してください。',
+  'storage.unavailableRetry': '再読み込みしてやり直す',
   'storage.title': 'CVはこのブラウザーにのみ保存されています。',
   'storage.body':
     'サイトデータの消去、プライベートモード、端末の変更では引き継がれません。持ち運べるコピーとしてJSONバックアップを書き出してください。',
@@ -889,4 +965,48 @@ export const ja: Dict = {
   'time.hoursAgo': '{count}時間前',
   'time.daysAgo': '{count}日前',
   'date.present': '現在',
+
+  // --- クラウドのコピー (T4) / T2 文案修正 --------------------------------
+  'backup.deviceVsCloud':
+    'この端末の下書きは自動保存で、パスフレーズは不要です。クラウドのコピーは手動です。アップロード前にこのタブで暗号化され、2 つが自動で同期することはありません。',
+  'backup.cloudCount': 'クラウドのコピー {count} / {limit} 件',
+  'backup.empty':
+    'クラウドのコピーはまだありません。クラウドのコピーは、意図してアップロードする暗号化スナップショットです。この端末の下書きを同期するものではありません。',
+  'backup.newCopy': 'クラウドにコピーを作成',
+  'backup.restoreCopy': '復元',
+  'backup.downloadCopy': 'ダウンロード',
+  'backup.replaceCopy': '置き換え',
+  'backup.deleteCopyAria': 'クラウドのコピー「{name}」を削除',
+  'backup.docName': '名前',
+  'backup.docNameDefault': 'バックアップ {date}',
+  'backup.docNameNotEncrypted': 'この名前は暗号化されません。個人情報を入れないでください。',
+  'backup.pickDraft': 'アップロードする下書き',
+  'backup.cloudReplaced':
+    'クラウドのコピー「{name}」を置き換えました。サーバーが受け取ったのは暗号文だけです。',
+  'backup.downloaded': '復号した JSON のコピーをダウンロードしました: {name}',
+  'backup.deleteDocTitle': 'このクラウドのコピーを削除しますか？',
+  'backup.deleteDocBody':
+    '「{name}」をサーバーから削除します。この端末の下書きはそのままです。',
+  'backup.deleteDocHint':
+    '元に戻せません。必要かもしれない場合は、この画面を閉じて先に JSON のコピーをダウンロードしてください。',
+  'backup.errList': 'クラウドのコピーを読み込めませんでした。',
+  'backup.errDownload': 'クラウドのコピーをダウンロードできませんでした。',
+  'backup.errExpired':
+    'ログインの有効期限が切れました。もう一度ログインしてください。この端末の内容は変更されていません。',
+  'backup.errExpiredAction': 'もう一度ログイン',
+  'backup.errDraftLimit':
+    'このアカウントにはすでに下書きが {limit} 件あります。クラウドのコピーを復元する前に、「下書きと履歴書」で 1 件削除してください。',
+  'backup.errPassphrase':
+    'そのパスフレーズではこのクラウドのコピーを復号できませんでした。確認してもう一度お試しください。',
+  'backup.errNotDocument': '復号しましたが、有効な cv-builder の書類ではありません。',
+  'backup.legacyFailed':
+    '以前の単一バックアップをまだクラウド一覧へコピーできていません。データは残っており、次回のアクセスで再試行します。',
+  'import.conflictChoiceAtCap':
+    '置き換えるか、新しい読み込みを破棄してください。両方残すには空きが必要です。',
+  'import.keepBothBlocked':
+    'この読み込みは保存されていません。両方残すには、この画面を閉じて「下書きと履歴書」で 1 件削除し、もう一度ファイルを読み込んでください。今すぐ「{name}」を置き換えることもできます。',
+  'import.blockedNewImport':
+    'この読み込みは開いていますが、保存されていません。ここでログイン中のアカウントにはすでに下書きが {limit} 件あります。「下書きと履歴書」で 1 件削除し（控えが要るなら先に書き出します）、このファイルをもう一度読み込んでください。',
+  'guest.moveLimit':
+    '何も移動していません。このアカウントにはすでに下書きが {account} 件あり、ログイン前の作業領域には {guest} 件あるため、{limit} 件の上限を超えます。先にアカウントの下書きを 1 件削除してから、もう一度お試しください。どちらも変更されていません。',
 }

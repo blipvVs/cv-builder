@@ -90,7 +90,7 @@ export const zhTW: Dict = {
     '大多數履歷工具要你先上傳職涯經歷，才讓你看範本。cv-builder 從「文件已經在你的裝置上」開始。',
   'landing.feature.local.title': '預設留在本地',
   'landing.feature.local.body':
-    '履歷存在這個瀏覽器的 IndexedDB，不需上傳文件，也不會在你匯出前擋一道帳戶牆。加密備份是選項，而且只存密文。',
+    '履歷存在這個瀏覽器的 IndexedDB。草稿按在此登入的帳戶分開，預設不上傳任何內容；加密備份是選填的，只存密文。',
   'landing.feature.ats.title': '顧及 ATS 的輸出',
   'landing.feature.ats.body':
     '單欄範本、可選取的 PDF 文字、真正的標題與克制的字距，設計成能通過履歷解析器。',
@@ -162,8 +162,8 @@ export const zhTW: Dict = {
   'landing.compare.account.us': 'Google 登入（免費）',
   'landing.compare.account.novo': '需要',
   'landing.compare.account.canva': '需要',
-  'landing.compare.limit.label': '免費方案文件上限',
-  'landing.compare.limit.us': '本地草稿不限',
+  'landing.compare.limit.label': '草稿上限',
+  'landing.compare.limit.us': '本機草稿最多 30 份',
   'landing.compare.limit.novo': '一份履歷、一頁',
   'landing.compare.limit.canva': '未公布履歷上限',
   'landing.compare.brand.label': '免費下載的品牌標示',
@@ -272,7 +272,7 @@ export const zhTW: Dict = {
     '首頁說明了 cv-builder 的作用。登入後編輯器會在此開啟。',
   'login.deleteAccount': '刪除帳戶',
   'login.deleteConfirm':
-    '刪除你的 cv-builder 帳戶？這會移除登入身分與任何加密備份。這個瀏覽器內的履歷不會受影響。',
+    '刪除你的 cv-builder 帳戶？這會移除登入身分、任何加密備份，以及這個瀏覽器為該帳戶儲存的草稿。無法復原。',
   'login.deleteFailed': '無法刪除帳戶。',
   'login.deleteFailedLong': '無法刪除帳戶。請再試一次或聯絡支援。',
   'login.providerError': '無法開始 {provider} 登入。請稍後再試。',
@@ -285,15 +285,28 @@ export const zhTW: Dict = {
   'login.asideLocal': '本地工作副本',
   'login.asideLocalSub': 'IndexedDB · 不上傳',
   'login.asideAccount': '你的帳戶',
-  'login.asideAccountSub': '端對端加密備份 · 跨裝置 · 分享連結',
-  'login.asideList1': '履歷留在這個瀏覽器，永遠不在我們的伺服器。',
+  'login.asideAccountSub': '端對端加密備份 · 手動還原 · 不會自動同步',
+  'login.asideList1': '履歷只留在這台裝置；除非你開啟加密備份，那時伺服器只存它讀不到的密文。',
   'login.asideList2': '毋須記住密碼，也沒有東西可儲存或洩漏。',
-  'login.asideList3': '刪除帳戶永遠不會刪除本地履歷。',
+  'login.asideList3':
+    '刪除帳戶會一併刪掉這台裝置為該帳戶存的草稿；其他帳戶不受影響。',
   'login.legalPrefix': '繼續即表示你同意',
   'login.legalTerms': '服務條款',
   'login.legalAnd': '與',
   'login.legalPrivacy': '隱私政策',
   'login.legalSuffix': '。',
+  'login.signOutRemove': '同時從此裝置移除我的履歷',
+  'login.signOutRemoveHint':
+    '會刪除這個瀏覽器為 {email} 儲存的草稿。加密雲端備份與其他帳戶不受影響。',
+  'login.signOutRemoveConfirmTitle': '要從此裝置移除你的履歷嗎？',
+  'login.signOutRemoveConfirmBody':
+    '這個瀏覽器為 {email} 儲存的草稿會被刪除。無法復原，我們也無法還原 — 伺服器從來沒有副本。加密雲端備份仍留在伺服器。',
+  'login.signOutRemoveConfirm': '移除並登出',
+  'login.signOutRemoveFailed':
+    '已登出，但無法移除草稿。請在瀏覽器設定中清除這個網站的資料。',
+
+  'login.deleteLocalRemoveFailed':
+    '伺服器帳號已刪除，但這台裝置的草稿未能移除。請到瀏覽器設定清除這個網站的資料。',
 
   'auth.accessDenied': '登入已取消。你隨時可以再試。',
   'auth.stateMismatch': '這次登入已逾時，或在另一個分頁開啟過。請從此頁重新開始。',
@@ -322,6 +335,9 @@ export const zhTW: Dict = {
   'gate.localBody':
     '你在這裡撰寫的履歷存在這個瀏覽器的本地儲存。帳戶只是編輯器的門，不會帶著文件走。',
   'gate.readPrivacy': '閱讀隱私政策',
+  'gate.storageBlockedTitle': '這個瀏覽器無法記住你的登入狀態。',
+  'gate.storageBlockedBody':
+    '編輯器需要記住這個瀏覽器開啟的是哪個帳戶，但瀏覽器正阻止這項儲存 — 私密瀏覽或封鎖網站資料都可能造成。請允許這個網站的網站資料，然後重新載入。',
   'gate.asideLabel': '為何編輯器需要登入',
   'gate.asideEyebrow': '私隱 01',
   'gate.asideTitle': '登入開啟的是編輯器，不是你的檔案。',
@@ -757,9 +773,12 @@ export const zhTW: Dict = {
     '解析後的草稿已在這個分頁開啟，但無法寫入本地儲存 — 瀏覽器儲存空間可能已滿。請匯出 JSON 備份或騰出空間。',
   'import.conflictTitle': '已有同名草稿',
   'import.conflictBody':
-    '「{name}」最後編輯於 {time}。取代會用這次上傳覆蓋該草稿；其他草稿不受影響。',
+    '「{name}」最後編輯於 {time}。取代會把現有內容存成上一版，保留 30 天；其他草稿不受影響。',
   'import.conflictChoice':
-    '選「取代」以覆蓋，或選「放棄這次匯入」以保留現有草稿。',
+    '選「取代」、「保留兩份」，或「放棄這次匯入」。',
+  'import.keepBoth': '保留兩份',
+  'import.keepBothNamed': '保留兩份 — 存成「{name}」',
+  'import.keepBothDone': '已保留兩份：新增「{newName}」，「{name}」不變。',
   'import.jsonRestored': '已識別格式。備份的樣式設定也會一併還原。',
   'import.reviewWarnings': '匯出前請先檢視',
   'import.reviewNote':
@@ -770,7 +789,9 @@ export const zhTW: Dict = {
   'import.imported': '已匯入 {count} 個章節並儲存草稿。你可以關閉分頁，之後再還原。',
   'import.importedUnsaved':
     '已匯入 {count} 個章節，但無法儲存草稿 — 瀏覽器儲存空間可能已滿。',
-  'import.replaced': '已用 {file}取代「{name}」。',
+  'import.replaced': '已用 {file} 取代「{name}」。上一版會保留 30 天。',
+  'import.replacedUnsaved':
+    '已用 {file} 取代「{name}」，但無法儲存草稿 — 瀏覽器儲存空間可能已滿。重新載入頁面會回到取代前的內容。',
   'import.blankAdded': '已新增空白履歷。',
   'import.sampleAdded': '已新增範例履歷。',
   'import.importedName': '匯入的履歷',
@@ -807,6 +828,30 @@ export const zhTW: Dict = {
   'versions.duplicateNamed': '複製 {name}',
   'versions.deleteNamed': '刪除 {name}',
   'versions.duplicated': '已複製版本。',
+  'versions.previousLabel': '上一版 · {date}',
+  'versions.previousNote': '每份草稿保留一個上一版，從取代或還原起算 30 天。',
+  'versions.restorePrevious': '還原上一版',
+  'versions.restorePreviousNamed': '還原「{name}」的上一版',
+  'versions.restorePreviousConfirm':
+    '要用 {date} 的版本取代目前內容嗎？現有內容會存成上一版。',
+  'versions.previousRestored': '已還原 {date} 的版本。原本在頁面上的內容已存成上一版。',
+  'versions.previousRestoredUnsaved':
+    '已還原 {date} 的版本，但無法儲存草稿 — 重新載入頁面後會回到還原前的內容。',
+  'versions.previousExpired': '該上一版已不再保留 — 副本只存 30 天。',
+  'versions.count': '{count}／{limit} 份草稿',
+  'versions.countOver': '已有 {count} 份草稿 — 新增上限為 {limit} 份',
+  'versions.spaceUsed': '這個網站在這個瀏覽器已用 {used}，可用上限約 {quota}',
+  'versions.nearLimitTitle': '已有 {count} 份草稿 — 距離上限還有 {remaining} 份',
+  'versions.nearLimitBody':
+    '想留副本就先匯出，再刪掉一份。到 {limit} 份時，新增與複製會停止；與既有草稿同名的檔案仍可取代它。',
+  'versions.limitTitle': '在此登入的帳戶，新增草稿到 {limit} 份為止。',
+  'versions.limitBody':
+    '要空出位置請刪掉一份草稿（想留副本就先匯出）。與既有草稿同名的檔案，仍可取代那份草稿。',
+  'versions.addBlocked': '未新增：在此登入的帳戶已達 {limit} 份草稿上限。',
+  'versions.sourceBlank': '空白',
+  'versions.sourceSample': '範例',
+  'versions.sourceDuplicate': '複製',
+  'versions.sourceCreated': '在此建立',
   'versions.footer':
     '復原記錄按版本分開，切換時會重設。清除網站資料前請先匯出 JSON 備份 — cv-builder 不會同步到伺服器。',
 
@@ -842,6 +887,33 @@ export const zhTW: Dict = {
   'backup.deleted': '已刪除加密雲端備份。',
   'backup.errDelete': '無法刪除備份。',
 
+  // --- 登入前的草稿 -------------------------------------------------------
+  'guest.title': '登入前建立的草稿',
+  'guest.body': '這個瀏覽器還留著登出狀態工作區的草稿。請選擇怎麼處理，不會自動合併。',
+  'guest.countOne': '{count} 份草稿',
+  'guest.countOther': '{count} 份草稿',
+  'guest.bringTitle': '移進 {email}',
+  'guest.bringBody':
+    '草稿會在你的帳戶中開啟，並從登出狀態的工作區移除。同一瀏覽器的其他帳戶不會看到。',
+  'guest.exportTitle': '先存一份，再移除',
+  'guest.exportBody':
+    '把每份草稿下載成 JSON 檔，確認後才從這個瀏覽器刪除。之後在任何帳戶都能重新匯入。',
+  'guest.exportConfirmTitle': '檔案存好了嗎？',
+  'guest.exportConfirmBody':
+    '已開始下載 {count} 個檔案。在你於下方確認前，這個瀏覽器不會刪除任何東西。',
+  'guest.exportConfirm': '已存好，從瀏覽器移除',
+  'guest.exportConfirmBack': '返回',
+  'guest.removeFailed':
+    '檔案已存好，但無法從這個瀏覽器移除草稿。草稿還在；請到瀏覽器設定清除這個網站的資料。',
+  'guest.moveFailed':
+    '草稿沒有完全搬過去，仍留在這個瀏覽器。請再試一次，或改為下載一份。已經搬進帳戶的草稿，再試一次可能會變成兩份。',
+  'guest.exportFailed':
+    '下載沒有完成，草稿已留在這個瀏覽器。請允許這個網站下載，再試一次。',
+
+  'storage.unavailableTitle': '無法開啟你的本機草稿。',
+  'storage.unavailableBody':
+    '草稿還在這個瀏覽器，請不要清除網站資料。重新載入再試 — 若一直如此，請關閉這個網站的其他分頁，並確認私密瀏覽沒有阻止儲存。',
+  'storage.unavailableRetry': '重新載入再試',
   'storage.title': '你的履歷只儲存在這個瀏覽器。',
   'storage.body':
     '清除網站資料、使用私密瀏覽或更換裝置都不會帶過去。請匯出 JSON 備份以保留可攜副本。',
@@ -871,4 +943,43 @@ export const zhTW: Dict = {
   'time.hoursAgo': '{count} 小時前',
   'time.daysAgo': '{count} 天前',
   'date.present': '現在',
+
+  // --- 雲端備份（T4）／T2 文案修正 ----------------------------------------
+  'backup.deviceVsCloud':
+    '「這台裝置」的草稿會自動保存，不需要密碼。「雲端」是手動的：每份都在這個分頁加密後才上傳，兩者不會自動同步。',
+  'backup.cloudCount': '{count}／{limit} 份雲端備份',
+  'backup.empty':
+    '還沒有雲端備份。雲端備份是你主動上傳的加密快照，不會同步這台裝置上的草稿。',
+  'backup.newCopy': '新增雲端備份',
+  'backup.restoreCopy': '還原',
+  'backup.downloadCopy': '下載',
+  'backup.replaceCopy': '取代',
+  'backup.deleteCopyAria': '刪除雲端備份「{name}」',
+  'backup.docName': '名稱',
+  'backup.docNameDefault': '備份 {date}',
+  'backup.docNameNotEncrypted': '這個名稱不加密，請不要填入私人細節。',
+  'backup.pickDraft': '要上傳的草稿',
+  'backup.cloudReplaced': '已取代雲端備份「{name}」。伺服器只收到密文。',
+  'backup.downloaded': '已下載解密後的 JSON 副本：{name}',
+  'backup.deleteDocTitle': '要刪除這份雲端備份嗎？',
+  'backup.deleteDocBody': '「{name}」會從伺服器移除；這台裝置上的草稿維持不變。',
+  'backup.deleteDocHint':
+    '刪除後無法復原。如果可能還需要，請先關閉這個對話框並下載一份 JSON 副本。',
+  'backup.errList': '無法載入雲端備份。',
+  'backup.errDownload': '無法下載這份雲端備份。',
+  'backup.errExpired': '登入已過期，請重新登入；這台裝置上的內容沒有被更動。',
+  'backup.errExpiredAction': '重新登入',
+  'backup.errDraftLimit':
+    '在此登入的帳戶已有 {limit} 份草稿。還原雲端備份前，請先到「草稿與履歷」刪掉一份。',
+  'backup.errPassphrase': '這個密碼片語無法解密這份雲端備份。請確認後再試一次。',
+  'backup.errNotDocument': '已解密，但這不是有效的 cv-builder 文件。',
+  'backup.legacyFailed':
+    '先前的單份備份還沒能複製到雲端列表。資料仍在，下次進入頁面會再試一次。',
+  'import.conflictChoiceAtCap': '選「取代」或「放棄這次匯入」；要保留兩份，得先空出一份。',
+  'import.keepBothBlocked':
+    '這次匯入沒有存下來。要保留兩份，請關閉這個視窗，到「草稿與履歷」刪掉一份，再重新匯入這個檔案；或現在直接取代「{name}」。',
+  'import.blockedNewImport':
+    '這次匯入已在這裡開啟，但沒有存下來：在此登入的帳戶已有 {limit} 份草稿。請到「草稿與履歷」刪掉一份（想留副本就先匯出），再重新匯入這個檔案。',
+  'guest.moveLimit':
+    '沒有任何變更：在此登入的帳戶已有 {account} 份草稿，登出前的工作區有 {guest} 份，合起來會超過 {limit} 份上限。請先從帳戶刪掉一份，再試一次。兩邊的草稿都沒有被更動。',
 }

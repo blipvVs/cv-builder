@@ -9,6 +9,8 @@
  * browser, an IndexedDB or a running Worker.
  */
 
+import { isValidUserId } from '@/lib/storageScope'
+
 export const DEFAULT_EDITOR_PATH = '/app'
 
 /**
@@ -25,6 +27,9 @@ export const SESSION_HINT_KEY = 'cvbuilder.session-hint.v1'
 
 export interface SessionHint {
   email: string
+  /** The account this browser last opened. Without it an offline reload cannot
+   *  know which local workspace is ours, so it stays on the sign-in wall. */
+  userId?: string
   confirmedAt: number
 }
 
@@ -35,9 +40,13 @@ export function parseSessionHint(raw: string | null | undefined): SessionHint | 
   try {
     const value: unknown = JSON.parse(raw)
     if (!value || typeof value !== 'object') return null
-    const { email, confirmedAt } = value as Record<string, unknown>
+    const { email, confirmedAt, userId } = value as Record<string, unknown>
     if (typeof email !== 'string' || email.length === 0) return null
     if (typeof confirmedAt !== 'number' || !Number.isFinite(confirmedAt)) return null
+    // An id that is not shaped like a better-auth id is treated as absent: the
+    // hint then behaves like the legacy email-only record instead of naming a
+    // database this build would never write to.
+    if (isValidUserId(userId)) return { email, userId, confirmedAt }
     return { email, confirmedAt }
   } catch {
     return null
@@ -46,6 +55,34 @@ export function parseSessionHint(raw: string | null | undefined): SessionHint | 
 
 export function serializeSessionHint(hint: SessionHint): string {
   return JSON.stringify(hint)
+}
+
+/** Only a hint that names an account can open the editor without a connection.
+ *  An email alone maps to no database, so it must not grant access. */
+export function isOfflineOpenable(hint: SessionHint | null | undefined): boolean {
+  return isValidUserId(hint?.userId)
+}
+
+/**
+ * Persist the hint, reporting whether the browser allowed it. Callers may only
+ * reload after a `true`: in a private window a failed write followed by a
+ * reload would loop forever.
+ */
+export function writeSessionHint(hint: SessionHint): boolean {
+  try {
+    window.localStorage.setItem(SESSION_HINT_KEY, serializeSessionHint(hint))
+    return true
+  } catch {
+    return false
+  }
+}
+
+export function removeSessionHint(): void {
+  try {
+    window.localStorage.removeItem(SESSION_HINT_KEY)
+  } catch {
+    /* nothing stored */
+  }
 }
 
 /** What the session atom reports → what the route renders. Never renders the

@@ -2061,6 +2061,17 @@ button:disabled {
   white-space: nowrap;
   max-width: 180px;
 }
+.version-row__previous {
+  flex: none;
+  padding: 0 5px;
+  border: 1px solid color-mix(in srgb, var(--brand) 28%, var(--line));
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--brand) 8%, var(--surface-2));
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  letter-spacing: 0.04em;
+  color: color-mix(in srgb, var(--brand) 70%, var(--ink-2));
+}
 
 /* ---------- restore list inside the import dialog ---------- */
 .draft-list {
@@ -2868,6 +2879,15 @@ button:disabled {
 }
 .site-btn--light:hover {
   background: #fff;
+}
+.site-btn--danger {
+  background: var(--danger);
+  color: #fff;
+  border-color: var(--danger);
+}
+.site-btn--danger:hover {
+  background: color-mix(in srgb, var(--danger) 86%, #000);
+  border-color: color-mix(in srgb, var(--danger) 86%, #000);
 }
 .site-pill {
   display: inline-flex;
@@ -5041,6 +5061,56 @@ button:disabled {
   opacity: 1;
 }
 
+/* ---------- signs out: remove this account's local drafts ------------------ */
+.auth-remove-local {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 18px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface-2);
+  cursor: pointer;
+}
+.auth-remove-local input {
+  margin-top: 2px;
+  flex: none;
+}
+.auth-remove-local > span {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--ink-2);
+}
+.auth-remove-local strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* ---------- signed-out drafts offered at sign-in -------------------------- */
+.guest-claim__count {
+  margin: 0 0 14px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+.guest-claim__option + .guest-claim__option {
+  margin-top: 14px;
+}
+.guest-claim__option strong {
+  font-size: 13px;
+  color: var(--ink);
+}
+.guest-claim__option p {
+  margin: 4px 0 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
 /* ---------- encrypted backup ---------- */
 .backup-panel {
   margin-top: 28px;
@@ -5196,6 +5266,103 @@ button:disabled {
   border-radius: 5px;
   font-size: 11px;
 }
+.backup-device-note {
+  margin: 10px 0 0;
+  max-width: 62ch;
+  font-size: 11px;
+  line-height: 1.55;
+  color: var(--ink-2);
+}
+.backup-loading {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 14px 0 0;
+  color: var(--ink-3);
+  font-size: 11.5px;
+}
+.backup-empty {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 14px;
+  padding: 12px;
+  border: 1px dashed var(--line-strong);
+  border-radius: 6px;
+  background: var(--surface-2);
+}
+.backup-empty p {
+  margin: 0;
+  max-width: 52ch;
+  font-size: 11px;
+  line-height: 1.55;
+  color: var(--ink-2);
+}
+.backup-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 14px;
+}
+.backup-doc {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface-2);
+  font-size: 11px;
+  color: var(--ink-2);
+}
+.backup-doc__meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.backup-doc__name {
+  color: var(--ink);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.backup-doc__detail {
+  font-size: 10.5px;
+  color: var(--ink-3);
+}
+.backup-doc__actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 5px;
+  flex-wrap: wrap;
+  flex: none;
+}
+.backup-doc__actions .site-btn {
+  height: 28px;
+  padding: 0 9px;
+  font-size: 10.5px;
+}
+.backup-form__hint {
+  margin: 7px 0 0;
+  font-size: 10.5px;
+  line-height: 1.5;
+  color: var(--ink-3);
+}
+.backup-form__input select {
+  width: 100%;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--ink);
+  font-size: 12px;
+}
+.backup-form__input select option {
+  color: var(--ink);
+  background: var(--surface);
+}
 .site-btn--ghost {
   background: transparent;
   border-color: transparent;
@@ -5219,6 +5386,17 @@ button:disabled {
   }
   .backup-form__fields {
     grid-template-columns: 1fr;
+  }
+  .backup-doc {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .backup-doc__actions {
+    justify-content: flex-start;
+  }
+  .backup-empty {
+    flex-direction: column;
+    align-items: flex-start;
   }
 }
 .auth-loading {

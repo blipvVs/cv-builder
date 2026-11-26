@@ -90,7 +90,7 @@ export const ko: Dict = {
     '대부분의 이력서 도구는 템플릿을 보여주기 전에 경력 이력을 업로드하라고 합니다. cv-builder는 문서가 이미 기기에 있는 상태에서 시작합니다.',
   'landing.feature.local.title': '기본이 로컬',
   'landing.feature.local.body':
-    'CV는 이 브라우저의 IndexedDB에 저장되며, 문서 업로드도, 내보내기 전 계정 장벽도 없습니다. 암호화 백업은 선택 사항이고 암호문만 저장합니다.',
+    '이력서는 이 브라우저의 IndexedDB에 저장됩니다. 초안은 여기서 로그인한 계정별로 나뉘고, 기본적으로 아무것도 업로드되지 않으며, 암호화 백업은 선택 사항으로 암호문만 저장합니다.',
   'landing.feature.ats.title': 'ATS를 고려한 출력',
   'landing.feature.ats.body':
     '단일 단 템플릿, 선택 가능한 PDF 텍스트, 실제 제목, 절제된 자간. 이력서 파서를 견디도록 설계했습니다.',
@@ -163,8 +163,8 @@ export const ko: Dict = {
   'landing.compare.account.us': 'Google 로그인(무료)',
   'landing.compare.account.novo': '예',
   'landing.compare.account.canva': '예',
-  'landing.compare.limit.label': '무료 플랜 문서 제한',
-  'landing.compare.limit.us': '로컬 초안 무제한',
+  'landing.compare.limit.label': '초안 한도',
+  'landing.compare.limit.us': '로컬 초안 최대 30개',
   'landing.compare.limit.novo': '이력서 1개, 1페이지',
   'landing.compare.limit.canva': '이력서 제한 미공개',
   'landing.compare.brand.label': '무료 다운로드의 브랜드 표시',
@@ -276,7 +276,7 @@ export const ko: Dict = {
     'cv-builder가 하는 일은 홈페이지에서 설명합니다. 로그인하면 여기서 편집기가 열립니다.',
   'login.deleteAccount': '계정 삭제',
   'login.deleteConfirm':
-    'cv-builder 계정을 삭제할까요? 로그인 정보와 암호화 백업이 삭제됩니다. 이 브라우저의 CV는 건드리지 않습니다.',
+    'cv-builder 계정을 삭제할까요? 로그인 정보, 암호화 백업, 이 브라우저가 해당 계정용으로 저장한 초안이 삭제됩니다. 되돌릴 수 없습니다.',
   'login.deleteFailed': '계정을 삭제하지 못했습니다.',
   'login.deleteFailedLong': '계정을 삭제하지 못했습니다. 다시 시도하거나 지원팀에 문의하세요.',
   'login.providerError': '{provider} 로그인을 시작하지 못했습니다. 잠시 후 다시 시도하세요.',
@@ -290,15 +290,29 @@ export const ko: Dict = {
   'login.asideLocal': '로컬 작업 사본',
   'login.asideLocalSub': 'IndexedDB · 업로드 없음',
   'login.asideAccount': '내 계정',
-  'login.asideAccountSub': 'E2EE 백업 · 기기 간 · 공유 링크',
-  'login.asideList1': 'CV는 이 브라우저에 남고 우리 서버에 저장되지 않습니다.',
+  'login.asideAccountSub': 'E2EE 백업 · 수동 복원 · 자동 동기화 없음',
+  'login.asideList1':
+    'CV는 이 기기에 남습니다. 암호화 백업을 켠 경우에만 서버가 읽을 수 없는 암호문을 보관합니다.',
   'login.asideList2': '기억할 비밀번호가 없습니다. 저장하거나 유출할 것도 없습니다.',
-  'login.asideList3': '계정을 삭제해도 로컬 CV는 삭제되지 않습니다.',
+  'login.asideList3':
+    '계정을 삭제하면 이 기기에 저장된 해당 계정의 초안도 함께 삭제됩니다. 다른 계정에는 영향을 주지 않습니다.',
   'login.legalPrefix': '계속하면',
   'login.legalTerms': '이용약관',
   'login.legalAnd': '및',
   'login.legalPrivacy': '개인정보 처리방침',
   'login.legalSuffix': '에 동의하는 것으로 간주됩니다.',
+  'login.signOutRemove': '이 기기에서 내 이력서도 삭제',
+  'login.signOutRemoveHint':
+    '이 브라우저가 {email} 계정에 저장한 초안을 삭제합니다. 암호화된 클라우드 백업과 다른 계정에는 영향을 주지 않습니다.',
+  'login.signOutRemoveConfirmTitle': '이 기기에서 이력서를 삭제할까요?',
+  'login.signOutRemoveConfirmBody':
+    '이 브라우저에 {email} 계정으로 저장된 초안을 삭제합니다. 되돌릴 수 없고 저희도 복원할 수 없습니다(서버에 사본이 없습니다). 암호화 클라우드 백업은 서버에 남습니다.',
+  'login.signOutRemoveConfirm': '삭제하고 로그아웃',
+  'login.signOutRemoveFailed':
+    '로그아웃했지만 초안을 삭제하지 못했습니다. 브라우저 설정에서 이 사이트의 데이터를 지우세요.',
+
+  'login.deleteLocalRemoveFailed':
+    '계정은 삭제되었지만 이 브라우저에 저장된 해당 계정의 초안을 삭제하지 못했습니다. 삭제하려면 브라우저 설정에서 이 사이트의 데이터를 지우세요.',
 
   'auth.accessDenied': '로그인이 취소되었습니다. 준비되면 언제든 다시 시도할 수 있습니다.',
   'auth.stateMismatch':
@@ -330,6 +344,9 @@ export const ko: Dict = {
   'gate.localBody':
     '여기서 작성한 CV는 이 브라우저의 로컬 저장소에 보관됩니다. 계정은 편집기로 들어가는 문일 뿐 문서를 옮기지 않습니다.',
   'gate.readPrivacy': '개인정보 처리방침 읽기',
+  'gate.storageBlockedTitle': '이 브라우저는 로그인 상태를 기억할 수 없습니다.',
+  'gate.storageBlockedBody':
+    '편집기는 이 브라우저에서 연 계정을 저장해야 하는데, 브라우저가 그 저장을 막고 있습니다(시크릿 모드나 사이트 데이터 차단이 원인일 수 있습니다). 이 사이트의 사이트 데이터를 허용한 뒤 새로고침하세요.',
   'gate.asideLabel': '편집기에 로그인이 필요한 이유',
   'gate.asideEyebrow': '개인정보 01',
   'gate.asideTitle': '로그인은 편집기를 열 뿐, 당신의 파일을 열지 않습니다.',
@@ -767,9 +784,12 @@ export const ko: Dict = {
     '분석한 초안은 이 탭에 열려 있지만 로컬 저장소에 쓰지 못했습니다. 브라우저 저장 공간이 가득 찼을 수 있습니다. JSON 백업을 내보내거나 공간을 확보하세요.',
   'import.conflictTitle': '같은 이름의 초안이 이미 있습니다',
   'import.conflictBody':
-    '“{name}”은 {time}에 마지막으로 편집되었습니다. 교체하면 그 초안이 이 업로드로 덮어써집니다. 다른 초안은 그대로입니다.',
+    '“{name}” 초안은 {time}에 마지막으로 편집되었습니다. 교체하면 현재 내용이 “이전 버전”으로 30일 동안 보관되며 다른 초안은 그대로입니다.',
   'import.conflictChoice':
-    '덮어쓰려면 교체를, 기존 초안을 유지하려면 새 가져오기 버리기를 선택하세요.',
+    '교체, 둘 다 유지, 새 가져오기 버리기 중에서 선택하세요.',
+  'import.keepBoth': '둘 다 유지',
+  'import.keepBothNamed': '둘 다 유지 — “{name}” 이름으로 저장',
+  'import.keepBothDone': '둘 다 유지했습니다. “{newName}” 초안을 추가했고 “{name}” 초안은 그대로입니다.',
   'import.jsonRestored': '형식을 인식했습니다. 백업의 스타일 설정도 복원됩니다.',
   'import.reviewWarnings': '내보내기 전에 확인하세요',
   'import.reviewNote':
@@ -781,7 +801,10 @@ export const ko: Dict = {
     '{count}개 섹션을 가져오고 초안을 저장했습니다. 탭을 닫아도 나중에 복원할 수 있습니다.',
   'import.importedUnsaved':
     '{count}개 섹션을 가져왔지만 초안을 저장하지 못했습니다. 브라우저 저장 공간이 가득 찼을 수 있습니다.',
-  'import.replaced': '“{name}”을 {file}(으)로 교체했습니다.',
+  'import.replaced':
+    '“{name}” 초안을 {file} 파일로 교체했습니다. 이전 버전은 30일 동안 보관됩니다.',
+  'import.replacedUnsaved':
+    '“{name}” 초안을 {file} 파일로 교체했지만 저장하지 못했습니다. 브라우저 저장 공간이 가득 찼을 수 있습니다. 페이지를 새로 고치면 교체 전 내용으로 돌아갑니다.',
   'import.blankAdded': '빈 이력서를 추가했습니다.',
   'import.sampleAdded': '예시 이력서를 추가했습니다.',
   'import.importedName': '가져온 이력서',
@@ -818,6 +841,31 @@ export const ko: Dict = {
   'versions.duplicateNamed': '{name} 복제',
   'versions.deleteNamed': '{name} 삭제',
   'versions.duplicated': '버전을 복제했습니다.',
+  'versions.previousLabel': '이전 버전 · {date}',
+  'versions.previousNote': '이전 버전은 초안마다 하나씩, 교체하거나 복원한 때부터 30일 동안 보관합니다.',
+  'versions.restorePrevious': '이전 버전으로 복원',
+  'versions.restorePreviousNamed': '“{name}”의 이전 버전으로 복원',
+  'versions.restorePreviousConfirm':
+    '페이지 내용을 {date} 버전으로 바꿀까요? 현재 내용은 이전 버전으로 보관됩니다.',
+  'versions.previousRestored':
+    '{date} 버전으로 복원했습니다. 직전까지 화면에 있던 내용은 이전 버전으로 보관됩니다.',
+  'versions.previousRestoredUnsaved':
+    '{date} 버전으로 복원했지만 초안을 저장하지 못했습니다 — 페이지를 새로 고치면 복원 전 내용으로 돌아갑니다.',
+  'versions.previousExpired': '그 이전 버전은 더 이상 없습니다. 보관 기간은 30일입니다.',
+  'versions.count': '{count}/{limit}개 초안',
+  'versions.countOver': '초안 {count}개 — 새 초안은 {limit}개까지',
+  'versions.spaceUsed': '이 사이트가 이 브라우저에서 사용 중: {used}(최대 약 {quota})',
+  'versions.nearLimitTitle': '초안 {count}개 — 한도까지 {remaining}개 남음',
+  'versions.nearLimitBody':
+    '사본을 남기려면 초안을 내보낸 뒤 삭제하세요. {limit}개에 도달하면 새 초안과 복제는 멈추지만, 기존 초안과 같은 이름의 파일은 그 초안을 교체할 수 있습니다.',
+  'versions.limitTitle': '여기서 로그인한 계정에서는 새 초안을 {limit}개까지 만들 수 있습니다.',
+  'versions.limitBody':
+    '자리를 만들려면 초안을 삭제하세요(사본이 필요하면 먼저 내보내세요). 기존 초안과 같은 이름의 파일은 그 초안을 교체할 수 있습니다.',
+  'versions.addBlocked': '추가하지 않았습니다. 여기서 로그인한 계정이 초안 {limit}개 한도에 도달했습니다.',
+  'versions.sourceBlank': '빈 문서',
+  'versions.sourceSample': '샘플',
+  'versions.sourceDuplicate': '복사본',
+  'versions.sourceCreated': '여기서 만듦',
   'versions.footer':
     '실행 취소 기록은 버전별이며 전환하면 초기화됩니다. 사이트 데이터를 지우기 전에 JSON 백업을 내보내세요. cv-builder는 서버에 동기화하지 않습니다.',
 
@@ -854,6 +902,34 @@ export const ko: Dict = {
   'backup.deleted': '암호화 클라우드 백업을 삭제했습니다.',
   'backup.errDelete': '백업을 삭제하지 못했습니다.',
 
+  // --- 로그인 전 초안 -----------------------------------------------------
+  'guest.title': '로그인 전에 만든 초안',
+  'guest.body':
+    '이 브라우저에는 로그아웃 상태 작업 공간의 초안이 남아 있습니다. 어떻게 할지 선택하세요. 자동으로 합쳐지지 않습니다.',
+  'guest.countOne': '{count}개의 초안',
+  'guest.countOther': '{count}개의 초안',
+  'guest.bringTitle': '{email} 계정으로 옮기기',
+  'guest.bringBody':
+    '이 브라우저의 계정에서 열리고 로그아웃 상태 작업 공간에서는 삭제됩니다. 이 브라우저의 다른 계정에는 보이지 않습니다.',
+  'guest.exportTitle': '사본을 저장한 뒤 삭제',
+  'guest.exportBody':
+    '각 초안을 JSON 파일로 내려받은 뒤 확인하고 나서 이 브라우저에서 삭제합니다. 파일은 어느 계정에서든 다시 가져올 수 있습니다.',
+  'guest.exportConfirmTitle': '파일을 저장했나요?',
+  'guest.exportConfirmBody':
+    '내려받기가 {count}건 시작되었습니다. 아래에서 확인하기 전에는 이 브라우저에서 아무것도 삭제되지 않습니다.',
+  'guest.exportConfirm': '저장했습니다 — 브라우저에서 삭제',
+  'guest.exportConfirmBack': '뒤로',
+  'guest.removeFailed':
+    '파일은 저장되었지만 이 브라우저에서 초안을 삭제하지 못했습니다. 초안은 그대로 남아 있습니다. 삭제하려면 브라우저 설정에서 이 사이트의 데이터를 지우세요.',
+  'guest.moveFailed':
+    '초안이 모두 옮겨지지 않았습니다. 초안은 이 브라우저에 그대로 있습니다. 다시 시도하거나 사본을 내려받으세요. 이미 계정으로 옮겨진 초안은 다시 시도하면 두 개가 될 수 있습니다.',
+  'guest.exportFailed':
+    '내려받기가 끝나지 않아 초안을 이 브라우저에 남겼습니다. 이 사이트의 다운로드를 허용한 뒤 다시 시도하세요.',
+
+  'storage.unavailableTitle': '로컬 초안을 열 수 없습니다.',
+  'storage.unavailableBody':
+    '초안은 이 브라우저에 그대로 있습니다. 사이트 데이터를 지우지 마세요. 새로고침해서 다시 시도하세요. 반복되면 이 사이트의 다른 탭을 닫고 시크릿 모드가 저장을 막고 있지 않은지 확인하세요.',
+  'storage.unavailableRetry': '새로고침해서 다시 시도',
   'storage.title': 'CV는 이 브라우저에만 저장됩니다.',
   'storage.body':
     '사이트 데이터 삭제, 시크릿 모드, 기기 변경 시에는 이어지지 않습니다. 휴대 가능한 사본으로 JSON 백업을 내보내세요.',
@@ -883,4 +959,48 @@ export const ko: Dict = {
   'time.hoursAgo': '{count}시간 전',
   'time.daysAgo': '{count}일 전',
   'date.present': '현재',
+
+  // --- 클라우드 복사본 (T4) / T2 문구 수정 -------------------------------
+  'backup.deviceVsCloud':
+    '이 기기의 초안은 암호 없이 자동으로 저장됩니다. 클라우드 복사본은 직접 만들어야 하며, 업로드 전에 이 탭에서 암호화되고 둘이 자동으로 동기화되지는 않습니다.',
+  'backup.cloudCount': '클라우드 복사본 {count}/{limit}개',
+  'backup.empty':
+    '아직 클라우드 복사본이 없습니다. 클라우드 복사본은 직접 올리는 암호화된 스냅샷이며, 이 기기의 초안을 동기화하지 않습니다.',
+  'backup.newCopy': '클라우드 복사본 만들기',
+  'backup.restoreCopy': '복원',
+  'backup.downloadCopy': '내려받기',
+  'backup.replaceCopy': '교체',
+  'backup.deleteCopyAria': '클라우드 복사본 “{name}” 삭제',
+  'backup.docName': '이름',
+  'backup.docNameDefault': '백업 {date}',
+  'backup.docNameNotEncrypted': '이 이름은 암호화되지 않습니다. 개인 정보를 넣지 마세요.',
+  'backup.pickDraft': '올릴 초안',
+  'backup.cloudReplaced':
+    '“{name}” 클라우드 복사본을 교체했습니다. 서버가 받은 것은 암호문뿐입니다.',
+  'backup.downloaded': '복호화한 JSON 사본을 내려받았습니다: {name}',
+  'backup.deleteDocTitle': '이 클라우드 복사본을 삭제할까요?',
+  'backup.deleteDocBody':
+    '“{name}” 클라우드 복사본을 서버에서 삭제합니다. 이 기기의 초안은 그대로입니다.',
+  'backup.deleteDocHint':
+    '되돌릴 수 없습니다. 나중에 필요할 수 있으면 이 창을 닫고 먼저 JSON 사본을 내려받으세요.',
+  'backup.errList': '클라우드 복사본을 불러오지 못했습니다.',
+  'backup.errDownload': '클라우드 복사본을 내려받지 못했습니다.',
+  'backup.errExpired':
+    '로그인이 만료되었습니다. 다시 로그인하세요. 이 기기의 내용은 변경되지 않았습니다.',
+  'backup.errExpiredAction': '다시 로그인',
+  'backup.errDraftLimit':
+    '이 계정에는 이미 초안이 {limit}개 있습니다. 클라우드 복사본을 복원하려면 “초안 및 이력서”에서 하나를 삭제하세요.',
+  'backup.errPassphrase':
+    '그 암호로는 이 클라우드 복사본을 복호화하지 못했습니다. 확인하고 다시 시도하세요.',
+  'backup.errNotDocument': '복호화했지만 유효한 cv-builder 문서가 아닙니다.',
+  'backup.legacyFailed':
+    '이전 단일 백업을 아직 클라우드 목록으로 복사하지 못했습니다. 데이터는 그대로 있으며 다음 방문에 다시 시도합니다.',
+  'import.conflictChoiceAtCap':
+    '교체하거나 새 가져오기를 버리세요. 둘 다 유지하려면 빈자리가 필요합니다.',
+  'import.keepBothBlocked':
+    '이 가져오기는 저장되지 않았습니다. 둘 다 유지하려면 이 창을 닫고 “초안 및 이력서”에서 초안 하나를 삭제한 뒤 파일을 다시 가져오세요. 지금 “{name}” 초안을 교체할 수도 있습니다.',
+  'import.blockedNewImport':
+    '이 가져오기는 열려 있지만 저장되지 않았습니다. 여기서 로그인한 계정에는 이미 초안이 {limit}개 있습니다. “초안 및 이력서”에서 하나를 삭제하고(사본이 필요하면 먼저 내보내세요) 이 파일을 다시 가져오세요.',
+  'guest.moveLimit':
+    '아무것도 옮기지 않았습니다. 이 계정에는 이미 초안이 {account}개 있고 로그인 전 작업 공간에는 {guest}개가 있어 {limit}개 한도를 넘습니다. 먼저 계정에서 초안을 하나 삭제한 뒤 다시 시도하세요. 양쪽 모두 그대로입니다.',
 }

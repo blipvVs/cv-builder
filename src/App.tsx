@@ -11,13 +11,16 @@ import { VersionManagerDialog } from '@/components/editor/VersionManagerDialog'
 import { StorageNotice } from '@/components/app/StorageNotice'
 import { useUiStore } from '@/store/useUiStore'
 import { applyPageMeta } from '@/lib/pageMeta'
-import { redo, saveSnapshot, saveSnapshotQuietly, undo, useResumeStore } from '@/store/useResumeStore'
+import { redo, markEditorMounted, saveSnapshot, saveSnapshotQuietly, undo, useResumeStore } from '@/store/useResumeStore'
 import { useT } from '@/i18n'
 
 const SUPPORTED_FILE = /\.(pdf|docx?|txt|md|json)$/i
 
 export default function App() {
   const t = useT()
+  // Registers the leave-page save. Called during render on purpose: the mount
+  // effect below saves the initial document, and StrictMode runs render twice.
+  markEditorMounted()
   const [versionsOpen, setVersionsOpen] = useState(false)
   const [importOpen, setImportOpen] = useState(false)
   const [importFile, setImportFile] = useState<File | null>(null)

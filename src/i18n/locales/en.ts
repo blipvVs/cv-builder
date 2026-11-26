@@ -100,7 +100,7 @@ export const en = {
     'Most resume tools ask you to upload your career history before they show you a template. cv-builder starts with the document already on your device.',
   'landing.feature.local.title': 'Local by default',
   'landing.feature.local.body':
-    'Your CV lives in this browser’s IndexedDB, with no document upload and no account wall before you can export. Encrypted backup is opt-in and stores ciphertext only.',
+    'Your CV lives in this browser’s IndexedDB. Drafts are separated by the account signed in here, nothing is uploaded by default, and encrypted backup is opt-in and stores ciphertext only.',
   'landing.feature.ats.title': 'ATS-aware output',
   'landing.feature.ats.body':
     'Single-column templates, selectable PDF text, real headings and restrained letter-spacing. Designed to survive resume parsers.',
@@ -174,8 +174,8 @@ export const en = {
   'landing.compare.account.us': 'Google, free',
   'landing.compare.account.novo': 'Yes',
   'landing.compare.account.canva': 'Yes',
-  'landing.compare.limit.label': 'Free-tier document limit',
-  'landing.compare.limit.us': 'No limit on local drafts',
+  'landing.compare.limit.label': 'Draft limit',
+  'landing.compare.limit.us': 'Up to 30 local drafts',
   'landing.compare.limit.novo': 'One resume, one page',
   'landing.compare.limit.canva': 'No resume limit published',
   'landing.compare.brand.label': 'Branding on the free download',
@@ -292,7 +292,7 @@ export const en = {
     'The homepage explains what cv-builder does. The editor opens here once you are signed in.',
   'login.deleteAccount': 'Delete account',
   'login.deleteConfirm':
-    'Delete your cv-builder account? This removes the sign-in identity and any encrypted backups. The CV in this browser is not touched.',
+    'Delete your cv-builder account? This removes the sign-in identity, any encrypted backups, and the drafts this browser stored for the account. This cannot be undone.',
   'login.deleteFailed': 'The account could not be deleted.',
   'login.deleteFailedLong': 'The account could not be deleted. Try again or contact support.',
   'login.providerError': 'We could not start {provider} sign-in. Try again in a moment.',
@@ -306,15 +306,29 @@ export const en = {
   'login.asideLocal': 'Local working copy',
   'login.asideLocalSub': 'IndexedDB · no upload',
   'login.asideAccount': 'Your account',
-  'login.asideAccountSub': 'E2EE backup · cross-device · share links',
-  'login.asideList1': 'The CV stays in this browser, never on our server.',
+  'login.asideAccountSub': 'E2EE backup · manual restore · no auto-sync',
+  'login.asideList1':
+    'The CV stays on this device. Only if you turn on encrypted backup does the server hold ciphertext it cannot read.',
   'login.asideList2': 'No passwords to remember — nothing to store or leak.',
-  'login.asideList3': 'Deleting the account never deletes the local CV.',
+  'login.asideList3':
+    'Deleting the account also removes the drafts this device stored for it; other accounts are not affected.',
   'login.legalPrefix': 'By continuing you agree to the',
   'login.legalTerms': 'Terms',
   'login.legalAnd': 'and',
   'login.legalPrivacy': 'Privacy Policy',
   'login.legalSuffix': '.',
+  'login.signOutRemove': 'Also remove my CVs from this device',
+  'login.signOutRemoveHint':
+    'Deletes the drafts this browser stores for {email}. Encrypted cloud backups and other accounts are not affected.',
+  'login.signOutRemoveConfirmTitle': 'Remove your CVs from this device?',
+  'login.signOutRemoveConfirmBody':
+    'The drafts stored in this browser for {email} will be deleted. This cannot be undone, and we cannot restore them — the server never had a copy. Encrypted cloud backups stay on the server.',
+  'login.signOutRemoveConfirm': 'Remove and sign out',
+  'login.signOutRemoveFailed':
+    'You are signed out, but the drafts could not be removed. Clear this site’s data in your browser settings to remove them.',
+
+  'login.deleteLocalRemoveFailed':
+    'Your account was deleted, but the drafts this browser stored for it could not be removed. Clear this site’s data in your browser settings to remove them.',
 
   'auth.accessDenied': 'Sign-in was cancelled. You can try again whenever you are ready.',
   'auth.stateMismatch':
@@ -349,6 +363,9 @@ export const en = {
   'gate.localBody':
     'The CV you write here is kept in this browser’s local storage. An account is only the door to the editor; it does not carry the document.',
   'gate.readPrivacy': 'Read the privacy policy',
+  'gate.storageBlockedTitle': 'This browser will not remember your sign-in.',
+  'gate.storageBlockedBody':
+    'The editor has to remember which account this browser opened, and this browser is blocking that storage — private mode or blocked site data can cause it. Allow site data for this site, then reload.',
   'gate.asideLabel': 'Why the editor needs a sign-in',
   'gate.asideEyebrow': 'Privacy 01',
   'gate.asideTitle': 'Sign-in opens the editor, not your file.',
@@ -801,8 +818,17 @@ export const en = {
     'The parsed draft is open in this tab but could not be written to local storage — browser storage may be full. Export a JSON backup or free some space.',
   'import.conflictTitle': 'A draft with this name already exists',
   'import.conflictBody':
-    '“{name}” was last edited {time}. Replacing it overwrites that draft with this upload; other drafts are untouched.',
-  'import.conflictChoice': 'Choose Replace to overwrite it, or Discard new import to keep the existing draft.',
+    '“{name}” was last edited {time}. Replacing it keeps the current version as “previous” for 30 days; other drafts are untouched.',
+  'import.conflictChoice': 'Replace it, keep both, or discard the new import.',
+  'import.conflictChoiceAtCap':
+    'Replace it, or discard the new import. Keeping both needs a free slot.',
+  'import.keepBothBlocked':
+    'This import was not saved. To keep both, close this window, delete a draft in Drafts & resumes, then upload the file again — or replace “{name}” now.',
+  'import.blockedNewImport':
+    'This import is open here but was not saved: the account signed in here already holds {limit} drafts. Delete one in Drafts & resumes (export it first if you want a copy), then upload this file again.',
+  'import.keepBoth': 'Keep both',
+  'import.keepBothNamed': 'Keep both — save as “{name}”',
+  'import.keepBothDone': 'Kept both: “{newName}” added, “{name}” unchanged.',
   'import.jsonRestored': 'Format recognised. Styling settings from the backup will be restored too.',
   'import.reviewWarnings': 'Review before exporting',
   'import.reviewNote':
@@ -814,7 +840,10 @@ export const en = {
     'Imported {count} sections and saved this draft. You can close the tab and restore it later.',
   'import.importedUnsaved':
     'Imported {count} sections, but the draft could not be saved — browser storage may be full.',
-  'import.replaced': 'Replaced “{name}” with {file}.',
+  'import.replaced':
+    'Replaced “{name}” with {file}. The previous version is kept for 30 days.',
+  'import.replacedUnsaved':
+    'Replaced “{name}” with {file}, but the draft could not be saved — browser storage may be full. Reloading the page brings the previous content back.',
   'import.blankAdded': 'Blank resume added.',
   'import.sampleAdded': 'Sample resume added.',
   'import.importedName': 'Imported Resume',
@@ -852,6 +881,32 @@ export const en = {
   'versions.duplicateNamed': 'Duplicate {name}',
   'versions.deleteNamed': 'Delete {name}',
   'versions.duplicated': 'Version duplicated.',
+  'versions.previousLabel': 'Previous version · {date}',
+  'versions.previousNote': 'One previous version per draft, kept for 30 days from the replace or restore.',
+  'versions.restorePrevious': 'Restore previous version',
+  'versions.restorePreviousNamed': 'Restore the previous version of {name}',
+  'versions.restorePreviousConfirm':
+    'Replace what is on the page with the version from {date}? The current content is kept as the previous version.',
+  'versions.previousRestored':
+    'Restored the version from {date}. What was on the page is now the previous version.',
+  'versions.previousRestoredUnsaved':
+    'Restored the version from {date}, but the draft could not be saved — reloading the page goes back to the content before the restore.',
+  'versions.previousExpired':
+    'That previous version is no longer available — copies are kept for 30 days.',
+  'versions.count': '{count} of {limit} drafts',
+  'versions.countOver': '{count} drafts — new ones stop at {limit}',
+  'versions.spaceUsed': '{used} of about {quota} — storage this site uses in this browser',
+  'versions.nearLimitTitle': '{count} drafts — {remaining} more before the limit',
+  'versions.nearLimitBody':
+    'Export a draft to keep a copy, then delete it. At {limit} drafts, new drafts and duplicates stop; a file with the same name as an existing draft can still replace it.',
+  'versions.limitTitle': 'New drafts stop at {limit} for the account signed in here.',
+  'versions.limitBody':
+    'Delete a draft to make room — export it first if you want a copy. A file with the same name as an existing draft can still replace that draft.',
+  'versions.addBlocked': 'Not added: this account has reached its {limit}-draft limit.',
+  'versions.sourceBlank': 'Blank',
+  'versions.sourceSample': 'Sample',
+  'versions.sourceDuplicate': 'Copy',
+  'versions.sourceCreated': 'Created here',
   'versions.footer':
     'Undo history is per version and resets when you switch. Export a JSON backup before clearing site data — cv-builder does not sync to a server.',
 
@@ -889,8 +944,74 @@ export const en = {
     'Delete the encrypted cloud backup for this account? This cannot be undone.',
   'backup.deleted': 'The encrypted cloud backup was deleted.',
   'backup.errDelete': 'The backup could not be deleted.',
+  'backup.deviceVsCloud':
+    'This device keeps drafts automatically, with no passphrase. Cloud copies are manual: each one is encrypted in this tab before upload, and nothing syncs between the two on its own.',
+  'backup.cloudCount': '{count} of {limit} cloud copies',
+  'backup.empty':
+    'No cloud copies yet. A cloud copy is an encrypted snapshot you upload on purpose — it does not sync the draft on this device.',
+  'backup.newCopy': 'New cloud copy',
+  'backup.restoreCopy': 'Restore',
+  'backup.downloadCopy': 'Download',
+  'backup.replaceCopy': 'Replace',
+  'backup.deleteCopyAria': 'Delete the cloud copy “{name}”',
+  'backup.docName': 'Name',
+  'backup.docNameDefault': 'Backup {date}',
+  'backup.docNameNotEncrypted':
+    'This name is not encrypted. Do not put private details in it.',
+  'backup.pickDraft': 'Draft to upload',
+  'backup.cloudReplaced':
+    'Replaced the cloud copy “{name}”. The server only received ciphertext.',
+  'backup.downloaded': 'Downloaded a decrypted JSON copy: {name}',
+  'backup.deleteDocTitle': 'Delete this cloud copy?',
+  'backup.deleteDocBody':
+    '“{name}” will be removed from the server. The draft on this device stays as it is.',
+  'backup.deleteDocHint':
+    'This cannot be undone. If you might need it, close this dialog and download a JSON copy first.',
+  'backup.errList': 'Could not load the cloud copies.',
+  'backup.errDownload': 'The cloud copy could not be downloaded.',
+  'backup.errExpired':
+    'Your sign-in expired. Sign in again; nothing on this device was changed.',
+  'backup.errExpiredAction': 'Sign in again',
+  'backup.errDraftLimit':
+    'This account already holds {limit} drafts. Delete one in Drafts & resumes before restoring a cloud copy.',
+  'backup.errPassphrase':
+    'That passphrase did not decrypt this cloud copy. Check it and try again.',
+  'backup.errNotDocument':
+    'The cloud copy was decrypted but is not a valid cv-builder document.',
+  'backup.legacyFailed':
+    'Your earlier single backup could not be copied into the cloud list yet. It is still safe, and the next visit will try again.',
+
+  // --- signed-out drafts at sign-in ----------------------------------------
+  'guest.title': 'Drafts from before you signed in',
+  'guest.body':
+    'This browser still holds drafts from the signed-out workspace. Choose what happens to them — nothing is merged automatically.',
+  'guest.countOne': '{count} draft',
+  'guest.countOther': '{count} drafts',
+  'guest.bringTitle': 'Move them into {email}',
+  'guest.bringBody':
+    'They open in your account on this browser and are removed from the signed-out workspace. Other accounts on this browser never see them.',
+  'guest.exportTitle': 'Save a copy, then remove them',
+  'guest.exportBody':
+    'Downloads each draft as a JSON file, then asks you to confirm before removing them from this browser. Import the file again from any account.',
+  'guest.exportConfirmTitle': 'Are the files saved?',
+  'guest.exportConfirmBody':
+    'This browser has started {count} download(s). Nothing is removed until you confirm below.',
+  'guest.exportConfirm': 'I saved them — remove from this browser',
+  'guest.exportConfirmBack': 'Back',
+  'guest.removeFailed':
+    'The files were saved, but the drafts could not be removed from this browser. They are still here; clear this site’s data in your browser settings to remove them.',
+  'guest.moveLimit':
+    'Nothing was moved: this account already holds {account} drafts and the signed-out workspace has {guest}, which would go past the {limit}-draft limit. Delete a draft from the account first, then try again. Both copies are unchanged.',
+  'guest.moveFailed':
+    'The drafts were not fully moved. They are still in this browser — try again, or download a copy instead. Retrying can add a second copy of a draft that already made it into the account.',
+  'guest.exportFailed':
+    'The download did not finish, so the drafts were left in this browser. Allow downloads for this site and try again.',
 
   // --- storage notice -------------------------------------------------------
+  'storage.unavailableTitle': 'Your local drafts could not be opened.',
+  'storage.unavailableBody':
+    'They are still in this browser, so do not clear site data. Reload to try again — if it keeps happening, close other tabs of this site and check that private mode is not blocking storage.',
+  'storage.unavailableRetry': 'Reload and try again',
   'storage.title': 'Your CV is saved in this browser only.',
   'storage.body':
     'Clearing site data, using private mode or switching devices will not carry it over. Export a JSON backup to keep a portable copy.',

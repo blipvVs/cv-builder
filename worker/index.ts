@@ -3,7 +3,36 @@ import { betterAuth } from 'better-auth'
 import { APIError } from 'better-auth/api'
 import { magicLink } from 'better-auth/plugins'
 import { getMigrations } from 'better-auth/db/migration'
-import { checkBackupPayload } from '../src/lib/backupLimits'
+import {
+  MAX_BACKUP_REQUEST_BYTES,
+  checkBackupPayload,
+  checkDocumentQuota,
+  documentLimitMessage,
+  requestTooLargeMessage,
+} from '../src/lib/backupLimits'
+import {
+  CV_DOCUMENT_LIMITS,
+  LEGACY_DOCUMENT_ID,
+  SQL_DELETE_DOCUMENT,
+  SQL_DOCUMENT_BY_ID,
+  SQL_DOCUMENT_META_BY_ID,
+  SQL_DOCUMENT_SAME_ID_SIZE,
+  SQL_DOCUMENT_USAGE,
+  SQL_LEGACY_BACKUP,
+  SQL_LEGACY_BACKUP_DATA,
+  SQL_LEGACY_DOCUMENT,
+  SQL_LEGACY_DOCUMENT_DATA,
+  SQL_LEGACY_NEEDS_SYNC,
+  SQL_LIST_DOCUMENTS,
+  SQL_UPSERT_DOCUMENT_IF_WITHIN_LIMITS,
+  SQL_UPSERT_LEGACY_DOCUMENT,
+  cvErrorBody,
+  normalizeDocumentName,
+  parseCvRoute,
+  type CvErrorCode,
+  type LegacyMigrationState,
+} from '../src/lib/cvDocuments'
+import { readJsonWithinLimit } from '../src/lib/requestBody'
 import {
   CSP_REPORT_LIMIT_BYTES,
   parseCspReport,
@@ -37,13 +66,14 @@ declare global {
 }
 
 /**
- * Removes every encrypted backup row that belongs to `userId`.
+ * Removes every encrypted backup row that belongs to `userId`, from both the
+ * pre-T4 table and the multi-document table.
  *
  * Called from the better-auth user-delete hook. It throws when the purge
  * cannot be proven, because account deletion must fail closed: an account
- * that no longer exists must never leave a ciphertext row behind. The delete
- * itself is idempotent — a user with no backup row deletes 0 rows and is
- * treated as success.
+ * that no longer exists must never leave a ciphertext row behind. A table that
+ * does not exist yet is skipped — there is nothing to purge there — but a table
+ * that exists and survives the delete aborts the account deletion.
  */
 async function purgeUserBackups(userId: string): Promise<number> {
   if (!env.DB) {
@@ -52,32 +82,35 @@ async function purgeUserBackups(userId: string): Promise<number> {
     )
   }
 
-  // A database that has not run /api/migrate yet has no cv_backups table and
-  // therefore nothing to purge. Treat that as an empty purge instead of
-  // blocking account deletion on a missing table.
-  const table = await env.DB.prepare(
-    "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'cv_backups'",
-  ).first<{ name: string }>()
-  if (!table) return 0
-
-  const result = await env.DB.prepare('DELETE FROM cv_backups WHERE user_id = ?')
-    .bind(userId)
-    .run()
-
-  // Read back instead of trusting the write result: if a row survived, abort
-  // the account deletion rather than report success over leftover data.
-  const remaining = await env.DB.prepare(
-    'SELECT COUNT(*) AS count FROM cv_backups WHERE user_id = ?',
-  )
-    .bind(userId)
-    .first<{ count: number }>()
-  if ((remaining?.count ?? 0) !== 0) {
-    throw new Error(
-      'Cannot delete the account: encrypted backups could not be purged.',
+  let purged = 0
+  for (const table of ['cv_backups', 'cv_documents']) {
+    const exists = await env.DB.prepare(
+      "SELECT name FROM sqlite_master WHERE type = 'table' AND name = ?",
     )
+      .bind(table)
+      .first<{ name: string }>()
+    if (!exists) continue
+
+    const result = await env.DB.prepare(`DELETE FROM ${table} WHERE user_id = ?`)
+      .bind(userId)
+      .run()
+    purged += result.meta.changes ?? 0
+
+    // Read back instead of trusting the write result: if a row survived, abort
+    // the account deletion rather than report success over leftover data.
+    const remaining = await env.DB.prepare(
+      `SELECT COUNT(*) AS count FROM ${table} WHERE user_id = ?`,
+    )
+      .bind(userId)
+      .first<{ count: number }>()
+    if ((remaining?.count ?? 0) !== 0) {
+      throw new Error(
+        'Cannot delete the account: encrypted backups could not be purged.',
+      )
+    }
   }
 
-  return result.meta.changes ?? 0
+  return purged
 }
 
 /**
@@ -356,6 +389,246 @@ async function sessionFor(request: Request) {
   return auth.api.getSession({ headers: request.headers })
 }
 
+/* ------------------------------------------------------------------ */
+/* Multi-document cloud copies (T4)                                    */
+/* ------------------------------------------------------------------ */
+
+interface CvDocumentDataRow {
+  ciphertext: string
+  iv: string
+  salt: string
+  name: string | null
+  version: number
+  created_at: number
+  updated_at: number
+}
+
+interface CvDocumentMetaRow {
+  id: string
+  name: string | null
+  version: number
+  created_at: number
+  updated_at: number
+  size: number
+}
+
+interface CvUsageRow {
+  count: number
+  characters: number
+}
+
+interface LegacyBackupDataRow {
+  ciphertext: string
+  iv: string
+  salt: string
+  name: string | null
+  version: number
+  updated_at: number
+}
+
+const STORAGE_NOT_READY =
+  'Cloud copies are not available yet: the database migration has not run. No local draft was changed.'
+
+/**
+ * The migration creates the table; `ensureAppTables()` deliberately does not.
+ * A missing table is a 503 on the new endpoints and a no-op on the legacy ones,
+ * so deploying the Worker before the schema never breaks the old backup.
+ */
+async function cvDocumentsTableExists(): Promise<boolean> {
+  const row = await env.DB.prepare(
+    "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'cv_documents'",
+  ).first<{ name: string }>()
+  return Boolean(row)
+}
+
+async function documentUsage(userId: string): Promise<CvUsageRow> {
+  const row = await env.DB.prepare(SQL_DOCUMENT_USAGE)
+    .bind(userId)
+    .first<CvUsageRow>()
+  return { count: row?.count ?? 0, characters: row?.characters ?? 0 }
+}
+
+async function existingDocumentSize(userId: string, id: string): Promise<number | null> {
+  const row = await env.DB.prepare(SQL_DOCUMENT_SAME_ID_SIZE)
+    .bind(userId, id)
+    .first<{ size: number }>()
+  return row ? row.size : null
+}
+
+/**
+ * Copy the pre-T4 single row into `cv_documents` once, without deleting it.
+ *
+ * `cv_backups` is only marked (`migrated_at`), never removed (D10): a Worker
+ * rollback reads that table, and a missing row would look like every customer's
+ * backup vanished. The insert is `DO NOTHING`, so a retry after a partial
+ * failure cannot duplicate the copy.
+ */
+async function migrateLegacyBackup(userId: string): Promise<LegacyMigrationState> {
+  const legacy = await env.DB.prepare(SQL_LEGACY_NEEDS_SYNC)
+    .bind(userId, LEGACY_DOCUMENT_ID)
+    .first<LegacyBackupDataRow>()
+  if (!legacy) return 'not-needed'
+
+  const now = Date.now()
+  try {
+    // batch() is one implicit transaction: either both statements apply or
+    // neither does. A missed optimistic lock update leaves the row unmarked,
+    // which the next request simply retries.
+    await env.DB.batch([
+      env.DB.prepare(SQL_UPSERT_LEGACY_DOCUMENT).bind(
+        userId,
+        LEGACY_DOCUMENT_ID,
+        legacy.ciphertext,
+        legacy.iv,
+        legacy.salt,
+        legacy.name,
+        legacy.version,
+        legacy.updated_at,
+        legacy.updated_at,
+      ),
+      env.DB.prepare(
+        'UPDATE cv_backups SET migrated_at = ? WHERE user_id = ? AND updated_at = ?',
+      ).bind(now, userId, legacy.updated_at),
+    ])
+  } catch (error) {
+    console.error('legacy backup migration failed', error)
+    return 'failed'
+  }
+
+  const check = await env.DB.prepare(
+    "SELECT 1 AS ok FROM cv_documents WHERE user_id = ? AND id = 'legacy'",
+  )
+    .bind(userId)
+    .first<{ ok: number }>()
+  return check ? 'done' : 'failed'
+}
+
+type StoreResult =
+  | { ok: true; row: CvDocumentMetaRow }
+  | { ok: false; status: number; code: CvErrorCode; error: string }
+
+/**
+ * Insert or replace one document. The ceilings are evaluated inside the same
+ * SQL statement that writes (see `SQL_UPSERT_DOCUMENT_IF_WITHIN_LIMITS`), so a
+ * second request cannot squeeze in between a check and an insert.
+ *
+ * When the statement writes nothing, this reads the account back only to pick
+ * the right message (409 vs 413). If the numbers now fit — the earlier failure
+ * was a lost race — it retries once.
+ */
+async function storeDocument(input: {
+  userId: string
+  id: string
+  ciphertext: string
+  iv: string
+  salt: string
+  name: string | null
+  now: number
+}): Promise<StoreResult> {
+  const write = () =>
+    env.DB.prepare(SQL_UPSERT_DOCUMENT_IF_WITHIN_LIMITS)
+      .bind(
+        input.userId,
+        input.id,
+        input.ciphertext,
+        input.iv,
+        input.salt,
+        input.name,
+        input.now,
+        input.now,
+        CV_DOCUMENT_LIMITS.maxDocuments,
+        CV_DOCUMENT_LIMITS.maxTotalCharacters,
+      )
+      .run()
+
+  let changes = (await write()).meta.changes ?? 0
+
+  if (!changes) {
+    const usage = await documentUsage(input.userId)
+    const existing = await existingDocumentSize(input.userId, input.id)
+    const verdict = checkDocumentQuota({
+      documentCount: usage.count,
+      isUpdate: existing !== null,
+      totalCharacters: usage.characters,
+      existingCharacters: existing ?? 0,
+      incomingCharacters: input.ciphertext.length,
+    })
+    if (!verdict.ok) {
+      return { ok: false, status: verdict.status, code: verdict.code, error: verdict.error }
+    }
+    changes = (await write()).meta.changes ?? 0
+  }
+
+  if (!changes) {
+    return {
+      ok: false,
+      status: 409,
+      code: 'document_limit',
+      error: documentLimitMessage(),
+    }
+  }
+
+  const row = await env.DB.prepare(SQL_DOCUMENT_META_BY_ID)
+    .bind(input.userId, input.id)
+    .first<CvDocumentMetaRow>()
+  if (!row) {
+    return { ok: false, status: 503, code: 'storage_not_ready', error: STORAGE_NOT_READY }
+  }
+  return { ok: true, row }
+}
+
+function documentMeta(row: CvDocumentMetaRow) {
+  return {
+    id: row.id,
+    name: row.name,
+    version: row.version,
+    createdAt: row.created_at,
+    updatedAt: row.updated_at,
+    size: row.size,
+  }
+}
+
+/** The pre-T4 single-row upsert, used verbatim when the schema is not migrated. */
+async function writeLegacyBackup(input: {
+  userId: string
+  ciphertext: string
+  iv: string
+  salt: string
+  name: string
+  now: number
+}) {
+  return env.DB.prepare(
+    `INSERT INTO cv_backups (user_id, ciphertext, iv, salt, version, name, updated_at)
+     VALUES (?, ?, ?, ?, 1, ?, ?)
+     ON CONFLICT(user_id) DO UPDATE SET
+       ciphertext = excluded.ciphertext,
+       iv = excluded.iv,
+       salt = excluded.salt,
+       version = cv_backups.version + 1,
+       name = excluded.name,
+       updated_at = excluded.updated_at`,
+  )
+    .bind(input.userId, input.ciphertext, input.iv, input.salt, input.name, input.now)
+    .run()
+}
+
+/** Stores a legacy PUT in the old table too, so a Worker rollback sees it. */
+async function mirrorLegacyBackup(input: {
+  userId: string
+  ciphertext: string
+  iv: string
+  salt: string
+  name: string
+  now: number
+}) {
+  try {
+    await writeLegacyBackup(input)
+  } catch (error) {
+    // The new row is authoritative; a stale mirror only matters after rollback.
+    console.warn('legacy mirror write failed', error)
+  }
+}
+
 export default {
   async fetch(request: Request): Promise<Response> {
     const url = new URL(request.url)
@@ -420,7 +693,7 @@ export default {
         headers: {
           'Access-Control-Allow-Origin': origin,
           'Access-Control-Allow-Credentials': 'true',
-          'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+          'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
           'Access-Control-Allow-Headers': 'Content-Type, Authorization',
           Vary: 'Origin',
         },
@@ -445,40 +718,188 @@ export default {
       )
     }
 
-    if (url.pathname === '/api/cv' || url.pathname === '/api/cv/download') {
-      const session = await sessionFor(request)
-      if (!session?.user) return withCors(json({ error: 'Unauthorized' }, 401), request)
+    // Everything under /api/cv is one contract: the multi-document endpoints
+    // plus the pre-T4 single-copy paths, which keep answering in the old shape
+    // so a cached old build cannot break. Route order lives in parseCvRoute.
+    if (url.pathname === '/api/cv' || url.pathname.startsWith('/api/cv/')) {
+      const route = parseCvRoute(url.pathname)
+      if (!route) return withCors(json({ error: 'Not found' }, 404), request)
 
-      if (request.method === 'GET' && url.pathname === '/api/cv') {
-        const row = await env.DB.prepare(
-          'SELECT name, version, updated_at FROM cv_backups WHERE user_id = ?',
-        )
-          .bind(session.user.id)
-          .first<{ name: string | null; version: number; updated_at: number }>()
+      const session = await sessionFor(request)
+      if (!session?.user) {
+        return withCors(json(cvErrorBody('unauthorized', 'Sign in first.'), 401), request)
+      }
+      const userId = session.user.id
+      const method = request.method
+
+      const notFound = () =>
+        withCors(json(cvErrorBody('not_found', 'No such document.'), 404), request)
+      const methodNotAllowed = () =>
+        withCors(json({ error: 'Method not allowed.' }, 405), request)
+      const storageNotReady = () =>
+        withCors(json(cvErrorBody('storage_not_ready', STORAGE_NOT_READY), 503), request)
+
+      // A malformed or reserved id is indistinguishable from a missing one:
+      // 404 for every account, so existence never leaks.
+      if (route.kind === 'invalid') return notFound()
+
+      const ready = await cvDocumentsTableExists()
+
+      if (route.kind === 'list') {
+        if (method !== 'GET') return methodNotAllowed()
+        if (!ready) return storageNotReady()
+        const legacyMigration = await migrateLegacyBackup(userId)
+        const rows = await env.DB.prepare(SQL_LIST_DOCUMENTS)
+          .bind(userId)
+          .all<CvDocumentMetaRow>()
+        const usage = await documentUsage(userId)
         return withCors(
-          json(
-            row
-              ? { exists: true, name: row.name, version: row.version, updatedAt: row.updated_at }
-              : { exists: false },
-          ),
+          json({
+            documents: (rows.results ?? []).map(documentMeta),
+            limits: CV_DOCUMENT_LIMITS,
+            usage: { documents: usage.count, characters: usage.characters },
+            legacyMigration,
+          }),
           request,
         )
       }
 
-      if (request.method === 'GET' && url.pathname === '/api/cv/download') {
-        const row = await env.DB.prepare(
-          'SELECT ciphertext, iv, salt, version, name, updated_at FROM cv_backups WHERE user_id = ?',
-        )
-          .bind(session.user.id)
-          .first<{
-            ciphertext: string
-            iv: string
-            salt: string
-            version: number
-            name: string | null
-            updated_at: number
-          }>()
-        if (!row) return withCors(json({ error: 'No backup found.' }, 404), request)
+      if (route.kind === 'legacy') {
+        if (method === 'GET') {
+          let row: { name: string | null; version: number; updated_at: number } | null = null
+          if (ready) {
+            await migrateLegacyBackup(userId)
+            row = await env.DB.prepare(SQL_LEGACY_DOCUMENT)
+              .bind(userId)
+              .first<{ name: string | null; version: number; updated_at: number }>()
+          }
+          // Fallback while a migration has not happened (or failed): the old
+          // row is still the only copy the person can see.
+          if (!row) {
+            row = await env.DB.prepare(SQL_LEGACY_BACKUP)
+              .bind(userId)
+              .first<{ name: string | null; version: number; updated_at: number }>()
+          }
+          return withCors(
+            json(
+              row
+                ? { exists: true, name: row.name, version: row.version, updatedAt: row.updated_at }
+                : { exists: false },
+            ),
+            request,
+          )
+        }
+
+        if (method === 'PUT') {
+          const read = await readJsonWithinLimit(request, MAX_BACKUP_REQUEST_BYTES)
+          if (!read.ok) {
+            return read.reason === 'too_large'
+              ? withCors(
+                  json(cvErrorBody('document_too_large', requestTooLargeMessage()), 413),
+                  request,
+                )
+              : withCors(json(cvErrorBody('invalid_payload', 'Invalid JSON.'), 400), request)
+          }
+          const body = read.value as {
+            ciphertext?: unknown
+            iv?: unknown
+            salt?: unknown
+            name?: unknown
+          }
+
+          // Shared with the browser, which measures before uploading: 413 means
+          // "valid ciphertext, too big" and carries advice; 400 means the payload
+          // is not an encrypted backup at all.
+          const payload = checkBackupPayload(body)
+          if (!payload.ok) {
+            return withCors(
+              json(
+                cvErrorBody(
+                  payload.status === 413 ? 'document_too_large' : 'invalid_payload',
+                  payload.error,
+                ),
+                payload.status,
+              ),
+              request,
+            )
+          }
+
+          const name = normalizeDocumentName(body.name) ?? 'Encrypted backup'
+          const now = Date.now()
+
+          if (ready) {
+            const stored = await storeDocument({
+              userId,
+              id: LEGACY_DOCUMENT_ID,
+              ciphertext: body.ciphertext as string,
+              iv: body.iv as string,
+              salt: body.salt as string,
+              name,
+              now,
+            })
+            if (!stored.ok) {
+              return withCors(json(cvErrorBody(stored.code, stored.error), stored.status), request)
+            }
+            // Keep the old table current: after a Worker rollback it is the
+            // only table the previous build can read.
+            await mirrorLegacyBackup({
+              userId,
+              ciphertext: body.ciphertext as string,
+              iv: body.iv as string,
+              salt: body.salt as string,
+              name,
+              now,
+            })
+            return withCors(
+              json({ ok: true, updatedAt: now, name, version: stored.row.version }),
+              request,
+            )
+          }
+
+          // Schema not migrated yet: keep the pre-T4 behaviour exactly.
+          await writeLegacyBackup({
+            userId,
+            ciphertext: body.ciphertext as string,
+            iv: body.iv as string,
+            salt: body.salt as string,
+            name,
+            now,
+          })
+          return withCors(json({ ok: true, updatedAt: now, name }), request)
+        }
+
+        if (method === 'DELETE') {
+          // The old UI knows one copy; it may only remove that one. Deleting
+          // every new document here would be a data disaster.
+          if (ready) {
+            await env.DB.batch([
+              env.DB.prepare(SQL_DELETE_DOCUMENT).bind(userId, LEGACY_DOCUMENT_ID),
+              env.DB.prepare('DELETE FROM cv_backups WHERE user_id = ?').bind(userId),
+            ])
+          } else {
+            await env.DB.prepare('DELETE FROM cv_backups WHERE user_id = ?').bind(userId).run()
+          }
+          return withCors(json({ ok: true }), request)
+        }
+
+        return methodNotAllowed()
+      }
+
+      if (route.kind === 'legacy-download') {
+        if (method !== 'GET') return methodNotAllowed()
+        let row: LegacyBackupDataRow | null = null
+        if (ready) {
+          await migrateLegacyBackup(userId)
+          row = await env.DB.prepare(SQL_LEGACY_DOCUMENT_DATA)
+            .bind(userId)
+            .first<LegacyBackupDataRow>()
+        }
+        if (!row) {
+          row = await env.DB.prepare(SQL_LEGACY_BACKUP_DATA)
+            .bind(userId)
+            .first<LegacyBackupDataRow>()
+        }
+        if (!row) return notFound()
         return withCors(
           json({
             exists: true,
@@ -493,64 +914,114 @@ export default {
         )
       }
 
-      if (request.method === 'PUT' && url.pathname === '/api/cv') {
-        let body: {
+      if (!ready) return storageNotReady()
+
+      if (route.kind === 'download') {
+        if (method !== 'GET') return methodNotAllowed()
+        await migrateLegacyBackup(userId)
+        const row = await env.DB.prepare(SQL_DOCUMENT_BY_ID)
+          .bind(userId, route.id)
+          .first<CvDocumentDataRow>()
+        if (!row) return notFound()
+        return withCors(
+          json({
+            exists: true,
+            id: route.id,
+            ciphertext: row.ciphertext,
+            iv: row.iv,
+            salt: row.salt,
+            version: row.version,
+            name: row.name,
+            updatedAt: row.updated_at,
+          }),
+          request,
+        )
+      }
+
+      // route.kind === 'document'
+      if (method === 'PUT') {
+        const read = await readJsonWithinLimit(request, MAX_BACKUP_REQUEST_BYTES)
+        if (!read.ok) {
+          return read.reason === 'too_large'
+            ? withCors(
+                json(cvErrorBody('document_too_large', requestTooLargeMessage()), 413),
+                request,
+              )
+            : withCors(json(cvErrorBody('invalid_payload', 'Invalid JSON.'), 400), request)
+        }
+        const body = read.value as {
           ciphertext?: unknown
           iv?: unknown
           salt?: unknown
           name?: unknown
         }
-        try {
-          body = (await request.json()) as typeof body
-        } catch {
-          return withCors(json({ error: 'Invalid JSON.' }, 400), request)
-        }
 
-        // Shared with the browser, which measures before uploading: 413 means
-        // "valid ciphertext, too big" and carries advice; 400 means the payload
-        // is not an encrypted backup at all.
         const payload = checkBackupPayload(body)
         if (!payload.ok) {
           return withCors(
             json(
-              {
-                error: payload.error,
-                code: payload.status === 413 ? 'backup_too_large' : 'invalid_payload',
-              },
+              cvErrorBody(
+                payload.status === 413 ? 'document_too_large' : 'invalid_payload',
+                payload.error,
+              ),
               payload.status,
             ),
             request,
           )
         }
 
-        const name =
-          typeof body.name === 'string' ? body.name.trim().slice(0, 120) : 'Encrypted backup'
-        const now = Date.now()
-        await env.DB.prepare(
-          `INSERT INTO cv_backups (user_id, ciphertext, iv, salt, version, name, updated_at)
-           VALUES (?, ?, ?, ?, 1, ?, ?)
-           ON CONFLICT(user_id) DO UPDATE SET
-             ciphertext = excluded.ciphertext,
-             iv = excluded.iv,
-             salt = excluded.salt,
-             version = cv_backups.version + 1,
-             name = excluded.name,
-             updated_at = excluded.updated_at`,
-        )
-          .bind(session.user.id, body.ciphertext, body.iv, body.salt, name, now)
-          .run()
+        // A first visit with an old single backup must see it in the list, and
+        // the new copy must count against the same ceilings.
+        await migrateLegacyBackup(userId)
 
-        return withCors(json({ ok: true, updatedAt: now, name }), request)
+        const stored = await storeDocument({
+          userId,
+          id: route.id,
+          ciphertext: body.ciphertext as string,
+          iv: body.iv as string,
+          salt: body.salt as string,
+          name: normalizeDocumentName(body.name),
+          now: Date.now(),
+        })
+        if (!stored.ok) {
+          return withCors(json(cvErrorBody(stored.code, stored.error), stored.status), request)
+        }
+
+        const usage = await documentUsage(userId)
+        return withCors(
+          json({
+            ok: true,
+            id: stored.row.id,
+            name: stored.row.name,
+            version: stored.row.version,
+            createdAt: stored.row.created_at,
+            updatedAt: stored.row.updated_at,
+            usage: { documents: usage.count, characters: usage.characters },
+          }),
+          request,
+        )
       }
 
-      if (request.method === 'DELETE' && url.pathname === '/api/cv') {
-        await env.DB.prepare('DELETE FROM cv_backups WHERE user_id = ?')
-          .bind(session.user.id)
+      if (method === 'DELETE') {
+        const result = await env.DB.prepare(SQL_DELETE_DOCUMENT)
+          .bind(userId, route.id)
           .run()
+        let deleted = result.meta.changes ?? 0
+
+        // Deleting the migrated copy from the new list must also remove the
+        // old row, or the legacy fallback would quietly bring it back.
+        if (route.id === LEGACY_DOCUMENT_ID) {
+          const backup = await env.DB.prepare('DELETE FROM cv_backups WHERE user_id = ?')
+            .bind(userId)
+            .run()
+          deleted += backup.meta.changes ?? 0
+        }
+
+        if (!deleted) return notFound()
         return withCors(json({ ok: true }), request)
       }
 
-      return withCors(json({ error: 'Method not allowed.' }, 405), request)
+      return methodNotAllowed()
     }
 
     if (url.pathname === '/api/migrate' && request.method === 'POST') {

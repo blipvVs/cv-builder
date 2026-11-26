@@ -21,7 +21,7 @@ import { installSignedInSession } from '../support/session'
 
 test.use({ serviceWorkers: 'allow' })
 
-const CACHE = 'cvbuilder-shell-v1'
+const CACHE = 'cvbuilder-shell-v2'
 const NAME = 'Offline Candidate'
 const EDITED = 'Offline Candidate Edited'
 
@@ -110,6 +110,9 @@ test('⑨ 離線：SW 快取 /app、斷網 reload 仍可編輯、新分頁也可
     .toBeGreaterThan(0)
   const warm = await cacheReport(page)
   console.log(`[sw] after warm load: ${warm.total} entries (${warm.assets} assets, index=${warm.hasIndex})`)
+  // `activate` keeps only the current version, so nothing older can serve this
+  // shell. A second name here means a stale cache survived an upgrade.
+  expect(warm.caches, 'activate 後仍有舊版快取').toEqual([CACHE])
   expect(warm.hasIndex, 'SW 沒有快取 /index.html，離線導覽就沒有 fallback').toBe(true)
   expect(
     warm.publicFiles,

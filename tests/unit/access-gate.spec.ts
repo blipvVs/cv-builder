@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test'
 import {
   accessState,
   isEditorPath,
+  isOfflineOpenable,
   parseSessionHint,
   safeEditorNext,
   safeNextPath,
@@ -146,5 +147,46 @@ test.describe('offline session hint', () => {
     ]) {
       expect(parseSessionHint(raw as string | null | undefined), String(raw)).toBeNull()
     }
+  })
+})
+
+test.describe('offline access hint', () => {
+  test('an email alone cannot open the editor without a connection', () => {
+    expect(isOfflineOpenable(null)).toBe(false)
+    const legacy = parseSessionHint(
+      JSON.stringify({ email: 'qa@localcvbuilder.test', confirmedAt: 1 }),
+    )
+    expect(legacy).toEqual({ email: 'qa@localcvbuilder.test', confirmedAt: 1 })
+    // Every account on the browser would answer to the same address; there is
+    // no database to open, so the wall must stay.
+    expect(isOfflineOpenable(legacy)).toBe(false)
+  })
+
+  test('a hint with a valid account id opens that offline workspace', () => {
+    const hint = parseSessionHint(
+      serializeSessionHint({
+        email: 'qa@localcvbuilder.test',
+        userId: 'acct-1',
+        confirmedAt: 1,
+      }),
+    )
+    expect(hint).toEqual({
+      email: 'qa@localcvbuilder.test',
+      userId: 'acct-1',
+      confirmedAt: 1,
+    })
+    expect(isOfflineOpenable(hint)).toBe(true)
+  })
+
+  test('an id that could name something else is dropped, not trusted', () => {
+    const hint = parseSessionHint(
+      JSON.stringify({
+        email: 'qa@localcvbuilder.test',
+        userId: '../cvbuilder.cv',
+        confirmedAt: 1,
+      }),
+    )
+    expect(hint?.userId).toBeUndefined()
+    expect(isOfflineOpenable(hint)).toBe(false)
   })
 })
