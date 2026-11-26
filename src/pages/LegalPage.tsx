@@ -2,6 +2,8 @@ import { useEffect } from "react";
 import { ArrowLeft, Mail, ShieldCheck } from "lucide-react";
 import { SiteLayout } from "@/components/marketing/SiteShell";
 import { applyPageMeta } from "@/lib/pageMeta";
+import { useT } from "@/i18n";
+import type { MessageKey } from "@/i18n";
 
 export const CONTACT_EMAIL = "hello@localcvbuilder.com";
 export const SECURITY_EMAIL = "security@localcvbuilder.com";
@@ -10,10 +12,10 @@ const EFFECTIVE_DATE = "25 November 2026";
 
 type LegalKind = "privacy" | "terms" | "contact";
 
-const TITLES: Record<LegalKind, string> = {
-  privacy: "Privacy Policy",
-  terms: "Terms of Service",
-  contact: "Contact",
+const TITLE_KEYS: Record<LegalKind, MessageKey> = {
+  privacy: "legal.privacy",
+  terms: "legal.terms",
+  contact: "legal.contact",
 };
 
 function Privacy() {
@@ -321,10 +323,13 @@ function Contact() {
 }
 
 export function LegalPage({ kind }: { kind: LegalKind }) {
+  const t = useT();
+  const title = t(TITLE_KEYS[kind]);
+
   useEffect(() => {
-    document.title = `${TITLES[kind]} — cv-builder`;
+    document.title = `${title} — cv-builder`;
     applyPageMeta({ path: `/${kind}` });
-  }, [kind]);
+  }, [kind, title]);
 
   return (
     <SiteLayout>
@@ -332,10 +337,10 @@ export function LegalPage({ kind }: { kind: LegalKind }) {
         <div className="legal-page__inner">
           <a href="/" className="legal-back">
             <ArrowLeft size={14} aria-hidden="true" />
-            Back to cv-builder
+            {t("legal.back")}
           </a>
-          <span className="site-eyebrow">Effective {EFFECTIVE_DATE}</span>
-          <h1>{TITLES[kind]}</h1>
+          <span className="site-eyebrow">{t("legal.effective", { date: EFFECTIVE_DATE })}</span>
+          <h1>{title}</h1>
           <div className="legal-body">
             {kind === "privacy" ? <Privacy /> : null}
             {kind === "terms" ? <Terms /> : null}

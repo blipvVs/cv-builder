@@ -1,6 +1,7 @@
 import { useCallback } from 'react'
 import type { PointerEvent as ReactPointerEvent } from 'react'
 import { useUiStore } from '@/store/useUiStore'
+import { useT } from '@/i18n'
 import { clamp } from '@/lib/utils'
 
 const MIN_WIDTH = 320
@@ -13,6 +14,7 @@ function maxWidth() {
 }
 
 export function PanelResizer() {
+  const t = useT()
   const width = useUiStore((state) => state.editorWidth)
   const setWidth = useUiStore((state) => state.setEditorWidth)
 
@@ -46,12 +48,12 @@ export function PanelResizer() {
       className="panel-resizer"
       role="separator"
       aria-orientation="vertical"
-      aria-label="Resize editor panel"
+      aria-label={t('app.resizePanel')}
       aria-valuemin={MIN_WIDTH}
       aria-valuemax={MAX_WIDTH}
       aria-valuenow={Math.round(width)}
       tabIndex={0}
-      title="Drag to resize · double-click to reset"
+      title={t('app.resizePanelTitle')}
       onPointerDown={onPointerDown}
       onDoubleClick={() => setWidth(DEFAULT_WIDTH)}
       onKeyDown={(event) => {

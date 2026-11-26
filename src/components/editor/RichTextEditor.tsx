@@ -15,27 +15,31 @@ import {
 } from 'lucide-react'
 import { withProtocol } from '@/lib/utils'
 import { ParagraphFontSize } from '@/lib/tiptapFontSize'
+import { useT } from '@/i18n'
+import type { MessageKey } from '@/i18n'
 
-const FONT_SIZES = [
-  { value: '', label: 'Default' },
-  { value: '0.85em', label: 'Small' },
-  { value: '0.95em', label: 'Compact' },
-  { value: '1.1em', label: 'Large' },
-  { value: '1.25em', label: 'XL' },
-  { value: '1.5em', label: 'XXL' },
-] as const
+const FONT_SIZES: ReadonlyArray<{ value: string; key: MessageKey }> = [
+  { value: '', key: 'rich.sizeDefault' },
+  { value: '0.85em', key: 'rich.sizeSmall' },
+  { value: '0.95em', key: 'rich.sizeCompact' },
+  { value: '1.1em', key: 'rich.sizeLarge' },
+  { value: '1.25em', key: 'rich.sizeXL' },
+  { value: '1.5em', key: 'rich.sizeXXL' },
+]
 
 export function RichTextEditor({
   value,
   onChange,
   ariaLabel,
-  placeholder = 'Write a short paragraph or bullet list…',
+  placeholder,
 }: {
   value: string
   onChange: (html: string) => void
   ariaLabel: string
   placeholder?: string
 }) {
+  const t = useT()
+  const resolvedPlaceholder = placeholder ?? t('rich.placeholder')
   const [fontSize, setFontSize] = useState('')
   const editor = useEditor({
     immediatelyRender: false,
@@ -58,7 +62,7 @@ export function RichTextEditor({
       attributes: {
         class: 'tiptap',
         'aria-label': ariaLabel,
-        'data-placeholder': placeholder,
+        'data-placeholder': resolvedPlaceholder,
       },
     },
     onUpdate: ({ editor: instance }) => {
@@ -96,7 +100,7 @@ export function RichTextEditor({
 
   const setLink = () => {
     const previous = editor.getAttributes('link').href as string | undefined
-    const url = window.prompt('Link URL', previous ?? 'https://')
+    const url = window.prompt(t('rich.linkPrompt'), previous ?? 'https://')
     if (url === null) return
     if (!url.trim()) {
       editor.chain().focus().extendMarkRange('link').unsetLink().run()
@@ -115,16 +119,20 @@ export function RichTextEditor({
 
   return (
     <div className="rich-shell">
-      <div className="rich-toolbar" role="toolbar" aria-label={`${ariaLabel} formatting`}>
+      <div
+        className="rich-toolbar"
+        role="toolbar"
+        aria-label={t('rich.formatting', { label: ariaLabel })}
+      >
         <select
           className="rich-size-select"
-          aria-label="Paragraph text size"
+          aria-label={t('rich.paragraphSize')}
           value={fontSize}
           onChange={(event) => applyFontSize(event.target.value)}
         >
           {FONT_SIZES.map((size) => (
             <option key={size.value || 'default'} value={size.value}>
-              {size.label}
+              {t(size.key)}
             </option>
           ))}
         </select>
@@ -133,7 +141,7 @@ export function RichTextEditor({
           type="button"
           className="icon-btn"
           data-active={editor.isActive('bold')}
-          aria-label="Bold"
+          aria-label={t('rich.bold')}
           aria-pressed={editor.isActive('bold')}
           onClick={() => editor.chain().focus().toggleBold().run()}
         >
@@ -143,7 +151,7 @@ export function RichTextEditor({
           type="button"
           className="icon-btn"
           data-active={editor.isActive('italic')}
-          aria-label="Italic"
+          aria-label={t('rich.italic')}
           aria-pressed={editor.isActive('italic')}
           onClick={() => editor.chain().focus().toggleItalic().run()}
         >
@@ -153,7 +161,7 @@ export function RichTextEditor({
           type="button"
           className="icon-btn"
           data-active={editor.isActive('underline')}
-          aria-label="Underline"
+          aria-label={t('rich.underline')}
           aria-pressed={editor.isActive('underline')}
           onClick={() => editor.chain().focus().toggleUnderline().run()}
         >
@@ -163,7 +171,7 @@ export function RichTextEditor({
           type="button"
           className="icon-btn"
           data-active={editor.isActive('strike')}
-          aria-label="Strikethrough"
+          aria-label={t('rich.strike')}
           aria-pressed={editor.isActive('strike')}
           onClick={() => editor.chain().focus().toggleStrike().run()}
         >
@@ -174,7 +182,7 @@ export function RichTextEditor({
           type="button"
           className="icon-btn"
           data-active={editor.isActive('bulletList')}
-          aria-label="Bullet list"
+          aria-label={t('rich.bulletList')}
           aria-pressed={editor.isActive('bulletList')}
           onClick={() => editor.chain().focus().toggleBulletList().run()}
         >
@@ -184,7 +192,7 @@ export function RichTextEditor({
           type="button"
           className="icon-btn"
           data-active={editor.isActive('orderedList')}
-          aria-label="Numbered list"
+          aria-label={t('rich.numberedList')}
           aria-pressed={editor.isActive('orderedList')}
           onClick={() => editor.chain().focus().toggleOrderedList().run()}
         >
@@ -194,7 +202,7 @@ export function RichTextEditor({
           type="button"
           className="icon-btn"
           data-active={editor.isActive('link')}
-          aria-label="Add or edit link"
+          aria-label={t('rich.addLink')}
           aria-pressed={editor.isActive('link')}
           onClick={setLink}
         >
@@ -204,7 +212,7 @@ export function RichTextEditor({
         <button
           type="button"
           className="icon-btn"
-          aria-label="Clear formatting"
+          aria-label={t('rich.clear')}
           onClick={() => editor.chain().focus().unsetAllMarks().clearNodes().run()}
         >
           <RemoveFormatting size={13} aria-hidden="true" />
@@ -213,7 +221,7 @@ export function RichTextEditor({
           <button
             type="button"
             className="icon-btn"
-            aria-label="Undo"
+            aria-label={t('rich.undo')}
             disabled={!editor.can().undo()}
             onClick={() => editor.chain().focus().undo().run()}
           >
@@ -222,7 +230,7 @@ export function RichTextEditor({
           <button
             type="button"
             className="icon-btn"
-            aria-label="Redo"
+            aria-label={t('rich.redo')}
             disabled={!editor.can().redo()}
             onClick={() => editor.chain().focus().redo().run()}
           >

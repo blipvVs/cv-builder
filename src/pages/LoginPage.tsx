@@ -16,6 +16,7 @@ import { applyPageMeta } from '@/lib/pageMeta'
 import { SESSION_HINT_KEY } from '@/lib/accessGate'
 import { signInErrorMessage } from '@/lib/authError'
 import { authClient, useSession, type AuthCapabilities, type SocialProvider } from '@/lib/auth-client'
+import { useT } from '@/i18n'
 
 const PROVIDERS: Array<{ id: SocialProvider; label: string; glyph: string }> = [
   { id: 'google', label: 'Google', glyph: 'G' },
@@ -23,11 +24,8 @@ const PROVIDERS: Array<{ id: SocialProvider; label: string; glyph: string }> = [
   { id: 'github', label: 'GitHub', glyph: 'GH' },
 ]
 
-function providerErrorMessage(provider: SocialProvider) {
-  return `We could not start ${provider} sign-in. Try again in a moment.`
-}
-
 export function LoginPage() {
+  const t = useT()
   const { data: session, isPending } = useSession()
   const [capabilities, setCapabilities] = useState<AuthCapabilities | null>(null)
   const [serverState, setServerState] = useState<'loading' | 'ready' | 'unavailable'>('loading')
@@ -44,9 +42,12 @@ export function LoginPage() {
   const [sentTo, setSentTo] = useState('')
 
   useEffect(() => {
-    document.title = 'Sign in — cv-builder'
+    document.title = t('login.metaTitle')
     // Account pages must not be indexed or treated as a duplicate of the landing page.
     applyPageMeta({ noindex: true })
+  }, [t])
+
+  useEffect(() => {
     let cancelled = false
     fetch('/api/auth/capabilities', { credentials: 'include' })
       .then(async (response) => {
@@ -66,6 +67,9 @@ export function LoginPage() {
       cancelled = true
     }
   }, [])
+
+  const providerErrorMessage = (provider: SocialProvider) =>
+    t('login.providerError', { provider })
 
   const signInWith = async (provider: SocialProvider) => {
     setError('')
@@ -95,12 +99,12 @@ export function LoginPage() {
         callbackURL: '/app',
       })
       if (result.error) {
-        setError(result.error.message ?? 'We could not send that link. Try another email address.')
+        setError(result.error.message ?? t('login.magicLinkFailed'))
         return
       }
       setSentTo(email.trim())
     } catch {
-      setError('We could not reach the sign-in service. Try again in a moment.')
+      setError(t('login.serviceFailed'))
     } finally {
       setBusy(null)
     }
@@ -123,23 +127,19 @@ export function LoginPage() {
   }
 
   const deleteAccount = async () => {
-    if (
-      !window.confirm(
-        'Delete your cv-builder account? This removes the sign-in identity and any encrypted backups. The CV in this browser is not touched.',
-      )
-    ) {
+    if (!window.confirm(t('login.deleteConfirm'))) {
       return
     }
     setBusy('delete')
     try {
       const result = await authClient.deleteUser({ callbackURL: '/' })
       if (result.error) {
-        setError(result.error.message ?? 'The account could not be deleted.')
+        setError(result.error.message ?? t('login.deleteFailed'))
         return
       }
       window.location.href = '/'
     } catch {
-      setError('The account could not be deleted. Try again or contact support.')
+      setError(t('login.deleteFailedLong'))
     } finally {
       setBusy(null)
     }
@@ -173,24 +173,20 @@ export function LoginPage() {
         <BrandMark />
         <a href="/" className="auth-top__back">
           <ArrowLeft size={14} aria-hidden="true" />
-          Back to the homepage
+          {t('login.backHome')}
         </a>
       </header>
 
       <main className="auth-main">
         <section className="auth-panel" aria-labelledby="auth-title">
-          <span className="site-eyebrow">Beta account</span>
-          <h1 id="auth-title">{signedIn ? 'Your account' : 'Sign in to cv-builder'}</h1>
-          <p className="auth-lead">
-            {signedIn
-              ? 'The account only covers the cloud layer. Your CV still lives in this browser unless you explicitly enable encrypted backup.'
-              : 'Signing in opens the editor during the private beta. Your CV is still written and stored in this browser — signing in never uploads its content.'}
-          </p>
+          <span className="site-eyebrow">{t('login.eyebrow')}</span>
+          <h1 id="auth-title">{signedIn ? t('login.headingSignedIn') : t('login.heading')}</h1>
+          <p className="auth-lead">{signedIn ? t('login.leadSignedIn') : t('login.lead')}</p>
 
           {isPending ? (
             <div className="auth-loading" role="status">
               <Loader2 size={15} className="auth-spin" aria-hidden="true" />
-              Checking your session…
+              {t('login.checkingSession')}
             </div>
           ) : signedIn ? (
             <div className="auth-session-card">
@@ -198,7 +194,7 @@ export function LoginPage() {
                 <UserRound size={18} />
               </span>
               <div>
-                <strong>{session?.user.name || 'Signed in'}</strong>
+                <strong>{session?.user.name || t('login.signedIn')}</strong>
                 <span>{session?.user.email}</span>
               </div>
             </div>
@@ -209,27 +205,21 @@ export function LoginPage() {
               <div className="auth-providers">
                 {serverState === 'unavailable' ? (
                   <div className="auth-notice auth-notice--warning" role="status">
-                    <strong>Sign-in is unavailable right now.</strong>
-                    <span>
-                      Refresh this page in a moment, or go back to the homepage and try again
-                      shortly.
-                    </span>
+                    <strong>{t('login.unavailableTitle')}</strong>
+                    <span>{t('login.unavailableBody')}</span>
                   </div>
                 ) : serverState === 'loading' ? (
                   <div className="auth-loading" role="status">
                     <Loader2 size={15} className="auth-spin" aria-hidden="true" />
-                    Checking available sign-in options…
+                    {t('login.checkingOptions')}
                   </div>
                 ) : configuredProviders.length === 0 && !magicLinkEnabled ? (
                   <div className="auth-notice" role="status">
-                    <strong>Sign in with Google is coming soon.</strong>
-                    <span>
-                      The editor is opening to invited beta users shortly. Your CV stays in this
-                      browser in the meantime.
-                    </span>
+                    <strong>{t('login.comingSoonTitle')}</strong>
+                    <span>{t('login.comingSoonBody')}</span>
                   </div>
                 ) : configuredProviders.length === 0 ? (
-                  <p className="auth-hint">Use the email link below to sign in.</p>
+                  <p className="auth-hint">{t('login.emailLinkHint')}</p>
                 ) : (
                   <>
                     {configuredProviders.map((provider) => (
@@ -238,7 +228,7 @@ export function LoginPage() {
                         type="button"
                         className="auth-provider"
                         disabled={busy !== null}
-                        title={`Continue with ${provider.label}`}
+                        title={t('login.continueWith', { provider: provider.label })}
                         onClick={() => void signInWith(provider.id)}
                       >
                         <span
@@ -248,7 +238,9 @@ export function LoginPage() {
                           {provider.glyph}
                         </span>
                         <span>
-                          {busy === provider.id ? 'Opening…' : `Continue with ${provider.label}`}
+                          {busy === provider.id
+                            ? t('login.opening')
+                            : t('login.continueWith', { provider: provider.label })}
                         </span>
                         {busy === provider.id ? (
                           <Loader2 size={14} className="auth-spin" aria-hidden="true" />
@@ -257,9 +249,7 @@ export function LoginPage() {
                         )}
                       </button>
                     ))}
-                    <p className="auth-hint">
-                      You will return to the editor after signing in.
-                    </p>
+                    <p className="auth-hint">{t('login.returnHint')}</p>
                   </>
                 )}
               </div>
@@ -267,11 +257,11 @@ export function LoginPage() {
               {magicLinkEnabled ? (
                 <>
                   <div className="auth-divider">
-                    <span>or use an email link</span>
+                    <span>{t('login.orEmail')}</span>
                   </div>
 
                   <form className="auth-form" onSubmit={sendMagicLink}>
-                    <label htmlFor="auth-email">Email address</label>
+                    <label htmlFor="auth-email">{t('login.emailLabel')}</label>
                     <div className="auth-form__row">
                       <div className="auth-form__input">
                         <Mail size={15} aria-hidden="true" />
@@ -295,28 +285,26 @@ export function LoginPage() {
                         {busy === 'email' ? (
                           <Loader2 size={15} className="auth-spin" aria-hidden="true" />
                         ) : null}
-                        Send link
+                        {t('login.sendLink')}
                       </button>
                     </div>
-                    <p className="auth-hint">
-                      No password. The link expires in 10 minutes and can be used once.
-                    </p>
+                    <p className="auth-hint">{t('login.noPassword')}</p>
                     {sentTo ? (
                       <p className="auth-success" id="auth-email-sent" role="status">
                         <Check size={15} aria-hidden="true" />
-                        Check {sentTo} for the sign-in link.
+                        {t('login.checkEmail', { email: sentTo })}
                       </p>
                     ) : null}
                   </form>
                 </>
               ) : serverState === 'ready' && configuredProviders.length > 0 ? (
-                <p className="auth-hint">More ways to sign in are coming soon.</p>
+                <p className="auth-hint">{t('login.moreWays')}</p>
               ) : null}
             </>
           ) : (
             <div className="auth-actions">
               <a href="/app" className="site-btn site-btn--primary">
-                Open the editor
+                {t('login.openEditor')}
                 <ArrowRight size={15} aria-hidden="true" />
               </a>
               <button
@@ -326,7 +314,7 @@ export function LoginPage() {
                 onClick={() => void signOut()}
               >
                 {busy === 'signout' ? <Loader2 size={15} className="auth-spin" aria-hidden="true" /> : null}
-                Sign out
+                {t('login.signOut')}
               </button>
             </div>
           )}
@@ -344,13 +332,10 @@ export function LoginPage() {
               <LockKeyhole size={16} />
             </span>
             <div>
-              <strong>Just looking around?</strong>
-              <p>
-                The homepage explains what cv-builder does. The editor opens here once you are
-                signed in.
-              </p>
+              <strong>{t('login.justLookingTitle')}</strong>
+              <p>{t('login.justLookingBody')}</p>
               <a href="/" className="auth-local__link">
-                Back to the homepage
+                {t('login.backHome')}
                 <ArrowRight size={13} aria-hidden="true" />
               </a>
             </div>
@@ -363,50 +348,48 @@ export function LoginPage() {
               disabled={busy !== null}
               onClick={() => void deleteAccount()}
             >
-              Delete account
+              {t('login.deleteAccount')}
             </button>
           ) : null}
         </section>
 
-        <aside className="auth-aside" aria-label="How the account works">
+        <aside className="auth-aside" aria-label={t('login.asideLabel')}>
           <div className="auth-aside__top">
-            <span className="site-eyebrow site-eyebrow--light">Editorial note 01</span>
-            <h2>Authenticate the cloud, not the document.</h2>
-            <p>
-              The editor is designed around a simple boundary: the browser owns the CV. The account
-              is the door to the workspace; the document itself never travels with it.
-            </p>
+            <span className="site-eyebrow site-eyebrow--light">{t('login.asideEyebrow')}</span>
+            <h2>{t('login.asideTitle')}</h2>
+            <p>{t('login.asideBody')}</p>
           </div>
           <div className="auth-aside__diagram">
             <div className="auth-aside__node">
               <ShieldCheck size={16} aria-hidden="true" />
-              <strong>Local working copy</strong>
-              <span>IndexedDB · no upload</span>
+              <strong>{t('login.asideLocal')}</strong>
+              <span>{t('login.asideLocalSub')}</span>
             </div>
             <div className="auth-aside__line" aria-hidden="true" />
             <div className="auth-aside__node auth-aside__node--optional">
               <LockKeyhole size={16} aria-hidden="true" />
-              <strong>Beta account</strong>
-              <span>E2EE backup · cross-device · share links</span>
+              <strong>{t('login.asideAccount')}</strong>
+              <span>{t('login.asideAccountSub')}</span>
             </div>
           </div>
           <ul className="auth-aside__list">
             <li>
               <Check size={14} aria-hidden="true" />
-              The CV stays in this browser, never on our server.
+              {t('login.asideList1')}
             </li>
             <li>
               <Check size={14} aria-hidden="true" />
-              No passwords to remember — nothing to store or leak.
+              {t('login.asideList2')}
             </li>
             <li>
               <Check size={14} aria-hidden="true" />
-              Deleting the account never deletes the local CV.
+              {t('login.asideList3')}
             </li>
           </ul>
           <p className="auth-aside__legal">
-            By continuing you agree to the <a href="/terms">Terms</a> and{' '}
-            <a href="/privacy">Privacy Policy</a>.
+            {t('login.legalPrefix')} <a href="/terms">{t('login.legalTerms')}</a>{' '}
+            {t('login.legalAnd')} <a href="/privacy">{t('login.legalPrivacy')}</a>
+            {t('login.legalSuffix')}
           </p>
         </aside>
       </main>

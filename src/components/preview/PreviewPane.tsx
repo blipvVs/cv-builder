@@ -13,11 +13,14 @@ import { downloadResumePdf, printResumePdf } from '@/lib/pdfExport'
 import { Dropdown, DropdownContent, DropdownItem, DropdownTrigger } from '@/components/ui/dropdown'
 import { Button } from '@/components/ui/button'
 import { toast } from '@/components/ui/toast'
+import { useT } from '@/i18n'
+import { atsLabel, templateName } from '@/i18n/content'
 
 const ZOOM_STEPS = [0.5, 0.75, 0.9, 1]
 const PX_PER_MM = 96 / 25.4
 
 export function PreviewPane() {
+  const t = useT()
   const data = useResumeStore((state) => state.data)
   const theme = useResumeStore((state) => state.theme)
   const updateTheme = useResumeStore((state) => state.updateTheme)
@@ -108,7 +111,7 @@ export function PreviewPane() {
       }
       if (node.offsetHeight === 0) {
         setFitting(false)
-        toast('Switch to the preview view, then try again.', 'danger')
+        toast(t('preview.switchPreview'), 'danger')
         return
       }
 
@@ -120,13 +123,15 @@ export function PreviewPane() {
         const fill = Math.round((current / pageTarget) * 100)
         if (overPage) {
           toast(
-            `Still ${Math.ceil((current - pageTarget) / PX_PER_MM)} mm too long. Trim content or tighten a section.`,
+            t('preview.stillLong', {
+              mm: Math.ceil((current - pageTarget) / PX_PER_MM),
+            }),
             'danger',
           )
         } else if (fill < 92) {
-          toast(`Page is ${fill}% full — add a little more content to fill it completely.`, 'info')
+          toast(t('preview.pageFillLow', { percent: fill }), 'info')
         } else {
-          toast(`All text resized to fill ${fill}% of the page. Undo is available.`)
+          toast(t('preview.filled', { percent: fill }))
         }
         return
       }
@@ -173,9 +178,9 @@ export function PreviewPane() {
         setFitting(false)
         const fill = Math.round((current / pageTarget) * 100)
         if (shouldLoosen) {
-          toast(`Page is ${fill}% full — add a little more content to fill it completely.`, 'info')
+          toast(t('preview.pageFillLow', { percent: fill }), 'info')
         } else {
-          toast('Still too long at the smallest layout size. Trim a little content.', 'danger')
+          toast(t('preview.tooLongSmallest'), 'danger')
         }
         return
       }
@@ -191,7 +196,7 @@ export function PreviewPane() {
     }
 
     window.requestAnimationFrame(() => window.requestAnimationFrame(step))
-  }, [pageHeight, pageLimit, updateTheme])
+  }, [pageHeight, pageLimit, updateTheme, t])
 
   useEffect(() => {
     fit()
@@ -228,46 +233,40 @@ export function PreviewPane() {
     if (downloadingRef.current) return
     const sheet = exportRef.current?.querySelector<HTMLElement>('.page-sheet')
     if (!sheet) {
-      toast('The PDF page is not ready yet. Try again in a moment.', 'danger')
+      toast(t('preview.pdfNotReady'), 'danger')
       return
     }
     downloadingRef.current = true
-    toast('Preparing your PDF…', 'info')
+    toast(t('preview.preparing'), 'info')
     try {
       const result = await downloadResumePdf(sheet, theme.pageSize, safeFilename(data.personal.fullName))
       if (result.replacedRuns > 0) {
-        toast(
-          'PDF downloaded. Some non-Latin text is visual-only — use Print / Save as PDF for a fully selectable copy.',
-          'info',
-        )
+        toast(t('preview.pdfFallback'), 'info')
       } else {
-        toast('PDF downloaded with a selectable text layer.')
+        toast(t('preview.pdfOk'))
       }
     } catch (error) {
       console.error('PDF export failed', error)
-      toast('Could not create the PDF. Please try again.', 'danger')
+      toast(t('preview.pdfFailed'), 'danger')
     } finally {
       downloadingRef.current = false
     }
-  }, [data.personal.fullName, theme.pageSize])
+  }, [data.personal.fullName, theme.pageSize, t])
 
   const printPdf = useCallback(async () => {
     try {
-      toast(
-        `In the print dialog choose “Save as PDF”, paper ${theme.pageSize}, margins None, and turn headers and footers off.`,
-        'info',
-      )
+      toast(t('preview.printHint', { size: theme.pageSize }), 'info')
       await printResumePdf(safeFilename(data.personal.fullName))
     } catch (error) {
       console.error('Vector PDF print failed', error)
       toast(
         error instanceof Error && error.message.includes('blocked')
-          ? 'The print window was blocked. Allow pop-ups for this site and try again.'
-          : 'Could not open the print dialog. Please try again.',
+          ? t('preview.printBlocked')
+          : t('preview.printFailed'),
         'danger',
       )
     }
-  }, [data.personal.fullName, theme.pageSize])
+  }, [data.personal.fullName, theme.pageSize, t])
 
   useEffect(() => {
     const handler = () => {
@@ -287,11 +286,11 @@ export function PreviewPane() {
 
   return (
     <>
-      <div className="stage" aria-label="Resume preview" data-over-limit={overLimit}>
-        <div className="stage-toolbar" role="toolbar" aria-label="Preview controls">
+      <div className="stage" aria-label={t('preview.aria')} data-over-limit={overLimit}>
+        <div className="stage-toolbar" role="toolbar" aria-label={t('preview.controls')}>
           <button
             className="icon-btn"
-            aria-label="Zoom out"
+            aria-label={t('preview.zoomOut')}
             onClick={() => setZoom(clamp(Number((zoom - 0.05).toFixed(2)), 0.3, 1.5))}
             disabled={zoom <= 0.3}
           >
@@ -299,7 +298,10 @@ export function PreviewPane() {
           </button>
           <Dropdown>
             <DropdownTrigger asChild>
-              <button className="stage-toolbar__val tabular" aria-label={`Zoom ${Math.round(zoom * 100)} percent`}>
+              <button
+                className="stage-toolbar__val tabular"
+                aria-label={t('preview.zoomPercent', { percent: Math.round(zoom * 100) })}
+              >
                 {Math.round(zoom * 100)}%
               </button>
             </DropdownTrigger>
@@ -318,26 +320,30 @@ export function PreviewPane() {
               ))}
               <DropdownItem className="menu__item" onSelect={fit}>
                 <span className="w-4" />
-                Fit to screen
+                {t('preview.fitToScreen')}
               </DropdownItem>
             </DropdownContent>
           </Dropdown>
           <button
             className="icon-btn"
-            aria-label="Zoom in"
+            aria-label={t('preview.zoomIn')}
             onClick={() => setZoom(clamp(Number((zoom + 0.05).toFixed(2)), 0.3, 1.5))}
             disabled={zoom >= 1.5}
           >
             <Plus size={15} aria-hidden="true" />
           </button>
           <span className="stage-divider" aria-hidden="true" />
-          <button className="icon-btn fit-btn" aria-label="Fit preview to screen" onClick={fit}>
+          <button
+            className="icon-btn fit-btn"
+            aria-label={t('preview.fitPreview')}
+            onClick={fit}
+          >
             <Maximize2 size={14} aria-hidden="true" />
           </button>
           <button
             className="icon-btn"
-            aria-label="Fill the page by resizing all text"
-            title="Fill page — auto-resize all text"
+            aria-label={t('preview.fillPage')}
+            title={t('preview.fillTitle')}
             onClick={fitPage}
             disabled={fitting}
             data-active={fitting}
@@ -346,8 +352,8 @@ export function PreviewPane() {
           </button>
           <button
             className="icon-btn"
-            aria-label="Print or save a vector PDF"
-            title="Print / Save as PDF (vector, fully selectable)"
+            aria-label={t('preview.printVector')}
+            title={t('preview.printVectorTitle')}
             onClick={() => void printPdf()}
           >
             <Printer size={14} aria-hidden="true" />
@@ -356,9 +362,9 @@ export function PreviewPane() {
           <button
             className="icon-btn"
             data-active={inlineEdit}
-            aria-label={inlineEdit ? 'Turn off click-to-edit' : 'Turn on click-to-edit'}
+            aria-label={inlineEdit ? t('preview.inlineOff') : t('preview.inlineOn')}
             aria-pressed={inlineEdit}
-            title={inlineEdit ? 'Click text on the page to edit it' : 'Click-to-edit is off'}
+            title={inlineEdit ? t('preview.inlineHintOn') : t('preview.inlineHintOff')}
             onClick={() => setInlineEdit(!inlineEdit)}
           >
             <Pencil size={14} aria-hidden="true" />
@@ -370,8 +376,15 @@ export function PreviewPane() {
             aria-live="polite"
           >
             {pageLimit > 0
-              ? `${pages} / ${pageLimit} ${pageLimit === 1 ? 'page' : 'pages'}`
-              : `${pages} ${pages === 1 ? 'page' : 'pages'}`}
+              ? t('preview.pageCountRatio', {
+                  pages,
+                  limit: pageLimit,
+                  label: t(pageLimit === 1 ? 'preview.page' : 'preview.pages'),
+                })
+              : t('preview.pageCount', {
+                  pages,
+                  label: t(pages === 1 ? 'preview.page' : 'preview.pages'),
+                })}
           </span>
         </div>
 
@@ -382,17 +395,16 @@ export function PreviewPane() {
             </span>
             <div className="page-warning__copy">
               <strong>
-                Over the {pageLimit === 1 ? 'one-page' : `${pageLimit}-page`} limit
+                {pageLimit === 1
+                  ? t('preview.overOne')
+                  : t('preview.overMany', { limit: pageLimit })}
               </strong>
-              <span>
-                {pages} pages · about {overflowMm} mm too long. The PDF download will include every
-                page — fit it automatically or trim content.
-              </span>
+              <span>{t('preview.overBody', { pages, mm: overflowMm })}</span>
             </div>
             <div className="page-warning__actions">
               <Button variant="primary" size="sm" onClick={fitPage} disabled={fitting}>
                 <Wand2 size={13} aria-hidden="true" />
-                {fitting ? 'Resizing…' : 'Shrink to fit'}
+                {fitting ? t('preview.resizing') : t('preview.shrink')}
               </Button>
             </div>
           </div>
@@ -404,7 +416,7 @@ export function PreviewPane() {
         <div className="stage-meta">
           <span className="chip chip--accent hide-md">
             <span className="size-1.5 rounded-full bg-brand" aria-hidden="true" />
-            {template.name}
+            {templateName(t, template.id)}
           </span>
           <span
             className={
@@ -414,8 +426,8 @@ export function PreviewPane() {
             }
             title={
               template.ats === 'Excellent'
-                ? 'Single-column, selectable text and no floating elements. Parses cleanly.'
-                : 'This layout parses well in most systems but may be reordered by older ATS parsers.'
+                ? t('preview.atsExcellentTitle')
+                : t('preview.atsReviewTitle')
             }
           >
             {template.ats === 'Excellent' ? (
@@ -423,7 +435,7 @@ export function PreviewPane() {
             ) : (
               <TriangleAlert size={12} aria-hidden="true" />
             )}
-            {template.ats}
+            {atsLabel(t, template.ats)}
           </span>
           <span className="chip hide-md">{theme.pageSize}</span>
         </div>
@@ -453,7 +465,7 @@ export function PreviewPane() {
                   }}
                   aria-hidden="true"
                 >
-                  <span>Outside the {pageLimit}-page budget</span>
+                  <span>{t('preview.outside', { limit: pageLimit })}</span>
                 </div>
               ) : null}
               {Array.from({ length: Math.max(0, pages - 1) }).map((_, index) => (
@@ -464,7 +476,7 @@ export function PreviewPane() {
                   style={{ top: `${(index + 1) * pageHeight}px` }}
                   aria-hidden="true"
                 >
-                  <span>Page {index + 2}</span>
+                  <span>{t('preview.pageBreak', { number: index + 2 })}</span>
                 </div>
               ))}
               <div className="page-gutter" aria-hidden="true">

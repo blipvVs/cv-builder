@@ -9,6 +9,7 @@ import type {
 } from '@/types/resume'
 import { FONT_OPTIONS, MARGIN_MM, fontStackFor } from '@/lib/constants'
 import { formatDateRange, formatDateValue, safePhotoDataUrl, stripHtml, withProtocol } from '@/lib/utils'
+import { useT } from '@/i18n'
 import {
   InlineRichText,
   InlineText,
@@ -232,6 +233,7 @@ export function EntryItem({
     <DateRange item={item} theme={theme} />
   ) : null
 
+  const t = useT()
   return (
     <PreviewItem sectionId={sectionId} item={item} className="doc-item">
       <div className="doc-item-head">
@@ -244,7 +246,7 @@ export function EntryItem({
               id={`item:${sectionId}:${item.id}:title`}
               value={item.title}
               href={linkTitle && item.url ? withProtocol(item.url) : undefined}
-              placeholder="Title"
+              placeholder={t('item.title')}
             />
           ) : null}
           {item.subtitle ? (
@@ -253,7 +255,7 @@ export function EntryItem({
               className="doc-org"
               id={`item:${sectionId}:${item.id}:subtitle`}
               value={item.subtitle}
-              placeholder="Organisation"
+              placeholder={t('item.organisation')}
             />
           ) : null}
           {item.location ? (
@@ -262,7 +264,7 @@ export function EntryItem({
               className="doc-location"
               id={`item:${sectionId}:${item.id}:location`}
               value={item.location}
-              placeholder="Location"
+              placeholder={t('item.location')}
             />
           ) : null}
         </div>

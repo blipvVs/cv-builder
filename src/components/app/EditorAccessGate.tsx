@@ -17,14 +17,16 @@ import {
   type AuthCapabilities,
   type SocialProvider,
 } from '@/lib/auth-client'
+import { useT } from '@/i18n'
 
 /** Same copy as the route fallback in Root.tsx: the gate and the lazy chunk
  *  must look like one continuous boot, never like a blank page. */
 export function EditorBootScreen() {
+  const t = useT()
   return (
     <div className="boot-screen" role="status" aria-live="polite">
       <span className="boot-screen__mark" aria-hidden="true" />
-      <span>Opening your local workspace…</span>
+      <span>{t('gate.boot')}</span>
     </div>
   )
 }
@@ -49,6 +51,7 @@ function readSessionHint(): SessionHint | null {
 }
 
 function SignInWall({ offline }: { offline: boolean }) {
+  const t = useT()
   const [nextPath] = useState(() =>
     safeEditorNext(
       typeof window === 'undefined'
@@ -92,10 +95,10 @@ function SignInWall({ offline }: { offline: boolean }) {
         errorCallbackURL: '/app',
       })
       if (result.error) {
-        setError(`We could not start ${provider} sign-in. Try again in a moment.`)
+        setError(t('gate.providerError', { provider }))
       }
     } catch {
-      setError(`We could not start ${provider} sign-in. Try again in a moment.`)
+      setError(t('gate.providerError', { provider }))
     } finally {
       setBusy(null)
     }
@@ -112,37 +115,31 @@ function SignInWall({ offline }: { offline: boolean }) {
         <BrandMark />
         <a href="/" className="auth-top__back">
           <ArrowLeft size={14} aria-hidden="true" />
-          Back to the homepage
+          {t('gate.backHome')}
         </a>
       </header>
 
       <main className="auth-main">
         <section className="auth-panel" aria-labelledby="editor-gate-title">
-          <span className="site-eyebrow">Private beta</span>
-          <h1 id="editor-gate-title">Sign in to open the editor</h1>
-          <p className="auth-lead">
-            The editor is open to invited beta users, so it sits behind a sign-in. Your CV is
-            written and stored in this browser — signing in never uploads its content.
-          </p>
+          <span className="site-eyebrow">{t('gate.beta')}</span>
+          <h1 id="editor-gate-title">{t('gate.title')}</h1>
+          <p className="auth-lead">{t('gate.lead')}</p>
 
           <div className="auth-providers">
             {offline ? (
               <div className="auth-notice auth-notice--warning" role="status">
-                <strong>You are offline.</strong>
-                <span>
-                  Signing in needs a connection. Once this browser has confirmed a sign-in, the
-                  editor opens without one.
-                </span>
+                <strong>{t('gate.offlineTitle')}</strong>
+                <span>{t('gate.offlineBody')}</span>
               </div>
             ) : state.status === 'loading' ? (
               <div className="auth-loading" role="status">
                 <Loader2 size={15} className="auth-spin" aria-hidden="true" />
-                Checking sign-in options…
+                {t('gate.checkingOptions')}
               </div>
             ) : state.status === 'unavailable' ? (
               <div className="auth-notice auth-notice--warning" role="status">
-                <strong>Sign-in is temporarily unavailable.</strong>
-                <span>Refresh this page in a moment, or come back a little later.</span>
+                <strong>{t('gate.unavailableTitle')}</strong>
+                <span>{t('gate.unavailableBody')}</span>
                 <button
                   type="button"
                   className="site-btn site-btn--secondary"
@@ -151,16 +148,13 @@ function SignInWall({ offline }: { offline: boolean }) {
                     loadCapabilities()
                   }}
                 >
-                  Try again
+                  {t('common.tryAgain')}
                 </button>
               </div>
             ) : configured.length === 0 ? (
               <div className="auth-notice" role="status">
-                <strong>Sign-in is not open yet.</strong>
-                <span>
-                  We are inviting the first beta users shortly. Your CV stays in this browser in
-                  the meantime.
-                </span>
+                <strong>{t('gate.notOpenTitle')}</strong>
+                <span>{t('gate.notOpenBody')}</span>
               </div>
             ) : (
               <>
@@ -179,7 +173,9 @@ function SignInWall({ offline }: { offline: boolean }) {
                       {provider.glyph}
                     </span>
                     <span>
-                      {busy === provider.id ? 'Opening…' : `Continue with ${provider.label}`}
+                      {busy === provider.id
+                        ? t('login.opening')
+                        : t('login.continueWith', { provider: provider.label })}
                     </span>
                     {busy === provider.id ? (
                       <Loader2 size={14} className="auth-spin" aria-hidden="true" />
@@ -188,7 +184,7 @@ function SignInWall({ offline }: { offline: boolean }) {
                     )}
                   </button>
                 ))}
-                <p className="auth-hint">You will come back to the editor after signing in.</p>
+                <p className="auth-hint">{t('gate.returnHint')}</p>
               </>
             )}
           </div>
@@ -204,44 +200,39 @@ function SignInWall({ offline }: { offline: boolean }) {
               <LockKeyhole size={16} />
             </span>
             <div>
-              <strong>Where your document lives</strong>
-              <p>
-                The CV you write here is kept in this browser's local storage. An account is only
-                the door to the editor; it does not carry the document.
-              </p>
+              <strong>{t('gate.localTitle')}</strong>
+              <p>{t('gate.localBody')}</p>
               <a href="/privacy" className="auth-local__link">
-                Read the privacy policy
+                {t('gate.readPrivacy')}
                 <ArrowRight size={13} aria-hidden="true" />
               </a>
             </div>
           </div>
         </section>
 
-        <aside className="auth-aside" aria-label="Why the editor needs a sign-in">
+        <aside className="auth-aside" aria-label={t('gate.asideLabel')}>
           <div className="auth-aside__top">
-            <span className="site-eyebrow site-eyebrow--light">Private beta 01</span>
-            <h2>Sign-in opens the editor, not your file.</h2>
-            <p>
-              During the beta the workspace is limited to invited accounts. The document itself
-              never leaves the browser, so a sign-in cannot expose what you write.
-            </p>
+            <span className="site-eyebrow site-eyebrow--light">{t('gate.asideEyebrow')}</span>
+            <h2>{t('gate.asideTitle')}</h2>
+            <p>{t('gate.asideBody')}</p>
           </div>
           <div className="auth-aside__diagram">
             <div className="auth-aside__node">
               <ShieldCheck size={16} aria-hidden="true" />
-              <strong>Local working copy</strong>
-              <span>IndexedDB · no upload</span>
+              <strong>{t('gate.asideLocal')}</strong>
+              <span>{t('gate.asideLocalSub')}</span>
             </div>
             <div className="auth-aside__line" aria-hidden="true" />
             <div className="auth-aside__node auth-aside__node--optional">
               <LockKeyhole size={16} aria-hidden="true" />
-              <strong>Beta account</strong>
-              <span>Google sign-in · no password stored</span>
+              <strong>{t('gate.asideAccount')}</strong>
+              <span>{t('gate.asideAccountSub')}</span>
             </div>
           </div>
           <p className="auth-aside__legal">
-            By continuing you agree to the <a href="/terms">Terms</a> and{' '}
-            <a href="/privacy">Privacy Policy</a>.
+            {t('login.legalPrefix')} <a href="/terms">{t('login.legalTerms')}</a>{' '}
+            {t('login.legalAnd')} <a href="/privacy">{t('login.legalPrivacy')}</a>
+            {t('login.legalSuffix')}
           </p>
         </aside>
       </main>
@@ -312,14 +303,16 @@ export function EditorAccessGate({ children }: EditorAccessGateProps) {
     hasHint: Boolean(hint),
   })
 
+  const t = useT()
+
   useEffect(() => {
     // The editor is private: never advertise the landing page as its canonical
     // and keep the URL out of the index while the wall is showing too.
     applyPageMeta({ noindex: true })
     if (typeof document !== 'undefined') {
-      document.title = 'Sign in to open the editor — cv-builder'
+      document.title = t('gate.docTitle')
     }
-  }, [])
+  }, [t])
 
   if (state === 'pending') return <EditorBootScreen />
   if (state === 'signedOut') return <SignInWall offline={!online} />

@@ -4,30 +4,34 @@ import { useResumeStore } from '@/store/useResumeStore'
 import type { ResumeItem, ResumeSection } from '@/types/resume'
 import { toMonthInput } from '@/lib/utils'
 import { RichTextEditor } from '@/components/editor/RichTextEditor'
+import { useT } from '@/i18n'
+import type { MessageKey } from '@/i18n'
 
-const TITLES: Partial<Record<ResumeSection['type'], string>> = {
-  experience: 'Role',
-  education: 'Degree',
-  projects: 'Project name',
-  certifications: 'Certification',
-  awards: 'Award',
-  languages: 'Language',
-  volunteering: 'Role',
-  custom: 'Title',
+const TITLES: Partial<Record<ResumeSection['type'], MessageKey>> = {
+  experience: 'item.role',
+  education: 'item.degree',
+  projects: 'item.projectName',
+  certifications: 'item.certification',
+  awards: 'item.award',
+  languages: 'item.language',
+  volunteering: 'item.role',
+  custom: 'item.title',
 }
 
-const SUBTITLES: Partial<Record<ResumeSection['type'], string>> = {
-  experience: 'Company',
-  education: 'Institution',
-  projects: 'Context (optional)',
-  certifications: 'Issuer',
-  awards: 'Awarded by',
-  languages: 'Proficiency',
-  volunteering: 'Organisation',
-  custom: 'Subtitle',
+const SUBTITLES: Partial<Record<ResumeSection['type'], MessageKey>> = {
+  experience: 'item.company',
+  education: 'item.institution',
+  projects: 'item.context',
+  certifications: 'item.issuer',
+  awards: 'item.awardedBy',
+  languages: 'item.proficiency',
+  volunteering: 'item.organisation',
+  custom: 'item.subtitle',
 }
 
 export function ItemFields({ section, item }: { section: ResumeSection; item: ResumeItem }) {
+  const t = useT()
+  const titleLabel = TITLES[section.type] ? t(TITLES[section.type]!) : t('item.title')
   const updateItem = useResumeStore((state) => state.updateItem)
   const patch = (value: Partial<ResumeItem>) => updateItem(section.id, item.id, value)
 
@@ -45,13 +49,13 @@ export function ItemFields({ section, item }: { section: ResumeSection; item: Re
       <div className="form-grid">
         <div className="form-grid--full">
           <div className="field-label">
-            <label htmlFor={`${item.id}-title`}>{TITLES[type] ?? 'Title'}</label>
-            <span className="inline-format" role="group" aria-label="Title emphasis">
+            <label htmlFor={`${item.id}-title`}>{titleLabel}</label>
+            <span className="inline-format" role="group" aria-label={t('item.titleEmphasis')}>
               <button
                 type="button"
                 className="icon-btn icon-btn--sm"
                 data-active={item.titleBold === true}
-                aria-label="Bold title"
+                aria-label={t('item.boldTitle')}
                 aria-pressed={item.titleBold === true}
                 onClick={() => patch({ titleBold: !item.titleBold })}
               >
@@ -61,7 +65,7 @@ export function ItemFields({ section, item }: { section: ResumeSection; item: Re
                 type="button"
                 className="icon-btn icon-btn--sm"
                 data-active={item.titleItalic === true}
-                aria-label="Italic title"
+                aria-label={t('item.italicTitle')}
                 aria-pressed={item.titleItalic === true}
                 onClick={() => patch({ titleItalic: !item.titleItalic })}
               >
@@ -74,12 +78,12 @@ export function ItemFields({ section, item }: { section: ResumeSection; item: Re
             value={item.title}
             placeholder={
               type === 'experience'
-                ? 'Senior Product Engineer'
+                ? t('item.placeholder.role')
                 : type === 'education'
-                  ? 'MSc Human-Computer Interaction'
+                  ? t('item.placeholder.degree')
                   : type === 'languages'
-                    ? 'English'
-                    : 'Add a title'
+                    ? t('item.placeholder.language')
+                    : t('item.placeholder.title')
             }
             onChange={(event) => patch({ title: event.target.value })}
           />
@@ -87,19 +91,19 @@ export function ItemFields({ section, item }: { section: ResumeSection; item: Re
 
         <div className="form-grid--full">
           <label className="field-label" htmlFor={`${item.id}-subtitle`}>
-            {SUBTITLES[type] ?? 'Subtitle'}
+            {SUBTITLES[type] ? t(SUBTITLES[type]!) : t('item.subtitle')}
           </label>
           <Input
             id={`${item.id}-subtitle`}
             value={item.subtitle}
             placeholder={
               type === 'experience'
-                ? 'Northwind Labs'
+                ? t('item.placeholder.company')
                 : type === 'education'
-                  ? 'Delft University of Technology'
+                  ? t('item.placeholder.institution')
                   : type === 'languages'
-                    ? 'Native · C2'
-                    : 'Optional'
+                    ? t('item.placeholder.proficiency')
+                    : t('item.placeholder.optional')
             }
             onChange={(event) => patch({ subtitle: event.target.value })}
           />
@@ -108,12 +112,12 @@ export function ItemFields({ section, item }: { section: ResumeSection; item: Re
         {showLocation ? (
           <div>
             <label className="field-label" htmlFor={`${item.id}-location`}>
-              Location
+              {t('item.location')}
             </label>
             <Input
               id={`${item.id}-location`}
               value={item.location}
-              placeholder="Amsterdam, NL"
+              placeholder={t('item.placeholder.location')}
               onChange={(event) => patch({ location: event.target.value })}
             />
           </div>
@@ -122,13 +126,13 @@ export function ItemFields({ section, item }: { section: ResumeSection; item: Re
         {showUrl ? (
           <div className={showLocation ? undefined : 'form-grid--full'}>
             <label className="field-label" htmlFor={`${item.id}-url`}>
-              Link
+              {t('item.link')}
             </label>
             <Input
               id={`${item.id}-url`}
               inputMode="url"
               value={item.url}
-              placeholder="https://…"
+              placeholder={t('item.placeholder.url')}
               onChange={(event) => patch({ url: event.target.value })}
             />
           </div>
@@ -137,7 +141,7 @@ export function ItemFields({ section, item }: { section: ResumeSection; item: Re
         {isSingleDate ? (
           <div className={showLocation ? 'form-grid--full' : undefined}>
             <label className="field-label" htmlFor={`${item.id}-date`}>
-              Date
+              {t('item.date')}
             </label>
             <Input
               id={`${item.id}-date`}
@@ -152,7 +156,7 @@ export function ItemFields({ section, item }: { section: ResumeSection; item: Re
           <>
             <div>
               <label className="field-label" htmlFor={`${item.id}-start`}>
-                Start
+                {t('item.start')}
               </label>
               <Input
                 id={`${item.id}-start`}
@@ -163,7 +167,7 @@ export function ItemFields({ section, item }: { section: ResumeSection; item: Re
             </div>
             <div>
               <label className="field-label" htmlFor={`${item.id}-end`}>
-                End
+                {t('item.end')}
               </label>
               <Input
                 id={`${item.id}-end`}
@@ -183,7 +187,7 @@ export function ItemFields({ section, item }: { section: ResumeSection; item: Re
                     patch({ current: event.target.checked, endDate: event.target.checked ? '' : item.endDate })
                   }
                 />
-                I currently work here
+                {t('item.current')}
               </label>
             ) : null}
           </>
@@ -193,16 +197,16 @@ export function ItemFields({ section, item }: { section: ResumeSection; item: Re
       {showDescription ? (
         <div>
           <div className="field-label">
-            <span>{type === 'summary' ? 'Summary' : 'Highlights'}</span>
+            <span>{type === 'summary' ? t('item.summary') : t('item.highlights')}</span>
             <span className="font-mono text-[9px] uppercase tracking-[0.1em] text-ink-3">
-              Rich text
+              {t('item.richText')}
             </span>
           </div>
           <RichTextEditor
             value={item.description}
             onChange={(html) => patch({ description: html })}
-            ariaLabel={`${TITLES[type] ?? 'Entry'} highlights`}
-            placeholder="Add a bullet list of achievements, with numbers where possible."
+            ariaLabel={t('item.descriptionAria', { title: titleLabel })}
+            placeholder={t('item.descriptionPlaceholder')}
           />
         </div>
       ) : null}

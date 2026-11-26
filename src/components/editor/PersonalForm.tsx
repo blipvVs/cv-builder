@@ -25,6 +25,7 @@ import {
 } from '@/components/ui/dropdown'
 import { toast } from '@/components/ui/toast'
 import { compressImage } from '@/lib/utils'
+import { useT } from '@/i18n'
 
 const LINK_PRESETS = [
   { key: 'website', label: 'Website', placeholder: 'yourname.com', icon: Globe },
@@ -35,6 +36,7 @@ const LINK_PRESETS = [
 type LinkPresetKey = (typeof LINK_PRESETS)[number]['key']
 
 export function PersonalForm() {
+  const t = useT()
   const personal = useResumeStore((state) => state.data.personal)
   const updatePersonal = useResumeStore((state) => state.updatePersonal)
   const addPersonalLink = useResumeStore((state) => state.addPersonalLink)
@@ -46,6 +48,9 @@ export function PersonalForm() {
   const [uploading, setUploading] = useState(false)
   const [addingLink, setAddingLink] = useState(false)
   const [addedLinks, setAddedLinks] = useState<LinkPresetKey[]>([])
+
+  const presetLabel = (preset: (typeof LINK_PRESETS)[number]) =>
+    preset.key === 'website' ? t('personal.website') : preset.label
 
   const customLinks = personal.links ?? []
   const visiblePresets = LINK_PRESETS.filter(
@@ -65,7 +70,7 @@ export function PersonalForm() {
   const removePresetLink = (key: LinkPresetKey, label: string) => {
     updatePersonal({ [key]: '' })
     setAddedLinks((keys) => keys.filter((entry) => entry !== key))
-    toast(`${label} link removed. Undo is available in the top bar.`, 'info')
+    toast(t('personal.linkRemoved', { label }), 'info')
   }
 
   const addCustomLink = () => {
@@ -77,16 +82,16 @@ export function PersonalForm() {
   const handleFile = async (file: File | undefined) => {
     if (!file) return
     if (!file.type.startsWith('image/')) {
-      toast('Choose a PNG or JPG image.', 'danger')
+      toast(t('personal.chooseImage'), 'danger')
       return
     }
     setUploading(true)
     try {
       const photo = await compressImage(file)
       updatePersonal({ photo, photoVisible: true })
-      toast('Photo added. You can hide it any time.')
+      toast(t('personal.photoAdded'))
     } catch {
-      toast('That image could not be processed.', 'danger')
+      toast(t('personal.photoFailed'), 'danger')
     } finally {
       setUploading(false)
       if (fileRef.current) fileRef.current.value = ''
@@ -99,7 +104,9 @@ export function PersonalForm() {
       return
     }
     setEmailError(
-      /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(personal.email.trim()) ? '' : 'Enter a valid email address.',
+      /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(personal.email.trim())
+        ? ''
+        : t('personal.emailInvalid'),
     )
   }
 
@@ -107,13 +114,15 @@ export function PersonalForm() {
     <section aria-labelledby="personal-heading">
       <div className="editor-subhead">
         <span className="eyebrow" id="personal-heading">
-          Profile
+          {t('personal.profile')}
         </span>
-        <span className="font-mono text-[9px] uppercase tracking-[0.12em] text-ink-3">Visible on CV</span>
+        <span className="font-mono text-[9px] uppercase tracking-[0.12em] text-ink-3">
+          {t('personal.visibleOnCv')}
+        </span>
       </div>
 
       <div className="form-grid">
-        <Field label="Full name" htmlFor="personal-name" className="form-grid--full">
+        <Field label={t('personal.fullName')} htmlFor="personal-name" className="form-grid--full">
           <Input
             id="personal-name"
             value={personal.fullName}
@@ -123,7 +132,7 @@ export function PersonalForm() {
           />
         </Field>
 
-        <Field label="Job title / headline" htmlFor="personal-headline" className="form-grid--full">
+        <Field label={t('personal.jobTitle')} htmlFor="personal-headline" className="form-grid--full">
           <Input
             id="personal-headline"
             value={personal.headline}
@@ -134,10 +143,10 @@ export function PersonalForm() {
         </Field>
 
         <Field
-          label="Email"
+          label={t('personal.email')}
           htmlFor="personal-email"
           error={emailError}
-          hint={!emailError ? 'Required' : undefined}
+          hint={!emailError ? t('common.required') : undefined}
         >
           <Input
             id="personal-email"
@@ -153,7 +162,7 @@ export function PersonalForm() {
           />
         </Field>
 
-        <Field label="Phone" htmlFor="personal-phone">
+        <Field label={t('personal.phone')} htmlFor="personal-phone">
           <Input
             id="personal-phone"
             type="tel"
@@ -164,7 +173,7 @@ export function PersonalForm() {
           />
         </Field>
 
-        <Field label="Location" htmlFor="personal-location" className="form-grid--full">
+        <Field label={t('personal.location')} htmlFor="personal-location" className="form-grid--full">
           <Input
             id="personal-location"
             autoComplete="address-level2"
@@ -177,8 +186,8 @@ export function PersonalForm() {
 
       <div className="mt-3" aria-labelledby="personal-links-heading">
         <div className="field-label">
-          <span id="personal-links-heading">Links</span>
-          <span className="font-mono text-[9.5px] text-ink-3">Optional</span>
+          <span id="personal-links-heading">{t('personal.links')}</span>
+          <span className="font-mono text-[9.5px] text-ink-3">{t('common.optional')}</span>
         </div>
 
         <div className="flex flex-col gap-1.5">
@@ -188,7 +197,7 @@ export function PersonalForm() {
               <div className="link-row" key={preset.key}>
                 <span className="link-row__label">
                   <Icon size={12} aria-hidden="true" />
-                  <label htmlFor={`personal-${preset.key}`}>{preset.label}</label>
+                  <label htmlFor={`personal-${preset.key}`}>{presetLabel(preset)}</label>
                 </span>
                 <Input
                   id={`personal-${preset.key}`}
@@ -203,9 +212,9 @@ export function PersonalForm() {
                 <button
                   type="button"
                   className="icon-btn icon-btn--sm hover:!text-danger"
-                  aria-label={`Remove ${preset.label} link`}
-                  title={`Remove ${preset.label} link`}
-                  onClick={() => removePresetLink(preset.key, preset.label)}
+                  aria-label={t('personal.removeLink', { label: presetLabel(preset) })}
+                  title={t('personal.removeLink', { label: presetLabel(preset) })}
+                  onClick={() => removePresetLink(preset.key, presetLabel(preset))}
                 >
                   <Trash2 size={13} aria-hidden="true" />
                 </button>
@@ -216,13 +225,13 @@ export function PersonalForm() {
           {customLinks.map((link) => (
             <div className="link-row link-row--custom" key={link.id}>
               <Input
-                aria-label="Link label"
+                aria-label={t('personal.linkLabel')}
                 value={link.label}
                 placeholder="Label"
                 onChange={(event) => updatePersonalLink(link.id, { label: event.target.value })}
               />
               <Input
-                aria-label="Link URL"
+                aria-label={t('personal.linkUrl')}
                 ref={(node) => {
                   linkInputRefs.current[link.id] = node
                 }}
@@ -234,11 +243,13 @@ export function PersonalForm() {
               <button
                 type="button"
                 className="icon-btn icon-btn--sm hover:!text-danger"
-                aria-label={`Remove ${link.label.trim() || link.url.trim() || 'custom'} link`}
-                title="Remove link"
+                aria-label={t('personal.removeLink', {
+                  label: link.label.trim() || link.url.trim() || 'custom',
+                })}
+                title={t('personal.removeLink', { label: link.label.trim() || 'custom' })}
                 onClick={() => {
                   removePersonalLink(link.id)
-                  toast('Link removed. Undo is available in the top bar.', 'info')
+                  toast(t('personal.linkRemovedGeneric'), 'info')
                 }}
               >
                 <Trash2 size={13} aria-hidden="true" />
@@ -248,18 +259,18 @@ export function PersonalForm() {
         </div>
 
         {visiblePresets.length === 0 && customLinks.length === 0 ? (
-          <p className="empty-inline !py-2">No links yet — add a portfolio, LinkedIn or GitHub profile.</p>
+          <p className="empty-inline !py-2">{t('personal.noLinks')}</p>
         ) : null}
 
         <Dropdown open={addingLink} onOpenChange={setAddingLink}>
           <DropdownTrigger asChild>
             <Button variant="dashed" size="sm" block className="mt-2">
               <Plus size={13} aria-hidden="true" />
-              Add link
+              {t('personal.addLink')}
             </Button>
           </DropdownTrigger>
           <DropdownContent align="start">
-            <DropdownLabel className="menu__label">Profile links</DropdownLabel>
+            <DropdownLabel className="menu__label">{t('personal.profileLinks')}</DropdownLabel>
             {LINK_PRESETS.map((preset) => {
               const Icon = preset.icon
               const alreadyVisible = visiblePresets.some((entry) => entry.key === preset.key)
@@ -271,9 +282,11 @@ export function PersonalForm() {
                   onSelect={() => addPresetLink(preset.key)}
                 >
                   <Icon size={13} aria-hidden="true" />
-                  {preset.label}
+                  {presetLabel(preset)}
                   {alreadyVisible ? (
-                    <span className="ml-auto font-mono text-[9px] uppercase text-ink-3">added</span>
+                    <span className="ml-auto font-mono text-[9px] uppercase text-ink-3">
+                      {t('common.added')}
+                    </span>
                   ) : null}
                 </DropdownItem>
               )
@@ -281,7 +294,7 @@ export function PersonalForm() {
             <DropdownSeparator className="menu__sep" />
             <DropdownItem className="menu__item" onSelect={addCustomLink}>
               <Link2 size={13} aria-hidden="true" />
-              Custom link
+              {t('personal.customLink')}
             </DropdownItem>
           </DropdownContent>
         </Dropdown>
@@ -301,9 +314,9 @@ export function PersonalForm() {
             )}
           </div>
           <div className="min-w-0 flex-1">
-            <div className="text-[12px] font-medium text-ink">Profile photo</div>
+            <div className="text-[12px] font-medium text-ink">{t('personal.photo')}</div>
             <div className="mt-0.5 text-[10.5px] leading-snug text-ink-3">
-              Optional; shown on Modern, Split Sidebar, Swiss and Executive. Stored only in your browser.
+              {t('personal.photoHint')}
             </div>
             <div className="mt-2 flex flex-wrap items-center gap-1.5">
               <input
@@ -312,7 +325,7 @@ export function PersonalForm() {
                 accept="image/png,image/jpeg,image/webp"
                 className="sr-only"
                 id="photo-upload"
-                aria-label="Upload a profile photo"
+                aria-label={t('personal.uploadPhoto')}
                 tabIndex={-1}
                 onChange={(event) => void handleFile(event.target.files?.[0])}
               />
@@ -322,7 +335,11 @@ export function PersonalForm() {
                 onClick={() => fileRef.current?.click()}
               >
                 <ImagePlus size={13} aria-hidden="true" />
-                {uploading ? 'Processing…' : personal.photo ? 'Replace' : 'Upload'}
+                {uploading
+                  ? t('personal.processing')
+                  : personal.photo
+                    ? t('personal.replace')
+                    : t('personal.upload')}
               </button>
               {personal.photo ? (
                 <button
@@ -331,7 +348,7 @@ export function PersonalForm() {
                   onClick={() => updatePersonal({ photo: null })}
                 >
                   <Trash2 size={12} aria-hidden="true" />
-                  Remove
+                  {t('personal.remove')}
                 </button>
               ) : null}
             </div>
@@ -340,14 +357,14 @@ export function PersonalForm() {
 
         <div className="mt-2.5 flex flex-wrap items-center gap-x-5 gap-y-2">
           <div className="flex items-center gap-1.5">
-            <span className="text-[11px] text-ink-2">Crop</span>
-            <div className="seg" role="group" aria-label="Photo shape">
+            <span className="text-[11px] text-ink-2">{t('personal.crop')}</span>
+            <div className="seg" role="group" aria-label={t('personal.photoShape')}>
               <button
                 type="button"
                 className="seg__btn !h-6 !w-7 !flex-none"
                 data-active={personal.photoShape === 'circle'}
                 aria-pressed={personal.photoShape === 'circle'}
-                aria-label="Circular photo"
+                aria-label={t('personal.circular')}
                 onClick={() => updatePersonal({ photoShape: 'circle' })}
               >
                 <Circle size={11} className="mx-auto" aria-hidden="true" />
@@ -357,7 +374,7 @@ export function PersonalForm() {
                 className="seg__btn !h-6 !w-7 !flex-none"
                 data-active={personal.photoShape === 'square'}
                 aria-pressed={personal.photoShape === 'square'}
-                aria-label="Square photo"
+                aria-label={t('personal.square')}
                 onClick={() => updatePersonal({ photoShape: 'square' })}
               >
                 <Square size={11} className="mx-auto" aria-hidden="true" />
@@ -369,14 +386,14 @@ export function PersonalForm() {
             <Switch
               checked={personal.photoVisible}
               onCheckedChange={(checked) => updatePersonal({ photoVisible: checked })}
-              aria-label="Show photo on the resume"
+              aria-label={t('personal.showPhoto')}
             />
-            Show on CV
+            {t('personal.showOnCv')}
           </label>
 
           {personal.photo ? (
             <label className="flex flex-1 items-center gap-2 text-[11px] text-ink-2">
-              Vertical
+              {t('personal.vertical')}
               <input
                 type="range"
                 min={0}
@@ -384,7 +401,7 @@ export function PersonalForm() {
                 value={personal.photoPosition}
                 onChange={(event) => updatePersonal({ photoPosition: Number(event.target.value) })}
                 className="min-w-16 flex-1 accent-[var(--brand)]"
-                aria-label="Photo vertical position"
+                aria-label={t('personal.photoPosition')}
               />
             </label>
           ) : null}

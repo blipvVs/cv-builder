@@ -32,8 +32,11 @@ import { ItemCard } from '@/components/editor/ItemCard'
 import { RichTextEditor } from '@/components/editor/RichTextEditor'
 import { toast } from '@/components/ui/toast'
 import { FONT_OPTIONS, SECTION_DENSITIES } from '@/lib/constants'
+import { useT } from '@/i18n'
+import { densityLabel } from '@/i18n/content'
 
 export function SectionCard({ section, index }: { section: ResumeSection; index: number }) {
+  const t = useT()
   const [open, setOpen] = useState(
     () =>
       section.type === 'summary' ||
@@ -56,7 +59,7 @@ export function SectionCard({ section, index }: { section: ResumeSection; index:
     transition,
   }
 
-  const itemLabel = section.type === 'skills' ? 'group' : 'entry'
+  const isGroup = section.type === 'skills'
   const density = section.density ?? 1
   const headingScale = section.headingScale ?? 1
   const fontScale = section.fontScale ?? 1
@@ -79,7 +82,7 @@ export function SectionCard({ section, index }: { section: ResumeSection; index:
           type="button"
           className="drag-handle"
           ref={setActivatorNodeRef}
-          aria-label={`Reorder ${section.title}`}
+          aria-label={t('sections.reorder', { title: section.title })}
           {...attributes}
           {...listeners}
         >
@@ -97,17 +100,21 @@ export function SectionCard({ section, index }: { section: ResumeSection; index:
           {section.title}
           {!section.visible ? (
             <span className="ml-1.5 font-mono text-[9px] uppercase tracking-[0.08em] text-ink-3">
-              hidden
+              {t('sections.hidden')}
             </span>
           ) : null}
         </button>
         <span className="hidden font-mono text-[9.5px] text-ink-3 sm:inline">
-          {section.type === 'summary' ? 'text' : section.items.length}
+          {section.type === 'summary' ? t('sections.text') : section.items.length}
         </span>
         <button
           type="button"
           className="icon-btn icon-btn--sm"
-          aria-label={section.visible ? `Hide ${section.title}` : `Show ${section.title}`}
+          aria-label={
+            section.visible
+              ? t('sections.hideNamed', { title: section.title })
+              : t('sections.showNamed', { title: section.title })
+          }
           aria-pressed={!section.visible}
           onClick={() => toggleSection(section.id)}
         >
@@ -115,7 +122,10 @@ export function SectionCard({ section, index }: { section: ResumeSection; index:
         </button>
         <Dropdown>
           <DropdownTrigger asChild>
-            <button className="icon-btn icon-btn--sm" aria-label={`${section.title} options`}>
+            <button
+              className="icon-btn icon-btn--sm"
+              aria-label={t('sections.options', { title: section.title })}
+            >
               <MoreHorizontal size={15} aria-hidden="true" />
             </button>
           </DropdownTrigger>
@@ -130,7 +140,7 @@ export function SectionCard({ section, index }: { section: ResumeSection; index:
                 }, 60)
               }}
             >
-              Rename section
+              {t('sections.rename')}
             </DropdownItem>
             {section.type !== 'summary' ? (
               <DropdownItem
@@ -140,22 +150,22 @@ export function SectionCard({ section, index }: { section: ResumeSection; index:
                   setOpen(true)
                 }}
               >
-                Add {itemLabel}
+                {isGroup ? t('sections.addGroup') : t('sections.addEntry')}
               </DropdownItem>
             ) : null}
             <DropdownItem
               className="menu__item"
               onSelect={() => {
                 duplicateSection(section.id)
-                toast('Section duplicated.')
+                toast(t('sections.duplicated'))
               }}
             >
               <Copy size={13} aria-hidden="true" />
-              Duplicate section
+              {t('sections.duplicate')}
             </DropdownItem>
             <DropdownItem className="menu__item" onSelect={() => toggleSection(section.id)}>
               {section.visible ? <EyeOff size={13} aria-hidden="true" /> : <Eye size={13} aria-hidden="true" />}
-              {section.visible ? 'Hide section' : 'Show section'}
+              {section.visible ? t('sections.hide') : t('sections.show')}
             </DropdownItem>
             <DropdownSeparator className="menu__sep" />
             <DropdownItem
@@ -163,18 +173,18 @@ export function SectionCard({ section, index }: { section: ResumeSection; index:
               data-tone="danger"
               onSelect={() => {
                 removeSection(section.id)
-                toast('Section removed. Undo is available in the top bar.', 'info')
+                toast(t('sections.removed'), 'info')
               }}
             >
               <Trash2 size={13} aria-hidden="true" />
-              Delete section
+              {t('sections.delete')}
             </DropdownItem>
           </DropdownContent>
         </Dropdown>
         <button
           type="button"
           className="icon-btn icon-btn--sm"
-          aria-label={open ? 'Collapse section' : 'Expand section'}
+          aria-label={open ? t('sections.collapse') : t('sections.expand')}
           aria-expanded={open}
           onClick={() => setOpen((value) => !value)}
         >
@@ -191,7 +201,7 @@ export function SectionCard({ section, index }: { section: ResumeSection; index:
           <div className="section-inner">
             <div className="mb-3">
               <label className="field-label" htmlFor={`${section.id}-title`}>
-                Section title
+                {t('sections.sectionTitle')}
               </label>
               <Input
                 id={`${section.id}-title`}
@@ -203,8 +213,12 @@ export function SectionCard({ section, index }: { section: ResumeSection; index:
 
             <div className="section-tuning">
               <div className="section-tuning__row">
-                <span className="section-tuning__label">Section height</span>
-                <div className="seg !flex-none" role="group" aria-label={`${section.title} height`}>
+                <span className="section-tuning__label">{t('sections.height')}</span>
+                <div
+                  className="seg !flex-none"
+                  role="group"
+                  aria-label={t('sections.options', { title: section.title })}
+                >
                   {SECTION_DENSITIES.map((option) => (
                     <button
                       key={option.value}
@@ -214,21 +228,21 @@ export function SectionCard({ section, index }: { section: ResumeSection; index:
                       aria-pressed={Math.abs(density - option.value) < 0.01}
                       onClick={() => updateSection(section.id, { density: option.value })}
                     >
-                      {option.label}
+                      {densityLabel(t, option.label)}
                     </button>
                   ))}
                 </div>
               </div>
 
               <div className="section-tuning__row">
-                <span className="section-tuning__label">Heading size</span>
+                <span className="section-tuning__label">{t('sections.headingSize')}</span>
                 <div className="section-tuning__control">
                   <Slider
                     value={headingScale}
                     min={0.7}
                     max={2}
                     step={0.05}
-                    label={`${section.title} heading size`}
+                    label={t('sections.options', { title: section.title })}
                     onValueChange={(value) =>
                       updateSection(section.id, { headingScale: Number(value.toFixed(2)) })
                     }
@@ -238,14 +252,14 @@ export function SectionCard({ section, index }: { section: ResumeSection; index:
               </div>
 
               <div className="section-tuning__row">
-                <span className="section-tuning__label">Text size</span>
+                <span className="section-tuning__label">{t('sections.textSize')}</span>
                 <div className="section-tuning__control">
                   <Slider
                     value={fontScale}
                     min={0.85}
                     max={1.35}
                     step={0.05}
-                    label={`${section.title} text size`}
+                    label={t('sections.options', { title: section.title })}
                     onValueChange={(value) =>
                       updateSection(section.id, { fontScale: Number(value.toFixed(2)) })
                     }
@@ -255,16 +269,16 @@ export function SectionCard({ section, index }: { section: ResumeSection; index:
               </div>
 
               <div className="section-tuning__row">
-                <span className="section-tuning__label">Section font</span>
+                <span className="section-tuning__label">{t('sections.font')}</span>
                 <select
                   className="select section-tuning__select"
-                  aria-label={`${section.title} font`}
+                  aria-label={t('sections.font')}
                   value={section.fontFamily ?? ''}
                   onChange={(event) =>
                     updateSection(section.id, { fontFamily: event.target.value || undefined })
                   }
                 >
-                  <option value="">Inherit global</option>
+                  <option value="">{t('sections.inherit')}</option>
                   {FONT_OPTIONS.map((font) => (
                     <option key={font.id} value={font.id}>
                       {font.label}
@@ -274,10 +288,10 @@ export function SectionCard({ section, index }: { section: ResumeSection; index:
               </div>
 
               <div className="section-tuning__row">
-                <span className="section-tuning__label">Heading font</span>
+                <span className="section-tuning__label">{t('sections.headingFont')}</span>
                 <select
                   className="select section-tuning__select"
-                  aria-label={`${section.title} heading font`}
+                  aria-label={t('sections.headingFont')}
                   value={section.headingFontFamily ?? ''}
                   onChange={(event) =>
                     updateSection(section.id, {
@@ -285,7 +299,7 @@ export function SectionCard({ section, index }: { section: ResumeSection; index:
                     })
                   }
                 >
-                  <option value="">Same as section</option>
+                  <option value="">{t('sections.sameAsSection')}</option>
                   {FONT_OPTIONS.map((font) => (
                     <option key={font.id} value={font.id}>
                       {font.label}
@@ -308,15 +322,15 @@ export function SectionCard({ section, index }: { section: ResumeSection; index:
                   }
                 >
                   <RotateCcw size={11} aria-hidden="true" />
-                  Reset section typography
+                  {t('sections.resetTypo')}
                 </button>
               ) : null}
             </div>
 
             {section.type === 'custom' ? (
               <div className="mb-3 flex items-center gap-2">
-                <span className="text-[11px] text-ink-2">Layout</span>
-                <div className="seg !flex-none" role="group" aria-label="Custom section layout">
+                <span className="text-[11px] text-ink-2">{t('sections.layout')}</span>
+                <div className="seg !flex-none" role="group" aria-label={t('sections.layout')}>
                   <button
                     type="button"
                     className="seg__btn !h-6 !px-2.5 !flex-none"
@@ -324,7 +338,7 @@ export function SectionCard({ section, index }: { section: ResumeSection; index:
                     aria-pressed={section.layout !== 'timeline'}
                     onClick={() => updateSection(section.id, { layout: 'bullets' })}
                   >
-                    Bullets
+                    {t('sections.bullets')}
                   </button>
                   <button
                     type="button"
@@ -333,7 +347,7 @@ export function SectionCard({ section, index }: { section: ResumeSection; index:
                     aria-pressed={section.layout === 'timeline'}
                     onClick={() => updateSection(section.id, { layout: 'timeline' })}
                   >
-                    Timeline
+                    {t('sections.timeline')}
                   </button>
                 </div>
               </div>
@@ -343,8 +357,8 @@ export function SectionCard({ section, index }: { section: ResumeSection; index:
               <RichTextEditor
                 value={section.content}
                 onChange={(html) => updateSection(section.id, { content: html })}
-                ariaLabel="Professional summary"
-                placeholder="Two or three sentences on what you do, your strengths and the impact you create."
+                ariaLabel={t('section.summary')}
+                placeholder={t('sections.summaryPlaceholder')}
               />
             ) : (
               <>
@@ -365,7 +379,9 @@ export function SectionCard({ section, index }: { section: ResumeSection; index:
                     </div>
                   </SortableContext>
                 ) : (
-                  <p className="empty-inline">No {itemLabel}s yet.</p>
+                  <p className="empty-inline">
+                    {isGroup ? t('sections.noGroups') : t('sections.noEntries')}
+                  </p>
                 )}
 
                 <Button
@@ -376,7 +392,7 @@ export function SectionCard({ section, index }: { section: ResumeSection; index:
                   onClick={() => addItem(section.id)}
                 >
                   <Plus size={13} aria-hidden="true" />
-                  Add {itemLabel}
+                  {isGroup ? t('sections.addGroup') : t('sections.addEntry')}
                 </Button>
               </>
             )}

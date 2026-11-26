@@ -19,6 +19,14 @@ import { Slider, Switch } from "@/components/ui/controls";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";
 import { clamp } from "@/lib/utils";
+import { useT } from "@/i18n";
+import {
+  atsLabel,
+  marginLabel,
+  swatchLabel,
+  templateDescription,
+  templateName,
+} from "@/i18n/content";
 
 function Lines({ widths, accent }: { widths: number[]; accent?: boolean }) {
   return (
@@ -368,6 +376,7 @@ function MiniPreview({
 }
 
 export function DesignPanel() {
+  const t = useT();
   const theme = useResumeStore((state) => state.theme);
   const updateTheme = useResumeStore((state) => state.updateTheme);
   const resetTheme = useResumeStore((state) => state.resetTheme);
@@ -382,16 +391,16 @@ export function DesignPanel() {
   const headingScale = theme.headingScale ?? 1;
 
   return (
-    <aside className="design-panel" aria-label="Design settings">
+    <aside className="design-panel" aria-label={t("topbar.designSettings")}>
       <div className="design-panel__head">
         <div>
-          <div className="eyebrow">Appearance</div>
-          <h2 className="display mt-1 text-[16px]">Design</h2>
+          <div className="eyebrow">{t("design.appearance")}</div>
+          <h2 className="display mt-1 text-[16px]">{t("design.title")}</h2>
         </div>
         <button
           type="button"
           className="icon-btn"
-          aria-label="Close design panel"
+          aria-label={t("design.close")}
           onClick={() => setDesignOpen(false)}
         >
           <X size={16} aria-hidden="true" />
@@ -401,13 +410,13 @@ export function DesignPanel() {
       <div className="design-panel__body scroll-area">
         <section className="control-group">
           <div className="control-label">
-            <span>Template</span>
-            <span className="control-value">{selectedTemplate.ats}</span>
+            <span>{t("design.template")}</span>
+            <span className="control-value">{atsLabel(t, selectedTemplate.ats)}</span>
           </div>
           <div
             className="template-grid"
             role="radiogroup"
-            aria-label="Resume template"
+            aria-label={t("design.resumeTemplate")}
           >
             {TEMPLATES.map((template) => (
               <button
@@ -424,7 +433,7 @@ export function DesignPanel() {
                   accent={theme.accentColor}
                 />
                 <span className="template-option__name">
-                  {template.name}
+                  {templateName(t, template.id)}
                   <svg
                     className="template-option__check"
                     width="13"
@@ -446,13 +455,13 @@ export function DesignPanel() {
             ))}
           </div>
           <p className="text-[11px] leading-relaxed text-ink-3">
-            {selectedTemplate.description}
+            {templateDescription(t, selectedTemplate.id)}
           </p>
         </section>
 
         <section className="control-group">
           <div className="control-label">
-            <span>Typeface</span>
+            <span>{t("design.typeface")}</span>
             <button
               type="button"
               className="font-mono text-[9.5px] uppercase tracking-[0.08em] text-ink-3 underline decoration-line-strong underline-offset-2 hover:text-ink"
@@ -466,12 +475,12 @@ export function DesignPanel() {
                 })
               }
             >
-              Reset
+              {t("design.reset")}
             </button>
           </div>
           <select
             className="select"
-            aria-label="Resume font family"
+            aria-label={t("design.resumeFont")}
             value={theme.fontFamily}
             onChange={(event) =>
               updateTheme({ fontFamily: event.target.value })
@@ -485,21 +494,21 @@ export function DesignPanel() {
           </select>
 
           <div className="control-label mt-1">
-            <span>Heading font</span>
+            <span>{t("design.headingFont")}</span>
             <span className="control-value">
               {FONT_OPTIONS.find((font) => font.id === theme.headingFontFamily)
-                ?.label ?? "Same as body"}
+                ?.label ?? t("design.sameAsBody")}
             </span>
           </div>
           <select
             className="select"
-            aria-label="Resume heading font family"
+            aria-label={t("design.resumeHeadingFont")}
             value={theme.headingFontFamily ?? ""}
             onChange={(event) =>
               updateTheme({ headingFontFamily: event.target.value })
             }
           >
-            <option value="">Same as body font</option>
+            <option value="">{t("design.sameAsBodyOption")}</option>
             {FONT_OPTIONS.map((font) => (
               <option key={font.id} value={font.id}>
                 {font.label}
@@ -508,7 +517,7 @@ export function DesignPanel() {
           </select>
 
           <div className="control-label mt-1">
-            <span>Base size</span>
+            <span>{t("design.baseSize")}</span>
             <span className="control-value">
               {theme.fontSize.toFixed(1)} pt
             </span>
@@ -518,14 +527,14 @@ export function DesignPanel() {
             min={8}
             max={12}
             step={0.25}
-            label="Base font size"
+            label={t("design.baseFont")}
             onValueChange={(value) =>
               updateTheme({ fontSize: Number(value.toFixed(2)) })
             }
           />
 
           <div className="control-label mt-1">
-            <span>Heading size</span>
+            <span>{t("design.headingSize")}</span>
             <span className="control-value">
               {Math.round(headingScale * 100)}%
             </span>
@@ -535,14 +544,14 @@ export function DesignPanel() {
             min={0.7}
             max={2}
             step={0.05}
-            label="Heading size"
+            label={t("design.headingSize")}
             onValueChange={(value) =>
               updateTheme({ headingScale: Number(value.toFixed(2)) })
             }
           />
 
           <div className="control-label mt-1">
-            <span>Line height</span>
+            <span>{t("design.lineHeight")}</span>
             <span className="control-value">{theme.lineHeight.toFixed(2)}</span>
           </div>
           <Slider
@@ -550,7 +559,7 @@ export function DesignPanel() {
             min={1.05}
             max={1.6}
             step={0.05}
-            label="Line height"
+            label={t("design.lineHeight")}
             onValueChange={(value) =>
               updateTheme({ lineHeight: Number(value.toFixed(2)) })
             }
@@ -559,49 +568,49 @@ export function DesignPanel() {
 
         <section className="control-group">
           <div className="control-label">
-            <span>Accent</span>
+            <span>{t("design.accent")}</span>
             <span className="control-value">
               {theme.accentColor.toUpperCase()}
             </span>
           </div>
-          <div className="swatch-row" role="group" aria-label="Accent colour">
+          <div className="swatch-row" role="group" aria-label={t("design.accentColour")}>
             {ACCENT_PRESETS.map((preset) => (
               <button
                 key={preset.value}
                 type="button"
                 className="swatch"
                 style={{ background: preset.value }}
-                aria-label={`${preset.name} accent`}
+                aria-label={t("swatch.accent", { name: swatchLabel(t, preset.name) })}
                 aria-pressed={theme.accentColor.toLowerCase() === preset.value}
                 data-selected={theme.accentColor.toLowerCase() === preset.value}
                 onClick={() => updateTheme({ accentColor: preset.value })}
               />
             ))}
-            <label className="swatch__custom" title="Custom accent colour">
+            <label className="swatch__custom" title={t("design.customAccent")}>
               <Palette size={13} aria-hidden="true" />
-              <span className="sr-only">Custom accent colour</span>
+              <span className="sr-only">{t("design.customAccent")}</span>
               <input
                 type="color"
                 value={theme.accentColor}
                 onChange={(event) =>
                   updateTheme({ accentColor: event.target.value })
                 }
-                aria-label="Custom accent colour"
+                aria-label={t("design.customAccent")}
               />
             </label>
           </div>
 
           <div className="control-label mt-2">
-            <span>Text colour</span>
+            <span>{t("design.textColour")}</span>
           </div>
-          <div className="swatch-row" role="group" aria-label="Text colour">
+          <div className="swatch-row" role="group" aria-label={t("design.textColour")}>
             {TEXT_PRESETS.map((preset) => (
               <button
                 key={preset.value}
                 type="button"
                 className="swatch"
                 style={{ background: preset.value }}
-                aria-label={`${preset.name} text`}
+                aria-label={t("swatch.text", { name: swatchLabel(t, preset.name) })}
                 aria-pressed={theme.textColor.toLowerCase() === preset.value}
                 data-selected={theme.textColor.toLowerCase() === preset.value}
                 onClick={() => updateTheme({ textColor: preset.value })}
@@ -611,7 +620,7 @@ export function DesignPanel() {
               type="color"
               className="input !h-7 !w-9 !p-1"
               value={theme.textColor}
-              aria-label="Custom text colour"
+              aria-label={t("design.customText")}
               onChange={(event) =>
                 updateTheme({ textColor: event.target.value })
               }
@@ -621,12 +630,12 @@ export function DesignPanel() {
 
         <section className="control-group">
           <div className="control-label">
-            <span>Paper</span>
+            <span>{t("design.paper")}</span>
             <span className="control-value">
               {theme.pageSize === "A4" ? "210 × 297 mm" : "8.5 × 11 in"}
             </span>
           </div>
-          <div className="seg" role="group" aria-label="Paper size">
+          <div className="seg" role="group" aria-label={t("design.paperSize")}>
             {(["A4", "Letter"] as PageSize[]).map((size) => (
               <button
                 key={size}
@@ -642,9 +651,9 @@ export function DesignPanel() {
           </div>
 
           <div className="control-label mt-1">
-            <span>Margins</span>
+            <span>{t("design.margins")}</span>
           </div>
-          <div className="seg" role="group" aria-label="Page margins">
+          <div className="seg" role="group" aria-label={t("design.pageMargins")}>
             {(["compact", "normal", "generous"] as MarginSize[]).map(
               (margin) => (
                 <button
@@ -655,14 +664,14 @@ export function DesignPanel() {
                   aria-pressed={theme.margin === margin}
                   onClick={() => updateTheme({ margin })}
                 >
-                  {margin}
+                  {marginLabel(t, margin)}
                 </button>
               ),
             )}
           </div>
 
           <div className="control-label mt-1">
-            <span>Section spacing</span>
+            <span>{t("design.sectionSpacing")}</span>
             <span className="control-value">
               {theme.sectionSpacing.toFixed(2)}×
             </span>
@@ -672,7 +681,7 @@ export function DesignPanel() {
             min={0.5}
             max={1.6}
             step={0.05}
-            label="Section spacing"
+            label={t("design.sectionSpacing")}
             onValueChange={(value) =>
               updateTheme({
                 sectionSpacing: Number(clamp(value, 0.5, 1.6).toFixed(2)),
@@ -681,13 +690,11 @@ export function DesignPanel() {
           />
 
           <div className="control-label mt-1">
-            <span>Page budget</span>
-            <span className="control-value">1 page target</span>
+            <span>{t("design.pageBudget")}</span>
+            <span className="control-value">{t("design.onePage")}</span>
           </div>
           <p className="text-[11px] leading-relaxed text-ink-3">
-            cv-builder warns when the CV spills past one page and marks the
-            overflow. Use Fill page to resize all text and spacing up or down to
-            fill the page, or download the PDF and it will include every page.
+            {t("design.budgetNote")}
           </p>
           {pageLimit > 0 ? (
             <Button
@@ -706,16 +713,16 @@ export function DesignPanel() {
               }}
             >
               <Wand2 size={13} aria-hidden="true" />
-              Fill page — auto-resize all text
+              {t("design.fillPage")}
             </Button>
           ) : null}
         </section>
 
         <section className="control-group">
           <div className="control-label">
-            <span>Dates</span>
+            <span>{t("design.dates")}</span>
           </div>
-          <div className="seg" role="group" aria-label="Date format">
+          <div className="seg" role="group" aria-label={t("design.dateFormat")}>
             {DATE_FORMATS.map((format: DateFormat) => (
               <button
                 key={format}
@@ -732,34 +739,30 @@ export function DesignPanel() {
 
           <div className="switch-row mt-2">
             <div>
-              <div className="switch-row__label">Contact icons</div>
-              <div className="switch-row__hint">
-                Small glyphs beside your contact details.
-              </div>
+              <div className="switch-row__label">{t("design.contactIcons")}</div>
+              <div className="switch-row__hint">{t("design.contactIconsHint")}</div>
             </div>
             <Switch
               checked={theme.showIcons}
               onCheckedChange={(checked) => updateTheme({ showIcons: checked })}
-              aria-label="Show contact icons"
+              aria-label={t("design.showContactIcons")}
             />
           </div>
         </section>
 
         <section className="control-group">
           <div className="control-label">
-            <span>Interface</span>
+            <span>{t("design.interface")}</span>
           </div>
           <div className="switch-row">
             <div>
-              <div className="switch-row__label">Dark workspace</div>
-              <div className="switch-row__hint">
-                The exported CV always stays on white paper.
-              </div>
+              <div className="switch-row__label">{t("design.darkWorkspace")}</div>
+              <div className="switch-row__hint">{t("design.darkHint")}</div>
             </div>
             <Switch
               checked={appTheme === "dark"}
               onCheckedChange={toggleAppTheme}
-              aria-label="Use dark interface"
+              aria-label={t("design.darkAria")}
             />
           </div>
         </section>
@@ -770,11 +773,11 @@ export function DesignPanel() {
           className="justify-start"
           onClick={() => {
             resetTheme();
-            toast("Styling reset to the cv-builder defaults.", "info");
+            toast(t("design.resetDone"), "info");
           }}
         >
           <RotateCcw size={13} aria-hidden="true" />
-          Reset styling
+          {t("design.resetStyling")}
         </Button>
       </div>
     </aside>
