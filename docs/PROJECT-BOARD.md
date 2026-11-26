@@ -1,6 +1,7 @@
 # cv-builder — 執行看板
 
-> 最後更新：2026-11-26 第四輪（**文案修正 `fix/public-copy` 已合併（`1cab306`）並部署到正式站**：Worker `605903fb-8be1-4ce7-ab0b-71ad78d7fd04`、首頁 `index-B6qDaW0c.js`；i18n 5 語系已在 localcvbuilder.com 可用，M3 i18n 上線。仍等業主在 dashboard 關掉 Cloudflare RUM 注入（`beacon.min.js` 實查仍在）。M1 全表仍是 12／13）
+> 最後更新：2026-11-26 第五輪（landing hero 範例履歷重做，`feat/landing-mock-polish`，**未合併、未部署**）。
+> 第四輪（**文案修正 `fix/public-copy` 已合併（`1cab306`）並部署到正式站**：Worker `605903fb-8be1-4ce7-ab0b-71ad78d7fd04`、首頁 `index-B6qDaW0c.js`；i18n 5 語系已在 localcvbuilder.com 可用，M3 i18n 上線。仍等業主在 dashboard 關掉 Cloudflare RUM 注入（`beacon.min.js` 實查仍在）。M1 全表仍是 12／13）
 > 這份看板是「現在做什麼」；產品定位與完整規劃在 [launch-plan.md](./launch-plan.md)。
 > 每完成一項就把 `[ ]` 改成 `[x]`，並在下面補一行日期與 commit。
 
@@ -43,6 +44,8 @@
 **2026-11-26 第三輪（PR #2 合併、登入牆定案、文案修正中）：** PR #2 已合併進 `master`（`54e2dc4`，merge commit 第二個父是 `10cf940`；CI 6 checks 綠、mergeable——GitHub 的 PR 狀態我沒有登入可讀，但 `master` 已含 PR head 且 `refs/pull/2/merge` 已消失，與 PR #1 合併後的情況一致，因此判定為 **merged**）。**產品定案（業主）**：公開對外、全免費、**編輯器需 Google 登入才能開**；不開 allowlist／邀請制，不做價格與市場功能——§4 #12 結案。**文案修正 `fix/public-copy`**（從 `54e2dc4` 開，@程式開發）修 landing「不用帳號」與 gate「受邀 beta」共 13 個 key × 5 語系、`landing.faq.cost.a` 去掉付費方案承諾，並收 PR #2 審查的建議 3–8（aria-current、`useLayoutEffect`、登入錯誤重翻、月份 `Intl`、移除 runtime fallback、刪死碼）＋ placeholder parity 測試。**部署狀態：`master` 尚未部署**，正式站仍是 `index-BbZKXljH.js` 的舊建置（無 i18n）；文案修好、分支合併後由 @MausBot 部署。
 
 **2026-11-26 第四輪（文案修正合併＋正式站部署 i18n）：** `fix/public-copy`（4 顆、head `c85a16f`）已合併進 `master`（merge commit **`1cab306`**）並部署：Worker version **`605903fb-8be1-4ce7-ab0b-71ad78d7fd04`**，可回滾點 **`a15eec98-c710-4728-8fb6-2a03b8254a5e`**；首頁從 `index-BbZKXljH.js` 換成 **`index-B6qDaW0c.js`**。文案共改 **22 個 key × 5 語系**（landing 8、gate 6、login 7、footer 1），把「不用帳號／受邀 beta／未來付費方案」全部改成事實句：**免費、用 Google 登入即可開編輯器、履歷內容仍只留在瀏覽器**。同批收掉 PR #2 的 7 條建議：`aria-current`＋`✓` 加 `aria-hidden`、`useLayoutEffect` 設 `<html lang>`、登入錯誤改存 key 再翻、月份改 `Intl.DateTimeFormat`、移除 `dict[key] ?? en[key]` 靜默 fallback（缺 key 只在 dev `console.warn`、回 key 本身，不回英文）、刪 `DEFAULT_SIGN_IN_ERROR`、補 placeholder parity 單元測試。**本輪組長在 `1cab306` 重跑**：typecheck／typecheck:worker／build 全綠（33.77s）、Playwright **213 passed／3 skipped／0 failed**（4.8m）、5 份字典各 **781 key** 且 key 集合與 placeholder 集合完全相同、正式站實切 zh-TW 正常且舊文案在 served bundle 中 0 次。**法律頁本文（`/terms`、`/privacy`）仍是英文的 public beta／付費敘述**，屬法務文字，未翻也未改，列為公開後的文案待辦。
+
+**2026-11-26 第五輪（landing hero 範例履歷重做）：** 業主反映 hero 的範例履歷「看起來斜斜的、不夠專業」且下半頁空白。`feat/landing-mock-polish`（從 `d596e6b` 開）改 2 檔：`src/pages/LandingPage.tsx` 把 mock 重排成置中版型（姓名／職稱／聯絡列、Summary、3 段經歷＋項目符號、Skills、Education、Languages），`src/index.css` 移除 `rotate(1.1deg)` 與 `perspective`（斜斜的來源就是那一行），紙張改用 `container-type: inline-size` ＋ em 等比縮放，任何寬度都不會跑版；`Sample` 標籤從絕對定位移進頂部列，不再壓到年份；「Stored on this device」徽章改錨在紙張下緣內側，不壓內文。驗證：`npm run typecheck`／`npm run build` 綠；Playwright 截 1440／820／390 三種寬度，內文底部留白 55／54／41px、全部水平、無裁切。未動任何 i18n key、未新增網路請求、未部署。**站內 `/app` 預覽本來就沒有旋轉**（全 repo 只有 hero 這一行有 `rotate`），第二張截圖的斜是拍照角度，不是程式。
 
 **CSP 一週報告窗口（2026-11-24 起算）：** 強制政策現在已生效，Report-Only 這條只是把「被擋掉的東西」聚合成列。看板 §3 那條「Report-Only 一週無異常」要等到 12/01 再判；判準是 `csp_reports` 只有已知噪音（目前預期：0 列）或全部落在可解釋的 directive，且沒有 `script-src` 的 `blocked_origin` 是我們不認得的網域。
 

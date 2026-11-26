@@ -2990,53 +2990,53 @@ button:disabled {
 .landing-paper-wrap {
   position: relative;
   justify-self: end;
-  width: min(430px, 100%);
-  perspective: 1400px;
+  width: min(440px, 100%);
+  container-type: inline-size;
 }
+.landing-paper-stage {
+  position: relative;
+}
+/* Everything inside the sheet is sized in em off this container-relative
+   base, so the mock keeps its exact proportions at any width. */
 .landing-paper {
   position: relative;
   width: 100%;
   aspect-ratio: 210 / 297;
-  padding: 8.2% 8.6%;
+  padding: 8.4% 8.8% 12%;
   background: #fff;
   color: #111827;
-  border-radius: 2px;
+  border-radius: 3px;
   box-shadow:
-    0 1px 2px rgba(15, 23, 42, 0.08),
-    0 40px 80px -40px rgba(15, 23, 42, 0.55);
-  transform: rotate(1.1deg);
-  transform-origin: 50% 80%;
+    0 0 0 1px rgba(15, 23, 42, 0.05),
+    0 2px 4px rgba(15, 23, 42, 0.04),
+    0 36px 64px -34px rgba(15, 23, 42, 0.5);
   overflow: hidden;
+  font-size: 1.59cqw;
 }
 .landing-paper::after {
   content: '';
   position: absolute;
   inset: 0;
   pointer-events: none;
-  border: 1px solid rgba(15, 23, 42, 0.06);
+  border: 1px solid rgba(15, 23, 42, 0.05);
+  border-radius: inherit;
 }
 .landing-paper__top {
   display: flex;
+  align-items: center;
   justify-content: space-between;
   font-family: var(--font-mono);
-  font-size: 6.5px;
-  letter-spacing: 0.14em;
+  font-size: 0.92em;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
   color: #64748b;
 }
 .landing-paper__sample {
-  position: absolute;
-  top: 14px;
-  right: 14px;
-  padding: 3px 7px;
+  padding: 0.36em 1em;
   border: 1px solid #d8dee7;
   border-radius: 3px;
   background: #f1f5f9;
-  font-family: var(--font-mono);
-  font-size: 6.5px;
   font-weight: 600;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
   color: #475569;
 }
 .landing-paper__caption {
@@ -3047,90 +3047,150 @@ button:disabled {
   text-align: right;
   color: var(--ink-3);
 }
+.landing-paper__header {
+  text-align: center;
+  margin-top: 2.3em;
+}
 .landing-paper__name {
-  margin-top: 15px;
-  font-size: 27px;
-  line-height: 1;
-  letter-spacing: -0.035em;
-  font-weight: 650;
+  font-family: var(--font-display);
+  font-size: 4.25em;
+  line-height: 1.05;
+  letter-spacing: 0.005em;
+  font-weight: 600;
+  color: #0f172a;
 }
 .landing-paper__headline {
-  margin-top: 6px;
-  font-size: 8px;
-  color: #1e3a5f;
-  font-weight: 550;
+  margin-top: 1.15em;
+  font-size: 1.06em;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #475569;
 }
 .landing-paper__contact {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 10px;
-  margin-top: 7px;
-  font-size: 6.6px;
+  justify-content: center;
+  margin-top: 1.45em;
+  font-size: 1.02em;
   color: #475569;
 }
+.landing-paper__contact span + span::before {
+  content: '·';
+  padding: 0 1.3em;
+  color: #cbd5e1;
+}
 .landing-paper__rule {
-  height: 1px;
-  background: #1e3a5f;
-  margin: 13px 0 11px;
+  height: 1.5px;
+  background: #0f172a;
+  margin: 2.3em 0 2em;
 }
 .landing-paper__section {
-  margin-bottom: 12px;
+  margin-bottom: 1.9em;
+}
+.landing-paper__section--last {
+  margin-bottom: 0;
 }
 .landing-paper__label {
-  font-size: 6.8px;
+  display: flex;
+  align-items: center;
+  gap: 1.4em;
+  margin: 0 0 1.15em;
+  font-size: 1.04em;
   font-weight: 700;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
   color: #1e3a5f;
-  padding-bottom: 4px;
-  border-bottom: 1px solid #dbe2ea;
-  margin-bottom: 7px;
+}
+.landing-paper__label::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: #dbe2ea;
+}
+.landing-paper__summary {
+  margin: 0;
+  font-size: 1.07em;
+  line-height: 1.62;
+  color: #334155;
 }
 .landing-paper__entry {
-  margin-bottom: 7px;
+  margin-bottom: 1.3em;
+}
+.landing-paper__entry:last-child {
+  margin-bottom: 0;
 }
 .landing-paper__row {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: 8px;
-  font-size: 7.4px;
+  gap: 1.4em;
+  font-size: 1.26em;
 }
 .landing-paper__row strong {
   font-weight: 650;
+  color: #0f172a;
 }
 .landing-paper__row span {
-  font-size: 6.2px;
+  font-family: var(--font-mono);
+  font-size: 0.79em;
+  letter-spacing: 0.02em;
   color: #64748b;
   white-space: nowrap;
 }
 .landing-paper__meta {
-  font-size: 6.4px;
+  margin-top: 0.14em;
+  font-size: 1.04em;
+  font-style: italic;
   color: #475569;
-  margin-top: 1px;
 }
-.landing-paper__entry p {
-  margin: 3px 0 0;
-  font-size: 6.6px;
-  line-height: 1.45;
+.landing-paper__bullets {
+  list-style: none;
+  margin: 0.57em 0 0;
+  padding: 0;
+}
+.landing-paper__bullets li {
+  position: relative;
+  margin-top: 0.29em;
+  padding-left: 1.3em;
+  font-size: 1.04em;
+  line-height: 1.55;
+  color: #334155;
+}
+.landing-paper__bullets li::before {
+  content: '';
+  position: absolute;
+  left: 0.14em;
+  top: 0.62em;
+  width: 0.43em;
+  height: 0.43em;
+  border-radius: 50%;
+  background: #94a3b8;
+}
+.landing-paper__line {
+  margin: 0;
+  font-size: 1.04em;
+  line-height: 1.55;
   color: #334155;
 }
 .landing-paper__pills {
   display: flex;
   flex-wrap: wrap;
-  gap: 3px;
+  gap: 0.57em;
 }
 .landing-paper__pills span {
-  padding: 2px 5px;
-  border: 1px solid #dbe2ea;
-  border-radius: 999px;
-  font-size: 6px;
+  padding: 0.36em 0.86em;
+  border: 1px solid #dfe6ef;
+  border-radius: 3px;
+  background: #f8fafc;
+  font-size: 0.96em;
+  letter-spacing: 0.02em;
   color: #334155;
 }
 .landing-paper__badge {
   position: absolute;
   left: -14px;
-  bottom: 34px;
+  bottom: 10px;
   display: inline-flex;
   align-items: center;
   gap: 7px;

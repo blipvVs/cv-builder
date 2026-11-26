@@ -56,62 +56,95 @@ function ResumeMock() {
   const t = useT()
   return (
     <div className="landing-paper-wrap">
-      <div className="landing-paper" aria-hidden="true">
-        <span className="landing-paper__sample">{t('landing.mock.sample')}</span>
-        <div className="landing-paper__top">
-          <span>Curriculum Vitae</span>
-          <span>2026</span>
-        </div>
-        <div className="landing-paper__name">Alex Morgan</div>
-        <div className="landing-paper__headline">Product Engineer · Platform &amp; Developer Tools</div>
-        <div className="landing-paper__contact">
-          <span>alex@example.com</span>
-          <span>Berlin, DE</span>
-          <span>github.com/alexm</span>
-        </div>
-        <div className="landing-paper__rule" />
-        <div className="landing-paper__section">
-          <div className="landing-paper__label">Experience</div>
-          <div className="landing-paper__entry">
-            <div className="landing-paper__row">
-              <strong>Staff Engineer</strong>
-              <span>2022 — Present</span>
+      <div className="landing-paper-stage">
+        <div className="landing-paper" aria-hidden="true">
+          <div className="landing-paper__top">
+            <span>Curriculum Vitae · 2026</span>
+            <span className="landing-paper__sample">{t('landing.mock.sample')}</span>
+          </div>
+          <header className="landing-paper__header">
+            <div className="landing-paper__name">Alex Morgan</div>
+            <div className="landing-paper__headline">Product Engineer · Platform &amp; Developer Tools</div>
+            <div className="landing-paper__contact">
+              <span>alex@example.com</span>
+              <span>Berlin, DE</span>
+              <span>github.com/alexm</span>
             </div>
-            <div className="landing-paper__meta">Northwind Systems · Berlin</div>
-            <p>Led the migration of a 40-service platform to a typed event bus, cutting p95 latency by 38%.</p>
-            <p>Built the internal design-system pipeline used by 12 product teams.</p>
-          </div>
-          <div className="landing-paper__entry">
-            <div className="landing-paper__row">
-              <strong>Senior Frontend Engineer</strong>
-              <span>2019 — 2022</span>
+          </header>
+          <div className="landing-paper__rule" />
+          <section className="landing-paper__section">
+            <h4 className="landing-paper__label">Summary</h4>
+            <p className="landing-paper__summary">
+              Product-minded engineer with eight years building accessible, high-traffic web
+              applications. Strong systems thinking, a designer&rsquo;s eye, and a focus on the details
+              that make software feel effortless.
+            </p>
+          </section>
+          <section className="landing-paper__section">
+            <h4 className="landing-paper__label">Experience</h4>
+            <div className="landing-paper__entry">
+              <div className="landing-paper__row">
+                <strong>Staff Engineer</strong>
+                <span>2022 — Present</span>
+              </div>
+              <div className="landing-paper__meta">Northwind Systems · Berlin</div>
+              <ul className="landing-paper__bullets">
+                <li>Led the migration of a 40-service platform to a typed event bus, cutting p95 latency by 38%.</li>
+                <li>Built the internal design-system pipeline used by 12 product teams.</li>
+              </ul>
             </div>
-            <div className="landing-paper__meta">Kite &amp; Co · Remote</div>
-            <p>Shipped a local-first editor used by 80k monthly writers; reduced bundle size by 54%.</p>
-          </div>
+            <div className="landing-paper__entry">
+              <div className="landing-paper__row">
+                <strong>Senior Frontend Engineer</strong>
+                <span>2019 — 2022</span>
+              </div>
+              <div className="landing-paper__meta">Kite &amp; Co · Remote</div>
+              <ul className="landing-paper__bullets">
+                <li>Shipped a local-first editor used by 80k monthly writers, halving the bundle size.</li>
+                <li>Introduced automated visual regression coverage before every release.</li>
+              </ul>
+            </div>
+            <div className="landing-paper__entry">
+              <div className="landing-paper__row">
+                <strong>Frontend Engineer</strong>
+                <span>2017 — 2019</span>
+              </div>
+              <div className="landing-paper__meta">Atlas Studio · Hamburg</div>
+              <ul className="landing-paper__bullets">
+                <li>Delivered marketing sites and internal tools for culture-sector clients.</li>
+              </ul>
+            </div>
+          </section>
+          <section className="landing-paper__section">
+            <h4 className="landing-paper__label">Skills</h4>
+            <div className="landing-paper__pills">
+              <span>TypeScript</span>
+              <span>React</span>
+              <span>Node</span>
+              <span>Postgres</span>
+              <span>Design systems</span>
+              <span>Accessibility</span>
+            </div>
+          </section>
+          <section className="landing-paper__section">
+            <h4 className="landing-paper__label">Education</h4>
+            <div className="landing-paper__row">
+              <strong>BSc Computer Science</strong>
+              <span>2015 — 2019</span>
+            </div>
+            <div className="landing-paper__meta">University of Edinburgh</div>
+          </section>
+          <section className="landing-paper__section landing-paper__section--last">
+            <h4 className="landing-paper__label">Languages</h4>
+            <p className="landing-paper__line">
+              English — Native · German — Professional · Italian — Conversational
+            </p>
+          </section>
         </div>
-        <div className="landing-paper__section">
-          <div className="landing-paper__label">Skills</div>
-          <div className="landing-paper__pills">
-            <span>TypeScript</span>
-            <span>React</span>
-            <span>Node</span>
-            <span>Postgres</span>
-            <span>Design systems</span>
-          </div>
+        <div className="landing-paper__badge">
+          <LockKeyhole size={13} aria-hidden="true" />
+          {t('landing.mock.badge')}
         </div>
-        <div className="landing-paper__section">
-          <div className="landing-paper__label">Education</div>
-          <div className="landing-paper__row">
-            <strong>BSc Computer Science</strong>
-            <span>2015 — 2019</span>
-          </div>
-          <div className="landing-paper__meta">University of Edinburgh</div>
-        </div>
-      </div>
-      <div className="landing-paper__badge">
-        <LockKeyhole size={13} aria-hidden="true" />
-        {t('landing.mock.badge')}
       </div>
       <p className="landing-paper__caption">{t('landing.mock.caption')}</p>
     </div>
