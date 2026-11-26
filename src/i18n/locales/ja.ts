@@ -816,11 +816,9 @@ export const ja: Dict = {
   'versions.description':
     '最近読み込んだ下書きを復元するか、用途別の履歴書を切り替えます。下書きはすべてこのブラウザーにのみ保存されます。',
   'versions.saveDraft': '下書きを保存',
-  'versions.exportJson': 'JSONを書き出す',
   'versions.uploadFile': 'ファイルを読み込む',
   'versions.sample': 'サンプル',
   'versions.newBlank': '新しい白紙',
-  'versions.jsonDownloaded': 'JSONバックアップをダウンロードしました。',
   'versions.versionName': 'バージョン名',
   'versions.saveName': '名前を保存',
   'versions.cancelRename': '名前の変更を中止',
@@ -863,8 +861,7 @@ export const ja: Dict = {
   'versions.sourceSample': 'サンプル',
   'versions.sourceDuplicate': 'コピー',
   'versions.sourceCreated': 'この画面で作成',
-  'versions.footer':
-    '取り消し履歴はバージョンごとで、切り替えるとリセットされます。サイトデータを消す前にJSONバックアップを書き出してください。cv-builder はサーバーに同期しません。',
+  'versions.footer': '取り消し履歴はバージョンごとで、切り替えるとリセットされます。サイトデータを消す前にバックアップファイルをダウンロードしてください。cv-builder はサーバーに同期しません。',
 
   // --- ログイン前の下書き -----------------------------------------------
   'guest.title': 'ログイン前に作成した下書き',
@@ -895,12 +892,10 @@ export const ja: Dict = {
     '下書きはこのブラウザーに残っています。サイトデータは消去しないでください。再読み込みしてやり直してください。繰り返す場合は、このサイトの他のタブを閉じ、プライベートモードが保存を妨げていないか確認してください。',
   'storage.unavailableRetry': '再読み込みしてやり直す',
   'storage.title': 'CVはこのブラウザーにのみ保存されています。',
-  'storage.body':
-    'サイトデータの消去、プライベートモード、端末の変更では引き継がれません。持ち運べるコピーとしてJSONバックアップを書き出してください。',
-  'storage.export': 'バックアップを書き出す',
+  'storage.body': 'サイトデータの消去、プライベートモード、端末の変更では引き継がれません。バックアップファイルをダウンロードすると持ち運べるコピーを残せます。',
+  'storage.export': 'バックアップファイルをダウンロード',
   'storage.downloaded': 'バックアップをダウンロードしました — {file}',
-  'storage.failed':
-    'バックアップを書き出せませんでした。「下書きと履歴書」を開いて再試行してください。',
+  'storage.failed': 'バックアップファイルをダウンロードできませんでした。「下書きと履歴書」を開いて再試行してください。',
   'storage.dismiss': 'ローカル保存の通知を閉じる',
 
   'inline.toolbar': 'インラインテキスト書式',

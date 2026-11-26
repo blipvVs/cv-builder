@@ -800,11 +800,9 @@ export const zhTW: Dict = {
   'versions.description':
     '還原最近匯入的草稿，或在不同用途的履歷之間切換。所有草稿只儲存在這個瀏覽器。',
   'versions.saveDraft': '儲存草稿',
-  'versions.exportJson': '匯出 JSON',
   'versions.uploadFile': '匯入檔案',
   'versions.sample': '範例',
   'versions.newBlank': '新空白',
-  'versions.jsonDownloaded': '已下載 JSON 備份。',
   'versions.versionName': '版本名稱',
   'versions.saveName': '儲存名稱',
   'versions.cancelRename': '取消重新命名',
@@ -846,8 +844,7 @@ export const zhTW: Dict = {
   'versions.sourceSample': '範例',
   'versions.sourceDuplicate': '複製',
   'versions.sourceCreated': '在此建立',
-  'versions.footer':
-    '復原記錄按版本分開，切換時會重設。清除網站資料前請先匯出 JSON 備份 — cv-builder 不會同步到伺服器。',
+  'versions.footer': '復原紀錄依版本分開，切換版本就會重設。清除網站資料前先下載備份檔——cv-builder 不會同步到伺服器。',
 
   // --- 登入前的草稿 -------------------------------------------------------
   'guest.title': '登入前建立的草稿',
@@ -877,11 +874,10 @@ export const zhTW: Dict = {
     '草稿還在這個瀏覽器，請不要清除網站資料。重新載入再試 — 若一直如此，請關閉這個網站的其他分頁，並確認私密瀏覽沒有阻止儲存。',
   'storage.unavailableRetry': '重新載入再試',
   'storage.title': '你的履歷只儲存在這個瀏覽器。',
-  'storage.body':
-    '清除網站資料、使用私密瀏覽或更換裝置都不會帶過去。請匯出 JSON 備份以保留可攜副本。',
-  'storage.export': '匯出備份',
+  'storage.body': '清除網站資料、使用私密模式或換裝置都不會帶走它。下載備份檔就能保留一份可攜的副本。',
+  'storage.export': '下載備份檔',
   'storage.downloaded': '已下載備份 — {file}',
-  'storage.failed': '無法匯出備份。請開啟「草稿與履歷」再試。',
+  'storage.failed': '備份檔下載失敗。請開「草稿與履歷」再試一次。',
   'storage.dismiss': '關閉本地儲存提示',
 
   'inline.toolbar': '行內文字格式',

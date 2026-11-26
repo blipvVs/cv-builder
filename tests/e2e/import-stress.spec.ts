@@ -1,4 +1,3 @@
-import { readFile } from 'node:fs/promises'
 import { expect, test, type Page } from '@playwright/test'
 import { attachConsoleGuard } from '../support/console-guard'
 import { STUB_DATABASE, stubSignedInSession } from '../support/session'
@@ -201,7 +200,7 @@ test('⑧2 超過 15 MB → 在 File.size 就擋、訊息可行動、不寫 stor
   await guard.assertClean('⑧2 超過 15 MB')
 })
 
-test('⑧3 十個版本來回切換 + 匯出 JSON → 內容與版本數正確', async ({ page }, testInfo) => {
+test('⑧3 十個版本來回切換 → 內容與版本數正確', async ({ page }) => {
   test.setTimeout(300_000)
   const guard = await attachConsoleGuard(page)
 
@@ -252,36 +251,10 @@ test('⑧3 十個版本來回切換 + 匯出 JSON → 內容與版本數正確',
       { timeout: 15_000 },
     )
     .toBe('version 10')
-  const activeName = 'version 10'
-
-  // Export the active document as JSON and read it back.
+  // v0.3 removed Export JSON from the general UI. The portable JSON shape is
+  // pinned by tests/unit/version-snapshots.spec.ts instead.
   await versionButton.click()
-  await expect(page.getByRole('dialog')).toBeVisible()
-  const downloadPromise = page.waitForEvent('download', { timeout: 60_000 })
-  await page.getByRole('button', { name: 'Export JSON' }).click()
-  const download = await downloadPromise
-  expect(await download.failure()).toBeNull()
-  const filePath = testInfo.outputPath('version-10.json')
-  await download.saveAs(filePath)
-  const exported = JSON.parse(await readFile(filePath, 'utf8')) as {
-    schemaVersion?: number
-    personal?: { fullName?: string }
-    sections?: { content?: string }[]
-    versions?: unknown
-  }
+  await expect(page.getByRole('button', { name: 'Export JSON' })).toHaveCount(0)
 
-  expect(exported.schemaVersion).toBe(1)
-  expect(exported.personal?.fullName).toBe('Version 10')
-  expect(exported.sections?.[0]?.content).toContain('Version 10 body')
-  // The backup is a single document by design; it must not smuggle the whole
-  // version list into a file people share.
-  expect(exported).not.toHaveProperty('versions')
-
-  console.log(
-    `[stress] 10 versions, active=${activeName}, export ${download.suggestedFilename()} (${(
-      (await readFile(filePath)).byteLength / 1024
-    ).toFixed(1)} KB)`,
-  )
-
-  await guard.assertClean('⑧3 十個版本切換與匯出')
+  await guard.assertClean('⑧3 十個版本切換')
 })
