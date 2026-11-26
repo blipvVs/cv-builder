@@ -13,6 +13,7 @@ import type {
   ResumeVersion,
   SectionType,
   Skill,
+  TemplateId,
   ThemeConfig,
 } from '@/types/resume'
 import { safePhotoDataUrl, uid } from '@/lib/utils'
@@ -83,7 +84,10 @@ interface ResumeState {
   ) => string | null
   resetActiveResume: () => void
   /** `false` when the soft cap is reached — the caller must say so. */
-  createVersion: (kind: 'blank' | 'duplicate' | 'sample') => boolean
+  createVersion: (
+    kind: 'blank' | 'duplicate' | 'sample',
+    options?: { template?: TemplateId },
+  ) => boolean
   switchVersion: (versionId: string) => void
   renameVersion: (versionId: string, name: string) => void
   /** `false` when the soft cap is reached — the caller must say so. */
@@ -587,7 +591,7 @@ export const useResumeStore = create<ResumeState>()(
         set({ data: createSampleResume(), theme: { ...DEFAULT_THEME, pageLimit: 1 } })
       },
 
-      createVersion: (kind) => {
+      createVersion: (kind, options) => {
         const state = get()
         // One guard for blank, sample and duplicate: all three add a draft.
         // Overwrites never reach here.
@@ -619,7 +623,7 @@ export const useResumeStore = create<ResumeState>()(
               ? { ...state.theme }
               : kind === 'sample'
                 ? { ...DEFAULT_THEME, pageLimit: 1 }
-                : { ...DEFAULT_THEME },
+                : { ...DEFAULT_THEME, template: options?.template ?? DEFAULT_THEME.template },
           origin: kind,
         }
         set({

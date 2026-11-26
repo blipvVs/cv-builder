@@ -810,6 +810,10 @@ export const zhTW: Dict = {
   'versions.uploadFile': '匯入檔案',
   'versions.sample': '範例',
   'versions.newBlank': '新空白',
+  'versions.chooseTemplate': '先選一個版型',
+  'versions.chooseTemplateLead':
+    '每份空白履歷都從八個版型之一開始。選好後就能直接在紙面上打字。',
+  'versions.useTemplate': '使用這個版型',
   'versions.jsonDownloaded': '已下載 JSON 備份。',
   'versions.versionName': '版本名稱',
   'versions.saveName': '儲存名稱',

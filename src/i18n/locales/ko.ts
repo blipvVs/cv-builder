@@ -823,6 +823,10 @@ export const ko: Dict = {
   'versions.uploadFile': '파일 가져오기',
   'versions.sample': '예시',
   'versions.newBlank': '새 빈 문서',
+  'versions.chooseTemplate': '레이아웃 선택',
+  'versions.chooseTemplateLead':
+    '모든 빈 이력서는 8가지 레이아웃 중 하나에서 시작합니다. 고르면 바로 종이에 입력할 수 있습니다.',
+  'versions.useTemplate': '이 레이아웃 사용',
   'versions.jsonDownloaded': 'JSON 백업을 내려받았습니다.',
   'versions.versionName': '버전 이름',
   'versions.saveName': '이름 저장',

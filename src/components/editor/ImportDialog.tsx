@@ -8,6 +8,7 @@ import {
   TriangleAlert,
 } from "lucide-react";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { TemplatePickerDialog } from "@/components/editor/TemplatePickerDialog";
 import { Button } from "@/components/ui/button";
 import { saveSnapshot, useResumeStore } from "@/store/useResumeStore";
 import { useUiStore } from "@/store/useUiStore";
@@ -16,7 +17,7 @@ import { VERSION_SOFT_CAP, canAddVersion, uniqueVersionName, versionCapacity } f
 import { toast } from "@/components/ui/toast";
 import { parseResumeFile } from "@/utils/resumeParser";
 import type { ParseResult } from "@/utils/resumeParser";
-import type { ResumeVersion } from "@/types/resume";
+import type { ResumeVersion, TemplateId } from "@/types/resume";
 import { useT } from "@/i18n";
 
 type Stage = "idle" | "parsing" | "review" | "error";
@@ -66,6 +67,7 @@ export function ImportDialog({
   const [conflict, setConflict] = useState<ResumeVersion | null>(null);
   const [savedDraftId, setSavedDraftId] = useState<string | null>(null);
   const [draftSaveFailed, setDraftSaveFailed] = useState(false);
+  const [templateOpen, setTemplateOpen] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const handledRef = useRef<File | null>(null);
   const requestRef = useRef(0);
@@ -221,12 +223,30 @@ export function ImportDialog({
     versions.map((version) => version.name),
   );
 
-  const addLocalDraft = (kind: "blank" | "sample") => {
+  const addLocalDraft = (kind: "sample") => {
     if (!createVersion(kind)) {
       toast(t("versions.addBlocked", { limit: VERSION_SOFT_CAP }), "danger");
       return;
     }
-    toast(kind === "blank" ? t("import.blankAdded") : t("import.sampleAdded"));
+    toast(t("import.sampleAdded"));
+    close(false);
+  };
+
+  const startBlank = () => {
+    if (atCap) {
+      toast(t("versions.addBlocked", { limit: VERSION_SOFT_CAP }), "danger");
+      return;
+    }
+    setTemplateOpen(true);
+  };
+
+  const createBlank = (template: TemplateId) => {
+    setTemplateOpen(false);
+    if (!createVersion("blank", { template })) {
+      toast(t("versions.addBlocked", { limit: VERSION_SOFT_CAP }), "danger");
+      return;
+    }
+    toast(t("import.blankAdded"));
     close(false);
   };
 
@@ -374,7 +394,7 @@ export function ImportDialog({
                 size="sm"
                 disabled={atCap}
                 title={atCap ? t("versions.limitBody") : undefined}
-                onClick={() => addLocalDraft("blank")}
+                onClick={startBlank}
               >
                 <FileText size={13} aria-hidden="true" />
                 {t("import.startBlank")}
@@ -548,7 +568,7 @@ export function ImportDialog({
                 type="button"
                 disabled={atCap}
                 className="rounded-lg border border-line bg-surface-2 p-3 text-left transition-colors hover:border-line-strong hover:bg-surface-3 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:border-line disabled:hover:bg-surface-2"
-                onClick={() => addLocalDraft("blank")}
+                onClick={startBlank}
               >
                 <span className="flex items-center gap-2 text-[12px] font-medium text-ink">
                   <FileText size={13} aria-hidden="true" />
@@ -750,6 +770,12 @@ export function ImportDialog({
           </div>
         ) : null}
       </DialogContent>
+
+      <TemplatePickerDialog
+        open={templateOpen}
+        onOpenChange={setTemplateOpen}
+        onPick={createBlank}
+      />
     </Dialog>
   );
 }
