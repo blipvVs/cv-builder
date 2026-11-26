@@ -23,9 +23,11 @@ export function documentLimitFor(scope: 'guest' | 'account'): number {
 
 export type VersionCapacity = 'ok' | 'near' | 'full'
 
-/** The dialog starts warning one slot before the limit. */
+/** The dialog starts warning one slot before the limit. An empty workspace is
+ *  never "near": at a limit of one (a visitor) `0 / 1` would otherwise read as
+ *  a warning the moment the editor opens. */
 export function versionCapacity(count: number, limit = ACCOUNT_DOCUMENT_LIMIT): VersionCapacity {
-  if (!Number.isFinite(count) || count < limit - 1) return 'ok'
+  if (!Number.isFinite(count) || count <= 0 || count < limit - 1) return 'ok'
   if (count < limit) return 'near'
   return 'full'
 }

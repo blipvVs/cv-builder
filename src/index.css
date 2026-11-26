@@ -5032,6 +5032,12 @@ button:disabled {
   font-weight: 600;
   text-decoration: none;
 }
+.auth-local__links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 16px;
+}
 .auth-local__link:hover {
   text-decoration: underline;
   text-underline-offset: 2px;
@@ -5770,10 +5776,6 @@ button:disabled {
     display: block !important;
     width: 100%;
   }
-  .print-root .doc {
-    orphans: 2;
-    widows: 2;
-  }
   .print-root .page-sheet {
     width: 100% !important;
     min-height: 0 !important;
@@ -5782,6 +5784,8 @@ button:disabled {
     border-radius: 0;
   }
   .print-root .doc {
+    orphans: 2;
+    widows: 2;
     width: 100%;
     min-height: 0 !important;
     -webkit-box-decoration-break: clone;
