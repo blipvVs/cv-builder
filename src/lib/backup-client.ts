@@ -2,7 +2,7 @@ import { backupTooLargeMessage } from '@/lib/backupLimits'
 import { DEFAULT_THEME } from '@/lib/constants'
 import { decryptBackup, encryptBackup, type EncryptedPayload } from '@/lib/crypto'
 import { useResumeStore } from '@/store/useResumeStore'
-import type { ResumeData, ThemeConfig } from '@/types/resume'
+import type { ResumeData, ResumeVersion, ThemeConfig } from '@/types/resume'
 
 export interface BackupMeta {
   exists: boolean
@@ -17,6 +17,31 @@ export interface BackupDocument {
   data: ResumeData
   theme: ThemeConfig
   exportedAt: string
+}
+
+/**
+ * The document a cloud backup encrypts: live content, its theme and the draft
+ * name only. `previous` snapshots stay in the local version list — picking
+ * fields here (never spreading a version) is what keeps them out of the
+ * uploaded ciphertext.
+ */
+export function backupDocumentFor(state: {
+  data: ResumeData
+  theme: ThemeConfig
+  versions: ResumeVersion[]
+  activeVersionId: string
+}): BackupDocument {
+  const name =
+    state.versions.find((version) => version.id === state.activeVersionId)?.name ??
+    state.data.personal.fullName ??
+    'Resume'
+  return {
+    schemaVersion: 1,
+    name,
+    data: state.data,
+    theme: state.theme,
+    exportedAt: new Date().toISOString(),
+  }
 }
 
 async function readError(response: Response): Promise<string> {
@@ -36,18 +61,8 @@ export async function getBackupMeta(): Promise<BackupMeta> {
 }
 
 export async function saveEncryptedBackup(passphrase: string): Promise<BackupMeta> {
-  const state = useResumeStore.getState()
-  const name =
-    state.versions.find((version) => version.id === state.activeVersionId)?.name ??
-    state.data.personal.fullName ??
-    'Resume'
-  const document: BackupDocument = {
-    schemaVersion: 1,
-    name,
-    data: state.data,
-    theme: state.theme,
-    exportedAt: new Date().toISOString(),
-  }
+  const document = backupDocumentFor(useResumeStore.getState())
+  const name = document.name
   const encrypted = await encryptBackup(document, passphrase)
 
   // Measure before uploading: the server rejects anything over 1.2 MB, and a
