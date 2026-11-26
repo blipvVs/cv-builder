@@ -380,6 +380,7 @@ export const zhTW: Dict = {
   'topbar.localTitle':
     '文件儲存在這個瀏覽器的 IndexedDB。只有你開啟加密備份時才會上傳。',
   'topbar.versionTitle': '版本',
+  'topbar.draftCountTitle': '這個工作區的 CV 數量',
   'topbar.saving': '正在儲存草稿…',
   'topbar.dirty': '未儲存的變更',
   'topbar.saveError': '無法儲存',
@@ -400,6 +401,8 @@ export const zhTW: Dict = {
   'topbar.account': '帳戶：{email}',
   'topbar.signInAccount': '登入或管理帳戶',
   'topbar.signInAccountShort': '登入／帳戶',
+  'topbar.guest': '訪客 · 1 份',
+  'topbar.guestTitle': '登入後可在這個瀏覽器保留最多 5 份 CV。',
   'topbar.switchLight': '切換至淺色主題',
   'topbar.switchDark': '切換至深色主題',
   'topbar.lightTheme': '淺色主題',
@@ -808,6 +811,7 @@ export const zhTW: Dict = {
   'versions.chooseTemplateLead':
     '每份空白履歷都從八個版型之一開始。選好後就能直接在紙面上打字。',
   'versions.useTemplate': '使用這個版型',
+  'versions.signInForMore': '這個工作區只能放 1 份 CV。登入後就能保留第 2 份。',
   'versions.versionName': '版本名稱',
   'versions.saveName': '儲存名稱',
   'versions.cancelRename': '取消重新命名',
@@ -835,7 +839,7 @@ export const zhTW: Dict = {
   'versions.previousRestoredUnsaved':
     '已還原 {date} 的版本，但無法儲存草稿 — 重新載入頁面後會回到還原前的內容。',
   'versions.previousExpired': '該上一版已不再保留 — 副本只存 30 天。',
-  'versions.count': '{count}／{limit} 份草稿',
+  'versions.count': '{count} / {limit} 份草稿',
   'versions.countOver': '已有 {count} 份草稿 — 新增上限為 {limit} 份',
   'versions.spaceUsed': '這個網站在這個瀏覽器已用 {used}，可用上限約 {quota}',
   'versions.nearLimitTitle': '已有 {count} 份草稿 — 距離上限還有 {remaining} 份',

@@ -22,7 +22,7 @@ import { isSnapshotFresh } from "@/lib/versionSnapshots";
 import { storageEstimate } from "@/lib/storage";
 import { formatStorageUsage } from "@/lib/formatBytes";
 import {
-  VERSION_SOFT_CAP,
+  GUEST_DOCUMENT_LIMIT,
   canAddVersion,
   versionCapacity,
 } from "@/lib/versionLimits";
@@ -49,6 +49,7 @@ export function VersionManagerDialog({
 }) {
   const t = useT();
   const versions = useResumeStore((state) => state.versions);
+  const documentLimit = useResumeStore((state) => state.documentLimit);
   const activeVersionId = useResumeStore((state) => state.activeVersionId);
   const data = useResumeStore((state) => state.data);
   const switchVersion = useResumeStore((state) => state.switchVersion);
@@ -83,9 +84,13 @@ export function VersionManagerDialog({
     };
   }, [open, versions.length]);
 
-  const capacity = versionCapacity(versions.length);
-  const addBlocked = !canAddVersion(versions.length);
-  const remaining = Math.max(0, VERSION_SOFT_CAP - versions.length);
+  const capacity = versionCapacity(versions.length, documentLimit);
+  const addBlocked = !canAddVersion(versions.length, documentLimit);
+  const remaining = Math.max(0, documentLimit - versions.length);
+  const limitMessage = () =>
+    documentLimit === GUEST_DOCUMENT_LIMIT
+      ? t("versions.signInForMore")
+      : t("versions.addBlocked", { limit: documentLimit });
 
   const sourceLabel = (version: ResumeVersion) => {
     if (version.origin === "blank") return t("versions.sourceBlank");
@@ -99,7 +104,7 @@ export function VersionManagerDialog({
 
   const addLocalDraft = (kind: "sample") => {
     if (!createVersion(kind)) {
-      toast(t("versions.addBlocked", { limit: VERSION_SOFT_CAP }), "danger");
+      toast(limitMessage(), "danger");
       return;
     }
     toast(t("import.sampleAdded"));
@@ -107,7 +112,7 @@ export function VersionManagerDialog({
 
   const startBlank = () => {
     if (addBlocked) {
-      toast(t("versions.addBlocked", { limit: VERSION_SOFT_CAP }), "danger");
+      toast(limitMessage(), "danger");
       return;
     }
     setTemplateOpen(true);
@@ -116,7 +121,7 @@ export function VersionManagerDialog({
   const createBlank = (template: TemplateId) => {
     setTemplateOpen(false);
     if (!createVersion("blank", { template })) {
-      toast(t("versions.addBlocked", { limit: VERSION_SOFT_CAP }), "danger");
+      toast(limitMessage(), "danger");
       return;
     }
     toast(t("import.blankAdded"));
@@ -205,8 +210,7 @@ export function VersionManagerDialog({
               <Button
                 variant="ghost"
                 size="sm"
-                disabled={addBlocked}
-                title={addBlocked ? t("versions.limitBody") : undefined}
+                title={addBlocked ? limitMessage() : undefined}
                 onClick={() => addLocalDraft("sample")}
               >
                 <Sparkles size={13} aria-hidden="true" />
@@ -215,8 +219,7 @@ export function VersionManagerDialog({
               <Button
                 variant="secondary"
                 size="sm"
-                disabled={addBlocked}
-                title={addBlocked ? t("versions.limitBody") : undefined}
+                title={addBlocked ? limitMessage() : undefined}
                 onClick={startBlank}
               >
                 <FilePlus2 size={13} aria-hidden="true" />
@@ -228,14 +231,14 @@ export function VersionManagerDialog({
       >
         <div className="mb-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
           <p className="text-[11.5px] font-medium text-ink-2">
-            {versions.length > VERSION_SOFT_CAP
+            {versions.length > documentLimit
               ? t("versions.countOver", {
                   count: versions.length,
-                  limit: VERSION_SOFT_CAP,
+                  limit: documentLimit,
                 })
               : t("versions.count", {
                   count: versions.length,
-                  limit: VERSION_SOFT_CAP,
+                  limit: documentLimit,
                 })}
           </p>
           {storageUsage ? (
@@ -260,7 +263,7 @@ export function VersionManagerDialog({
                 })}
               </p>
               <p className="mt-1">
-                {t("versions.nearLimitBody", { limit: VERSION_SOFT_CAP })}
+                {t("versions.nearLimitBody", { limit: documentLimit })}
               </p>
             </div>
           </div>
@@ -273,9 +276,12 @@ export function VersionManagerDialog({
             />
             <div>
               <p className="font-medium text-ink">
-                {t("versions.limitTitle", { limit: VERSION_SOFT_CAP })}
+                {t("versions.limitTitle", { limit: documentLimit })}
               </p>
               <p className="mt-1">{t("versions.limitBody")}</p>
+              <p className="mt-1 font-medium" data-testid="draft-limit-hint">
+                {limitMessage()}
+              </p>
             </div>
           </div>
         ) : null}
@@ -411,6 +417,19 @@ export function VersionManagerDialog({
                   </div>
                 ) : (
                   <div className="version-row__actions">
+                    {!active ? (
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => {
+                          switchVersion(version.id);
+                          toast(t("versions.restored", { name: version.name }));
+                          onOpenChange(false);
+                        }}
+                      >
+                        {t("versions.openNow")}
+                      </Button>
+                    ) : null}
                     {previousOf(version) ? (
                       <button
                         type="button"
@@ -441,17 +460,17 @@ export function VersionManagerDialog({
                       type="button"
                       className="icon-btn icon-btn--sm"
                       aria-label={t("versions.duplicateNamed", { name: version.name })}
-                      disabled={addBlocked}
-                      title={addBlocked ? t("versions.limitBody") : undefined}
+                      title={addBlocked ? limitMessage() : undefined}
                       onClick={() => {
                         if (!duplicateVersion(version.id)) {
                           toast(
-                            t("versions.addBlocked", { limit: VERSION_SOFT_CAP }),
+                            limitMessage(),
                             "danger",
                           );
                           return;
                         }
                         toast(t("versions.duplicated"));
+                        onOpenChange(false);
                       }}
                     >
                       <Copy size={12} aria-hidden="true" />

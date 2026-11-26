@@ -380,6 +380,7 @@ export const zhCN: Dict = {
   'topbar.localTitle':
     '文件存储在这个浏览器的 IndexedDB。只有你打开加密备份时才会上传。',
   'topbar.versionTitle': '版本',
+  'topbar.draftCountTitle': '本工作区的简历数量',
   'topbar.saving': '正在保存草稿…',
   'topbar.dirty': '未保存的更改',
   'topbar.saveError': '无法保存',
@@ -400,6 +401,8 @@ export const zhCN: Dict = {
   'topbar.account': '账户：{email}',
   'topbar.signInAccount': '登录或管理账户',
   'topbar.signInAccountShort': '登录／账户',
+  'topbar.guest': '访客 · 1 份',
+  'topbar.guestTitle': '登录后可在本浏览器保留最多 5 份简历。',
   'topbar.switchLight': '切换到浅色主题',
   'topbar.switchDark': '切换到深色主题',
   'topbar.lightTheme': '浅色主题',
@@ -805,6 +808,7 @@ export const zhCN: Dict = {
   'versions.chooseTemplateLead':
     '每份空白简历都从八个模板之一开始。选好后就能直接在纸面上打字。',
   'versions.useTemplate': '使用这个模板',
+  'versions.signInForMore': '这个工作区只能放 1 份简历。登录后就能保留第 2 份。',
   'versions.versionName': '版本名称',
   'versions.saveName': '保存名称',
   'versions.cancelRename': '取消重命名',
@@ -832,7 +836,7 @@ export const zhCN: Dict = {
   'versions.previousRestoredUnsaved':
     '已还原 {date} 的版本，但无法保存草稿 — 重新加载页面后会回到还原前的内容。',
   'versions.previousExpired': '该上一版已不再保留 — 副本只存 30 天。',
-  'versions.count': '{count}/{limit} 份草稿',
+  'versions.count': '{count} / {limit} 份草稿',
   'versions.countOver': '已有 {count} 份草稿 — 新建上限为 {limit} 份',
   'versions.spaceUsed': '这个网站在这个浏览器已用 {used}，可用上限约 {quota}',
   'versions.nearLimitTitle': '已有 {count} 份草稿 — 距上限还有 {remaining} 份',

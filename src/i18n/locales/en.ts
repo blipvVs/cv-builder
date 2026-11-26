@@ -412,6 +412,7 @@ export const en = {
   'topbar.localTitle':
     'Your document is stored in this browser’s IndexedDB. It is only uploaded if you turn on encrypted backup.',
   'topbar.versionTitle': 'Release version',
+  'topbar.draftCountTitle': 'CVs in this workspace',
   'topbar.saving': 'Saving draft…',
   'topbar.dirty': 'Unsaved changes',
   'topbar.saveError': 'Could not save',
@@ -432,6 +433,8 @@ export const en = {
   'topbar.account': 'Account: {email}',
   'topbar.signInAccount': 'Sign in or manage account',
   'topbar.signInAccountShort': 'Sign in / account',
+  'topbar.guest': 'Guest · 1 CV',
+  'topbar.guestTitle': 'Sign in to keep up to 5 CVs in this browser.',
   'topbar.switchLight': 'Switch to light theme',
   'topbar.switchDark': 'Switch to dark theme',
   'topbar.lightTheme': 'Light theme',
@@ -860,6 +863,7 @@ export const en = {
   'versions.chooseTemplateLead':
     'Every blank resume starts from one of the eight layouts. Pick one, then type straight into the page.',
   'versions.useTemplate': 'Use this template',
+  'versions.signInForMore': 'Sign in to keep a second CV — this workspace holds one.',
   'versions.versionName': 'Version name',
   'versions.saveName': 'Save name',
   'versions.cancelRename': 'Cancel rename',
@@ -889,7 +893,7 @@ export const en = {
     'Restored the version from {date}, but the draft could not be saved — reloading the page goes back to the content before the restore.',
   'versions.previousExpired':
     'That previous version is no longer available — copies are kept for 30 days.',
-  'versions.count': '{count} of {limit} drafts',
+  'versions.count': '{count} / {limit} drafts',
   'versions.countOver': '{count} drafts — new ones stop at {limit}',
   'versions.spaceUsed': '{used} of about {quota} — storage this site uses in this browser',
   'versions.nearLimitTitle': '{count} drafts — {remaining} more before the limit',

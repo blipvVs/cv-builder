@@ -37,7 +37,6 @@ import { triggerVectorPdf } from "@/components/preview/PreviewPane";
 import { useOptionalSession } from "@/hooks/useOptionalSession";
 import { useT } from "@/i18n";
 import { APP_VERSION_LABEL } from "@/lib/version";
-import { VERSION_SOFT_CAP } from "@/lib/versionLimits";
 import { LanguageSwitcher } from "@/components/i18n/LanguageSwitcher";
 
 function SaveState() {
@@ -119,7 +118,8 @@ export function TopBar({
         state.versions.find((version) => version.id === state.activeVersionId)
           ?.name,
     ) ?? t("topbar.untitled");
-  const versionCount = useResumeStore((state) => state.versions.length);
+  const versionsCount = useResumeStore((state) => state.versions.length);
+  const documentLimit = useResumeStore((state) => state.documentLimit);
   const canUndo = useStore(
     useResumeStore.temporal,
     (state) => state.pastStates.length > 0,
@@ -174,10 +174,27 @@ export function TopBar({
         <span className="chip hide-md" data-testid="app-version" title={t("topbar.versionTitle")}>
           {APP_VERSION_LABEL}
         </span>
-        <span className="chip hide-md tabular" data-testid="draft-count">
-          {versionCount} / {VERSION_SOFT_CAP}
+        <span
+          className="chip hide-md tabular"
+          data-testid="draft-count"
+          title={t("topbar.draftCountTitle")}
+        >
+          {versionsCount} / {documentLimit}
         </span>
         </span>
+        <span
+          className="chip hide-md tabular"
+          data-testid="draft-count"
+          title={t("topbar.draftCountTitle")}
+        >
+          {versionsCount} / {documentLimit}
+        </span>
+        {!session ? (
+          <a href="/login" className="chip hide-md" title={t("topbar.guestTitle")}>
+            <UserRound size={11} aria-hidden="true" />
+            {t("topbar.guest")}
+          </a>
+        ) : null}
         <span
           className="chip hide-md"
           title={t("topbar.localTitle")}

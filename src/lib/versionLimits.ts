@@ -1,34 +1,47 @@
 /**
- * Soft limits for the drafts one account keeps in this browser.
+ * How many drafts one workspace may keep.
  *
- * 25 is when the drafts dialog starts warning, 30 is when a *new* draft stops.
- * The numbers are deliberately not in the dictionaries: they live here and are
- * passed into the copy as `{limit}`, so there is one place to change them.
+ * v0.3: a signed-in account holds five CVs; the signed-out workspace holds one
+ * so a visitor can try the editor and still meets a clear reason to sign in
+ * before keeping a second. Every creation path (new, sample, import, duplicate,
+ * restore from a snapshot that adds a copy) goes through `canAddVersion`, so
+ * the number cannot drift between the store and the UI.
  *
- * Overwriting an existing draft never asks these helpers — replacing keeps the
- * count the same, and blocking it would take away the only way to import a
- * corrected CV once the cap is reached.
+ * The old 30-draft soft cap is gone; the constant name is kept because the
+ * cloud-copy code that still exists on older branches imports it.
  */
 
-export const VERSION_WARN_AT = 25
-export const VERSION_SOFT_CAP = 30
+export const GUEST_DOCUMENT_LIMIT = 1
+export const ACCOUNT_DOCUMENT_LIMIT = 5
+
+/** @deprecated v0.3 uses per-workspace limits; kept for older callers. */
+export const VERSION_SOFT_CAP = ACCOUNT_DOCUMENT_LIMIT
+
+export function documentLimitFor(scope: 'guest' | 'account'): number {
+  return scope === 'account' ? ACCOUNT_DOCUMENT_LIMIT : GUEST_DOCUMENT_LIMIT
+}
 
 export type VersionCapacity = 'ok' | 'near' | 'full'
 
-export function versionCapacity(count: number): VersionCapacity {
-  if (!Number.isFinite(count) || count < VERSION_WARN_AT) return 'ok'
-  if (count < VERSION_SOFT_CAP) return 'near'
+/** The dialog starts warning one slot before the limit. */
+export function versionCapacity(count: number, limit = ACCOUNT_DOCUMENT_LIMIT): VersionCapacity {
+  if (!Number.isFinite(count) || count < limit - 1) return 'ok'
+  if (count < limit) return 'near'
   return 'full'
 }
 
 /** Whether another draft may be added. Overwriting never calls this. */
-export function canAddVersion(count: number): boolean {
-  return count < VERSION_SOFT_CAP
+export function canAddVersion(count: number, limit = ACCOUNT_DOCUMENT_LIMIT): boolean {
+  return count < limit
 }
 
 /** Whether a bulk move of `incomingCount` drafts would go past the cap. */
-export function wouldExceedVersionCap(existingCount: number, incomingCount: number): boolean {
-  return existingCount + incomingCount > VERSION_SOFT_CAP
+export function wouldExceedVersionCap(
+  existingCount: number,
+  incomingCount: number,
+  limit = ACCOUNT_DOCUMENT_LIMIT,
+): boolean {
+  return existingCount + incomingCount > limit
 }
 
 /**

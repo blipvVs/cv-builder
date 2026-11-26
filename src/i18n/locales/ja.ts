@@ -390,6 +390,7 @@ export const ja: Dict = {
   'topbar.localTitle':
     '書類はこのブラウザーの IndexedDB に保存されています。暗号化バックアップをオンにした場合だけアップロードされます。',
   'topbar.versionTitle': 'バージョン',
+  'topbar.draftCountTitle': 'このワークスペースの履歴書',
   'topbar.saving': '下書きを保存中…',
   'topbar.dirty': '未保存の変更',
   'topbar.saveError': '保存できません',
@@ -411,6 +412,8 @@ export const ja: Dict = {
   'topbar.account': 'アカウント：{email}',
   'topbar.signInAccount': 'ログインまたはアカウント管理',
   'topbar.signInAccountShort': 'ログイン／アカウント',
+  'topbar.guest': 'ゲスト · 1 件',
+  'topbar.guestTitle': 'ログインすると、このブラウザーに最大 5 件の履歴書を保存できます。',
   'topbar.switchLight': 'ライトテーマに切り替える',
   'topbar.switchDark': 'ダークテーマに切り替える',
   'topbar.lightTheme': 'ライトテーマ',
@@ -824,6 +827,7 @@ export const ja: Dict = {
   'versions.chooseTemplateLead':
     '空白の履歴書は 8 つのレイアウトのどれかから始まります。選ぶとそのまま紙面に入力できます。',
   'versions.useTemplate': 'このレイアウトを使う',
+  'versions.signInForMore': 'このワークスペースに保存できる履歴書は 1 件です。ログインすると 2 件目を保存できます。',
   'versions.versionName': 'バージョン名',
   'versions.saveName': '名前を保存',
   'versions.cancelRename': '名前の変更を中止',
