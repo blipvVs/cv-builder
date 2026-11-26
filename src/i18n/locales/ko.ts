@@ -388,6 +388,7 @@ export const ko: Dict = {
   'topbar.localOnly': '로컬 전용',
   'topbar.localTitle':
     '문서는 이 브라우저의 IndexedDB에 저장됩니다. 암호화 백업을 켤 때만 업로드됩니다.',
+  'topbar.versionTitle': '버전',
   'topbar.saving': '초안 저장 중…',
   'topbar.dirty': '저장되지 않은 변경',
   'topbar.saveError': '저장하지 못함',

@@ -36,6 +36,7 @@ import { toast } from "@/components/ui/toast";
 import { triggerVectorPdf } from "@/components/preview/PreviewPane";
 import { useOptionalSession } from "@/hooks/useOptionalSession";
 import { useT } from "@/i18n";
+import { APP_VERSION_LABEL } from "@/lib/version";
 import { LanguageSwitcher } from "@/components/i18n/LanguageSwitcher";
 
 function SaveState() {
@@ -168,6 +169,9 @@ export function TopBar({
       </button>
 
       <div className="ml-auto flex items-center gap-1">
+        <span className="chip hide-md" data-testid="app-version" title={t("topbar.versionTitle")}>
+          {APP_VERSION_LABEL}
+        </span>
         <span
           className="chip hide-md"
           title={t("topbar.localTitle")}

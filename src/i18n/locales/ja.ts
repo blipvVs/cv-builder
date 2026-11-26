@@ -389,6 +389,7 @@ export const ja: Dict = {
   'topbar.localOnly': 'ローカルのみ',
   'topbar.localTitle':
     '書類はこのブラウザーの IndexedDB に保存されています。暗号化バックアップをオンにした場合だけアップロードされます。',
+  'topbar.versionTitle': 'バージョン',
   'topbar.saving': '下書きを保存中…',
   'topbar.dirty': '未保存の変更',
   'topbar.saveError': '保存できません',

@@ -379,6 +379,7 @@ export const zhCN: Dict = {
   'topbar.localOnly': '仅限本地',
   'topbar.localTitle':
     '文件存储在这个浏览器的 IndexedDB。只有你打开加密备份时才会上传。',
+  'topbar.versionTitle': '版本',
   'topbar.saving': '正在保存草稿…',
   'topbar.dirty': '未保存的更改',
   'topbar.saveError': '无法保存',

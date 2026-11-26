@@ -411,6 +411,7 @@ export const en = {
   'topbar.localOnly': 'Local only',
   'topbar.localTitle':
     'Your document is stored in this browser’s IndexedDB. It is only uploaded if you turn on encrypted backup.',
+  'topbar.versionTitle': 'Release version',
   'topbar.saving': 'Saving draft…',
   'topbar.dirty': 'Unsaved changes',
   'topbar.saveError': 'Could not save',
