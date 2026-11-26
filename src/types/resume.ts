@@ -163,6 +163,13 @@ export interface ResumeVersion {
   sourceFileName?: string
   sourceType?: ImportSource
   importedAt?: number
+  /**
+   * How a draft that did not come from a file was created. `sourceType` only
+   * describes uploads; without this, blank/sample/copies all looked like
+   * "Manual" in the list. Absent on drafts written before the field existed
+   * and on seeds, which the list calls "Created here".
+   */
+  origin?: 'blank' | 'sample' | 'duplicate'
   /** At most one readable snapshot, kept for 30 days. Never exported. */
   previous?: VersionSnapshot
 }

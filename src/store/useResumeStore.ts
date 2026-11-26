@@ -24,6 +24,7 @@ import {
   type StoredState,
 } from '@/lib/storage'
 import { isSnapshotFresh, pruneExpiredSnapshots, snapshotFromVersion } from '@/lib/versionSnapshots'
+import { canAddVersion, uniqueVersionName } from '@/lib/versionLimits'
 import { sameScope } from '@/lib/storageScope'
 import { useUiStore } from '@/store/useUiStore'
 
@@ -73,17 +74,20 @@ interface ResumeState {
     name?: string,
     options?: ImportResumeOptions,
   ) => void
+  /** Adds a draft without switching to it; `null` when the cap is reached. */
   saveImportDraft: (
     data: ResumeData,
     theme: ThemeConfig,
     name: string,
     options: { sourceFileName?: string; sourceType?: ImportSource },
-  ) => string
+  ) => string | null
   resetActiveResume: () => void
-  createVersion: (kind: 'blank' | 'duplicate' | 'sample') => void
+  /** `false` when the soft cap is reached — the caller must say so. */
+  createVersion: (kind: 'blank' | 'duplicate' | 'sample') => boolean
   switchVersion: (versionId: string) => void
   renameVersion: (versionId: string, name: string) => void
-  duplicateVersion: (versionId: string) => void
+  /** `false` when the soft cap is reached — the caller must say so. */
+  duplicateVersion: (versionId: string) => boolean
   deleteVersion: (versionId: string) => void
   /** Swap the draft with its `previous` snapshot; the swap itself is undoable
    *  by pressing again, not through the undo stack. */
@@ -559,6 +563,10 @@ export const useResumeStore = create<ResumeState>()(
 
       saveImportDraft: (data, theme, name, options) => {
         const current = get()
+        // Soft cap: a parsed upload must not become a 31st draft. Returning
+        // null (rather than silently doing nothing) lets the dialog show the
+        // actionable limit notice instead of "draft saved".
+        if (!canAddVersion(current.versions.length)) return null
         const id = uid('ver')
         const now = Date.now()
         const version: ResumeVersion = {
@@ -581,6 +589,9 @@ export const useResumeStore = create<ResumeState>()(
 
       createVersion: (kind) => {
         const state = get()
+        // One guard for blank, sample and duplicate: all three add a draft.
+        // Overwrites never reach here.
+        if (!canAddVersion(state.versions.length)) return false
         const base = state.versions.map((version) =>
           version.id === state.activeVersionId
             ? { ...version, data: state.data, theme: state.theme, updatedAt: Date.now() }
@@ -594,12 +605,10 @@ export const useResumeStore = create<ResumeState>()(
               ? createSampleResume()
               : structuredClone(state.data)
         const nameBase = kind === 'blank' ? 'Untitled Resume' : kind === 'sample' ? 'Sample Resume' : `${state.data.personal.fullName || 'Resume'} Copy`
-        let name = nameBase
-        let counter = 2
-        while (base.some((version) => version.name === name)) {
-          name = `${nameBase} ${counter}`
-          counter += 1
-        }
+        const name = uniqueVersionName(
+          nameBase,
+          base.map((version) => version.name),
+        )
         const version: ResumeVersion = {
           id,
           name,
@@ -611,7 +620,7 @@ export const useResumeStore = create<ResumeState>()(
               : kind === 'sample'
                 ? { ...DEFAULT_THEME, pageLimit: 1 }
                 : { ...DEFAULT_THEME },
-          sourceType: 'manual',
+          origin: kind,
         }
         set({
           versions: [...base, version],
@@ -620,6 +629,7 @@ export const useResumeStore = create<ResumeState>()(
           theme: { ...version.theme },
         })
         clearHistory()
+        return true
       },
 
       switchVersion: (versionId) => {
@@ -650,8 +660,9 @@ export const useResumeStore = create<ResumeState>()(
 
       duplicateVersion: (versionId) => {
         const state = get()
+        if (!canAddVersion(state.versions.length)) return false
         const source = state.versions.find((version) => version.id === versionId)
-        if (!source) return
+        if (!source) return false
         const data = versionId === state.activeVersionId ? state.data : source.data
         const theme = versionId === state.activeVersionId ? state.theme : source.theme
         const id = uid('ver')
@@ -660,13 +671,17 @@ export const useResumeStore = create<ResumeState>()(
         // content into it.
         const version: ResumeVersion = {
           id,
-          name: `${source.name} Copy`,
+          name: uniqueVersionName(
+            `${source.name} Copy`,
+            state.versions.map((version) => version.name),
+          ),
           updatedAt: Date.now(),
           data: structuredClone(data),
           theme: { ...theme },
-          sourceType: 'manual',
+          origin: 'duplicate',
         }
         set({ versions: [...state.versions, version] })
+        return true
       },
 
       deleteVersion: (versionId) => {

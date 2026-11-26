@@ -161,7 +161,7 @@ export const ko: Dict = {
   'landing.compare.account.novo': '예',
   'landing.compare.account.canva': '예',
   'landing.compare.limit.label': '무료 플랜 문서 제한',
-  'landing.compare.limit.us': '로컬 초안 무제한',
+  'landing.compare.limit.us': '로컬 초안 최대 30개',
   'landing.compare.limit.novo': '이력서 1개, 1페이지',
   'landing.compare.limit.canva': '이력서 제한 미공개',
   'landing.compare.brand.label': '무료 다운로드의 브랜드 표시',
@@ -783,7 +783,10 @@ export const ko: Dict = {
   'import.conflictBody':
     '‘{name}’은(는) {time}에 마지막으로 편집되었습니다. 교체하면 현재 내용이 ‘이전 버전’으로 30일 동안 보관되며 다른 초안은 그대로입니다.',
   'import.conflictChoice':
-    '덮어쓰려면 교체를, 기존 초안을 유지하려면 새 가져오기 버리기를 선택하세요.',
+    '교체, 둘 다 유지, 새 가져오기 버리기 중에서 선택하세요.',
+  'import.keepBoth': '둘 다 유지',
+  'import.keepBothNamed': '둘 다 유지 — ‘{name}’ 이름으로 저장',
+  'import.keepBothDone': '둘 다 유지했습니다. ‘{newName}’을(를) 추가했고 ‘{name}’은(는) 그대로입니다.',
   'import.jsonRestored': '형식을 인식했습니다. 백업의 스타일 설정도 복원됩니다.',
   'import.reviewWarnings': '내보내기 전에 확인하세요',
   'import.reviewNote':
@@ -846,6 +849,19 @@ export const ko: Dict = {
   'versions.previousRestoredUnsaved':
     '{date} 버전으로 복원했지만 초안을 저장하지 못했습니다 — 페이지를 새로 고치면 복원 전 내용으로 돌아갑니다.',
   'versions.previousExpired': '그 이전 버전은 더 이상 없습니다. 보관 기간은 30일입니다.',
+  'versions.count': '{count}/{limit}개 초안',
+  'versions.spaceUsed': '이 사이트가 이 브라우저에서 사용 중: {used}(최대 약 {quota})',
+  'versions.nearLimitTitle': '초안 {count}개 — 한도까지 {remaining}개 남음',
+  'versions.nearLimitBody':
+    '초안을 JSON으로 내보내거나 하나를 삭제하세요. {limit}개에 도달하면 새 초안과 복제는 막히지만, 기존 초안에 덮어쓰는 가져오기는 계속 됩니다.',
+  'versions.limitTitle': '이 브라우저의 초안 한도는 {limit}개입니다',
+  'versions.limitBody':
+    '추가하기 전에 초안을 삭제하거나 JSON으로 내보내세요. 기존 초안에 덮어쓰는 가져오기는 가능합니다.',
+  'versions.addBlocked': '추가하지 않았습니다. 이 브라우저에 이미 초안이 {limit}개 있습니다.',
+  'versions.sourceBlank': '빈 문서',
+  'versions.sourceSample': '샘플',
+  'versions.sourceDuplicate': '복사본',
+  'versions.sourceCreated': '여기서 만듦',
   'versions.footer':
     '실행 취소 기록은 버전별이며 전환하면 초기화됩니다. 사이트 데이터를 지우기 전에 JSON 백업을 내보내세요. cv-builder는 서버에 동기화하지 않습니다.',
 

@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { saveSnapshot, useResumeStore } from "@/store/useResumeStore";
 import { useUiStore } from "@/store/useUiStore";
 import { relativeTime } from "@/lib/utils";
+import { VERSION_SOFT_CAP, canAddVersion, uniqueVersionName } from "@/lib/versionLimits";
 import { toast } from "@/components/ui/toast";
 import { parseResumeFile } from "@/utils/resumeParser";
 import type { ParseResult } from "@/utils/resumeParser";
@@ -98,6 +99,12 @@ export function ImportDialog({
       ? (lastSavedAt ?? conflict.updatedAt)
       : conflict.updatedAt
     : null;
+  // Overwriting is allowed at the cap; only adding is not. These two flags are
+  // read from the live list, so the UI updates the moment a draft is deleted
+  // in the other dialog.
+  const atCap = !canAddVersion(versions.length);
+  const blockedDraft =
+    stage === "review" && Boolean(result) && !conflict && !savedDraftId && atCap;
 
   const reset = () => {
     requestRef.current += 1;
@@ -157,9 +164,14 @@ export function ImportDialog({
         sourceFileName: file.name,
         sourceType: parsed.source,
       });
+      // Null means the 30-draft cap refused it; `blockedDraft` below shows the
+      // way out. Do not write a snapshot that would claim a draft was saved.
+      if (!id) return;
+      // Mark it saved before the (async) write so the review screen does not
+      // flash the limit notice while the count is already 30.
+      setSavedDraftId(id);
       const saved = await saveSnapshot();
       setDraftSaveFailed(!saved);
-      setSavedDraftId(id);
     } catch (caught) {
       if (requestId !== requestRef.current) return;
       setError(
@@ -197,6 +209,25 @@ export function ImportDialog({
   const importedName = () =>
     result ? nameFromFile(fileName, result, t("import.importedName")) : t("import.importedName");
 
+  /**
+   * The name "Keep both" will save under. Computed from the live list, so the
+   * button says `… (2)` / `… (3)` before it is pressed — the same helper the
+   * store uses for new drafts, never a second suffix implementation.
+   */
+  const keepBothName = uniqueVersionName(
+    importedName(),
+    versions.map((version) => version.name),
+  );
+
+  const addLocalDraft = (kind: "blank" | "sample") => {
+    if (!createVersion(kind)) {
+      toast(t("versions.addBlocked", { limit: VERSION_SOFT_CAP }), "danger");
+      return;
+    }
+    toast(kind === "blank" ? t("import.blankAdded") : t("import.sampleAdded"));
+    close(false);
+  };
+
   const findConflict = () => {
     if (!result) return null;
     return findExistingDraft(versions, fileName, importedName());
@@ -218,9 +249,19 @@ export function ImportDialog({
     close(false);
   };
 
-  const performImport = async (replaceVersionId?: string) => {
+  const performImport = async ({
+    replaceVersionId,
+    saveAs,
+  }: { replaceVersionId?: string; saveAs?: string } = {}) => {
     if (!result) return;
+    // Last line of defence (the button is already disabled): an overwrite is
+    // fine, a new draft is not.
+    if (!replaceVersionId && !canAddVersion(versions.length)) {
+      toast(t("versions.addBlocked", { limit: VERSION_SOFT_CAP }), "danger");
+      return;
+    }
     const name = importedName();
+    const targetName = replaceVersionId ? undefined : (saveAs ?? name);
     const existing = replaceVersionId
       ? versions.find((version) => version.id === replaceVersionId)
       : null;
@@ -230,7 +271,7 @@ export function ImportDialog({
       result.source === "json"
         ? result.theme
         : { ...currentTheme, pageLimit: 1 as const },
-      replaceVersionId ? undefined : name,
+      targetName,
       {
         sourceFileName: fileName,
         sourceType: result.source,
@@ -244,7 +285,9 @@ export function ImportDialog({
     const message = saved
       ? replaceVersionId
         ? t("import.replaced", { name: replacedName, file: fileName })
-        : t("import.imported", { count: result.stats.sections })
+        : targetName && targetName !== name
+          ? t("import.keepBothDone", { name, newName: targetName })
+          : t("import.imported", { count: result.stats.sections })
       : replaceVersionId
         ? t("import.replacedUnsaved", { name: replacedName, file: fileName })
         : t("import.importedUnsaved", { count: result.stats.sections });
@@ -264,6 +307,7 @@ export function ImportDialog({
       setConflict(existing);
       return;
     }
+    if (atCap) return;
     void performImport();
   };
 
@@ -281,7 +325,24 @@ export function ImportDialog({
                 {t("import.chooseAnother")}
               </Button>
               {conflict ? (
-                <div className="flex items-center gap-1.5">
+                <div className="flex flex-wrap items-center justify-end gap-1.5">
+                  <Button
+                    variant="primary"
+                    size="sm"
+                    autoFocus
+                    disabled={atCap}
+                    aria-describedby={atCap ? "import-keep-both-hint" : undefined}
+                    onClick={() => void performImport({ saveAs: keepBothName })}
+                  >
+                    {t("import.keepBothNamed", { name: keepBothName })}
+                  </Button>
+                  <Button
+                    variant="danger"
+                    size="sm"
+                    onClick={() => void performImport({ replaceVersionId: conflict.id })}
+                  >
+                    {t("import.replace", { name: conflict.name })}
+                  </Button>
                   <Button
                     variant="ghost"
                     size="sm"
@@ -289,16 +350,15 @@ export function ImportDialog({
                   >
                     {t("import.discard")}
                   </Button>
-                  <Button
-                    variant="danger"
-                    size="sm"
-                    onClick={() => void performImport(conflict.id)}
-                  >
-                    {t("import.replace", { name: conflict.name })}
-                  </Button>
                 </div>
               ) : (
-                <Button variant="primary" size="sm" onClick={confirmImport}>
+                <Button
+                  variant="primary"
+                  size="sm"
+                  onClick={confirmImport}
+                  disabled={blockedDraft}
+                  aria-describedby={blockedDraft ? "import-limit-hint" : undefined}
+                >
                   {savedDraftId ? t("import.openDraft") : t("import.importSave")}
                   <ArrowRight size={13} aria-hidden="true" />
                 </Button>
@@ -309,11 +369,9 @@ export function ImportDialog({
               <Button
                 variant="ghost"
                 size="sm"
-                onClick={() => {
-                  createVersion("blank");
-                  toast(t("import.blankAdded"));
-                  close(false);
-                }}
+                disabled={atCap}
+                title={atCap ? t("versions.limitBody") : undefined}
+                onClick={() => addLocalDraft("blank")}
               >
                 <FileText size={13} aria-hidden="true" />
                 {t("import.startBlank")}
@@ -321,11 +379,9 @@ export function ImportDialog({
               <Button
                 variant="secondary"
                 size="sm"
-                onClick={() => {
-                  createVersion("sample");
-                  toast(t("import.sampleAdded"));
-                  close(false);
-                }}
+                disabled={atCap}
+                title={atCap ? t("versions.limitBody") : undefined}
+                onClick={() => addLocalDraft("sample")}
               >
                 <Sparkles size={13} aria-hidden="true" />
                 {t("import.loadSample")}
@@ -354,6 +410,21 @@ export function ImportDialog({
 
         {stage === "idle" ? (
           <div className="flex flex-col gap-4">
+            {atCap ? (
+              <div className="notice notice--warn" role="status">
+                <TriangleAlert
+                  size={14}
+                  className="mt-0.5 shrink-0"
+                  aria-hidden="true"
+                />
+                <div>
+                  <p className="font-medium text-ink">
+                    {t("versions.limitTitle", { limit: VERSION_SOFT_CAP })}
+                  </p>
+                  <p className="mt-1">{t("versions.limitBody")}</p>
+                </div>
+              </div>
+            ) : null}
             <div
               className="dropzone"
               data-drag={drag}
@@ -450,12 +521,9 @@ export function ImportDialog({
             <div className="grid gap-2 sm:grid-cols-2">
               <button
                 type="button"
-                className="rounded-lg border border-line bg-surface-2 p-3 text-left transition-colors hover:border-line-strong hover:bg-surface-3"
-                onClick={() => {
-                  createVersion("sample");
-                  toast(t("import.sampleAdded"));
-                  close(false);
-                }}
+                disabled={atCap}
+                className="rounded-lg border border-line bg-surface-2 p-3 text-left transition-colors hover:border-line-strong hover:bg-surface-3 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:border-line disabled:hover:bg-surface-2"
+                onClick={() => addLocalDraft("sample")}
               >
                 <span className="flex items-center gap-2 text-[12px] font-medium text-ink">
                   <Sparkles size={13} aria-hidden="true" />
@@ -467,12 +535,9 @@ export function ImportDialog({
               </button>
               <button
                 type="button"
-                className="rounded-lg border border-line bg-surface-2 p-3 text-left transition-colors hover:border-line-strong hover:bg-surface-3"
-                onClick={() => {
-                  createVersion("blank");
-                  toast(t("import.blankAdded"));
-                  close(false);
-                }}
+                disabled={atCap}
+                className="rounded-lg border border-line bg-surface-2 p-3 text-left transition-colors hover:border-line-strong hover:bg-surface-3 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:border-line disabled:hover:bg-surface-2"
+                onClick={() => addLocalDraft("blank")}
               >
                 <span className="flex items-center gap-2 text-[12px] font-medium text-ink">
                   <FileText size={13} aria-hidden="true" />
@@ -584,6 +649,24 @@ export function ImportDialog({
               )
             ) : null}
 
+            {blockedDraft ? (
+              <div className="notice notice--warn" role="alert">
+                <TriangleAlert
+                  size={14}
+                  className="mt-0.5 shrink-0"
+                  aria-hidden="true"
+                />
+                <div>
+                  <p className="font-medium text-ink">
+                    {t("versions.limitTitle", { limit: VERSION_SOFT_CAP })}
+                  </p>
+                  <p className="mt-1" id="import-limit-hint">
+                    {t("versions.limitBody")}
+                  </p>
+                </div>
+              </div>
+            ) : null}
+
             {conflict ? (
               <div className="notice notice--warn" role="alert">
                 <TriangleAlert
@@ -600,6 +683,11 @@ export function ImportDialog({
                     })}
                   </p>
                   <p className="mt-1">{t("import.conflictChoice")}</p>
+                  {atCap ? (
+                    <p className="mt-1" id="import-keep-both-hint">
+                      {t("versions.limitBody")}
+                    </p>
+                  ) : null}
                 </div>
               </div>
             ) : null}

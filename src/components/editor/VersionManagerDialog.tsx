@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Check,
   Copy,
@@ -9,6 +9,7 @@ import {
   Save,
   Sparkles,
   Trash2,
+  TriangleAlert,
   X,
 } from "lucide-react";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
@@ -18,9 +19,16 @@ import { saveSnapshot, useResumeStore } from "@/store/useResumeStore";
 import { useUiStore } from "@/store/useUiStore";
 import { relativeTime } from "@/lib/utils";
 import { isSnapshotFresh } from "@/lib/versionSnapshots";
+import { storageEstimate } from "@/lib/storage";
+import { formatStorageUsage } from "@/lib/formatBytes";
+import {
+  VERSION_SOFT_CAP,
+  canAddVersion,
+  versionCapacity,
+} from "@/lib/versionLimits";
 import { toast } from "@/components/ui/toast";
 import { exportActiveResumeJson } from "@/lib/backup";
-import type { ImportSource } from "@/types/resume";
+import type { ImportSource, ResumeVersion } from "@/types/resume";
 import { useT } from "@/i18n";
 
 const SOURCE_LABELS: Record<ImportSource, string> = {
@@ -56,6 +64,46 @@ export function VersionManagerDialog({
   const [draft, setDraft] = useState("");
   const [confirmId, setConfirmId] = useState<string | null>(null);
   const [restoreId, setRestoreId] = useState<string | null>(null);
+  const [storageUsage, setStorageUsage] = useState<{
+    used: string;
+    quota: string;
+  } | null>(null);
+
+  // Measured on open and whenever the draft count changes (add, delete,
+  // import). No polling: `navigator.storage.estimate()` is coarse anyway, and
+  // a number that moves while the dialog sits idle would only distract.
+  useEffect(() => {
+    if (!open) return;
+    let cancelled = false;
+    void storageEstimate().then((estimate) => {
+      if (!cancelled) setStorageUsage(formatStorageUsage(estimate));
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [open, versions.length]);
+
+  const capacity = versionCapacity(versions.length);
+  const addBlocked = !canAddVersion(versions.length);
+  const remaining = Math.max(0, VERSION_SOFT_CAP - versions.length);
+
+  const sourceLabel = (version: ResumeVersion) => {
+    if (version.origin === "blank") return t("versions.sourceBlank");
+    if (version.origin === "sample") return t("versions.sourceSample");
+    if (version.origin === "duplicate") return t("versions.sourceDuplicate");
+    if (version.sourceType && version.sourceType !== "manual") {
+      return SOURCE_LABELS[version.sourceType];
+    }
+    return t("versions.sourceCreated");
+  };
+
+  const addLocalDraft = (kind: "blank" | "sample") => {
+    if (!createVersion(kind)) {
+      toast(t("versions.addBlocked", { limit: VERSION_SOFT_CAP }), "danger");
+      return;
+    }
+    toast(kind === "blank" ? t("import.blankAdded") : t("import.sampleAdded"));
+  };
 
   // Freshness is evaluated on every render, so a copy that passed 30 days
   // while this tab stayed open stops being offered (the store refuses it too).
@@ -149,10 +197,9 @@ export function VersionManagerDialog({
               <Button
                 variant="ghost"
                 size="sm"
-                onClick={() => {
-                  createVersion("sample");
-                  toast(t("import.sampleAdded"));
-                }}
+                disabled={addBlocked}
+                title={addBlocked ? t("versions.limitBody") : undefined}
+                onClick={() => addLocalDraft("sample")}
               >
                 <Sparkles size={13} aria-hidden="true" />
                 {t("versions.sample")}
@@ -160,10 +207,9 @@ export function VersionManagerDialog({
               <Button
                 variant="secondary"
                 size="sm"
-                onClick={() => {
-                  createVersion("blank");
-                  toast(t("import.blankAdded"));
-                }}
+                disabled={addBlocked}
+                title={addBlocked ? t("versions.limitBody") : undefined}
+                onClick={() => addLocalDraft("blank")}
               >
                 <FilePlus2 size={13} aria-hidden="true" />
                 {t("versions.newBlank")}
@@ -172,6 +218,52 @@ export function VersionManagerDialog({
           </>
         }
       >
+        <div className="mb-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+          <p className="text-[11.5px] font-medium text-ink-2">
+            {t("versions.count", { count: versions.length, limit: VERSION_SOFT_CAP })}
+          </p>
+          {storageUsage ? (
+            <p className="text-[11px] text-ink-3">
+              {t("versions.spaceUsed", storageUsage)}
+            </p>
+          ) : null}
+        </div>
+
+        {capacity === "near" ? (
+          <div className="notice notice--warn mb-3" role="status">
+            <TriangleAlert
+              size={14}
+              className="mt-0.5 shrink-0"
+              aria-hidden="true"
+            />
+            <div>
+              <p className="font-medium text-ink">
+                {t("versions.nearLimitTitle", {
+                  count: versions.length,
+                  remaining,
+                })}
+              </p>
+              <p className="mt-1">
+                {t("versions.nearLimitBody", { limit: VERSION_SOFT_CAP })}
+              </p>
+            </div>
+          </div>
+        ) : capacity === "full" ? (
+          <div className="notice notice--warn mb-3" role="status">
+            <TriangleAlert
+              size={14}
+              className="mt-0.5 shrink-0"
+              aria-hidden="true"
+            />
+            <div>
+              <p className="font-medium text-ink">
+                {t("versions.limitTitle", { limit: VERSION_SOFT_CAP })}
+              </p>
+              <p className="mt-1">{t("versions.limitBody")}</p>
+            </div>
+          </div>
+        ) : null}
+
         <div className="flex flex-col gap-2">
           {orderedVersions.map((version) => {
             const active = version.id === activeVersionId;
@@ -243,11 +335,9 @@ export function VersionManagerDialog({
                   >
                     <span className="version-row__name">
                       {version.name}
-                      {version.sourceType ? (
-                        <span className="version-source">
-                          {SOURCE_LABELS[version.sourceType]}
-                        </span>
-                      ) : null}
+                      <span className="version-source">
+                        {sourceLabel(version)}
+                      </span>
                     </span>
                     <span className="version-row__meta">
                       {active
@@ -335,8 +425,16 @@ export function VersionManagerDialog({
                       type="button"
                       className="icon-btn icon-btn--sm"
                       aria-label={t("versions.duplicateNamed", { name: version.name })}
+                      disabled={addBlocked}
+                      title={addBlocked ? t("versions.limitBody") : undefined}
                       onClick={() => {
-                        duplicateVersion(version.id);
+                        if (!duplicateVersion(version.id)) {
+                          toast(
+                            t("versions.addBlocked", { limit: VERSION_SOFT_CAP }),
+                            "danger",
+                          );
+                          return;
+                        }
                         toast(t("versions.duplicated"));
                       }}
                     >

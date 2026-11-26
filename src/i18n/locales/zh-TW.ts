@@ -160,7 +160,7 @@ export const zhTW: Dict = {
   'landing.compare.account.novo': '需要',
   'landing.compare.account.canva': '需要',
   'landing.compare.limit.label': '免費方案文件上限',
-  'landing.compare.limit.us': '本地草稿不限',
+  'landing.compare.limit.us': '本機草稿最多 30 份',
   'landing.compare.limit.novo': '一份履歷、一頁',
   'landing.compare.limit.canva': '未公布履歷上限',
   'landing.compare.brand.label': '免費下載的品牌標示',
@@ -772,7 +772,10 @@ export const zhTW: Dict = {
   'import.conflictBody':
     '「{name}」最後編輯於 {time}。取代會把現有內容存成上一版，保留 30 天；其他草稿不受影響。',
   'import.conflictChoice':
-    '選「取代」以覆蓋，或選「放棄這次匯入」以保留現有草稿。',
+    '選「取代」、「保留兩份」，或「放棄這次匯入」。',
+  'import.keepBoth': '保留兩份',
+  'import.keepBothNamed': '保留兩份 — 存成「{name}」',
+  'import.keepBothDone': '已保留兩份：新增「{newName}」，「{name}」不變。',
   'import.jsonRestored': '已識別格式。備份的樣式設定也會一併還原。',
   'import.reviewWarnings': '匯出前請先檢視',
   'import.reviewNote':
@@ -832,6 +835,19 @@ export const zhTW: Dict = {
   'versions.previousRestoredUnsaved':
     '已還原 {date} 的版本，但無法儲存草稿 — 重新載入頁面後會回到還原前的內容。',
   'versions.previousExpired': '該上一版已不再保留 — 副本只存 30 天。',
+  'versions.count': '{count}／{limit} 份草稿',
+  'versions.spaceUsed': '這個網站在這個瀏覽器已用 {used}，可用上限約 {quota}',
+  'versions.nearLimitTitle': '已有 {count} 份草稿 — 距離上限還有 {remaining} 份',
+  'versions.nearLimitBody':
+    '請把草稿匯出成 JSON，或刪除一份。到 {limit} 份時，新增與複製會被擋下；覆蓋既有草稿的匯入仍可使用。',
+  'versions.limitTitle': '這個瀏覽器的上限是 {limit} 份草稿',
+  'versions.limitBody':
+    '新增前請先刪除一份草稿或匯出成 JSON。覆蓋既有草稿的匯入仍然可用。',
+  'versions.addBlocked': '未新增：這個瀏覽器已有 {limit} 份草稿。',
+  'versions.sourceBlank': '空白',
+  'versions.sourceSample': '範例',
+  'versions.sourceDuplicate': '複製',
+  'versions.sourceCreated': '在此建立',
   'versions.footer':
     '復原記錄按版本分開，切換時會重設。清除網站資料前請先匯出 JSON 備份 — cv-builder 不會同步到伺服器。',
 

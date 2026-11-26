@@ -161,7 +161,7 @@ export const ja: Dict = {
   'landing.compare.account.novo': 'はい',
   'landing.compare.account.canva': 'はい',
   'landing.compare.limit.label': '無料枠の書類数制限',
-  'landing.compare.limit.us': 'ローカル下書きは無制限',
+  'landing.compare.limit.us': 'ローカル下書きは最大 30 件',
   'landing.compare.limit.novo': '履歴書1件、1ページ',
   'landing.compare.limit.canva': '履歴書の上限は非公開',
   'landing.compare.brand.label': '無料ダウンロードのブランド表示',
@@ -787,7 +787,10 @@ export const ja: Dict = {
   'import.conflictBody':
     '「{name}」は {time} に最後に編集されました。置き換えると現在の内容は「前のバージョン」として 30 日間保持され、他の下書きには影響しません。',
   'import.conflictChoice':
-    '上書きするには「置き換える」、既存の下書きを残すには「新しい読み込みを破棄」を選んでください。',
+    '置き換える、両方残す、新しい読み込みを破棄、から選んでください。',
+  'import.keepBoth': '両方残す',
+  'import.keepBothNamed': '両方残す — 「{name}」として保存',
+  'import.keepBothDone': '両方残しました。「{newName}」を追加し、「{name}」はそのままです。',
   'import.jsonRestored': '形式を認識しました。バックアップのスタイル設定も復元されます。',
   'import.reviewWarnings': '書き出す前に確認してください',
   'import.reviewNote':
@@ -850,6 +853,19 @@ export const ja: Dict = {
   'versions.previousRestoredUnsaved':
     '{date} のバージョンに戻しましたが、下書きを保存できませんでした — ページを再読み込みすると復元前の内容に戻ります。',
   'versions.previousExpired': 'その前のバージョンは利用できません。保持期間は 30 日です。',
+  'versions.count': '{count} / {limit} 件の下書き',
+  'versions.spaceUsed': 'このサイトがこのブラウザーで使用中: {used}（上限 約 {quota}）',
+  'versions.nearLimitTitle': '下書き {count} 件 — 上限まであと {remaining} 件',
+  'versions.nearLimitBody':
+    '下書きを JSON で書き出すか、1 件削除してください。{limit} 件に達すると新規作成と複製はできなくなりますが、既存の下書きへの読み込みは引き続き可能です。',
+  'versions.limitTitle': 'このブラウザーの上限は下書き {limit} 件です',
+  'versions.limitBody':
+    '追加する前に下書きを削除するか JSON で書き出してください。既存の下書きへの読み込みは可能です。',
+  'versions.addBlocked': '追加しませんでした。このブラウザーにはすでに {limit} 件の下書きがあります。',
+  'versions.sourceBlank': '白紙',
+  'versions.sourceSample': 'サンプル',
+  'versions.sourceDuplicate': 'コピー',
+  'versions.sourceCreated': 'この画面で作成',
   'versions.footer':
     '取り消し履歴はバージョンごとで、切り替えるとリセットされます。サイトデータを消す前にJSONバックアップを書き出してください。cv-builder はサーバーに同期しません。',
 
