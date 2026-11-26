@@ -127,6 +127,25 @@ export interface ThemeConfig {
   showIcons: boolean
 }
 
+export type SnapshotReason = 'import-overwrite' | 'restore'
+
+/**
+ * One draft's immediate previous content: what an overwrite replaced, or what a
+ * restore moved out of the page. Deliberately part of `ResumeVersion` rather
+ * than a side map — it is written in the same `put` as the draft, it disappears
+ * with the draft, and JSON/cloud backups only pick `data`/`theme`/`name`.
+ */
+export interface VersionSnapshot {
+  data: ResumeData
+  theme: ThemeConfig
+  name: string
+  /** When this content was still the live draft (= the `updatedAt` it had). */
+  savedAt: number
+  reason: SnapshotReason
+  sourceFileName?: string
+  sourceType?: ImportSource
+}
+
 export interface ResumeVersion {
   id: string
   name: string
@@ -137,6 +156,8 @@ export interface ResumeVersion {
   sourceFileName?: string
   sourceType?: ImportSource
   importedAt?: number
+  /** At most one readable snapshot, kept for 30 days. Never exported. */
+  previous?: VersionSnapshot
 }
 
 export interface TemplateDefinition {
