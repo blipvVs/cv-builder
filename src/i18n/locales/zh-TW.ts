@@ -770,7 +770,7 @@ export const zhTW: Dict = {
     '解析後的草稿已在這個分頁開啟，但無法寫入本地儲存 — 瀏覽器儲存空間可能已滿。請匯出 JSON 備份或騰出空間。',
   'import.conflictTitle': '已有同名草稿',
   'import.conflictBody':
-    '「{name}」最後編輯於 {time}。取代會用這次上傳覆蓋該草稿；其他草稿不受影響。',
+    '「{name}」最後編輯於 {time}。取代會把現有內容存成上一版，保留 30 天；其他草稿不受影響。',
   'import.conflictChoice':
     '選「取代」以覆蓋，或選「放棄這次匯入」以保留現有草稿。',
   'import.jsonRestored': '已識別格式。備份的樣式設定也會一併還原。',
@@ -783,7 +783,9 @@ export const zhTW: Dict = {
   'import.imported': '已匯入 {count} 個章節並儲存草稿。你可以關閉分頁，之後再還原。',
   'import.importedUnsaved':
     '已匯入 {count} 個章節，但無法儲存草稿 — 瀏覽器儲存空間可能已滿。',
-  'import.replaced': '已用 {file}取代「{name}」。',
+  'import.replaced': '已用 {file} 取代「{name}」。上一版會保留 30 天。',
+  'import.replacedUnsaved':
+    '已用 {file} 取代「{name}」，但無法儲存草稿 — 瀏覽器儲存空間可能已滿。',
   'import.blankAdded': '已新增空白履歷。',
   'import.sampleAdded': '已新增範例履歷。',
   'import.importedName': '匯入的履歷',
@@ -820,6 +822,16 @@ export const zhTW: Dict = {
   'versions.duplicateNamed': '複製 {name}',
   'versions.deleteNamed': '刪除 {name}',
   'versions.duplicated': '已複製版本。',
+  'versions.previousLabel': '上一版 · {date}',
+  'versions.previousNote': '每份草稿保留一個上一版，為期 30 天。',
+  'versions.restorePrevious': '還原上一版',
+  'versions.restorePreviousNamed': '還原「{name}」的上一版',
+  'versions.restorePreviousConfirm':
+    '要用 {date} 的版本取代目前內容嗎？現有內容會存成上一版。',
+  'versions.previousRestored': '已還原 {date} 的版本。較新的內容已存成上一版。',
+  'versions.previousRestoredUnsaved':
+    '已還原 {date} 的版本，但無法儲存草稿 — 重新載入頁面後會回到還原前的內容。',
+  'versions.previousExpired': '該上一版已不再保留 — 副本只存 30 天。',
   'versions.footer':
     '復原記錄按版本分開，切換時會重設。清除網站資料前請先匯出 JSON 備份 — cv-builder 不會同步到伺服器。',
 

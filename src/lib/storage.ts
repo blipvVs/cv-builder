@@ -1,4 +1,5 @@
 import type { ResumeVersion } from '@/types/resume'
+import { pruneExpiredSnapshots } from '@/lib/versionSnapshots'
 import {
   databaseNameForScope,
   readSchemaMarker,
@@ -265,21 +266,23 @@ function adopt(
     origin: 'unscoped-migration',
     migratedAt: Date.now(),
   }
+  // Carry old drafts over, but not snapshots that are already past 30 days.
+  const pruned = pruneExpiredSnapshots(payload, Date.now()).state
 
   return (async (): Promise<BootResult> => {
     try {
-      await writeByName(target, payload)
+      await writeByName(target, pruned)
       const readBack = await readByName(target)
       if (readBack.status !== 'ok' || !readBack.state) {
         throw new Error('The copied document could not be read back.')
       }
-      if (JSON.stringify(readBack.state) !== JSON.stringify(payload)) {
+      if (JSON.stringify(readBack.state) !== JSON.stringify(pruned)) {
         throw new Error('The copied document did not match what was written.')
       }
     } catch (error) {
       // Keep the source; open this session from it so nothing looks lost.
       console.warn('Local CV migration will be retried on the next load', error)
-      preloaded = state
+      preloaded = pruned
       backend = 'legacy'
       return { status: 'ready', scope, backend: 'legacy', migratedFrom: source }
     }
@@ -293,9 +296,9 @@ function adopt(
       })
     }
 
-    preloaded = payload
-    bootOrigin = payload.origin
-    bootMigratedAt = payload.migratedAt
+    preloaded = pruned
+    bootOrigin = pruned.origin
+    bootMigratedAt = pruned.migratedAt
     backend = 'indexeddb'
     return { status: 'ready', scope, backend: 'indexeddb', migratedFrom: source }
   })()
@@ -324,7 +327,9 @@ export async function bootstrapStorage(scope: StorageScope): Promise<BootResult>
     return { status: 'unavailable', scope }
   }
   if (current.state) {
-    preloaded = current.state
+    // Boot cleanup: the page starts from state with no expired snapshots, and
+    // the next save writes that cleaner payload back.
+    preloaded = pruneExpiredSnapshots(current.state, Date.now()).state
     bootOrigin = current.state.origin
     bootMigratedAt = current.state.migratedAt
     backend = 'indexeddb'

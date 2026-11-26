@@ -781,7 +781,7 @@ export const ko: Dict = {
     '분석한 초안은 이 탭에 열려 있지만 로컬 저장소에 쓰지 못했습니다. 브라우저 저장 공간이 가득 찼을 수 있습니다. JSON 백업을 내보내거나 공간을 확보하세요.',
   'import.conflictTitle': '같은 이름의 초안이 이미 있습니다',
   'import.conflictBody':
-    '“{name}”은 {time}에 마지막으로 편집되었습니다. 교체하면 그 초안이 이 업로드로 덮어써집니다. 다른 초안은 그대로입니다.',
+    '‘{name}’은(는) {time}에 마지막으로 편집되었습니다. 교체하면 현재 내용이 ‘이전 버전’으로 30일 동안 보관되며 다른 초안은 그대로입니다.',
   'import.conflictChoice':
     '덮어쓰려면 교체를, 기존 초안을 유지하려면 새 가져오기 버리기를 선택하세요.',
   'import.jsonRestored': '형식을 인식했습니다. 백업의 스타일 설정도 복원됩니다.',
@@ -795,7 +795,10 @@ export const ko: Dict = {
     '{count}개 섹션을 가져오고 초안을 저장했습니다. 탭을 닫아도 나중에 복원할 수 있습니다.',
   'import.importedUnsaved':
     '{count}개 섹션을 가져왔지만 초안을 저장하지 못했습니다. 브라우저 저장 공간이 가득 찼을 수 있습니다.',
-  'import.replaced': '“{name}”을 {file}(으)로 교체했습니다.',
+  'import.replaced':
+    '{file}(으)로 ‘{name}’을(를) 교체했습니다. 이전 버전은 30일 동안 보관됩니다.',
+  'import.replacedUnsaved':
+    '{file}(으)로 ‘{name}’을(를) 교체했지만 초안을 저장하지 못했습니다. 브라우저 저장 공간이 가득 찼을 수 있습니다.',
   'import.blankAdded': '빈 이력서를 추가했습니다.',
   'import.sampleAdded': '예시 이력서를 추가했습니다.',
   'import.importedName': '가져온 이력서',
@@ -832,6 +835,17 @@ export const ko: Dict = {
   'versions.duplicateNamed': '{name} 복제',
   'versions.deleteNamed': '{name} 삭제',
   'versions.duplicated': '버전을 복제했습니다.',
+  'versions.previousLabel': '이전 버전 · {date}',
+  'versions.previousNote': '이전 버전은 초안마다 하나씩 30일 동안 보관합니다.',
+  'versions.restorePrevious': '이전 버전으로 복원',
+  'versions.restorePreviousNamed': '‘{name}’의 이전 버전으로 복원',
+  'versions.restorePreviousConfirm':
+    '페이지 내용을 {date} 버전으로 바꿀까요? 현재 내용은 이전 버전으로 보관됩니다.',
+  'versions.previousRestored':
+    '{date} 버전으로 복원했습니다. 더 새로운 내용은 이전 버전으로 보관됩니다.',
+  'versions.previousRestoredUnsaved':
+    '{date} 버전으로 복원했지만 초안을 저장하지 못했습니다 — 페이지를 새로 고치면 복원 전 내용으로 돌아갑니다.',
+  'versions.previousExpired': '그 이전 버전은 더 이상 없습니다. 보관 기간은 30일입니다.',
   'versions.footer':
     '실행 취소 기록은 버전별이며 전환하면 초기화됩니다. 사이트 데이터를 지우기 전에 JSON 백업을 내보내세요. cv-builder는 서버에 동기화하지 않습니다.',
 

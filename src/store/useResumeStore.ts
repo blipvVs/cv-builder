@@ -23,6 +23,7 @@ import {
   requestPersistentStorage,
   type StoredState,
 } from '@/lib/storage'
+import { isSnapshotFresh, pruneExpiredSnapshots, snapshotFromVersion } from '@/lib/versionSnapshots'
 import { sameScope } from '@/lib/storageScope'
 import { useUiStore } from '@/store/useUiStore'
 
@@ -31,6 +32,13 @@ interface ImportResumeOptions {
   sourceType?: ImportSource
   replaceVersionId?: string
 }
+
+/**
+ * `missing`: no snapshot at all (old draft, or already restored twice).
+ * `expired`: a snapshot exists but is past the 30-day window, so it is refused
+ * and the caller should repaint — the data is still in the store untouched.
+ */
+export type RestoreSnapshotResult = 'ok' | 'missing' | 'expired'
 
 interface ResumeState {
   data: ResumeData
@@ -77,6 +85,9 @@ interface ResumeState {
   renameVersion: (versionId: string, name: string) => void
   duplicateVersion: (versionId: string) => void
   deleteVersion: (versionId: string) => void
+  /** Swap the draft with its `previous` snapshot; the swap itself is undoable
+   *  by pressing again, not through the undo stack. */
+  restoreSnapshot: (versionId: string) => RestoreSnapshotResult
 }
 
 function defaultItemFor(section: ResumeSection): ResumeItem {
@@ -140,6 +151,15 @@ function hydrate(): { versions: ResumeVersion[]; activeVersionId: string; data: 
 }
 
 const initial = hydrate()
+
+/**
+ * The undo stack is debounced so typing a word is one step, not forty. A
+ * version-level action (overwrite, restore, switch) clears both the stack and
+ * this pending entry — otherwise the 400 ms callback fires after `clear()` and
+ * quietly re-adds the content the action just replaced.
+ */
+let historyTimer: ReturnType<typeof setTimeout> | undefined
+let historyGeneration = 0
 
 /**
  * The workspace this store was hydrated from. `persistState` always writes to
@@ -472,6 +492,14 @@ export const useResumeStore = create<ResumeState>()(
         if (replaceId) {
           const existing = current.versions.find((version) => version.id === replaceId)
           if (existing) {
+            // The snapshot must hold what the person was actually looking at.
+            // `versions[]` can lag behind by a debounce, so for the open draft
+            // the live `state.data` wins — backing up `existing.data` here is
+            // how an overwrite would silently protect an older edit.
+            const live = replaceId === current.activeVersionId
+            const liveData = live ? current.data : existing.data
+            const liveTheme = live ? current.theme : existing.theme
+
             const nextVersion: ResumeVersion = {
               ...existing,
               updatedAt: now,
@@ -480,6 +508,19 @@ export const useResumeStore = create<ResumeState>()(
               sourceFileName: options?.sourceFileName ?? existing.sourceFileName,
               sourceType: options?.sourceType ?? existing.sourceType ?? 'manual',
               importedAt: now,
+              previous: snapshotFromVersion(
+                {
+                  name: existing.name,
+                  data: liveData,
+                  theme: liveTheme,
+                  updatedAt: existing.updatedAt,
+                  sourceFileName: existing.sourceFileName,
+                  sourceType: existing.sourceType,
+                },
+                'import-overwrite',
+                existing.updatedAt,
+                now,
+              ),
             }
             set({
               versions: current.versions.map((version) =>
@@ -489,6 +530,8 @@ export const useResumeStore = create<ResumeState>()(
               data: structuredClone(nextVersion.data),
               theme: { ...nextVersion.theme },
             })
+            // Undo is seconds-scale; the snapshot is the 30-day way back. If the
+            // overwrite stayed in history, Cmd+Z would fight the snapshot.
             clearHistory()
             return
           }
@@ -612,6 +655,9 @@ export const useResumeStore = create<ResumeState>()(
         const data = versionId === state.activeVersionId ? state.data : source.data
         const theme = versionId === state.activeVersionId ? state.theme : source.theme
         const id = uid('ver')
+        // No `previous` on purpose: the copy is a new draft, and carrying the
+        // source's old snapshot over would offer to "restore" someone else's
+        // content into it.
         const version: ResumeVersion = {
           id,
           name: `${source.name} Copy`,
@@ -640,16 +686,83 @@ export const useResumeStore = create<ResumeState>()(
         })
         clearHistory()
       },
+
+      /**
+       * Swap a draft with its previous snapshot. The content that is on the
+       * page right now becomes the new `previous`, so pressing again walks
+       * back to it — this is a swap, never a one-way overwrite.
+       *
+       * Undo is cleared: the undo stack only carries `data`/`theme`, so letting
+       * it survive would move the page to one side of the swap while
+       * `previous` already moved to the other. The way back is the button.
+       *
+       * This only changes the store. The caller persists straight away — the
+       * drafts dialog awaits `saveSnapshot()` in the same handler — so a reload
+       * immediately after a restore still sees it.
+       */
+      restoreSnapshot: (versionId) => {
+        const state = get()
+        const target = state.versions.find((version) => version.id === versionId)
+        if (!target?.previous) return 'missing'
+
+        const now = Date.now()
+        // A tab left open past the TTL can still show the button; refuse here
+        // as well, so an expired copy is never presented as restorable.
+        if (!isSnapshotFresh(target.previous, now)) return 'expired'
+
+        const active = versionId === state.activeVersionId
+        const liveData = active ? state.data : target.data
+        const liveTheme = active ? state.theme : target.theme
+        const snapshot = target.previous
+
+        const restored: ResumeVersion = {
+          ...target,
+          updatedAt: now,
+          data: structuredClone(snapshot.data),
+          theme: { ...snapshot.theme },
+          name: snapshot.name,
+          sourceFileName: snapshot.sourceFileName,
+          sourceType: snapshot.sourceType,
+          previous: snapshotFromVersion(
+            {
+              name: target.name,
+              data: liveData,
+              theme: liveTheme,
+              updatedAt: now,
+              sourceFileName: target.sourceFileName,
+              sourceType: target.sourceType,
+            },
+            'restore',
+            now,
+            now,
+          ),
+        }
+
+        const versions = state.versions.map((version) =>
+          version.id === versionId ? restored : version,
+        )
+        set(
+          active
+            ? {
+                versions,
+                data: structuredClone(restored.data),
+                theme: { ...restored.theme },
+              }
+            : { versions },
+        )
+        clearHistory()
+        return 'ok'
+      },
     }),
     {
       limit: 80,
       partialize: (state) => ({ data: state.data, theme: state.theme }),
-      handleSet: (handleSet) => {
-        let timer: ReturnType<typeof setTimeout> | undefined
-        return (state) => {
-          clearTimeout(timer)
-          timer = setTimeout(() => handleSet(state), 400)
-        }
+      handleSet: (handleSet) => (state) => {
+        clearTimeout(historyTimer)
+        const generation = historyGeneration
+        historyTimer = setTimeout(() => {
+          if (generation === historyGeneration) handleSet(state)
+        }, 400)
       },
     },
   ),
@@ -657,7 +770,11 @@ export const useResumeStore = create<ResumeState>()(
 
 export type { ResumeState }
 
-export const clearHistory = () => useResumeStore.temporal.getState().clear()
+export const clearHistory = () => {
+  historyGeneration += 1
+  clearTimeout(historyTimer)
+  useResumeStore.temporal.getState().clear()
+}
 
 export function undo() {
   useResumeStore.temporal.getState().undo()
@@ -693,9 +810,13 @@ export async function saveSnapshot(): Promise<boolean> {
     versions,
     activeVersionId: state.activeVersionId,
   }
+  // 30-day cleanup happens here, after both guards above: a long-lived tab
+  // otherwise keeps an expired copy forever, and cleanup before the guards
+  // could touch a workspace this page never opened.
+  const pruned = pruneExpiredSnapshots(payload, Date.now())
   useUiStore.getState().setSaveState('saving')
   try {
-    await persistState(payload)
+    await persistState(pruned.state)
     useUiStore.getState().setLastSaved(Date.now())
     void requestPersistentStorage()
     return true

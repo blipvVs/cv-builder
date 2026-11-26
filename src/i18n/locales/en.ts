@@ -815,7 +815,7 @@ export const en = {
     'The parsed draft is open in this tab but could not be written to local storage — browser storage may be full. Export a JSON backup or free some space.',
   'import.conflictTitle': 'A draft with this name already exists',
   'import.conflictBody':
-    '“{name}” was last edited {time}. Replacing it overwrites that draft with this upload; other drafts are untouched.',
+    '“{name}” was last edited {time}. Replacing it keeps the current version as “previous” for 30 days; other drafts are untouched.',
   'import.conflictChoice': 'Choose Replace to overwrite it, or Discard new import to keep the existing draft.',
   'import.jsonRestored': 'Format recognised. Styling settings from the backup will be restored too.',
   'import.reviewWarnings': 'Review before exporting',
@@ -828,7 +828,10 @@ export const en = {
     'Imported {count} sections and saved this draft. You can close the tab and restore it later.',
   'import.importedUnsaved':
     'Imported {count} sections, but the draft could not be saved — browser storage may be full.',
-  'import.replaced': 'Replaced “{name}” with {file}.',
+  'import.replaced':
+    'Replaced “{name}” with {file}. The previous version is kept for 30 days.',
+  'import.replacedUnsaved':
+    'Replaced “{name}” with {file}, but the draft could not be saved — browser storage may be full.',
   'import.blankAdded': 'Blank resume added.',
   'import.sampleAdded': 'Sample resume added.',
   'import.importedName': 'Imported Resume',
@@ -866,6 +869,18 @@ export const en = {
   'versions.duplicateNamed': 'Duplicate {name}',
   'versions.deleteNamed': 'Delete {name}',
   'versions.duplicated': 'Version duplicated.',
+  'versions.previousLabel': 'Previous version · {date}',
+  'versions.previousNote': 'One previous version per draft, kept for 30 days.',
+  'versions.restorePrevious': 'Restore previous version',
+  'versions.restorePreviousNamed': 'Restore the previous version of {name}',
+  'versions.restorePreviousConfirm':
+    'Replace what is on the page with the version from {date}? The current content is kept as the previous version.',
+  'versions.previousRestored':
+    'Restored the version from {date}. The newer content is kept as the previous version.',
+  'versions.previousRestoredUnsaved':
+    'Restored the version from {date}, but the draft could not be saved — reloading the page goes back to the content before the restore.',
+  'versions.previousExpired':
+    'That previous version is no longer available — copies are kept for 30 days.',
   'versions.footer':
     'Undo history is per version and resets when you switch. Export a JSON backup before clearing site data — cv-builder does not sync to a server.',
 
