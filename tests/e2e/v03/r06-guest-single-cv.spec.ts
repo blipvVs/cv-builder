@@ -65,6 +65,16 @@ test.describe('requirement 6 — guest editing, account binding', () => {
     await page.unroute('**/api/auth/get-session*')
     await stubSignedInSession(page, ACCOUNT)
     await page.goto('/app', { waitUntil: 'domcontentloaded' })
+
+    // The draft made while signed out is offered before the account opens; the
+    // editor stays unmounted until the person decides. Bring it in, as a person
+    // signing in to keep working would.
+    const claim = page.getByRole('dialog')
+    await expect(claim, 'the signed-out drafts were not offered at sign-in').toBeVisible({
+      timeout: 60_000,
+    })
+    await expect(claim).toContainText(/Drafts from before you signed in/)
+    await claim.getByRole('button', { name: /Move them into/ }).click()
     await expect(page.locator(PREVIEW)).toBeVisible({ timeout: 60_000 })
 
     const start = await draftCount(page)
