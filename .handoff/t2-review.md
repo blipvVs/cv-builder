@@ -87,7 +87,7 @@
 
 ## 2. 合併
 
-- 合併點 **`MERGE_SHA`**（`git merge --no-ff`），`origin/master` 已推。
+- 合併點 **`b52169c`**（`git merge --no-ff`；分支 head 收在 `9ccbaa6` 的 docs commit），`origin/master` 已推。
 - 不部署、不跑正式 D1 migration。
 
 ## 3. 範圍外缺口（已寫進交接，不阻擋 T2）
