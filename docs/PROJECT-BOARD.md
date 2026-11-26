@@ -433,9 +433,8 @@
 | CSP 報告的隱私規則（路徑／payload 永不入庫）沒有單元測試 | 有人改壞 `normalizeBlockedOrigin` 不會被發現 | M1 ⑬ 已完成：解析搬到 `src/lib/cspReport.ts`（無 `cloudflare:workers` 依賴），`tests/unit/csp-report.spec.ts` 9 條×2 引擎直接守隱私承諾（`uid`／`SECRET`／姓名／base64 掃不到） | 已處理 |
 | Cloudflare Web Analytics 自動注入被 CSP 擋，每頁 2 條 console error | 使用者 console 有噪音；正式站煙霧測試紅在 console guard，看起來像產品壞了 | 等業主在 dashboard 關 RUM（§4 #11）；關掉前煙霧測試的 console 斷言不算有效證據，也不記成 bug | 待業主 |
 | magic link 仍註冊在 Worker，只是 UI 隱藏 | 之後有人加 `RESEND_API_KEY`，登入頁會自動出現 email 表單，與「永久關閉」的決策不一致 | 現況無 key＝打不開；要真關需拔 `magicLink()` plugin（小改，排 i18n 後） | 已知（不擋） |
-| `App` chunk 766.53 kB、gzip 235.9 kB，i18n 會再長 | 首屏變慢；建置警告一直在 | M2 的「App chunk 拆分」升級為 i18n 前置條件：至少拆 `/login`、備份 UI、語系字典 | 未處理 |
 | 公開版沒有商業驗證（不做價格／市場） | 不知道誰在用、為何回來 | 業主決策：先公開使用；用既有 `/api/health`＋D1 的帳號數與備份使用率當第一手數據，30 天後再談 | 已接受（業主決策） |
 | landing 寫「不用帳號」、gate 寫「受邀 beta」，但實際是「登入牆、任何人都能登入」 | 公開上線第一句就說錯話 | **2026-11-26 已轉 `fix/public-copy`**：13 個 key × 5 語系改成事實句（維持登入牆、Google 登入即可用），並拿掉付費方案承諾；修好才部署。修好前不要把 landing 當公開宣傳頁 | 修復中 |
 | `master`（`54e2dc4`，i18n）已合併但未部署，正式站落後一份建置 | 使用者看不到語言切換；文件與線上不一致 | 部署前重跑 `npm run build`（首頁 `index` hash 應不再是 `BbZKXljH`）；由 @MausBot 部署，部署後照 §3 的 i18n 檢查跑一次 | 待處理（等文案修正） |
 | i18n 讓 landing 首屏 JS +99.5 kB gzip、編輯器 +67.9 kB | 首屏變慢；英文使用者付其他語言的體積 | 首發維持內嵌（無閃動、SW／CSP 不動）；M2 再把 4 份非英文字典拆成 `import()`，預期回到 ~90–100 kB | 已接受（有後續任務） |
-| ja／ko／zh 的「MMM YYYY」月份仍是英文（`formatDateValue`） | 同一行出現 `Mar 2021 — 現在` 的中英混排 | `Intl.DateTimeFormat(HTML_LANG…)` 或月份字典；不擋合併，公開前修較好 | 未處理（小） |
+| ja／ko／zh 的「MMM YYYY」月份仍是英文（`formatDateValue`） | 同一行出現 `Mar 2021 — 現在` 的中英混排 | `Intl.DateTimeFormat(HTML_LANG…)`；已納入 `fix/public-copy` | 修復中 |
