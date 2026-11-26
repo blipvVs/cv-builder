@@ -1,0 +1,298 @@
+import { expect, test, type Page, type TestInfo } from '@playwright/test'
+import { inspectPdf, type PdfInspection } from '../../support/pdf-text'
+
+/**
+ * v0.3 acceptance helpers.
+ *
+ * The ten requirements in `.handoff/task-qa-v0.3.md` are asserted here, not in
+ * screenshots. Three numbers carry every verdict:
+ *
+ *   - `previewPageCount()` vs `pdfPageCount()` — print parity (#9, #10)
+ *   - drafts per workspace, read from IndexedDB — isolation and caps (#4, #5, #6, #7)
+ *   - `/api/cv*` request count — the cloud layer is gone (#3)
+ *
+ * Selectors that v0.3 still has to add are pinned as `data-testid` contracts in
+ * `.handoff/qa-v03-test-contract.md`. Tests fail with the missing id in the
+ * message rather than a vague "element not found".
+ */
+
+export const PREVIEW = '[aria-label="Resume preview"]'
+
+/** Decided by the owner on 2026-11-26 (see `.handoff/task-qa-v0.3.md`). */
+export const DRAFT_CAP = 5
+export const GUEST_CAP = 1
+export const PAGE_CAP = 3
+
+/** `V03_E2E=1` turns the "not implemented yet" tests into real runs. */
+export const V03 = process.env.V03_E2E === '1'
+
+/** Skip a requirement whose UI has not landed yet, with a reason in the report. */
+export function pendingV03(requirement: string) {
+  test.skip(!V03, `${requirement}: v0.3 UI not landed yet — set V03_E2E=1 to run`)
+}
+
+export function templatePicker(page: Page) {
+  return page.locator('[data-testid="draft-picker"]')
+}
+
+export function limitHint(page: Page) {
+  return page.locator('[data-testid="draft-limit-hint"]')
+}
+
+export function versionLabel(page: Page) {
+  return page.locator('[data-testid="app-version"]').first()
+}
+
+export async function dismissStorageNotice(page: Page) {
+  const dismiss = page.getByRole('button', { name: 'Dismiss local storage notice' })
+  if (await dismiss.isVisible().catch(() => false)) await dismiss.click()
+}
+
+/** `/app`, with the session already stubbed by the caller. */
+export async function openEditor(page: Page, { dismissNotice = true } = {}) {
+  await page.goto('/app', { waitUntil: 'domcontentloaded' })
+  await expect(page.locator(PREVIEW)).toBeVisible({ timeout: 60_000 })
+  if (dismissNotice) await dismissStorageNotice(page)
+}
+
+export function draftsDialog(page: Page) {
+  return page.getByRole('dialog')
+}
+
+export async function openDrafts(page: Page) {
+  // The topbar button's accessible name is the current draft name, so it is
+  // located by class; the dialog itself is named by its title.
+  await page.locator('.version-btn').click()
+  const dialog = draftsDialog(page)
+  await expect(dialog).toBeVisible()
+  return dialog
+}
+
+/** The `x / 5` counter the owner asked for. Opens the drafts dialog if needed. */
+export async function draftCount(page: Page): Promise<{ count: number; limit: number }> {
+  const wasOpen = await page.getByRole('dialog').isVisible().catch(() => false)
+  if (!wasOpen) await openDrafts(page)
+  const label = page.locator('[data-testid="draft-count"]')
+  await expect(label).toBeVisible()
+  const text = (await label.textContent()) ?? ''
+  const match = text.match(/(\d+)\s*\/\s*(\d+)/)
+  if (!wasOpen) await page.keyboard.press('Escape')
+  if (!match) throw new Error(`[data-testid="draft-count"] is not "x / y": ${JSON.stringify(text)}`)
+  return { count: Number(match[1]), limit: Number(match[2]) }
+}
+
+/** Preview page counter, e.g. `2 / 3 pages` → 2. */
+export async function previewPageCount(page: Page): Promise<number> {
+  const label = page.locator('.pages-label')
+  await expect(label).toBeVisible()
+  const text = (await label.textContent()) ?? ''
+  const match = text.match(/(\d+)\s*\/\s*(\d+)/)
+  if (!match) throw new Error(`unexpected preview page label: ${JSON.stringify(text)}`)
+  return Number(match[1])
+}
+
+/** The page budget the preview announces, so a test never hard-codes it twice. */
+export async function previewPageLimit(page: Page): Promise<number> {
+  const text = (await page.locator('.pages-label').textContent()) ?? ''
+  const match = text.match(/(\d+)\s*\/\s*(\d+)/)
+  if (!match) throw new Error(`unexpected preview page label: ${JSON.stringify(text)}`)
+  return Number(match[2])
+}
+
+/**
+ * The real browser print output — the same pipeline `window.print()` uses.
+ * `page.pdf()` is Chromium-only; callers skip on webkit.
+ */
+export async function printPdf(
+  page: Page,
+  testInfo: TestInfo,
+  name = 'print.pdf',
+): Promise<PdfInspection> {
+  const path = testInfo.outputPath(name)
+  await page.pdf({ path, printBackground: true, preferCSSPageSize: true })
+  return inspectPdf(path)
+}
+
+/** Every `cvbuilder.cv.*` database this origin holds. */
+export async function databaseNames(page: Page): Promise<string[]> {
+  return page.evaluate(async () => {
+    const databases = await indexedDB.databases()
+    return databases.map((database) => database.name ?? '')
+  })
+}
+
+/**
+ * Drafts stored in one of those databases (`0` when it does not exist).
+ *
+ * Opening a missing database would *create* it, which would make "the account
+ * database is gone" unfalsifiable; the upgrade is aborted instead.
+ */
+export async function draftsInDatabase(page: Page, name: string): Promise<number> {
+  return page.evaluate(
+    (databaseName) =>
+      new Promise<number>((resolve) => {
+        const open = indexedDB.open(databaseName, 1)
+        open.onupgradeneeded = () => {
+          open.transaction?.abort()
+          resolve(0)
+        }
+        open.onerror = () => resolve(0)
+        open.onsuccess = () => {
+          const database = open.result
+          if (!database.objectStoreNames.contains('state')) {
+            database.close()
+            resolve(0)
+            return
+          }
+          const request = database.transaction('state', 'readonly').objectStore('state').get('active')
+          request.onerror = () => {
+            database.close()
+            resolve(0)
+          }
+          request.onsuccess = () => {
+            const state = request.result as { versions?: unknown[] } | undefined
+            database.close()
+            resolve(Array.isArray(state?.versions) ? state.versions.length : 0)
+          }
+        }
+      }),
+    name,
+  )
+}
+
+export async function localKeys(page: Page): Promise<string[]> {
+  return page.evaluate(() => Object.keys(window.localStorage))
+}
+
+/**
+ * Count `/api/cv*` calls while still answering them, so a leftover UI cannot
+ * hang the page: v0.3 must send zero.
+ */
+export function recordApiCv(page: Page): string[] {
+  const hits: string[] = []
+  void page.route('**/api/cv**', async (route) => {
+    const request = route.request()
+    hits.push(`${request.method()} ${new URL(request.url()).pathname}`)
+    await route.fulfill({
+      status: 404,
+      contentType: 'application/json',
+      body: JSON.stringify({ error: 'not_found' }),
+    })
+  })
+  return hits
+}
+
+/** Open Drafts & resumes, press New blank, and return the template picker. */
+export async function openTemplatePicker(page: Page) {
+  const dialog = await openDrafts(page)
+  await dialog.getByRole('button', { name: /New blank/ }).click()
+  const picker = templatePicker(page)
+  await expect(picker).toBeVisible()
+  return picker
+}
+
+export async function createFromTemplate(page: Page, templateName: string) {
+  const picker = await openTemplatePicker(page)
+  await picker.getByRole('radio', { name: new RegExp(`^${templateName}`, 'i') }).click()
+  await picker.locator('[data-testid="draft-picker-confirm"]').click()
+  await expect(picker).toBeHidden()
+}
+
+export interface FixtureOptions {
+  fullName: string
+  experience?: number
+  headline?: string
+}
+
+/** A schema-valid CV. Names and sentences are made up for the test. */
+export function resumeFixture({
+  fullName,
+  experience = 1,
+  headline = 'Release engineer',
+}: FixtureOptions) {
+  const items = Array.from({ length: experience }, (_, index) => ({
+    id: `v03-item-${index + 1}`,
+    visible: true,
+    title: `Role ${index + 1} · ${fullName}`,
+    subtitle: `Fixture Company ${index + 1}`,
+    location: index % 2 === 0 ? 'Hong Kong' : 'Remote',
+    startDate: `${2010 + index}-01`,
+    endDate: '',
+    current: index === 0,
+    url: '',
+    description:
+      '<ul>' +
+      '<li>Shipped release gates, rollback drills and cross-browser smoke coverage.</li>' +
+      '<li>Cut deploy failures by writing tests for the failures that had already happened.</li>' +
+      '</ul>',
+    skills: [],
+  }))
+
+  return {
+    app: 'cv-builder',
+    schemaVersion: 1,
+    personal: {
+      fullName,
+      headline,
+      email: 'qa.v03@example.com',
+      phone: '+852 5555 0100',
+      location: 'Hong Kong',
+      website: 'qa.example.com',
+      linkedin: 'linkedin.com/in/qa-v03',
+      github: '',
+      photo: null,
+      photoShape: 'circle',
+      photoPosition: 50,
+      photoVisible: true,
+    },
+    sections: [
+      {
+        id: 'v03-summary',
+        type: 'summary',
+        title: 'Summary',
+        visible: true,
+        content: `<p>${headline} with a focus on release verification.</p>`,
+        layout: 'timeline',
+        density: 1,
+        items: [],
+      },
+      {
+        id: 'v03-experience',
+        type: 'experience',
+        title: 'Experience',
+        visible: true,
+        content: '',
+        layout: 'timeline',
+        density: 1,
+        items,
+      },
+    ],
+  }
+}
+
+/** Upload a CV through the import dialog and wait for the draft to open. */
+export async function importFixture(
+  page: Page,
+  fixture: unknown,
+  filename = 'qa-v03-fixture.json',
+) {
+  await page.getByRole('button', { name: 'Upload PDF' }).click()
+  const dialog = draftsDialog(page)
+  await expect(dialog).toBeVisible()
+  await page.locator('#cv-file').setInputFiles({
+    name: filename,
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify(fixture)),
+  })
+  await dialog
+    .getByRole('button', { name: /Open draft & continue|Import & save draft/ })
+    .click()
+  await expect(dialog).toBeHidden()
+  await expect(page.locator(PREVIEW)).toBeVisible()
+}
+
+/** Save the open draft, so it survives the next reload. */
+export async function saveDraft(page: Page) {
+  await page.getByRole('button', { name: 'Save draft now' }).click()
+  await expect(page.getByText('Draft saved locally.')).toBeVisible({ timeout: 15_000 })
+}
