@@ -255,11 +255,11 @@ test('e2e: 30 drafts block new drafts but still allow an overwrite', async ({
   await openDrafts(page)
   await expect(page.getByText('30 of 30 drafts')).toBeVisible()
   await expect(
-    page.getByText('30 drafts is the limit for this browser'),
+    page.getByText('New drafts stop at 30 for the account signed in here.'),
   ).toBeVisible()
   await expect(
     page.getByText(
-      'Delete a draft or export it as JSON before adding another. Importing over an existing draft is still allowed.',
+      'Delete a draft to make room — export it first if you want a copy. A file with the same name as an existing draft can still replace that draft.',
     ),
   ).toBeVisible()
   await expect(page.getByRole('button', { name: 'New blank' })).toBeDisabled()
@@ -290,7 +290,7 @@ test('e2e: 30 drafts block new drafts but still allow an overwrite', async ({
   await openDrafts(page)
   await page.getByRole('button', { name: 'Upload file' }).click()
   await expect(
-    page.getByText('30 drafts is the limit for this browser'),
+    page.getByText('New drafts stop at 30 for the account signed in here.'),
   ).toBeVisible()
   await expect(page.getByRole('button', { name: 'Start blank' })).toBeDisabled()
   await expect(page.getByRole('button', { name: 'Load sample' })).toBeDisabled()
@@ -303,7 +303,7 @@ test('e2e: 30 drafts block new drafts but still allow an overwrite', async ({
   await upload(page, 'brand-new.json', 'Brand New', 'Should not be added')
   await expect(
     page.getByText(
-      'Delete a draft or export it as JSON before adding another. Importing over an existing draft is still allowed.',
+      'This import is open here but was not saved: the account signed in here already holds 30 drafts. Delete one in Drafts & resumes (export it first if you want a copy), then upload this file again.',
     ),
   ).toBeVisible()
   await expect(
@@ -320,7 +320,7 @@ test('e2e: 30 drafts block new drafts but still allow an overwrite', async ({
   await expect(keepBoth).toBeDisabled()
   await expect(
     page.getByText(
-      'Delete a draft or export it as JSON before adding another. Importing over an existing draft is still allowed.',
+      'This import was not saved. To keep both, close this window, delete a draft in Drafts & resumes, then upload the file again — or replace “Draft 1” now.',
     ),
   ).toBeVisible()
   const replace = page.getByRole('button', { name: 'Replace “Draft 1”' })

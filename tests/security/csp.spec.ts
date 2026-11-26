@@ -286,31 +286,46 @@ test.describe('enforced CSP: zero violations', () => {
         }),
       }),
     )
-    await page.route('**/api/cv/download', (route) =>
-      storedCiphertext
-        ? route.fulfill({
-            status: 200,
-            contentType: 'application/json',
-            body: JSON.stringify({
-              exists: true,
-              ciphertext: storedCiphertext,
-              iv: storedIv,
-              salt: storedSalt,
-              version: 1,
-              name: 'Encrypted backup',
-              updatedAt: Date.now(),
-            }),
-          })
-        : route.fulfill({
-            status: 404,
-            contentType: 'application/json',
-            body: JSON.stringify({ error: 'No backup found.' }),
+    await page.route('**/api/cv/**', async (route) => {
+      const request = route.request()
+      const url = new URL(request.url())
+      const method = request.method()
+
+      if (url.pathname === '/api/cv/list') {
+        const now = Date.now()
+        await route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({
+            documents: storedCiphertext
+              ? [
+                  {
+                    id: 'doc_csp',
+                    name: 'Encrypted backup',
+                    version: 1,
+                    createdAt: now,
+                    updatedAt: now,
+                    size: storedCiphertext.length,
+                  },
+                ]
+              : [],
+            limits: {
+              maxDocuments: 10,
+              maxDocumentCharacters: 1_200_000,
+              maxTotalCharacters: 8_000_000,
+            },
+            usage: {
+              documents: storedCiphertext ? 1 : 0,
+              characters: storedCiphertext.length,
+            },
+            legacyMigration: 'not-needed',
           }),
-    )
-    await page.route('**/api/cv', async (route) => {
-      const method = route.request().method()
+        })
+        return
+      }
+
       if (method === 'PUT') {
-        const body = route.request().postDataJSON() as {
+        const body = request.postDataJSON() as {
           ciphertext: string
           iv: string
           salt: string
@@ -322,7 +337,15 @@ test.describe('enforced CSP: zero violations', () => {
         await route.fulfill({
           status: 200,
           contentType: 'application/json',
-          body: JSON.stringify({ ok: true, updatedAt: Date.now(), name: body.name }),
+          body: JSON.stringify({
+            ok: true,
+            id: 'doc_csp',
+            updatedAt: Date.now(),
+            createdAt: Date.now(),
+            version: 1,
+            name: body.name,
+            usage: { documents: 1, characters: storedCiphertext.length },
+          }),
         })
         return
       }
@@ -335,22 +358,39 @@ test.describe('enforced CSP: zero violations', () => {
         })
         return
       }
-      await route.fulfill({
-        status: 200,
-        contentType: 'application/json',
-        body: JSON.stringify(
+      if (url.pathname.endsWith('/download')) {
+        await route.fulfill(
           storedCiphertext
-            ? { exists: true, name: 'Encrypted backup', version: 1, updatedAt: Date.now() }
-            : { exists: false },
-        ),
-      })
+            ? {
+                status: 200,
+                contentType: 'application/json',
+                body: JSON.stringify({
+                  exists: true,
+                  id: 'doc_csp',
+                  ciphertext: storedCiphertext,
+                  iv: storedIv,
+                  salt: storedSalt,
+                  version: 1,
+                  name: 'Encrypted backup',
+                  updatedAt: Date.now(),
+                }),
+              }
+            : {
+                status: 404,
+                contentType: 'application/json',
+                body: JSON.stringify({ error: 'No such document.', code: 'not_found' }),
+              },
+        )
+        return
+      }
+      await route.fulfill({ status: 404, body: '{}' })
     })
 
     // The account view now lives behind `?manage=1`: a signed-in visitor who
     // lands on plain `/login` is sent to the editor instead.
     await page.goto('/login?manage=1', { waitUntil: 'domcontentloaded' })
     await expect(page.getByRole('heading', { name: 'Encrypted cloud backup' })).toBeVisible()
-    await page.getByRole('button', { name: 'Create encrypted backup' }).click()
+    await page.getByRole('button', { name: 'New cloud copy' }).click()
     await page.getByPlaceholder('At least 10 characters').fill(passphrase)
     await page.getByPlaceholder('Type it again').fill(passphrase)
     await page.getByRole('button', { name: 'Encrypt & save' }).click()

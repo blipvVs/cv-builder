@@ -159,7 +159,7 @@ export const zhTW: Dict = {
   'landing.compare.account.us': 'Google 登入（免費）',
   'landing.compare.account.novo': '需要',
   'landing.compare.account.canva': '需要',
-  'landing.compare.limit.label': '免費方案文件上限',
+  'landing.compare.limit.label': '草稿上限',
   'landing.compare.limit.us': '本機草稿最多 30 份',
   'landing.compare.limit.novo': '一份履歷、一頁',
   'landing.compare.limit.canva': '未公布履歷上限',
@@ -788,7 +788,7 @@ export const zhTW: Dict = {
     '已匯入 {count} 個章節，但無法儲存草稿 — 瀏覽器儲存空間可能已滿。',
   'import.replaced': '已用 {file} 取代「{name}」。上一版會保留 30 天。',
   'import.replacedUnsaved':
-    '已用 {file} 取代「{name}」，但無法儲存草稿 — 瀏覽器儲存空間可能已滿。',
+    '已用 {file} 取代「{name}」，但無法儲存草稿 — 瀏覽器儲存空間可能已滿。重新載入頁面會回到取代前的內容。',
   'import.blankAdded': '已新增空白履歷。',
   'import.sampleAdded': '已新增範例履歷。',
   'import.importedName': '匯入的履歷',
@@ -826,24 +826,25 @@ export const zhTW: Dict = {
   'versions.deleteNamed': '刪除 {name}',
   'versions.duplicated': '已複製版本。',
   'versions.previousLabel': '上一版 · {date}',
-  'versions.previousNote': '每份草稿保留一個上一版，為期 30 天。',
+  'versions.previousNote': '每份草稿保留一個上一版，從取代或還原起算 30 天。',
   'versions.restorePrevious': '還原上一版',
   'versions.restorePreviousNamed': '還原「{name}」的上一版',
   'versions.restorePreviousConfirm':
     '要用 {date} 的版本取代目前內容嗎？現有內容會存成上一版。',
-  'versions.previousRestored': '已還原 {date} 的版本。較新的內容已存成上一版。',
+  'versions.previousRestored': '已還原 {date} 的版本。原本在頁面上的內容已存成上一版。',
   'versions.previousRestoredUnsaved':
     '已還原 {date} 的版本，但無法儲存草稿 — 重新載入頁面後會回到還原前的內容。',
   'versions.previousExpired': '該上一版已不再保留 — 副本只存 30 天。',
   'versions.count': '{count}／{limit} 份草稿',
+  'versions.countOver': '已有 {count} 份草稿 — 新增上限為 {limit} 份',
   'versions.spaceUsed': '這個網站在這個瀏覽器已用 {used}，可用上限約 {quota}',
   'versions.nearLimitTitle': '已有 {count} 份草稿 — 距離上限還有 {remaining} 份',
   'versions.nearLimitBody':
-    '請把草稿匯出成 JSON，或刪除一份。到 {limit} 份時，新增與複製會被擋下；覆蓋既有草稿的匯入仍可使用。',
-  'versions.limitTitle': '這個瀏覽器的上限是 {limit} 份草稿',
+    '想留副本就先匯出，再刪掉一份。到 {limit} 份時，新增與複製會停止；與既有草稿同名的檔案仍可取代它。',
+  'versions.limitTitle': '在此登入的帳戶，新增草稿到 {limit} 份為止。',
   'versions.limitBody':
-    '新增前請先刪除一份草稿或匯出成 JSON。覆蓋既有草稿的匯入仍然可用。',
-  'versions.addBlocked': '未新增：這個瀏覽器已有 {limit} 份草稿。',
+    '要空出位置請刪掉一份草稿（想留副本就先匯出）。與既有草稿同名的檔案，仍可取代那份草稿。',
+  'versions.addBlocked': '未新增：在此登入的帳戶已達 {limit} 份草稿上限。',
   'versions.sourceBlank': '空白',
   'versions.sourceSample': '範例',
   'versions.sourceDuplicate': '複製',
@@ -902,7 +903,7 @@ export const zhTW: Dict = {
   'guest.removeFailed':
     '檔案已存好，但無法從這個瀏覽器移除草稿。草稿還在；請到瀏覽器設定清除這個網站的資料。',
   'guest.moveFailed':
-    '草稿搬不過去，所以沒有任何變更，仍留在這個瀏覽器。請再試一次，或改為下載一份。',
+    '草稿沒有完全搬過去，仍留在這個瀏覽器。請再試一次，或改為下載一份。已經搬進帳戶的草稿，再試一次可能會變成兩份。',
   'guest.exportFailed':
     '下載沒有完成，草稿已留在這個瀏覽器。請允許這個網站下載，再試一次。',
 
@@ -939,4 +940,43 @@ export const zhTW: Dict = {
   'time.hoursAgo': '{count} 小時前',
   'time.daysAgo': '{count} 天前',
   'date.present': '現在',
+
+  // --- 雲端備份（T4）／T2 文案修正 ----------------------------------------
+  'backup.deviceVsCloud':
+    '「這台裝置」的草稿會自動保存，不需要密碼。「雲端」是手動的：每份都在這個分頁加密後才上傳，兩者不會自動同步。',
+  'backup.cloudCount': '{count}／{limit} 份雲端備份',
+  'backup.empty':
+    '還沒有雲端備份。雲端備份是你主動上傳的加密快照，不會同步這台裝置上的草稿。',
+  'backup.newCopy': '新增雲端備份',
+  'backup.restoreCopy': '還原',
+  'backup.downloadCopy': '下載',
+  'backup.replaceCopy': '取代',
+  'backup.deleteCopyAria': '刪除雲端備份「{name}」',
+  'backup.docName': '名稱',
+  'backup.docNameDefault': '備份 {date}',
+  'backup.docNameNotEncrypted': '這個名稱不加密，請不要填入私人細節。',
+  'backup.pickDraft': '要上傳的草稿',
+  'backup.cloudReplaced': '已取代雲端備份「{name}」。伺服器只收到密文。',
+  'backup.downloaded': '已下載解密後的 JSON 副本：{name}',
+  'backup.deleteDocTitle': '要刪除這份雲端備份嗎？',
+  'backup.deleteDocBody': '「{name}」會從伺服器移除；這台裝置上的草稿維持不變。',
+  'backup.deleteDocHint':
+    '刪除後無法復原。如果可能還需要，請先關閉這個對話框並下載一份 JSON 副本。',
+  'backup.errList': '無法載入雲端備份。',
+  'backup.errDownload': '無法下載這份雲端備份。',
+  'backup.errExpired': '登入已過期，請重新登入；這台裝置上的內容沒有被更動。',
+  'backup.errExpiredAction': '重新登入',
+  'backup.errDraftLimit':
+    '在此登入的帳戶已有 {limit} 份草稿。還原雲端備份前，請先到「草稿與履歷」刪掉一份。',
+  'backup.errPassphrase': '這個密碼片語無法解密這份雲端備份。請確認後再試一次。',
+  'backup.errNotDocument': '已解密，但這不是有效的 cv-builder 文件。',
+  'backup.legacyFailed':
+    '先前的單份備份還沒能複製到雲端列表。資料仍在，下次進入頁面會再試一次。',
+  'import.conflictChoiceAtCap': '選「取代」或「放棄這次匯入」；要保留兩份，得先空出一份。',
+  'import.keepBothBlocked':
+    '這次匯入沒有存下來。要保留兩份，請關閉這個視窗，到「草稿與履歷」刪掉一份，再重新匯入這個檔案；或現在直接取代「{name}」。',
+  'import.blockedNewImport':
+    '這次匯入已在這裡開啟，但沒有存下來：在此登入的帳戶已有 {limit} 份草稿。請到「草稿與履歷」刪掉一份（想留副本就先匯出），再重新匯入這個檔案。',
+  'guest.moveLimit':
+    '沒有任何變更：在此登入的帳戶已有 {account} 份草稿，登出前的工作區有 {guest} 份，合起來會超過 {limit} 份上限。請先從帳戶刪掉一份，再試一次。兩邊的草稿都沒有被更動。',
 }

@@ -26,6 +26,11 @@ export function canAddVersion(count: number): boolean {
   return count < VERSION_SOFT_CAP
 }
 
+/** Whether a bulk move of `incomingCount` drafts would go past the cap. */
+export function wouldExceedVersionCap(existingCount: number, incomingCount: number): boolean {
+  return existingCount + incomingCount > VERSION_SOFT_CAP
+}
+
 /**
  * `Foo` → `Foo (2)` → `Foo (3)`.
  *

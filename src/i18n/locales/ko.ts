@@ -160,7 +160,7 @@ export const ko: Dict = {
   'landing.compare.account.us': 'Google 로그인(무료)',
   'landing.compare.account.novo': '예',
   'landing.compare.account.canva': '예',
-  'landing.compare.limit.label': '무료 플랜 문서 제한',
+  'landing.compare.limit.label': '초안 한도',
   'landing.compare.limit.us': '로컬 초안 최대 30개',
   'landing.compare.limit.novo': '이력서 1개, 1페이지',
   'landing.compare.limit.canva': '이력서 제한 미공개',
@@ -781,12 +781,12 @@ export const ko: Dict = {
     '분석한 초안은 이 탭에 열려 있지만 로컬 저장소에 쓰지 못했습니다. 브라우저 저장 공간이 가득 찼을 수 있습니다. JSON 백업을 내보내거나 공간을 확보하세요.',
   'import.conflictTitle': '같은 이름의 초안이 이미 있습니다',
   'import.conflictBody':
-    '‘{name}’은(는) {time}에 마지막으로 편집되었습니다. 교체하면 현재 내용이 ‘이전 버전’으로 30일 동안 보관되며 다른 초안은 그대로입니다.',
+    '“{name}” 초안은 {time}에 마지막으로 편집되었습니다. 교체하면 현재 내용이 “이전 버전”으로 30일 동안 보관되며 다른 초안은 그대로입니다.',
   'import.conflictChoice':
     '교체, 둘 다 유지, 새 가져오기 버리기 중에서 선택하세요.',
   'import.keepBoth': '둘 다 유지',
-  'import.keepBothNamed': '둘 다 유지 — ‘{name}’ 이름으로 저장',
-  'import.keepBothDone': '둘 다 유지했습니다. ‘{newName}’을(를) 추가했고 ‘{name}’은(는) 그대로입니다.',
+  'import.keepBothNamed': '둘 다 유지 — “{name}” 이름으로 저장',
+  'import.keepBothDone': '둘 다 유지했습니다. “{newName}” 초안을 추가했고 “{name}” 초안은 그대로입니다.',
   'import.jsonRestored': '형식을 인식했습니다. 백업의 스타일 설정도 복원됩니다.',
   'import.reviewWarnings': '내보내기 전에 확인하세요',
   'import.reviewNote':
@@ -799,9 +799,9 @@ export const ko: Dict = {
   'import.importedUnsaved':
     '{count}개 섹션을 가져왔지만 초안을 저장하지 못했습니다. 브라우저 저장 공간이 가득 찼을 수 있습니다.',
   'import.replaced':
-    '{file}(으)로 ‘{name}’을(를) 교체했습니다. 이전 버전은 30일 동안 보관됩니다.',
+    '“{name}” 초안을 {file} 파일로 교체했습니다. 이전 버전은 30일 동안 보관됩니다.',
   'import.replacedUnsaved':
-    '{file}(으)로 ‘{name}’을(를) 교체했지만 초안을 저장하지 못했습니다. 브라우저 저장 공간이 가득 찼을 수 있습니다.',
+    '“{name}” 초안을 {file} 파일로 교체했지만 저장하지 못했습니다. 브라우저 저장 공간이 가득 찼을 수 있습니다. 페이지를 새로 고치면 교체 전 내용으로 돌아갑니다.',
   'import.blankAdded': '빈 이력서를 추가했습니다.',
   'import.sampleAdded': '예시 이력서를 추가했습니다.',
   'import.importedName': '가져온 이력서',
@@ -839,25 +839,26 @@ export const ko: Dict = {
   'versions.deleteNamed': '{name} 삭제',
   'versions.duplicated': '버전을 복제했습니다.',
   'versions.previousLabel': '이전 버전 · {date}',
-  'versions.previousNote': '이전 버전은 초안마다 하나씩 30일 동안 보관합니다.',
+  'versions.previousNote': '이전 버전은 초안마다 하나씩, 교체하거나 복원한 때부터 30일 동안 보관합니다.',
   'versions.restorePrevious': '이전 버전으로 복원',
-  'versions.restorePreviousNamed': '‘{name}’의 이전 버전으로 복원',
+  'versions.restorePreviousNamed': '“{name}”의 이전 버전으로 복원',
   'versions.restorePreviousConfirm':
     '페이지 내용을 {date} 버전으로 바꿀까요? 현재 내용은 이전 버전으로 보관됩니다.',
   'versions.previousRestored':
-    '{date} 버전으로 복원했습니다. 더 새로운 내용은 이전 버전으로 보관됩니다.',
+    '{date} 버전으로 복원했습니다. 직전까지 화면에 있던 내용은 이전 버전으로 보관됩니다.',
   'versions.previousRestoredUnsaved':
     '{date} 버전으로 복원했지만 초안을 저장하지 못했습니다 — 페이지를 새로 고치면 복원 전 내용으로 돌아갑니다.',
   'versions.previousExpired': '그 이전 버전은 더 이상 없습니다. 보관 기간은 30일입니다.',
   'versions.count': '{count}/{limit}개 초안',
+  'versions.countOver': '초안 {count}개 — 새 초안은 {limit}개까지',
   'versions.spaceUsed': '이 사이트가 이 브라우저에서 사용 중: {used}(최대 약 {quota})',
   'versions.nearLimitTitle': '초안 {count}개 — 한도까지 {remaining}개 남음',
   'versions.nearLimitBody':
-    '초안을 JSON으로 내보내거나 하나를 삭제하세요. {limit}개에 도달하면 새 초안과 복제는 막히지만, 기존 초안에 덮어쓰는 가져오기는 계속 됩니다.',
-  'versions.limitTitle': '이 브라우저의 초안 한도는 {limit}개입니다',
+    '사본을 남기려면 초안을 내보낸 뒤 삭제하세요. {limit}개에 도달하면 새 초안과 복제는 멈추지만, 기존 초안과 같은 이름의 파일은 그 초안을 교체할 수 있습니다.',
+  'versions.limitTitle': '여기서 로그인한 계정에서는 새 초안을 {limit}개까지 만들 수 있습니다.',
   'versions.limitBody':
-    '추가하기 전에 초안을 삭제하거나 JSON으로 내보내세요. 기존 초안에 덮어쓰는 가져오기는 가능합니다.',
-  'versions.addBlocked': '추가하지 않았습니다. 이 브라우저에 이미 초안이 {limit}개 있습니다.',
+    '자리를 만들려면 초안을 삭제하세요(사본이 필요하면 먼저 내보내세요). 기존 초안과 같은 이름의 파일은 그 초안을 교체할 수 있습니다.',
+  'versions.addBlocked': '추가하지 않았습니다. 여기서 로그인한 계정이 초안 {limit}개 한도에 도달했습니다.',
   'versions.sourceBlank': '빈 문서',
   'versions.sourceSample': '샘플',
   'versions.sourceDuplicate': '복사본',
@@ -918,7 +919,7 @@ export const ko: Dict = {
   'guest.removeFailed':
     '파일은 저장되었지만 이 브라우저에서 초안을 삭제하지 못했습니다. 초안은 그대로 남아 있습니다. 삭제하려면 브라우저 설정에서 이 사이트의 데이터를 지우세요.',
   'guest.moveFailed':
-    '초안을 옮기지 못해 아무것도 바뀌지 않았고, 초안은 이 브라우저에 그대로 있습니다. 다시 시도하거나 사본을 내려받으세요.',
+    '초안이 모두 옮겨지지 않았습니다. 초안은 이 브라우저에 그대로 있습니다. 다시 시도하거나 사본을 내려받으세요. 이미 계정으로 옮겨진 초안은 다시 시도하면 두 개가 될 수 있습니다.',
   'guest.exportFailed':
     '내려받기가 끝나지 않아 초안을 이 브라우저에 남겼습니다. 이 사이트의 다운로드를 허용한 뒤 다시 시도하세요.',
 
@@ -955,4 +956,48 @@ export const ko: Dict = {
   'time.hoursAgo': '{count}시간 전',
   'time.daysAgo': '{count}일 전',
   'date.present': '현재',
+
+  // --- 클라우드 복사본 (T4) / T2 문구 수정 -------------------------------
+  'backup.deviceVsCloud':
+    '이 기기의 초안은 암호 없이 자동으로 저장됩니다. 클라우드 복사본은 직접 만들어야 하며, 업로드 전에 이 탭에서 암호화되고 둘이 자동으로 동기화되지는 않습니다.',
+  'backup.cloudCount': '클라우드 복사본 {count}/{limit}개',
+  'backup.empty':
+    '아직 클라우드 복사본이 없습니다. 클라우드 복사본은 직접 올리는 암호화된 스냅샷이며, 이 기기의 초안을 동기화하지 않습니다.',
+  'backup.newCopy': '클라우드 복사본 만들기',
+  'backup.restoreCopy': '복원',
+  'backup.downloadCopy': '내려받기',
+  'backup.replaceCopy': '교체',
+  'backup.deleteCopyAria': '클라우드 복사본 “{name}” 삭제',
+  'backup.docName': '이름',
+  'backup.docNameDefault': '백업 {date}',
+  'backup.docNameNotEncrypted': '이 이름은 암호화되지 않습니다. 개인 정보를 넣지 마세요.',
+  'backup.pickDraft': '올릴 초안',
+  'backup.cloudReplaced':
+    '“{name}” 클라우드 복사본을 교체했습니다. 서버가 받은 것은 암호문뿐입니다.',
+  'backup.downloaded': '복호화한 JSON 사본을 내려받았습니다: {name}',
+  'backup.deleteDocTitle': '이 클라우드 복사본을 삭제할까요?',
+  'backup.deleteDocBody':
+    '“{name}” 클라우드 복사본을 서버에서 삭제합니다. 이 기기의 초안은 그대로입니다.',
+  'backup.deleteDocHint':
+    '되돌릴 수 없습니다. 나중에 필요할 수 있으면 이 창을 닫고 먼저 JSON 사본을 내려받으세요.',
+  'backup.errList': '클라우드 복사본을 불러오지 못했습니다.',
+  'backup.errDownload': '클라우드 복사본을 내려받지 못했습니다.',
+  'backup.errExpired':
+    '로그인이 만료되었습니다. 다시 로그인하세요. 이 기기의 내용은 변경되지 않았습니다.',
+  'backup.errExpiredAction': '다시 로그인',
+  'backup.errDraftLimit':
+    '이 계정에는 이미 초안이 {limit}개 있습니다. 클라우드 복사본을 복원하려면 “초안 및 이력서”에서 하나를 삭제하세요.',
+  'backup.errPassphrase':
+    '그 암호로는 이 클라우드 복사본을 복호화하지 못했습니다. 확인하고 다시 시도하세요.',
+  'backup.errNotDocument': '복호화했지만 유효한 cv-builder 문서가 아닙니다.',
+  'backup.legacyFailed':
+    '이전 단일 백업을 아직 클라우드 목록으로 복사하지 못했습니다. 데이터는 그대로 있으며 다음 방문에 다시 시도합니다.',
+  'import.conflictChoiceAtCap':
+    '교체하거나 새 가져오기를 버리세요. 둘 다 유지하려면 빈자리가 필요합니다.',
+  'import.keepBothBlocked':
+    '이 가져오기는 저장되지 않았습니다. 둘 다 유지하려면 이 창을 닫고 “초안 및 이력서”에서 초안 하나를 삭제한 뒤 파일을 다시 가져오세요. 지금 “{name}” 초안을 교체할 수도 있습니다.',
+  'import.blockedNewImport':
+    '이 가져오기는 열려 있지만 저장되지 않았습니다. 여기서 로그인한 계정에는 이미 초안이 {limit}개 있습니다. “초안 및 이력서”에서 하나를 삭제하고(사본이 필요하면 먼저 내보내세요) 이 파일을 다시 가져오세요.',
+  'guest.moveLimit':
+    '아무것도 옮기지 않았습니다. 이 계정에는 이미 초안이 {account}개 있고 로그인 전 작업 공간에는 {guest}개가 있어 {limit}개 한도를 넘습니다. 먼저 계정에서 초안을 하나 삭제한 뒤 다시 시도하세요. 양쪽 모두 그대로입니다.',
 }

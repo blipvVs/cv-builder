@@ -12,7 +12,7 @@ import { Button } from "@/components/ui/button";
 import { saveSnapshot, useResumeStore } from "@/store/useResumeStore";
 import { useUiStore } from "@/store/useUiStore";
 import { relativeTime } from "@/lib/utils";
-import { VERSION_SOFT_CAP, canAddVersion, uniqueVersionName } from "@/lib/versionLimits";
+import { VERSION_SOFT_CAP, canAddVersion, uniqueVersionName, versionCapacity } from "@/lib/versionLimits";
 import { toast } from "@/components/ui/toast";
 import { parseResumeFile } from "@/utils/resumeParser";
 import type { ParseResult } from "@/utils/resumeParser";
@@ -103,6 +103,8 @@ export function ImportDialog({
   // read from the live list, so the UI updates the moment a draft is deleted
   // in the other dialog.
   const atCap = !canAddVersion(versions.length);
+  const nearCap = versionCapacity(versions.length) === "near";
+  const remaining = Math.max(0, VERSION_SOFT_CAP - versions.length);
   const blockedDraft =
     stage === "review" && Boolean(result) && !conflict && !savedDraftId && atCap;
 
@@ -329,7 +331,7 @@ export function ImportDialog({
                   <Button
                     variant="primary"
                     size="sm"
-                    autoFocus
+                    autoFocus={!atCap}
                     disabled={atCap}
                     aria-describedby={atCap ? "import-keep-both-hint" : undefined}
                     onClick={() => void performImport({ saveAs: keepBothName })}
@@ -339,6 +341,7 @@ export function ImportDialog({
                   <Button
                     variant="danger"
                     size="sm"
+                    autoFocus={atCap}
                     onClick={() => void performImport({ replaceVersionId: conflict.id })}
                   >
                     {t("import.replace", { name: conflict.name })}
@@ -424,6 +427,14 @@ export function ImportDialog({
                   <p className="mt-1">{t("versions.limitBody")}</p>
                 </div>
               </div>
+            ) : null}
+            {nearCap ? (
+              <p className="text-[11.5px] font-medium text-ink-2" role="status">
+                {t("versions.nearLimitTitle", {
+                  count: versions.length,
+                  remaining,
+                })}
+              </p>
             ) : null}
             <div
               className="dropzone"
@@ -579,6 +590,14 @@ export function ImportDialog({
 
         {stage === "review" && result ? (
           <div className="import-result">
+            {nearCap ? (
+              <p className="mb-3 text-[11.5px] font-medium text-ink-2" role="status">
+                {t("versions.nearLimitTitle", {
+                  count: versions.length,
+                  remaining,
+                })}
+              </p>
+            ) : null}
             <div className="stat-row">
               <div className="stat">
                 <b>{result.stats.lines}</b>
@@ -661,7 +680,7 @@ export function ImportDialog({
                     {t("versions.limitTitle", { limit: VERSION_SOFT_CAP })}
                   </p>
                   <p className="mt-1" id="import-limit-hint">
-                    {t("versions.limitBody")}
+                    {t("import.blockedNewImport", { limit: VERSION_SOFT_CAP })}
                   </p>
                 </div>
               </div>
@@ -682,10 +701,14 @@ export function ImportDialog({
                       time: relativeTime(conflictEditedAt ?? conflict.updatedAt),
                     })}
                   </p>
-                  <p className="mt-1">{t("import.conflictChoice")}</p>
+                  <p className="mt-1">
+                    {atCap
+                      ? t("import.conflictChoiceAtCap")
+                      : t("import.conflictChoice")}
+                  </p>
                   {atCap ? (
                     <p className="mt-1" id="import-keep-both-hint">
-                      {t("versions.limitBody")}
+                      {t("import.keepBothBlocked", { name: conflict.name })}
                     </p>
                   ) : null}
                 </div>
