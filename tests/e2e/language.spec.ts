@@ -36,6 +36,18 @@ test('a manual choice changes the copy and survives a reload', async ({ page }) 
   await expect(page.locator('.site-nav').getByRole('link', { name: '機能' })).toBeVisible()
   await expect(page.locator('.site-nav').getByRole('link', { name: 'テンプレート' })).toBeVisible()
 
+  // The current language is announced, not only marked with a tick glyph.
+  await page.getByRole('button', { name: '言語' }).click()
+  await expect(page.getByRole('menuitem', { name: '日本語' })).toHaveAttribute(
+    'aria-current',
+    'true',
+  )
+  await expect(page.getByRole('menuitem', { name: 'English' })).not.toHaveAttribute(
+    'aria-current',
+    'true',
+  )
+  await page.keyboard.press('Escape')
+
   await page.reload()
 
   await expect(page.locator('html')).toHaveAttribute('lang', 'ja')
@@ -55,5 +67,8 @@ test('the editor top bar switches language too', async ({ page }) => {
 
   await expect(page.locator('html')).toHaveAttribute('lang', 'zh-Hans')
   await expect(page.getByRole('button', { name: '设计', exact: true })).toBeVisible()
+  // Dates inside the document follow the interface language too, so a Chinese
+  // reader never gets `Mar 2022 — 現在`.
+  await expect(page.locator('.stage')).toContainText('2022年3月')
   await guard.assertClean('editor language switch')
 })

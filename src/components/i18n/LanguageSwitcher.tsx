@@ -51,9 +51,10 @@ export function LanguageSwitcher({
             className="menu__item"
             onSelect={() => setLocale(entry)}
             data-active={entry === locale}
+            aria-current={entry === locale ? 'true' : undefined}
           >
             <span className="w-4 text-center font-mono text-[10px] text-ink-3">
-              {entry === locale ? '✓' : ''}
+              <span aria-hidden="true">{entry === locale ? '✓' : ''}</span>
             </span>
             {t(LOCALE_NAME_KEY[entry])}
           </DropdownItem>
