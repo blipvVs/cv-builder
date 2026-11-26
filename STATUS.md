@@ -15,18 +15,18 @@
 - **T1 合併完成 2026-11-26**：`feat/t1-user-scoped-storage` 已 `--no-ff` 併入 master，合併點 `ce6eeb7`（其後只有 STATUS／handoff 的 docs commit）。**未部署、未跑正式 D1 migration。**
   審查兩輪：F1–F9 全部 PASS（覆核表與 file:line → `.handoff/t1-review.md` §5）；實作細節、驗證證據、偏離設計、回滾腳本 → `.handoff/t1-user-scoped-storage.md`。
   **卡在使用者**：第二個 Google 測試帳號才能做真跨帳號驗證（mock 已完成）。
-- **T3 實作完成 2026-11-26（未 merge、未 push）**：`feat/t3-import-snapshot`，基底 master `225f229`，6 顆 commit（`a2c95ce`…`e8931dd`）。
-  覆蓋前存單層 `previous`（30 天、交換式還原、undo 不跨界）；unit 17 條、e2e 3 條，`npm test` 289 passed / 3 skipped。
-  細節、偏離設計（7 項）、舊資料相容、回滾 → `.handoff/t3-import-snapshot.md`。**未部署。**
+- **T3 合併完成 2026-11-26**：`feat/t3-import-snapshot` 已 `--no-ff` 併入 master，合併點 **`c4b07c3`**（分支 head `3874f91`，基底 `225f229`，11 顆 commit），已 push `origin/master`。
+  覆蓋前存單層 `previous`（`keptAt` 起算 30 天、交換式還原、undo 不跨界）；unit 19 條、e2e 3 條，`npm test` 293 passed / 3 skipped。
+  審查兩輪：第一輪 REQUEST CHANGES（TTL 起算點、測試固定日期）→ 第二輪 F1／F2／F3 全部 PASS（`.handoff/t3-review.md`）。
+  細節、偏離設計（7 項）、舊資料相容、回滾 → `.handoff/t3-import-snapshot.md`。**未部署、未跑正式 D1 migration。**
 - 一任務一 thread；正式部署與正式 D1 migration 待 Chief 核准。
 
 ## 待使用者
 - 在 Cloudflare dashboard 關閉 Web Analytics 自動注入
 
 ## 下一步
-1. **T3 待審**：分支 `feat/t3-import-snapshot`（基底 master `225f229`），6 顆 commit，`npm test` 289 passed。等開發組長審查後再 `--no-ff` 合併；未 push。
-2. **依序開剩下兩條 thread + 分支**（不可並行，`ImportDialog.tsx` 與 `i18n/locales/*` 會撞）：
-   - `feat/t2-multi-cv-ui` → T2（30 份軟上限、用量列、同名三選一；`conflictChoice`／`keepBoth*` 仍待做）
+1. **T2 接棒**：從 master `c4b07c3` 開 `feat/t2-multi-cv-ui`（30 份軟上限、用量列、同名三選一；`conflictChoice`／`keepBoth*` 仍待做）。T3 已合併並 push。
+2. **依序開 T4 thread + 分支**（不可並行，`ImportDialog.tsx` 與 `i18n/locales/*` 會撞）：
    - `feat/t4-cloud-documents` → T4（`0002_cv_documents.sql`、多份 API、legacy lazy 遷移、跨帳號測試）
 3. **卡在使用者**（不擋 T3／T2）：Q4 第二個測試 Google 帳號（T4 跨帳號驗證必需）；T1（2026-11-26）：上線前用兩個真帳號在正式站或 `wrangler dev` 走一次 A/B。
 4. **仍等 Chief 明示**：正式部署、`wrangler d1 migrations apply --remote`。T4 只跑 `--local`。

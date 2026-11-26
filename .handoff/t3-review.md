@@ -48,7 +48,7 @@
 
 ## 2. 合併
 
-- `git merge --no-ff feat/t3-import-snapshot` → master 合併點見 `STATUS.md`。
+- `git merge --no-ff feat/t3-import-snapshot` → master 合併點 **`c4b07c3`**（分支 head `3874f91`）。
 - push `origin master`；`STATUS.md` 更新為 T2 接棒並註明 master SHA。
 - 未部署、未跑正式 D1 migration、未開 T2／T4。
 
