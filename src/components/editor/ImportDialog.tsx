@@ -238,14 +238,17 @@ export function ImportDialog({
       },
     );
     const saved = await saveSnapshot();
-    toast(
-      saved
-        ? replaceVersionId
-          ? t("import.replaced", { name: existing?.name ?? name, file: fileName })
-          : t("import.imported", { count: result.stats.sections })
-        : t("import.importedUnsaved", { count: result.stats.sections }),
-      saved ? "success" : "danger",
-    );
+    // Only the saved branch may promise 30 days: a failed write leaves the
+    // snapshot in memory, and the person would lose it on reload.
+    const replacedName = existing?.name ?? name;
+    const message = saved
+      ? replaceVersionId
+        ? t("import.replaced", { name: replacedName, file: fileName })
+        : t("import.imported", { count: result.stats.sections })
+      : replaceVersionId
+        ? t("import.replacedUnsaved", { name: replacedName, file: fileName })
+        : t("import.importedUnsaved", { count: result.stats.sections });
+    toast(message, saved ? "success" : "danger");
     setConflict(null);
     close(false);
   };

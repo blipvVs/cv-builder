@@ -785,7 +785,7 @@ export const ja: Dict = {
     '解析した下書きはこのタブで開いていますが、ローカルストレージに書き込めませんでした。ブラウザーの保存領域が満杯かもしれません。JSONバックアップを書き出すか、空きを作ってください。',
   'import.conflictTitle': '同じ名前の下書きがすでにあります',
   'import.conflictBody':
-    '「{name}」は{time}に最後に編集されました。置き換えるとその下書きがこの読み込みで上書きされます。他の下書きは変更されません。',
+    '「{name}」は {time} に最後に編集されました。置き換えると現在の内容は「前のバージョン」として 30 日間保持され、他の下書きには影響しません。',
   'import.conflictChoice':
     '上書きするには「置き換える」、既存の下書きを残すには「新しい読み込みを破棄」を選んでください。',
   'import.jsonRestored': '形式を認識しました。バックアップのスタイル設定も復元されます。',
@@ -799,7 +799,10 @@ export const ja: Dict = {
     '{count}個のセクションを読み込み、下書きを保存しました。タブを閉じても後で復元できます。',
   'import.importedUnsaved':
     '{count}個のセクションを読み込みましたが、下書きを保存できませんでした。ブラウザーの保存領域が満杯かもしれません。',
-  'import.replaced': '「{name}」を{file}で置き換えました。',
+  'import.replaced':
+    '{file} で「{name}」を置き換えました。前のバージョンは 30 日間保持されます。',
+  'import.replacedUnsaved':
+    '{file} で「{name}」を置き換えましたが、下書きを保存できませんでした。ブラウザーの空き容量が不足している可能性があります。',
   'import.blankAdded': '白紙の履歴書を追加しました。',
   'import.sampleAdded': 'サンプル履歴書を追加しました。',
   'import.importedName': '読み込んだ履歴書',
@@ -836,6 +839,15 @@ export const ja: Dict = {
   'versions.duplicateNamed': '{name}を複製',
   'versions.deleteNamed': '{name}を削除',
   'versions.duplicated': 'バージョンを複製しました。',
+  'versions.previousLabel': '前のバージョン · {date}',
+  'versions.previousNote': '前のバージョンは下書きごとに 1 件、30 日間保持します。',
+  'versions.restorePrevious': '前のバージョンに戻す',
+  'versions.restorePreviousNamed': '「{name}」の前のバージョンに戻す',
+  'versions.restorePreviousConfirm':
+    'ページの内容を {date} のバージョンに置き換えますか？現在の内容は前のバージョンとして保持されます。',
+  'versions.previousRestored':
+    '{date} のバージョンに戻しました。新しい内容は前のバージョンとして保持されています。',
+  'versions.previousExpired': 'その前のバージョンは利用できません。保持期間は 30 日です。',
   'versions.footer':
     '取り消し履歴はバージョンごとで、切り替えるとリセットされます。サイトデータを消す前にJSONバックアップを書き出してください。cv-builder はサーバーに同期しません。',
 

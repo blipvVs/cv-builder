@@ -770,7 +770,7 @@ export const zhCN: Dict = {
     '解析后的草稿已在这个标签页打开，但无法写入本地存储 — 浏览器存储空间可能已满。请导出 JSON 备份或腾出空间。',
   'import.conflictTitle': '已有同名草稿',
   'import.conflictBody':
-    '“{name}”最后编辑于 {time}。替换会用这次上传覆盖该草稿；其他草稿不受影响。',
+    '“{name}”最后编辑于 {time}。替换会把现有内容存为上一版，保留 30 天；其他草稿不受影响。',
   'import.conflictChoice': '选“替换”以覆盖，或选“放弃这次导入”以保留现有草稿。',
   'import.jsonRestored': '已识别格式。备份的样式设置也会一并还原。',
   'import.reviewWarnings': '导出前请先检查',
@@ -782,7 +782,9 @@ export const zhCN: Dict = {
   'import.imported': '已导入 {count} 个章节并保存草稿。你可以关闭标签页，之后再还原。',
   'import.importedUnsaved':
     '已导入 {count} 个章节，但无法保存草稿 — 浏览器存储空间可能已满。',
-  'import.replaced': '已用 {file}替换“{name}”。',
+  'import.replaced': '已用 {file} 替换“{name}”。上一版会保留 30 天。',
+  'import.replacedUnsaved':
+    '已用 {file} 替换“{name}”，但无法保存草稿 — 浏览器存储空间可能已满。',
   'import.blankAdded': '已添加空白简历。',
   'import.sampleAdded': '已添加示例简历。',
   'import.importedName': '导入的简历',
@@ -817,6 +819,14 @@ export const zhCN: Dict = {
   'versions.duplicateNamed': '复制 {name}',
   'versions.deleteNamed': '删除 {name}',
   'versions.duplicated': '已复制版本。',
+  'versions.previousLabel': '上一版 · {date}',
+  'versions.previousNote': '每份草稿保留一个上一版，为期 30 天。',
+  'versions.restorePrevious': '还原上一版',
+  'versions.restorePreviousNamed': '还原“{name}”的上一版',
+  'versions.restorePreviousConfirm':
+    '要用 {date} 的版本替换当前内容吗？现有内容会存为上一版。',
+  'versions.previousRestored': '已还原 {date} 的版本。较新的内容已存为上一版。',
+  'versions.previousExpired': '该上一版已不再保留 — 副本只存 30 天。',
   'versions.footer':
     '撤销记录按版本分开，切换时会重置。清除网站数据前请先导出 JSON 备份 — cv-builder 不会同步到服务器。',
 

@@ -5,6 +5,7 @@ import {
   Download,
   FilePlus2,
   Pencil,
+  RotateCcw,
   Save,
   Sparkles,
   Trash2,
@@ -16,6 +17,7 @@ import { Input } from "@/components/ui/field";
 import { saveSnapshot, useResumeStore } from "@/store/useResumeStore";
 import { useUiStore } from "@/store/useUiStore";
 import { relativeTime } from "@/lib/utils";
+import { isSnapshotFresh } from "@/lib/versionSnapshots";
 import { toast } from "@/components/ui/toast";
 import { exportActiveResumeJson } from "@/lib/backup";
 import type { ImportSource } from "@/types/resume";
@@ -47,11 +49,23 @@ export function VersionManagerDialog({
   const renameVersion = useResumeStore((state) => state.renameVersion);
   const deleteVersion = useResumeStore((state) => state.deleteVersion);
   const createVersion = useResumeStore((state) => state.createVersion);
+  const restoreSnapshot = useResumeStore((state) => state.restoreSnapshot);
   const lastSavedAt = useUiStore((state) => state.lastSavedAt);
 
   const [editingId, setEditingId] = useState<string | null>(null);
   const [draft, setDraft] = useState("");
   const [confirmId, setConfirmId] = useState<string | null>(null);
+  const [restoreId, setRestoreId] = useState<string | null>(null);
+
+  // Freshness is evaluated on every render, so a copy that passed 30 days
+  // while this tab stayed open stops being offered (the store refuses it too).
+  const now = Date.now();
+  const previousOf = (version: (typeof versions)[number]) =>
+    isSnapshotFresh(version.previous, now) ? version.previous : null;
+  const restoreTarget = versions.find((version) => version.id === restoreId) ?? null;
+  const restorePrevious = restoreTarget ? previousOf(restoreTarget) : null;
+  const restoreDate = restorePrevious ? relativeTime(restorePrevious.savedAt) : "";
+  const hasPrevious = versions.some((version) => previousOf(version) !== null);
 
   const editedAt = (version: (typeof versions)[number]) =>
     version.id === activeVersionId
@@ -64,6 +78,33 @@ export function VersionManagerDialog({
   const commitRename = () => {
     if (editingId) renameVersion(editingId, draft);
     setEditingId(null);
+  };
+
+  const confirmRestore = async () => {
+    const previous = restoreTarget ? previousOf(restoreTarget) : null;
+    if (!restoreTarget || !previous) {
+      setRestoreId(null);
+      toast(t("versions.previousExpired"), "danger");
+      return;
+    }
+    const date = previous.savedAt;
+    const targetId = restoreTarget.id;
+    const wasActive = targetId === activeVersionId;
+    const result = restoreSnapshot(targetId);
+    setRestoreId(null);
+    if (result !== "ok") {
+      toast(t("versions.previousExpired"), "danger");
+      return;
+    }
+    // Restoring a draft that was not on screen must show the restored content,
+    // otherwise the page would keep looking unchanged.
+    if (!wasActive) switchVersion(targetId);
+    const saved = await saveSnapshot();
+    toast(
+      t("versions.previousRestored", { date: relativeTime(date) }),
+      saved ? "success" : "danger",
+    );
+    onOpenChange(false);
   };
 
   const exportJson = () => {
@@ -222,6 +263,16 @@ export function VersionManagerDialog({
                           </span>
                         </>
                       ) : null}
+                      {previousOf(version) ? (
+                        <>
+                          <span aria-hidden="true">·</span>
+                          <span className="version-row__previous">
+                            {t("versions.previousLabel", {
+                              date: relativeTime(previousOf(version)!.savedAt),
+                            })}
+                          </span>
+                        </>
+                      ) : null}
                     </span>
                   </button>
                 )}
@@ -250,6 +301,21 @@ export function VersionManagerDialog({
                   </div>
                 ) : (
                   <div className="version-row__actions">
+                    {previousOf(version) ? (
+                      <button
+                        type="button"
+                        className="icon-btn icon-btn--sm"
+                        aria-label={t("versions.restorePreviousNamed", {
+                          name: version.name,
+                        })}
+                        title={t("versions.previousLabel", {
+                          date: relativeTime(previousOf(version)!.savedAt),
+                        })}
+                        onClick={() => setRestoreId(version.id)}
+                      >
+                        <RotateCcw size={12} aria-hidden="true" />
+                      </button>
+                    ) : null}
                     <button
                       type="button"
                       className="icon-btn icon-btn--sm"
@@ -289,7 +355,42 @@ export function VersionManagerDialog({
         </div>
 
         <p className="mt-4 text-[11px] leading-relaxed text-ink-3">{t("versions.footer")}</p>
+        {hasPrevious ? (
+          <p className="mt-1 text-[11px] leading-relaxed text-ink-3">
+            {t("versions.previousNote")}
+          </p>
+        ) : null}
       </DialogContent>
+
+      <Dialog
+        open={Boolean(restorePrevious)}
+        onOpenChange={(next) => {
+          if (!next) setRestoreId(null);
+        }}
+      >
+        <DialogContent
+          title={t("versions.restorePrevious")}
+          description={t("versions.restorePreviousConfirm", { date: restoreDate })}
+          footer={
+            <>
+              <Button variant="ghost" size="sm" onClick={() => setRestoreId(null)}>
+                {t("common.cancel")}
+              </Button>
+              <Button
+                variant="primary"
+                size="sm"
+                onClick={() => void confirmRestore()}
+              >
+                {t("versions.restorePrevious")}
+              </Button>
+            </>
+          }
+        >
+          <p className="text-[11.5px] leading-relaxed text-ink-3">
+            {t("versions.previousNote")}
+          </p>
+        </DialogContent>
+      </Dialog>
     </Dialog>
   );
 }
