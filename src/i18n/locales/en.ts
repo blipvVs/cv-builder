@@ -263,8 +263,7 @@ export const en = {
   'login.headingSignedIn': 'Your account',
   'login.lead':
     'Sign in with Google to open the editor. Your CV is still written and stored in this browser — signing in never uploads its content.',
-  'login.leadSignedIn':
-    'The account only covers the cloud layer. Your CV still lives in this browser unless you explicitly enable encrypted backup.',
+  'login.leadSignedIn': 'The account names whose local workspace this browser opens. Your CV stays on this device; no CV content is sent to the server.',
   'login.checkingSession': 'Checking your session…',
   'login.signedIn': 'Signed in',
   'login.unavailableTitle': 'Sign-in is unavailable right now.',
@@ -288,11 +287,9 @@ export const en = {
   'login.backHome': 'Back to the homepage',
   'login.openEditor': 'Open the editor',
   'login.justLookingTitle': 'Just looking around?',
-  'login.justLookingBody':
-    'The homepage explains what cv-builder does. The editor opens here once you are signed in.',
+  'login.justLookingBody': 'The homepage explains what cv-builder does. You can also open the editor right away — one CV works without an account.',
   'login.deleteAccount': 'Delete account',
-  'login.deleteConfirm':
-    'Delete your cv-builder account? This removes the sign-in identity, any encrypted backups, and the drafts this browser stored for the account. This cannot be undone.',
+  'login.deleteConfirm': 'Delete your cv-builder account? This removes the sign-in identity and the drafts this browser stored for the account. This cannot be undone.',
   'login.deleteFailed': 'The account could not be deleted.',
   'login.deleteFailedLong': 'The account could not be deleted. Try again or contact support.',
   'login.providerError': 'We could not start {provider} sign-in. Try again in a moment.',
@@ -306,9 +303,8 @@ export const en = {
   'login.asideLocal': 'Local working copy',
   'login.asideLocalSub': 'IndexedDB · no upload',
   'login.asideAccount': 'Your account',
-  'login.asideAccountSub': 'E2EE backup · manual restore · no auto-sync',
-  'login.asideList1':
-    'The CV stays on this device. Only if you turn on encrypted backup does the server hold ciphertext it cannot read.',
+  'login.asideAccountSub': '5 CVs · one workspace per account',
+  'login.asideList1': 'The CV stays on this device. The account only names whose workspace this browser opens; no CV content is ever sent to it.',
   'login.asideList2': 'No passwords to remember — nothing to store or leak.',
   'login.asideList3':
     'Deleting the account also removes the drafts this device stored for it; other accounts are not affected.',
@@ -318,11 +314,9 @@ export const en = {
   'login.legalPrivacy': 'Privacy Policy',
   'login.legalSuffix': '.',
   'login.signOutRemove': 'Also remove my CVs from this device',
-  'login.signOutRemoveHint':
-    'Deletes the drafts this browser stores for {email}. Encrypted cloud backups and other accounts are not affected.',
+  'login.signOutRemoveHint': 'Deletes the drafts this browser stores for {email}. Other accounts are not affected.',
   'login.signOutRemoveConfirmTitle': 'Remove your CVs from this device?',
-  'login.signOutRemoveConfirmBody':
-    'The drafts stored in this browser for {email} will be deleted. This cannot be undone, and we cannot restore them — the server never had a copy. Encrypted cloud backups stay on the server.',
+  'login.signOutRemoveConfirmBody': 'The drafts stored in this browser for {email} will be deleted. This cannot be undone, and we cannot restore them — the server never had a copy.',
   'login.signOutRemoveConfirm': 'Remove and sign out',
   'login.signOutRemoveFailed':
     'You are signed out, but the drafts could not be removed. Clear this site’s data in your browser settings to remove them.',
@@ -909,77 +903,6 @@ export const en = {
   'versions.sourceCreated': 'Created here',
   'versions.footer':
     'Undo history is per version and resets when you switch. Export a JSON backup before clearing site data — cv-builder does not sync to a server.',
-
-  // --- encrypted backup -----------------------------------------------------
-  'backup.title': 'Encrypted cloud backup',
-  'backup.description':
-    'Optional. The backup is encrypted in this tab with your passphrase before it reaches the server. Signed in as {email}.',
-  'backup.checking': 'Checking…',
-  'backup.on': 'Backup on',
-  'backup.notSetUp': 'Not set up',
-  'backup.defaultName': 'Encrypted backup',
-  'backup.updated': ' · updated {date}',
-  'backup.restore': 'Restore',
-  'backup.replace': 'Replace',
-  'backup.deleteAria': 'Delete encrypted cloud backup',
-  'backup.create': 'Create encrypted backup',
-  'backup.warningSave':
-    'If you forget this passphrase, nobody — including us — can decrypt the backup.',
-  'backup.warningRestore': 'Enter the passphrase you used when creating this backup.',
-  'backup.passphrase': 'Passphrase',
-  'backup.confirmPassphrase': 'Confirm passphrase',
-  'backup.phMin': 'At least 10 characters',
-  'backup.phYour': 'Your passphrase',
-  'backup.phAgain': 'Type it again',
-  'backup.encryptSave': 'Encrypt & save',
-  'backup.decryptRestore': 'Decrypt & restore',
-  'backup.errStatus': 'Could not read the backup status.',
-  'backup.errShort': 'Use a passphrase of at least 10 characters.',
-  'backup.errMismatch': 'The passphrases do not match.',
-  'backup.saved': 'Encrypted backup saved. The server only received ciphertext.',
-  'backup.errSave': 'The backup could not be saved.',
-  'backup.restored': 'Restored “{name}” and opened it as a new local version.',
-  'backup.errRestore': 'The backup could not be restored.',
-  'backup.deleteConfirm':
-    'Delete the encrypted cloud backup for this account? This cannot be undone.',
-  'backup.deleted': 'The encrypted cloud backup was deleted.',
-  'backup.errDelete': 'The backup could not be deleted.',
-  'backup.deviceVsCloud':
-    'This device keeps drafts automatically, with no passphrase. Cloud copies are manual: each one is encrypted in this tab before upload, and nothing syncs between the two on its own.',
-  'backup.cloudCount': '{count} of {limit} cloud copies',
-  'backup.empty':
-    'No cloud copies yet. A cloud copy is an encrypted snapshot you upload on purpose — it does not sync the draft on this device.',
-  'backup.newCopy': 'New cloud copy',
-  'backup.restoreCopy': 'Restore',
-  'backup.downloadCopy': 'Download',
-  'backup.replaceCopy': 'Replace',
-  'backup.deleteCopyAria': 'Delete the cloud copy “{name}”',
-  'backup.docName': 'Name',
-  'backup.docNameDefault': 'Backup {date}',
-  'backup.docNameNotEncrypted':
-    'This name is not encrypted. Do not put private details in it.',
-  'backup.pickDraft': 'Draft to upload',
-  'backup.cloudReplaced':
-    'Replaced the cloud copy “{name}”. The server only received ciphertext.',
-  'backup.downloaded': 'Downloaded a decrypted JSON copy: {name}',
-  'backup.deleteDocTitle': 'Delete this cloud copy?',
-  'backup.deleteDocBody':
-    '“{name}” will be removed from the server. The draft on this device stays as it is.',
-  'backup.deleteDocHint':
-    'This cannot be undone. If you might need it, close this dialog and download a JSON copy first.',
-  'backup.errList': 'Could not load the cloud copies.',
-  'backup.errDownload': 'The cloud copy could not be downloaded.',
-  'backup.errExpired':
-    'Your sign-in expired. Sign in again; nothing on this device was changed.',
-  'backup.errExpiredAction': 'Sign in again',
-  'backup.errDraftLimit':
-    'This account already holds {limit} drafts. Delete one in Drafts & resumes before restoring a cloud copy.',
-  'backup.errPassphrase':
-    'That passphrase did not decrypt this cloud copy. Check it and try again.',
-  'backup.errNotDocument':
-    'The cloud copy was decrypted but is not a valid cv-builder document.',
-  'backup.legacyFailed':
-    'Your earlier single backup could not be copied into the cloud list yet. It is still safe, and the next visit will try again.',
 
   // --- signed-out drafts at sign-in ----------------------------------------
   'guest.title': 'Drafts from before you signed in',

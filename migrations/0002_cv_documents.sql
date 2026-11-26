@@ -1,5 +1,15 @@
 -- 0002 — several encrypted cloud copies per account.
 --
+-- RETIRED (v0.3, 2026-11-26). The product owner removed encrypted cloud
+-- backup entirely: the app and Worker no longer read or write `cv_backups` or
+-- `cv_documents`, and `/api/cv*` answers 404. This file is kept only as
+-- history and must NOT be applied to the remote database. Do not delete the
+-- `cv_documents` table on a database where this file already ran before the
+-- removal shipped; it is empty and unread, and dropping it is a separate,
+-- deliberate cleanup.
+--
+-- Original rationale follows.
+--
 -- Why a composite primary key: the migrated single-copy row is always
 -- `id = 'legacy'`, which is the same string for every account. A single-column
 -- `id PRIMARY KEY` would make the second account's migration collide. Making

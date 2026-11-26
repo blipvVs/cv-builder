@@ -54,7 +54,7 @@ field, so the Node version is only enforced by CI and Pages.
 | `/` | Marketing site (hero, templates, privacy, FAQ, legal links) |
 | `/app` | The editor |
 | `/editor` | Alias of `/app` (same editor chunk) |
-| `/login` | Optional account, OAuth, email link and encrypted backup |
+| `/login` | Optional account: OAuth and email link |
 | `/privacy` | Privacy policy |
 | `/terms` | Terms of service |
 | `/contact` | Contact and security disclosure |
@@ -83,10 +83,11 @@ local, there is no document storage to pay for at launch.
 
 ---
 
-## Authentication and encrypted backup
+## Authentication
 
-Login is optional. It exists for cross-device backup and share links, never as a gate on
-editing or exporting. The backend is a separate Cloudflare Worker using Better Auth + D1.
+Login is optional. It identifies the account whose browser-local workspace is open, and it
+is never a gate on editing or exporting. The backend is a separate Cloudflare Worker using
+Better Auth + D1; the CV itself never leaves the browser.
 
 ### Local development
 
@@ -104,7 +105,7 @@ curl -X POST http://127.0.0.1:8787/api/migrate \
   -H "x-migration-secret: $MIGRATION_SECRET"
 ```
 
-`/api/migrate` is idempotent and also creates the `cv_backups` table. It is protected by
+`/api/migrate` is idempotent and also creates the `csp_reports` table. It is protected by
 `MIGRATION_SECRET`; remove or rotate that secret after setup if you prefer.
 
 ### OAuth redirect URIs
@@ -130,12 +131,12 @@ Email magic links use Resend (`RESEND_API_KEY`, `EMAIL_FROM`). The sending domai
 verified in Resend, including SPF/DKIM/DMARC; `@gmail.com` cannot be used as the From
 address.
 
-### Encrypted backup
+### No cloud copy of the CV
 
-The account page can save one encrypted document per user. The browser derives an AES-GCM
-key from the user’s passphrase with PBKDF2-SHA-256 (310,000 iterations) and a random salt.
-The Worker stores only `ciphertext`, `iv`, `salt`, a name and a timestamp in `cv_backups`.
-The passphrase never leaves the tab. Forgetting it makes the backup unrecoverable.
+Encrypted cloud backup was removed in v0.3. The Worker has no CV route: `/api/cv*` answers
+404, and D1 stores only the Better Auth identity tables plus aggregated CSP reports. A CV’s
+text, photos, drafts and versions stay in this browser’s IndexedDB. The only portable copy is
+the local JSON/PDF export.
 
 ### Production routing
 
@@ -269,8 +270,6 @@ src/
 ├── lib/
 │   ├── storage.ts              # IndexedDB + legacy migration + persistence
 │   ├── auth-client.ts          # Better Auth React client
-│   ├── crypto.ts               # PBKDF2 + AES-GCM backup encryption
-│   ├── backup-client.ts        # encrypted upload / restore / delete
 │   ├── constants.ts            # templates, fonts, palettes, page geometry
 │   ├── pdfExport.ts            # canvas slices + invisible ATS text layer
 │   ├── sampleData.ts           # seeded demo resume(s)
@@ -279,7 +278,6 @@ src/
 │   └── utils.ts                # dates, sanitizing, files, image compression
 ├── hooks/useOptionalSession.ts # lightweight session badge without auth bundle
 └── components/
-    ├── account/                # encrypted backup panel
     ├── marketing/              # site header, footer, brand
     ├── layout/TopBar.tsx
     ├── editor/                 # personal form, sections, items, skills, dialogs
@@ -291,7 +289,7 @@ src/
 
 ```
 worker/
-├── index.ts                    # Better Auth handler, capabilities, encrypted backup API
+├── index.ts                    # Better Auth handler and capabilities
 └── tsconfig.json               # Cloudflare Workers typecheck
 wrangler.toml                   # D1 binding + Worker routes
 .dev.vars.example               # local secrets template
@@ -392,8 +390,8 @@ and removed after the new IndexedDB write succeeds.
 - No analytics, telemetry, remote fonts at runtime, or document upload inside the editor.
   The marketing pages set no cookies today; if cookieless analytics are enabled, the provider
   is named in the Privacy Policy and the editor stays free of it.
-- The optional account stores only an identity plus, if you enable it, an encrypted backup.
-  The Worker never receives the passphrase or plaintext CV.
+- The optional account stores only an identity (Better Auth tables plus aggregated CSP
+  reports). No CV content, photo or draft is ever sent to the Worker.
 - Photos are downscaled to a 480px square JPEG data URL before storage; imported
   photos are restricted to local JPEG/PNG/WebP data URLs (no remote tracking pixels).
 - Data lives in IndexedDB; use **Export JSON** to keep a portable backup. The browser
@@ -424,8 +422,7 @@ Highlights:
   the editor chunk is lazy-loaded from `/app`.
 - `wrangler deploy --dry-run` — Worker bundles cleanly (1.8 MB raw / 328 KB gzip).
 - Local Worker checks: `/api/health`, `/api/auth/capabilities`, programmatic Better Auth
-  migrations, session cookie, and the authenticated encrypted-backup API (PUT / GET / DELETE)
-  against local D1.
+  migrations and the session cookie against local D1; `/api/cv*` answers 404.
 - Headless Chromium checks: landing, login, mobile login, privacy page and editor render without
   console errors under the production CSP; IndexedDB autosave and the Dossier→cvbuilder
   migration survive a full reload; the direct PDF downloads a valid 2-page A4 file, and pdf.js

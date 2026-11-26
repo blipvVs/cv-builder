@@ -12,12 +12,11 @@
 瀏覽器
   └── https://localcvbuilder.com
         └── Worker：cv-builder-auth（同一個 origin，同一支程式）
-              ├── /api/*        → worker/index.ts（better-auth、CV 備份、CSP 回報、health、migrate）
+              ├── /api/*        → worker/index.ts（better-auth、CSP 回報、health、migrate）
               └── 其餘路徑      → 靜態資產 dist/（SPA、字型、_headers、sw.js）
                                     └── D1: cv-builder-auth
                                         ├── better-auth：user / session / account / verification
-                                        ├── cv_backups（加密備份，`/api/migrate` 建立）
-                                        └── csp_reports（0001 migration，已套用）
+                                        └── csp_reports（0001 migration，已套用；0002 不套用）
 ```
 
 **沒有 Cloudflare Pages 專案**：wrangler 4.166 的 `pages project create` 會直接部署一個同名 Worker（§10），而 Workers 的靜態資產功能已能提供和 Pages 等價的 `_headers`／SPA fallback（`f0243cb` 已用一次性探針實測）。所以靜態站與 API **一次 `wrangler deploy` 一起上**。
@@ -249,7 +248,7 @@ curl -sS -X POST https://localcvbuilder.com/api/migrate \
 - 已跑過會回 `{"message":"No migrations needed."}`（idempotent，可以重跑）。
 - `403 {"error":"Forbidden"}`：header 名稱錯、secret 沒設或值不符。
 - `500`：D1 binding 不是 `DB`、`database_id` 錯、`BETTER_AUTH_SECRET` 沒設，或 better-auth 設定壞掉。
-- `/api/migrate` 也會建立 `cv_backups` 表（程式內 `ensureAppTables`）；`csp_reports` 已由 §2.1 的 migration 建好。
+- `/api/migrate` 也會建立 `csp_reports` 表（程式內 `ensureAppTables`）。0002 已作廢、**不要套用**。
 
 驗證表真的存在：
 
@@ -258,7 +257,7 @@ npx wrangler d1 execute cv-builder-auth --remote --command \
   "SELECT name FROM sqlite_master WHERE type='table' ORDER BY name"
 ```
 
-預期看到 `account`、`csp_reports`、`cv_backups`、`session`、`user`、`verification`（外加 `d1_migrations`、`sqlite_sequence`、`_cf_KV`）。
+預期看到 `account`、`csp_reports`、`session`、`user`、`verification`（外加 `d1_migrations`、`sqlite_sequence`、`_cf_KV`）。若舊環境曾有 `cv_backups`，表可能還在，但程式已不再讀寫它。
 
 ---
 
@@ -386,7 +385,7 @@ npx wrangler d1 execute cv-builder-auth --remote --command \
   "SELECT name FROM sqlite_master WHERE type='table' ORDER BY name"
 ```
 
-成功：health `ok:true`；capabilities 的 boolean 與實際 secrets 一致；get-session 200；未帶 secret 的 migrate 403；csp-report 204；五條路由 200；CSP／HSTS／frame／referrer／permissions 五個標頭都在；表含 `user`／`session`／`account`／`verification`／`cv_backups`／`csp_reports`。
+成功：health `ok:true`；capabilities 的 boolean 與實際 secrets 一致；get-session 200；未帶 secret 的 migrate 403；csp-report 204；五條路由 200；CSP／HSTS／frame／referrer／permissions 五個標頭都在；表含 `user`／`session`／`account`／`verification`／`csp_reports`（`/api/cv*` 為 404）。
 失敗：畫面回 JSON `{"error":"Not found"}` → 請求沒被靜態資產接住，檢查 `assets.directory`／`dist` 是否上傳；capabilities 全 false 但 secrets 已設 → secret 名稱大小寫或 Worker 名稱不對；表缺 → 回步驟 5。
 
 ### 步驟 7：跑部署後驗證（§8）
@@ -410,11 +409,8 @@ npx wrangler d1 execute cv-builder-auth --remote --command \
 - [ ] `POST /api/csp-report` → 204（回報端點不因壞 payload 回 5xx）
 - [ ] `csp_reports` 表存在（§2.1）且 `SELECT COUNT(*) FROM csp_reports` 可查
 - [ ] 登入一次（OAuth 或 magic link），`get-session` 回傳 user
-- [ ] **備份上傳一次**：`/login` → 設 passphrase → 儲存 → D1 出現 1 列 `cv_backups`
-- [ ] **備份下載／還原一次**：清站台資料 → 還原 → 內容與主題一致
-- [ ] **刪除備份**：UI 刪除 → D1 該列消失
-- [ ] **刪帳號**：UI 按 Delete account → 200 → `user`／`session`／`account` 該使用者資料消失，**且 `cv_backups` 該使用者 0 列**（`beforeDelete` 先清備份，`1787e9e`）
-      - 失敗是 fail-closed：備份刪不掉時回 500 `BACKUP_PURGE_FAILED`，帳號與備份全部保留。要故意製造一次（例如本機 D1 暫停寫入）確認前端有顯示錯誤。
+- [ ] **`/api/cv` 與 `/api/cv/list` 都是 404**，頁面載入期間 0 筆 `/api/cv*` 請求
+- [ ] **刪帳號**：UI 按 Delete account → 200 → `user`／`session`／`account` 該使用者資料消失；瀏覽器內該帳號的 IndexedDB 也被清掉
 
 ### 8.2 靜態站與標頭
 
@@ -493,7 +489,7 @@ npx wrangler d1 export cv-builder-auth --remote --output ./d1-export-$(date +%Y%
 | --- | --- | --- |
 | `BETTER_AUTH_SECRET`、`MIGRATION_SECRET` | **未設** | 業主用 `wrangler secret put` 輸入 |
 | Worker 首次 `wrangler deploy` | **未做** | 這台機器可做，卡在上一列的 secrets |
-| `POST /api/migrate`（better-auth 四表＋`cv_backups`） | **未做** | 部署後執行（§5） |
+| `POST /api/migrate`（better-auth 四表） | **未做** | 部署後執行（§5） |
 | OAuth app（Google／GitHub／LinkedIn）與 redirect URI | 未建立 | 業主；redirect 用 `https://localcvbuilder.com/api/auth/callback/<provider>`（better-auth 預設，部署後以實測確認） |
 | Resend 寄件網域 `localcvbuilder.com` | 未驗證 | 業主在 Resend 加 DNS 記錄（SPF／DKIM／DMARC） |
 | DNS A／CNAME 記錄 | 尚無 | 業主在 dashboard（token 不能寫 DNS，§6.2） |

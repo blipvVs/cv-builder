@@ -247,8 +247,7 @@ export const ja: Dict = {
   'login.heading': 'cv-builder にログイン',
   'login.headingSignedIn': 'あなたのアカウント',
   'login.lead': 'Google でログインするとエディターが開きます。CV はこのブラウザーで作成・保存され、ログインで内容がアップロードされることはありません。',
-  'login.leadSignedIn':
-    'アカウントが対象とするのはクラウド層だけです。暗号化バックアップを明示的に有効にしない限り、CVはこのブラウザーにあります。',
+  'login.leadSignedIn': 'アカウントは、このブラウザーが誰のローカル作業領域を開くかだけを決めます。履歴書は端末に残り、内容がサーバーへ送られることはありません。',
   'login.checkingSession': 'セッションを確認しています…',
   'login.signedIn': 'ログイン済み',
   'login.unavailableTitle': '現在ログインを利用できません。',
@@ -271,11 +270,9 @@ export const ja: Dict = {
   'login.backHome': 'ホームページに戻る',
   'login.openEditor': 'エディターを開く',
   'login.justLookingTitle': '見ているだけですか？',
-  'login.justLookingBody':
-    'cv-builder が何をするかはホームページで説明しています。エディターはログイン後にここで開きます。',
+  'login.justLookingBody': 'トップページに cv-builder の説明があります。アカウントなしでも、そのまま編集を開いて履歴書を 1 件作れます。',
   'login.deleteAccount': 'アカウントを削除',
-  'login.deleteConfirm':
-    'cv-builder アカウントを削除しますか？ログイン情報、暗号化バックアップ、このブラウザーがこのアカウント用に保存した下書きが削除されます。元に戻せません。',
+  'login.deleteConfirm': 'cv-builder アカウントを削除しますか？ログイン情報と、このブラウザーが保存した下書きが削除されます。元に戻せません。',
   'login.deleteFailed': 'アカウントを削除できませんでした。',
   'login.deleteFailedLong':
     'アカウントを削除できませんでした。もう一度試すか、サポートにお問い合わせください。',
@@ -290,9 +287,8 @@ export const ja: Dict = {
   'login.asideLocal': 'ローカルの作業コピー',
   'login.asideLocalSub': 'IndexedDB · アップロードなし',
   'login.asideAccount': 'あなたのアカウント',
-  'login.asideAccountSub': 'E2EE バックアップ · 手動で復元 · 自動同期なし',
-  'login.asideList1':
-    'CVはこの端末に留まります。暗号化バックアップを有効にした場合のみ、サーバーは読めない暗号文を保存します。',
+  'login.asideAccountSub': '履歴書 5 件 · アカウントごとに 1 ワークスペース',
+  'login.asideList1': '履歴書はこの端末にだけ残ります。アカウントはこのブラウザーが誰のワークスペースを開くかだけを決め、履歴書の内容が送られることはありません。',
   'login.asideList2': '覚えるパスワードはありません。保存も漏洩もありません。',
   'login.asideList3':
     'アカウントを削除すると、この端末に保存されたそのアカウントの下書きも削除されます。他のアカウントには影響しません。',
@@ -302,11 +298,9 @@ export const ja: Dict = {
   'login.legalPrivacy': 'プライバシーポリシー',
   'login.legalSuffix': 'に同意したものとみなされます。',
   'login.signOutRemove': 'この端末から履歴書も削除する',
-  'login.signOutRemoveHint':
-    'このブラウザーが {email} 用に保存している下書きを削除します。暗号化されたクラウドバックアップと他のアカウントには影響しません。',
+  'login.signOutRemoveHint': '{email} のためにこのブラウザーが保存した下書きを削除します。他のアカウントには影響しません。',
   'login.signOutRemoveConfirmTitle': 'この端末から履歴書を削除しますか？',
-  'login.signOutRemoveConfirmBody':
-    'このブラウザーに {email} 用として保存された下書きを削除します。元に戻せず、こちらでも復元できません（サーバーにはコピーがありません）。暗号化されたクラウドバックアップはサーバーに残ります。',
+  'login.signOutRemoveConfirmBody': '{email} のためにこのブラウザーが保存した下書きは削除され、元に戻せません。サーバーには元々コピーがありません。',
   'login.signOutRemoveConfirm': '削除してログアウト',
   'login.signOutRemoveFailed':
     'ログアウトしましたが、下書きを削除できませんでした。ブラウザーの設定でこのサイトのデータを消去してください。',
@@ -873,40 +867,6 @@ export const ja: Dict = {
   'versions.footer':
     '取り消し履歴はバージョンごとで、切り替えるとリセットされます。サイトデータを消す前にJSONバックアップを書き出してください。cv-builder はサーバーに同期しません。',
 
-  'backup.title': '暗号化クラウドバックアップ',
-  'backup.description':
-    '任意。バックアップはサーバーに届く前に、このタブでパスフレーズを使って暗号化されます。ログイン中：{email}。',
-  'backup.checking': '確認中…',
-  'backup.on': 'バックアップあり',
-  'backup.notSetUp': '未設定',
-  'backup.defaultName': '暗号化バックアップ',
-  'backup.updated': ' · {date}に更新',
-  'backup.restore': '復元',
-  'backup.replace': '置き換え',
-  'backup.deleteAria': '暗号化クラウドバックアップを削除',
-  'backup.create': '暗号化バックアップを作成',
-  'backup.warningSave':
-    'このパスフレーズを忘れると、私たちを含め誰もバックアップを復号できません。',
-  'backup.warningRestore': 'このバックアップを作成したときのパスフレーズを入力してください。',
-  'backup.passphrase': 'パスフレーズ',
-  'backup.confirmPassphrase': 'パスフレーズの確認',
-  'backup.phMin': '10文字以上',
-  'backup.phYour': 'パスフレーズ',
-  'backup.phAgain': 'もう一度入力',
-  'backup.encryptSave': '暗号化して保存',
-  'backup.decryptRestore': '復号して復元',
-  'backup.errStatus': 'バックアップの状態を読み取れませんでした。',
-  'backup.errShort': '10文字以上のパスフレーズを使ってください。',
-  'backup.errMismatch': 'パスフレーズが一致しません。',
-  'backup.saved': '暗号化バックアップを保存しました。サーバーが受け取ったのは暗号文だけです。',
-  'backup.errSave': 'バックアップを保存できませんでした。',
-  'backup.restored': '「{name}」を復元し、新しいローカルバージョンとして開きました。',
-  'backup.errRestore': 'バックアップを復元できませんでした。',
-  'backup.deleteConfirm':
-    'このアカウントの暗号化クラウドバックアップを削除しますか？この操作は取り消せません。',
-  'backup.deleted': '暗号化クラウドバックアップを削除しました。',
-  'backup.errDelete': 'バックアップを削除できませんでした。',
-
   // --- ログイン前の下書き -----------------------------------------------
   'guest.title': 'ログイン前に作成した下書き',
   'guest.body':
@@ -967,40 +927,6 @@ export const ja: Dict = {
   'date.present': '現在',
 
   // --- クラウドのコピー (T4) / T2 文案修正 --------------------------------
-  'backup.deviceVsCloud':
-    'この端末の下書きは自動保存で、パスフレーズは不要です。クラウドのコピーは手動です。アップロード前にこのタブで暗号化され、2 つが自動で同期することはありません。',
-  'backup.cloudCount': 'クラウドのコピー {count} / {limit} 件',
-  'backup.empty':
-    'クラウドのコピーはまだありません。クラウドのコピーは、意図してアップロードする暗号化スナップショットです。この端末の下書きを同期するものではありません。',
-  'backup.newCopy': 'クラウドにコピーを作成',
-  'backup.restoreCopy': '復元',
-  'backup.downloadCopy': 'ダウンロード',
-  'backup.replaceCopy': '置き換え',
-  'backup.deleteCopyAria': 'クラウドのコピー「{name}」を削除',
-  'backup.docName': '名前',
-  'backup.docNameDefault': 'バックアップ {date}',
-  'backup.docNameNotEncrypted': 'この名前は暗号化されません。個人情報を入れないでください。',
-  'backup.pickDraft': 'アップロードする下書き',
-  'backup.cloudReplaced':
-    'クラウドのコピー「{name}」を置き換えました。サーバーが受け取ったのは暗号文だけです。',
-  'backup.downloaded': '復号した JSON のコピーをダウンロードしました: {name}',
-  'backup.deleteDocTitle': 'このクラウドのコピーを削除しますか？',
-  'backup.deleteDocBody':
-    '「{name}」をサーバーから削除します。この端末の下書きはそのままです。',
-  'backup.deleteDocHint':
-    '元に戻せません。必要かもしれない場合は、この画面を閉じて先に JSON のコピーをダウンロードしてください。',
-  'backup.errList': 'クラウドのコピーを読み込めませんでした。',
-  'backup.errDownload': 'クラウドのコピーをダウンロードできませんでした。',
-  'backup.errExpired':
-    'ログインの有効期限が切れました。もう一度ログインしてください。この端末の内容は変更されていません。',
-  'backup.errExpiredAction': 'もう一度ログイン',
-  'backup.errDraftLimit':
-    'このアカウントにはすでに下書きが {limit} 件あります。クラウドのコピーを復元する前に、「下書きと履歴書」で 1 件削除してください。',
-  'backup.errPassphrase':
-    'そのパスフレーズではこのクラウドのコピーを復号できませんでした。確認してもう一度お試しください。',
-  'backup.errNotDocument': '復号しましたが、有効な cv-builder の書類ではありません。',
-  'backup.legacyFailed':
-    '以前の単一バックアップをまだクラウド一覧へコピーできていません。データは残っており、次回のアクセスで再試行します。',
   'import.conflictChoiceAtCap':
     '置き換えるか、新しい読み込みを破棄してください。両方残すには空きが必要です。',
   'import.keepBothBlocked':

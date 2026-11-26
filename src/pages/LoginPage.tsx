@@ -11,7 +11,6 @@ import {
   UserRound,
 } from 'lucide-react'
 import { BrandMark } from '@/components/marketing/SiteShell'
-import { EncryptedBackup } from '@/components/account/EncryptedBackup'
 import { Dialog, DialogContent } from '@/components/ui/dialog'
 import { applyPageMeta } from '@/lib/pageMeta'
 import { removeSessionHint } from '@/lib/accessGate'
@@ -396,8 +395,6 @@ export function LoginPage() {
               </label>
             </>
           )}
-
-          {signedIn ? <EncryptedBackup userEmail={session?.user.email ?? ''} /> : null}
 
           <Dialog open={confirmSignOut} onOpenChange={setConfirmSignOut}>
             <DialogContent

@@ -247,7 +247,7 @@ test.describe('service worker shell cache', () => {
   })
 
   test('/api requests are left to the network stack', async ({ page }) => {
-    const report = await runWorker(page, { path: '/api/cv' })
+    const report = await runWorker(page, { path: '/api/health' })
     expect(report.intercepted).toBe(false)
   })
 })

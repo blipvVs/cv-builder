@@ -245,8 +245,7 @@ export const zhCN: Dict = {
   'login.heading': '登录 cv-builder',
   'login.headingSignedIn': '你的账户',
   'login.lead': '用 Google 登录即可打开编辑器。简历仍在这个浏览器撰写和存储，登录不会上传内容。',
-  'login.leadSignedIn':
-    '账户只涵盖云端部分。除非你明确启用加密备份，简历仍然留在这个浏览器。',
+  'login.leadSignedIn': '账号只决定这个浏览器打开谁的本机工作区。简历留在这台设备，内容不会发送到服务器。',
   'login.checkingSession': '正在检查登录状态…',
   'login.signedIn': '已登录',
   'login.unavailableTitle': '目前无法登录。',
@@ -268,11 +267,9 @@ export const zhCN: Dict = {
   'login.backHome': '返回首页',
   'login.openEditor': '打开编辑器',
   'login.justLookingTitle': '只是看看？',
-  'login.justLookingBody':
-    '首页说明了 cv-builder 的作用。登录后编辑器会在这里打开。',
+  'login.justLookingBody': '首页会说明 cv-builder 的功能。你也可以直接打开编辑器——不用账号就能先做 1 份简历。',
   'login.deleteAccount': '删除账户',
-  'login.deleteConfirm':
-    '删除你的 cv-builder 账户？这会移除登录身份、任何加密备份，以及这个浏览器为该账户保存的草稿。无法恢复。',
+  'login.deleteConfirm': '要删除 cv-builder 账号吗？这会移除登录身份，以及这个浏览器为该账号保存的草稿。无法恢复。',
   'login.deleteFailed': '无法删除账户。',
   'login.deleteFailedLong': '无法删除账户。请重试或联系支持。',
   'login.providerError': '无法开始 {provider} 登录。请稍后再试。',
@@ -285,8 +282,8 @@ export const zhCN: Dict = {
   'login.asideLocal': '本地工作副本',
   'login.asideLocalSub': 'IndexedDB · 不上传',
   'login.asideAccount': '你的账户',
-  'login.asideAccountSub': '端到端加密备份 · 手动还原 · 不会自动同步',
-  'login.asideList1': '简历只留在这台设备；除非你开启加密备份，那时服务器只保存它读不到的密文。',
+  'login.asideAccountSub': '5 份简历 · 每个账号一个工作区',
+  'login.asideList1': '简历只留在这台设备。账号只决定这个浏览器打开谁的工作区，简历内容永远不会发送到服务器。',
   'login.asideList2': '无需记住密码，也没有东西可存储或泄露。',
   'login.asideList3':
     '删除账户会一并删除这台设备为该账户保存的草稿；其他账户不受影响。',
@@ -296,11 +293,9 @@ export const zhCN: Dict = {
   'login.legalPrivacy': '隐私政策',
   'login.legalSuffix': '。',
   'login.signOutRemove': '同时从这台设备移除我的简历',
-  'login.signOutRemoveHint':
-    '会删除这个浏览器为 {email} 保存的草稿。加密云端备份与其他账户不受影响。',
+  'login.signOutRemoveHint': '会删除这个浏览器为 {email} 保存的草稿，不影响其他账号。',
   'login.signOutRemoveConfirmTitle': '要从这台设备移除你的简历吗？',
-  'login.signOutRemoveConfirmBody':
-    '这个浏览器为 {email} 保存的草稿会被删除。无法恢复，我们也无法还原 — 服务器从来没有副本。加密云端备份仍留在服务器。',
+  'login.signOutRemoveConfirmBody': '这个浏览器为 {email} 保存的草稿会被删除，无法恢复，我们也无法找回——服务器从来没有副本。',
   'login.signOutRemoveConfirm': '移除并退出登录',
   'login.signOutRemoveFailed':
     '已退出登录，但无法移除草稿。请在浏览器设置中清除这个网站的数据。',
@@ -852,38 +847,6 @@ export const zhCN: Dict = {
   'versions.footer':
     '撤销记录按版本分开，切换时会重置。清除网站数据前请先导出 JSON 备份 — cv-builder 不会同步到服务器。',
 
-  'backup.title': '加密云端备份',
-  'backup.description':
-    '选填。备份在送达服务器前，会在这个标签页用你的口令加密。登录身份：{email}。',
-  'backup.checking': '检查中…',
-  'backup.on': '已开启备份',
-  'backup.notSetUp': '尚未设置',
-  'backup.defaultName': '加密备份',
-  'backup.updated': ' · 更新于 {date}',
-  'backup.restore': '还原',
-  'backup.replace': '替换',
-  'backup.deleteAria': '删除加密云端备份',
-  'backup.create': '创建加密备份',
-  'backup.warningSave': '若忘记这组口令，包括我们在内，没有人能解密备份。',
-  'backup.warningRestore': '请输入创建这个备份时使用的口令。',
-  'backup.passphrase': '口令',
-  'backup.confirmPassphrase': '确认口令',
-  'backup.phMin': '至少 10 个字符',
-  'backup.phYour': '你的口令',
-  'backup.phAgain': '再输入一次',
-  'backup.encryptSave': '加密并保存',
-  'backup.decryptRestore': '解密并还原',
-  'backup.errStatus': '无法读取备份状态。',
-  'backup.errShort': '请使用至少 10 个字符的口令。',
-  'backup.errMismatch': '两次输入的口令不一致。',
-  'backup.saved': '已保存加密备份。服务器只收到密文。',
-  'backup.errSave': '无法保存备份。',
-  'backup.restored': '已还原“{name}”并以新的本地版本打开。',
-  'backup.errRestore': '无法还原备份。',
-  'backup.deleteConfirm': '删除这个账户的加密云端备份？此操作无法撤销。',
-  'backup.deleted': '已删除加密云端备份。',
-  'backup.errDelete': '无法删除备份。',
-
   // --- 登录前的草稿 -------------------------------------------------------
   'guest.title': '登录前创建的草稿',
   'guest.body': '这个浏览器还留着登出状态工作区的草稿。请选择怎么处理，不会自动合并。',
@@ -942,36 +905,6 @@ export const zhCN: Dict = {
   'date.present': '至今',
 
   // --- 云端备份（T4）／T2 文案修正 ----------------------------------------
-  'backup.deviceVsCloud':
-    '“这台设备”的草稿会自动保存，不需要密码。“云端”是手动的：每份都在这个标签页加密后才上传，两者不会自动同步。',
-  'backup.cloudCount': '{count}/{limit} 份云端备份',
-  'backup.empty':
-    '还没有云端备份。云端备份是你主动上传的加密快照，不会同步这台设备上的草稿。',
-  'backup.newCopy': '新建云端备份',
-  'backup.restoreCopy': '还原',
-  'backup.downloadCopy': '下载',
-  'backup.replaceCopy': '替换',
-  'backup.deleteCopyAria': '删除云端备份“{name}”',
-  'backup.docName': '名称',
-  'backup.docNameDefault': '备份 {date}',
-  'backup.docNameNotEncrypted': '这个名称不加密，请不要填入私人细节。',
-  'backup.pickDraft': '要上传的草稿',
-  'backup.cloudReplaced': '已替换云端备份“{name}”。服务器只收到密文。',
-  'backup.downloaded': '已下载解密后的 JSON 副本：{name}',
-  'backup.deleteDocTitle': '要删除这份云端备份吗？',
-  'backup.deleteDocBody': '“{name}”会从服务器移除；这台设备上的草稿保持不变。',
-  'backup.deleteDocHint':
-    '删除后无法恢复。如果可能还需要，请先关闭这个对话框并下载一份 JSON 副本。',
-  'backup.errList': '无法加载云端备份。',
-  'backup.errDownload': '无法下载这份云端备份。',
-  'backup.errExpired': '登录已过期，请重新登录；这台设备上的内容没有被改动。',
-  'backup.errExpiredAction': '重新登录',
-  'backup.errDraftLimit':
-    '在此登录的账户已有 {limit} 份草稿。还原云端备份前，请先到“草稿与简历”删除一份。',
-  'backup.errPassphrase': '这个密码短语无法解密这份云端备份。请确认后再试一次。',
-  'backup.errNotDocument': '已解密，但这不是有效的 cv-builder 文件。',
-  'backup.legacyFailed':
-    '先前的单份备份还没能复制到云端列表。数据仍在，下次进入页面会再试一次。',
   'import.conflictChoiceAtCap': '选“替换”或“放弃这次导入”；要保留两份，得先空出一份。',
   'import.keepBothBlocked':
     '这次导入没有保存。要保留两份，请关闭这个窗口，到“草稿与简历”删除一份，再重新导入这个文件；或现在直接替换“{name}”。',
