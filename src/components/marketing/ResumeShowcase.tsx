@@ -507,6 +507,15 @@ export function ResumeShowcase() {
     tabRefs.current[next]?.focus()
   }
 
+  // A pointer click leaves focus on the tab, which used to hold the carousel
+  // still until the reader clicked somewhere else. Only keyboard focus (the
+  // browser's own :focus-visible) is a sign that someone needs it frozen; a
+  // mouse already pauses it through hover.
+  const onFocus = (event: ReactFocusEvent<HTMLDivElement>) => {
+    const target = event.target
+    setFocusWithin(target instanceof Element && target.matches(':focus-visible'))
+  }
+
   const onBlur = (event: ReactFocusEvent<HTMLDivElement>) => {
     if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setFocusWithin(false)
   }
@@ -516,7 +525,7 @@ export function ResumeShowcase() {
       className="landing-paper-wrap rs-showcase"
       onPointerEnter={() => setHovered(true)}
       onPointerLeave={() => setHovered(false)}
-      onFocus={() => setFocusWithin(true)}
+      onFocus={onFocus}
       onBlur={onBlur}
     >
       <div className="rs-paper-holder">
