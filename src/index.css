@@ -1332,6 +1332,37 @@ button:disabled {
   min-height: 0;
 }
 
+/* Preview pagination: each page is its own sheet; the document flows once per
+   sheet and is shifted up by the page offset. */
+.stage-pages {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  align-items: center;
+}
+.page-sheet--window {
+  position: relative;
+  flex: none;
+  min-height: 0;
+  overflow: hidden;
+}
+.stage-pages__flow {
+  position: absolute;
+  inset: 0 0 auto 0;
+  width: 100%;
+  pointer-events: auto;
+}
+.page-chip--sheet {
+  position: absolute;
+  right: -30px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+.page-overflow--sheet {
+  inset: 0;
+  height: 100%;
+}
+
 .page-break {
   position: absolute;
   left: 0;

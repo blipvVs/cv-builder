@@ -15,7 +15,7 @@ export type MarginSize = 'compact' | 'normal' | 'generous'
 export type DateFormat = 'MM/YYYY' | 'MMM YYYY' | 'YYYY'
 
 /** 0 means “no page budget” (auto). */
-export type PageLimit = 0 | 1 | 2
+export type PageLimit = 0 | 1 | 2 | 3
 
 export type ImportSource = 'pdf' | 'docx' | 'json' | 'text' | 'manual'
 

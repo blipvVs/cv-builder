@@ -35,7 +35,7 @@ export function PrintDocument({ data, theme }: { data: ResumeData; theme: ThemeC
       <div
         className="page-sheet"
         style={{
-          ['--page-width' as string]: `${dimensions.width}mm`,
+          ['--page-width' as string]: `${(dimensions.width - 0.12).toFixed(2)}mm`,
           ['--page-height' as string]: `${dimensions.height}mm`,
         }}
       >

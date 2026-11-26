@@ -685,9 +685,8 @@ export const en = {
   'design.pageMargins': 'Page margins',
   'design.sectionSpacing': 'Section spacing',
   'design.pageBudget': 'Page budget',
-  'design.onePage': '1 page target',
-  'design.budgetNote':
-    'cv-builder warns when the CV spills past one page and marks the overflow. Use Fill page to resize all text and spacing up or down to fill the page, or download the PDF and it will include every page.',
+  'design.onePage': 'Up to 3 pages',
+  'design.budgetNote': 'cv-builder warns when the CV spills past three pages and marks the overflow. Use Fill page to resize all text and spacing, or print / save as PDF — every page is included and no entry is cut in half.',
   'design.fillPage': 'Fill page — auto-resize all text',
   'design.dates': 'Dates',
   'design.dateFormat': 'Date format',
