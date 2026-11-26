@@ -171,7 +171,7 @@ export const en = {
   'landing.compare.account.us': 'Google, free',
   'landing.compare.account.novo': 'Yes',
   'landing.compare.account.canva': 'Yes',
-  'landing.compare.limit.label': 'Free-tier document limit',
+  'landing.compare.limit.label': 'Draft limit',
   'landing.compare.limit.us': 'Up to 30 local drafts',
   'landing.compare.limit.novo': 'One resume, one page',
   'landing.compare.limit.canva': 'No resume limit published',
@@ -817,6 +817,12 @@ export const en = {
   'import.conflictBody':
     '“{name}” was last edited {time}. Replacing it keeps the current version as “previous” for 30 days; other drafts are untouched.',
   'import.conflictChoice': 'Replace it, keep both, or discard the new import.',
+  'import.conflictChoiceAtCap':
+    'Replace it, or discard the new import. Keeping both needs a free slot.',
+  'import.keepBothBlocked':
+    'This import was not saved. To keep both, close this window, delete a draft in Drafts & resumes, then upload the file again — or replace “{name}” now.',
+  'import.blockedNewImport':
+    'This import is open here but was not saved: the account signed in here already holds {limit} drafts. Delete one in Drafts & resumes (export it first if you want a copy), then upload this file again.',
   'import.keepBoth': 'Keep both',
   'import.keepBothNamed': 'Keep both — save as “{name}”',
   'import.keepBothDone': 'Kept both: “{newName}” added, “{name}” unchanged.',
@@ -834,7 +840,7 @@ export const en = {
   'import.replaced':
     'Replaced “{name}” with {file}. The previous version is kept for 30 days.',
   'import.replacedUnsaved':
-    'Replaced “{name}” with {file}, but the draft could not be saved — browser storage may be full.',
+    'Replaced “{name}” with {file}, but the draft could not be saved — browser storage may be full. Reloading the page brings the previous content back.',
   'import.blankAdded': 'Blank resume added.',
   'import.sampleAdded': 'Sample resume added.',
   'import.importedName': 'Imported Resume',
@@ -873,26 +879,27 @@ export const en = {
   'versions.deleteNamed': 'Delete {name}',
   'versions.duplicated': 'Version duplicated.',
   'versions.previousLabel': 'Previous version · {date}',
-  'versions.previousNote': 'One previous version per draft, kept for 30 days.',
+  'versions.previousNote': 'One previous version per draft, kept for 30 days from the replace or restore.',
   'versions.restorePrevious': 'Restore previous version',
   'versions.restorePreviousNamed': 'Restore the previous version of {name}',
   'versions.restorePreviousConfirm':
     'Replace what is on the page with the version from {date}? The current content is kept as the previous version.',
   'versions.previousRestored':
-    'Restored the version from {date}. The newer content is kept as the previous version.',
+    'Restored the version from {date}. What was on the page is now the previous version.',
   'versions.previousRestoredUnsaved':
     'Restored the version from {date}, but the draft could not be saved — reloading the page goes back to the content before the restore.',
   'versions.previousExpired':
     'That previous version is no longer available — copies are kept for 30 days.',
   'versions.count': '{count} of {limit} drafts',
+  'versions.countOver': '{count} drafts — new ones stop at {limit}',
   'versions.spaceUsed': '{used} of about {quota} — storage this site uses in this browser',
   'versions.nearLimitTitle': '{count} drafts — {remaining} more before the limit',
   'versions.nearLimitBody':
-    'Export a draft as JSON or delete one. At {limit} drafts, new drafts and duplicates are blocked; importing over an existing draft still works.',
-  'versions.limitTitle': '{limit} drafts is the limit for this browser',
+    'Export a draft to keep a copy, then delete it. At {limit} drafts, new drafts and duplicates stop; a file with the same name as an existing draft can still replace it.',
+  'versions.limitTitle': 'New drafts stop at {limit} for the account signed in here.',
   'versions.limitBody':
-    'Delete a draft or export it as JSON before adding another. Importing over an existing draft is still allowed.',
-  'versions.addBlocked': 'Not added: this browser already holds {limit} drafts.',
+    'Delete a draft to make room — export it first if you want a copy. A file with the same name as an existing draft can still replace that draft.',
+  'versions.addBlocked': 'Not added: this account has reached its {limit}-draft limit.',
   'versions.sourceBlank': 'Blank',
   'versions.sourceSample': 'Sample',
   'versions.sourceDuplicate': 'Copy',
@@ -934,6 +941,42 @@ export const en = {
     'Delete the encrypted cloud backup for this account? This cannot be undone.',
   'backup.deleted': 'The encrypted cloud backup was deleted.',
   'backup.errDelete': 'The backup could not be deleted.',
+  'backup.deviceVsCloud':
+    'This device keeps drafts automatically, with no passphrase. Cloud copies are manual: each one is encrypted in this tab before upload, and nothing syncs between the two on its own.',
+  'backup.cloudCount': '{count} of {limit} cloud copies',
+  'backup.empty':
+    'No cloud copies yet. A cloud copy is an encrypted snapshot you upload on purpose — it does not sync the draft on this device.',
+  'backup.newCopy': 'New cloud copy',
+  'backup.restoreCopy': 'Restore',
+  'backup.downloadCopy': 'Download',
+  'backup.replaceCopy': 'Replace',
+  'backup.deleteCopyAria': 'Delete the cloud copy “{name}”',
+  'backup.docName': 'Name',
+  'backup.docNameDefault': 'Backup {date}',
+  'backup.docNameNotEncrypted':
+    'This name is not encrypted. Do not put private details in it.',
+  'backup.pickDraft': 'Draft to upload',
+  'backup.cloudReplaced':
+    'Replaced the cloud copy “{name}”. The server only received ciphertext.',
+  'backup.downloaded': 'Downloaded a decrypted JSON copy: {name}',
+  'backup.deleteDocTitle': 'Delete this cloud copy?',
+  'backup.deleteDocBody':
+    '“{name}” will be removed from the server. The draft on this device stays as it is.',
+  'backup.deleteDocHint':
+    'This cannot be undone. If you might need it, close this dialog and download a JSON copy first.',
+  'backup.errList': 'Could not load the cloud copies.',
+  'backup.errDownload': 'The cloud copy could not be downloaded.',
+  'backup.errExpired':
+    'Your sign-in expired. Sign in again; nothing on this device was changed.',
+  'backup.errExpiredAction': 'Sign in again',
+  'backup.errDraftLimit':
+    'This account already holds {limit} drafts. Delete one in Drafts & resumes before restoring a cloud copy.',
+  'backup.errPassphrase':
+    'That passphrase did not decrypt this cloud copy. Check it and try again.',
+  'backup.errNotDocument':
+    'The cloud copy was decrypted but is not a valid cv-builder document.',
+  'backup.legacyFailed':
+    'Your earlier single backup could not be copied into the cloud list yet. It is still safe, and the next visit will try again.',
 
   // --- signed-out drafts at sign-in ----------------------------------------
   'guest.title': 'Drafts from before you signed in',
@@ -954,8 +997,10 @@ export const en = {
   'guest.exportConfirmBack': 'Back',
   'guest.removeFailed':
     'The files were saved, but the drafts could not be removed from this browser. They are still here; clear this site’s data in your browser settings to remove them.',
+  'guest.moveLimit':
+    'Nothing was moved: this account already holds {account} drafts and the signed-out workspace has {guest}, which would go past the {limit}-draft limit. Delete a draft from the account first, then try again. Both copies are unchanged.',
   'guest.moveFailed':
-    'The drafts could not be moved, so nothing changed and they are still in this browser. Try again, or download a copy instead.',
+    'The drafts were not fully moved. They are still in this browser — try again, or download a copy instead. Retrying can add a second copy of a draft that already made it into the account.',
   'guest.exportFailed':
     'The download did not finish, so the drafts were left in this browser. Allow downloads for this site and try again.',
 

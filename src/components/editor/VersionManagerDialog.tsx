@@ -220,7 +220,15 @@ export function VersionManagerDialog({
       >
         <div className="mb-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
           <p className="text-[11.5px] font-medium text-ink-2">
-            {t("versions.count", { count: versions.length, limit: VERSION_SOFT_CAP })}
+            {versions.length > VERSION_SOFT_CAP
+              ? t("versions.countOver", {
+                  count: versions.length,
+                  limit: VERSION_SOFT_CAP,
+                })
+              : t("versions.count", {
+                  count: versions.length,
+                  limit: VERSION_SOFT_CAP,
+                })}
           </p>
           {storageUsage ? (
             <p className="text-[11px] text-ink-3">

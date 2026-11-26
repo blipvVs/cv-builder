@@ -4601,6 +4601,103 @@ button:disabled {
   border-radius: 5px;
   font-size: 11px;
 }
+.backup-device-note {
+  margin: 10px 0 0;
+  max-width: 62ch;
+  font-size: 11px;
+  line-height: 1.55;
+  color: var(--ink-2);
+}
+.backup-loading {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 14px 0 0;
+  color: var(--ink-3);
+  font-size: 11.5px;
+}
+.backup-empty {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 14px;
+  padding: 12px;
+  border: 1px dashed var(--line-strong);
+  border-radius: 6px;
+  background: var(--surface-2);
+}
+.backup-empty p {
+  margin: 0;
+  max-width: 52ch;
+  font-size: 11px;
+  line-height: 1.55;
+  color: var(--ink-2);
+}
+.backup-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 14px;
+}
+.backup-doc {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface-2);
+  font-size: 11px;
+  color: var(--ink-2);
+}
+.backup-doc__meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.backup-doc__name {
+  color: var(--ink);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.backup-doc__detail {
+  font-size: 10.5px;
+  color: var(--ink-3);
+}
+.backup-doc__actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 5px;
+  flex-wrap: wrap;
+  flex: none;
+}
+.backup-doc__actions .site-btn {
+  height: 28px;
+  padding: 0 9px;
+  font-size: 10.5px;
+}
+.backup-form__hint {
+  margin: 7px 0 0;
+  font-size: 10.5px;
+  line-height: 1.5;
+  color: var(--ink-3);
+}
+.backup-form__input select {
+  width: 100%;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--ink);
+  font-size: 12px;
+}
+.backup-form__input select option {
+  color: var(--ink);
+  background: var(--surface);
+}
 .site-btn--ghost {
   background: transparent;
   border-color: transparent;
@@ -4624,6 +4721,17 @@ button:disabled {
   }
   .backup-form__fields {
     grid-template-columns: 1fr;
+  }
+  .backup-doc {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .backup-doc__actions {
+    justify-content: flex-start;
+  }
+  .backup-empty {
+    flex-direction: column;
+    align-items: flex-start;
   }
 }
 .auth-loading {

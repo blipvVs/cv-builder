@@ -6,6 +6,8 @@ import {
   type StoredState,
 } from '@/lib/storage'
 import type { StorageScope } from '@/lib/storageScope'
+import { VERSION_SOFT_CAP, uniqueVersionName, wouldExceedVersionCap } from '@/lib/versionLimits'
+import { getLocale, translate } from '@/i18n/core'
 
 /**
  * Moving drafts between local workspaces.
@@ -21,16 +23,12 @@ import type { StorageScope } from '@/lib/storageScope'
  * database is deleted. A failure therefore leaves the guest copy untouched.
  * An account workspace that cannot be read is a failure too: copying over it
  * blind could destroy drafts that are already there.
+ *
+ * The merge counts against the same 30-draft soft cap as every other new
+ * draft. When the two workspaces together would exceed it, nothing is written
+ * and nothing is deleted: the message asks the person to free a slot first,
+ * because silently dropping a draft is worse than refusing the move.
  */
-
-/** `Foo` → `Foo (2)` → `Foo (3)`, matching the naming the import dialog will
- *  use once several drafts can share a name. Kept local until then. */
-function uniqueName(base: string, taken: readonly string[]): string {
-  if (!taken.includes(base)) return base
-  let index = 2
-  while (taken.includes(`${base} (${index})`)) index += 1
-  return `${base} (${index})`
-}
 
 export interface ClaimableSummary {
   /** Versions on offer, in the signed-out workspace. */
@@ -75,6 +73,19 @@ export async function adoptScopeIntoUser({
     throw new Error('The account workspace could not be read, so nothing was copied.')
   }
 
+  // Both workspaces count. The cap is checked before any write, so a refusal
+  // leaves the guest copy and the account exactly as they were.
+  const accountCount = target.state?.versions.length ?? 0
+  if (wouldExceedVersionCap(accountCount, guest.versions.length)) {
+    throw new Error(
+      translate(getLocale(), 'guest.moveLimit', {
+        account: accountCount,
+        guest: guest.versions.length,
+        limit: VERSION_SOFT_CAP,
+      }),
+    )
+  }
+
   let merged: StoredState
   if (target.state) {
     const takenIds = new Set(target.state.versions.map((version) => version.id))
@@ -82,7 +93,7 @@ export async function adoptScopeIntoUser({
     const appended = guest.versions.map((version) => {
       const id = takenIds.has(version.id) ? uid('ver') : version.id
       takenIds.add(id)
-      const name = uniqueName(version.name, takenNames)
+      const name = uniqueVersionName(version.name, takenNames)
       takenNames.push(name)
       return { ...version, id, name }
     })
