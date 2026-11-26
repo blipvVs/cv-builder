@@ -5,6 +5,10 @@ dist-ssr/
 .env
 .env.*
 !.env.example
+.dev.vars
+.wrangler/
+worker/.env
+!.dev.vars.example
 .DS_Store
 .vscode/*
 !.vscode/extensions.json

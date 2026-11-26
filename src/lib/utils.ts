@@ -129,6 +129,14 @@ export function monthToIso(value: string): string {
   return /^\d{4}-\d{2}$/.test(value) ? value : value
 }
 
+/** Only accept locally compressed raster portraits — never remote URLs or SVG. */
+export function safePhotoDataUrl(value: unknown): string | null {
+  return typeof value === 'string' &&
+    /^data:image\/(?:jpeg|jpg|png|webp);base64,[a-z0-9+/=\s]+$/i.test(value)
+    ? value
+    : null
+}
+
 export function sanitizeHtml(html: string): string {
   if (!html) return ''
   const clean = DOMPurify.sanitize(html, {

@@ -3,13 +3,15 @@ import { FileUp } from 'lucide-react'
 import { TopBar } from '@/components/layout/TopBar'
 import { PanelResizer } from '@/components/layout/PanelResizer'
 import { EditorPanel } from '@/components/editor/EditorPanel'
-import { PreviewPane, triggerPdfDownload } from '@/components/preview/PreviewPane'
+import { PreviewPane, triggerVectorPdf } from '@/components/preview/PreviewPane'
 import { DesignPanel } from '@/components/design/DesignPanel'
 import { Toaster, toast } from '@/components/ui/toast'
 import { ImportDialog } from '@/components/editor/ImportDialog'
 import { VersionManagerDialog } from '@/components/editor/VersionManagerDialog'
+import { StorageNotice } from '@/components/app/StorageNotice'
 import { useUiStore } from '@/store/useUiStore'
-import { redo, saveSnapshot, undo } from '@/store/useResumeStore'
+import { applyPageMeta } from '@/lib/pageMeta'
+import { redo, saveSnapshot, saveSnapshotQuietly, undo, useResumeStore } from '@/store/useResumeStore'
 
 const SUPPORTED_FILE = /\.(pdf|docx?|txt|md|json)$/i
 
@@ -21,6 +23,21 @@ export default function App() {
   const designOpen = useUiStore((state) => state.designOpen)
   const setDesignOpen = useUiStore((state) => state.setDesignOpen)
   const mobileView = useUiStore((state) => state.mobileView)
+  const activeVersionName = useResumeStore(
+    (state) => state.versions.find((version) => version.id === state.activeVersionId)?.name,
+  )
+
+  useEffect(() => {
+    // The editor is private data, not a landing page: drop the landing
+    // canonical and keep the URL out of the index.
+    applyPageMeta({ noindex: true })
+  }, [])
+
+  useEffect(() => {
+    document.title = activeVersionName
+      ? `${activeVersionName} — cv-builder`
+      : 'cv-builder — CV Studio'
+  }, [activeVersionName])
 
   const openImport = () => {
     setImportFile(null)
@@ -32,7 +49,9 @@ export default function App() {
   }
 
   useEffect(() => {
-    saveSnapshot()
+    // The save badge in the top bar (`saveState === "error"`) is the surface
+    // for a failure here; nothing is toast-ed at boot.
+    saveSnapshotQuietly()
   }, [])
 
   // Drop a PDF (or DOCX/JSON) anywhere on the workspace to start importing it.
@@ -105,17 +124,18 @@ export default function App() {
 
       if (key === 's') {
         event.preventDefault()
-        const ok = saveSnapshot()
-        toast(
-          ok ? 'Draft saved locally.' : 'Draft could not be saved — browser storage may be full.',
-          ok ? 'success' : 'danger',
-        )
+        void saveSnapshot().then((ok) => {
+          toast(
+            ok ? 'Draft saved locally.' : 'Draft could not be saved — browser storage may be full.',
+            ok ? 'success' : 'danger',
+          )
+        })
         return
       }
 
       if (key === 'p') {
         event.preventDefault()
-        triggerPdfDownload()
+        triggerVectorPdf()
         return
       }
 
@@ -133,6 +153,7 @@ export default function App() {
   return (
     <div className="app-shell">
       <TopBar onOpenVersions={() => setVersionsOpen(true)} onOpenImport={openImport} />
+      <StorageNotice />
 
       <main className="workspace" data-mobile-view={mobileView}>
         <EditorPanel onOpenImport={openImport} />

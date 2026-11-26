@@ -15,21 +15,19 @@ import type {
   Skill,
   ThemeConfig,
 } from '@/types/resume'
-import { uid } from '@/lib/utils'
+import { safePhotoDataUrl, uid } from '@/lib/utils'
+import {
+  getPreloadedState,
+  persistState,
+  requestPersistentStorage,
+  type StoredState,
+} from '@/lib/storage'
 import { useUiStore } from '@/store/useUiStore'
 
 interface ImportResumeOptions {
   sourceFileName?: string
   sourceType?: ImportSource
   replaceVersionId?: string
-}
-
-const STORAGE_KEY = 'dossier.cv.v1'
-
-interface StoredState {
-  version: 1
-  versions: ResumeVersion[]
-  activeVersionId: string
 }
 
 interface ResumeState {
@@ -112,16 +110,21 @@ function seededVersions(): { versions: ResumeVersion[]; activeVersionId: string;
 
 function hydrate(): { versions: ResumeVersion[]; activeVersionId: string; data: ResumeData; theme: ThemeConfig } {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY)
-    if (!raw) return seededVersions()
-    const parsed = JSON.parse(raw) as StoredState
-    if (!parsed?.versions?.length || !Array.isArray(parsed.versions)) return seededVersions()
+    const stored = getPreloadedState()
+    if (!stored) return seededVersions()
     // One-page resumes only — ignore older stored budgets of 0 or 2.
-    const versions = parsed.versions.map((version) => ({
+    const versions = stored.versions.map((version) => ({
       ...version,
+      data: {
+        ...version.data,
+        personal: {
+          ...version.data.personal,
+          photo: safePhotoDataUrl(version.data.personal.photo),
+        },
+      },
       theme: { ...DEFAULT_THEME, ...version.theme, pageLimit: 1 as const },
     }))
-    const active = versions.find((version) => version.id === parsed.activeVersionId) ?? versions[0]
+    const active = versions.find((version) => version.id === stored.activeVersionId) ?? versions[0]
     if (!active?.data?.personal || !Array.isArray(active.data.sections)) return seededVersions()
     return {
       versions,
@@ -654,8 +657,8 @@ export function redo() {
   useResumeStore.temporal.getState().redo()
 }
 
-/** Persist the live document into its saved version and write localStorage. */
-export function saveSnapshot(): boolean {
+/** Persist the live document into its saved version and write IndexedDB. */
+export async function saveSnapshot(): Promise<boolean> {
   const state = useResumeStore.getState()
   const versions = state.versions.map((version) =>
     version.id === state.activeVersionId
@@ -667,15 +670,30 @@ export function saveSnapshot(): boolean {
     versions,
     activeVersionId: state.activeVersionId,
   }
+  useUiStore.getState().setSaveState('saving')
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(payload))
+    await persistState(payload)
     useUiStore.getState().setLastSaved(Date.now())
+    void requestPersistentStorage()
     return true
   } catch (error) {
-    console.warn('Could not save resume to localStorage', error)
+    console.warn('Could not save resume to IndexedDB', error)
     useUiStore.getState().setSaveState('error')
     return false
   }
+}
+
+/**
+ * Fire-and-forget save for paths with no button to report to (boot, the
+ * autosave timer, pagehide). `saveSnapshot` resolves to `false` instead of
+ * rejecting, so the failure still reaches the UI through `saveState`; the
+ * `.then` is here so a rejection thrown outside its try block can never surface
+ * as an unhandled promise rejection.
+ */
+export function saveSnapshotQuietly(): void {
+  void saveSnapshot().then(undefined, (error: unknown) => {
+    console.warn('Could not save resume to IndexedDB', error)
+  })
 }
 
 let saveTimer: ReturnType<typeof setTimeout> | undefined
@@ -687,7 +705,9 @@ function scheduleSave() {
   clearTimeout(commitTimer)
   saveTimer = setTimeout(() => {
     useUiStore.getState().setSaveState('saving')
-    commitTimer = setTimeout(saveSnapshot, 140)
+    commitTimer = setTimeout(() => {
+      saveSnapshotQuietly()
+    }, 140)
   }, 450)
 }
 
@@ -703,8 +723,10 @@ useResumeStore.subscribe((state, previous) => {
 })
 
 if (typeof window !== 'undefined') {
+  // pagehide/beforeunload cannot await IndexedDB; the write may not finish, but
+  // an unhandled rejection during unload is worse than a lost last keystroke.
   const persistOnExit = () => {
-    saveSnapshot()
+    saveSnapshotQuietly()
   }
   window.addEventListener('pagehide', persistOnExit)
   window.addEventListener('beforeunload', persistOnExit)

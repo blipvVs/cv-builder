@@ -155,7 +155,7 @@ export function ImportDialog({
         sourceFileName: file.name,
         sourceType: parsed.source,
       });
-      const saved = saveSnapshot();
+      const saved = await saveSnapshot();
       setDraftSaveFailed(!saved);
       setSavedDraftId(id);
     } catch (caught) {
@@ -203,13 +203,20 @@ export function ImportDialog({
   const openSavedDraft = () => {
     if (!savedDraftId) return;
     switchVersion(savedDraftId);
-    saveSnapshot();
-    toast(`Opened “${importedName()}”.`);
+    const name = importedName();
+    void saveSnapshot().then((saved) => {
+      toast(
+        saved
+          ? `Opened “${name}”.`
+          : `Opened “${name}”, but the active draft could not be saved — browser storage may be full.`,
+        saved ? "success" : "danger",
+      );
+    });
     setConflict(null);
     close(false);
   };
 
-  const performImport = (replaceVersionId?: string) => {
+  const performImport = async (replaceVersionId?: string) => {
     if (!result) return;
     const name = importedName();
     const existing = replaceVersionId
@@ -228,7 +235,7 @@ export function ImportDialog({
         replaceVersionId,
       },
     );
-    const saved = saveSnapshot();
+    const saved = await saveSnapshot();
     toast(
       saved
         ? replaceVersionId
@@ -252,7 +259,7 @@ export function ImportDialog({
       setConflict(existing);
       return;
     }
-    performImport();
+    void performImport();
   };
 
   return (
@@ -280,7 +287,7 @@ export function ImportDialog({
                   <Button
                     variant="danger"
                     size="sm"
-                    onClick={() => performImport(conflict.id)}
+                    onClick={() => void performImport(conflict.id)}
                   >
                     Replace “{conflict.name}”
                   </Button>

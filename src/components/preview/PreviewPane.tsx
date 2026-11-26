@@ -1,14 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { Check, Maximize2, Minus, Pencil, Plus, ShieldCheck, TriangleAlert, Wand2 } from 'lucide-react'
+import { Check, Maximize2, Minus, Pencil, Plus, Printer, ShieldCheck, TriangleAlert, Wand2 } from 'lucide-react'
 import { DocumentRenderer } from '@/components/templates/DocumentRenderer'
 import { InlineEditProvider } from '@/components/preview/inlineEditing'
 import { InlineFormatBar } from '@/components/preview/InlineFormatBar'
+import { PrintDocument } from '@/components/preview/PrintDocument'
 import { useResumeStore } from '@/store/useResumeStore'
 import { useUiStore } from '@/store/useUiStore'
 import { PAGE_DIMENSIONS, PAGE_LIMIT, TEMPLATES } from '@/lib/constants'
 import { clamp, pageHeightPx, pageWidthPx, safeFilename } from '@/lib/utils'
-import { downloadResumePdf } from '@/lib/pdfExport'
+import { downloadResumePdf, printResumePdf } from '@/lib/pdfExport'
 import { Dropdown, DropdownContent, DropdownItem, DropdownTrigger } from '@/components/ui/dropdown'
 import { Button } from '@/components/ui/button'
 import { toast } from '@/components/ui/toast'
@@ -52,10 +53,10 @@ export function PreviewPane() {
   }, [contentHeight, pages, setPageCount])
 
   useEffect(() => {
-    const element = document.getElementById('dossier-page-style') as HTMLStyleElement | null
+    const element = document.getElementById('cvbuilder-page-style') as HTMLStyleElement | null
     const style = element ?? document.createElement('style')
     if (!element) {
-      style.id = 'dossier-page-style'
+      style.id = 'cvbuilder-page-style'
       document.head.appendChild(style)
     }
     style.textContent = `@page { size: ${theme.pageSize}; margin: 0; }`
@@ -205,8 +206,8 @@ export function PreviewPane() {
 
   useEffect(() => {
     const handler = () => fitPage()
-    window.addEventListener('dossier:fit-page', handler)
-    return () => window.removeEventListener('dossier:fit-page', handler)
+    window.addEventListener('cvbuilder:fit-page', handler)
+    return () => window.removeEventListener('cvbuilder:fit-page', handler)
   }, [fitPage])
 
   // Re-fit when the available canvas changes (design panel, mobile preview).
@@ -233,8 +234,15 @@ export function PreviewPane() {
     downloadingRef.current = true
     toast('Preparing your PDF…', 'info')
     try {
-      await downloadResumePdf(sheet, theme.pageSize, safeFilename(data.personal.fullName))
-      toast('PDF downloaded.')
+      const result = await downloadResumePdf(sheet, theme.pageSize, safeFilename(data.personal.fullName))
+      if (result.replacedRuns > 0) {
+        toast(
+          'PDF downloaded. Some non-Latin text is visual-only — use Print / Save as PDF for a fully selectable copy.',
+          'info',
+        )
+      } else {
+        toast('PDF downloaded with a selectable text layer.')
+      }
     } catch (error) {
       console.error('PDF export failed', error)
       toast('Could not create the PDF. Please try again.', 'danger')
@@ -243,13 +251,39 @@ export function PreviewPane() {
     }
   }, [data.personal.fullName, theme.pageSize])
 
+  const printPdf = useCallback(async () => {
+    try {
+      toast(
+        `In the print dialog choose “Save as PDF”, paper ${theme.pageSize}, margins None, and turn headers and footers off.`,
+        'info',
+      )
+      await printResumePdf(safeFilename(data.personal.fullName))
+    } catch (error) {
+      console.error('Vector PDF print failed', error)
+      toast(
+        error instanceof Error && error.message.includes('blocked')
+          ? 'The print window was blocked. Allow pop-ups for this site and try again.'
+          : 'Could not open the print dialog. Please try again.',
+        'danger',
+      )
+    }
+  }, [data.personal.fullName, theme.pageSize])
+
   useEffect(() => {
     const handler = () => {
       void downloadPdf()
     }
-    window.addEventListener('dossier:download-pdf', handler)
-    return () => window.removeEventListener('dossier:download-pdf', handler)
+    window.addEventListener('cvbuilder:download-pdf', handler)
+    return () => window.removeEventListener('cvbuilder:download-pdf', handler)
   }, [downloadPdf])
+
+  useEffect(() => {
+    const handler = () => {
+      void printPdf()
+    }
+    window.addEventListener('cvbuilder:print-pdf', handler)
+    return () => window.removeEventListener('cvbuilder:print-pdf', handler)
+  }, [printPdf])
 
   return (
     <>
@@ -309,6 +343,14 @@ export function PreviewPane() {
             data-active={fitting}
           >
             <Wand2 size={14} aria-hidden="true" />
+          </button>
+          <button
+            className="icon-btn"
+            aria-label="Print or save a vector PDF"
+            title="Print / Save as PDF (vector, fully selectable)"
+            onClick={() => void printPdf()}
+          >
+            <Printer size={14} aria-hidden="true" />
           </button>
           <span className="stage-divider" aria-hidden="true" />
           <button
@@ -456,11 +498,18 @@ export function PreviewPane() {
         </div>,
         document.body,
       )}
+
+      <PrintDocument data={data} theme={theme} />
     </>
   )
 }
 
 /** Trigger the direct PDF download from anywhere in the app. */
 export function triggerPdfDownload() {
-  window.dispatchEvent(new Event('dossier:download-pdf'))
+  window.dispatchEvent(new Event('cvbuilder:download-pdf'))
+}
+
+/** Open the browser print dialog for a vector PDF. */
+export function triggerVectorPdf() {
+  window.dispatchEvent(new Event('cvbuilder:print-pdf'))
 }

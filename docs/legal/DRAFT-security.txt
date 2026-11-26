@@ -1,0 +1,31 @@
+# security.txt 草稿（RFC 9116）
+
+狀態：草稿，等正式網域與安全聯絡信箱。上線時放 `public/.well-known/security.txt`（不是 `public/security.txt`）。
+`Expires` 必須在未來；到期前 30 天要換一次，否則等於沒有這份檔。
+
+```
+# cv-builder security contact
+# Draft — replace the two placeholders before publishing.
+
+Contact: mailto:{{CONTACT_EMAIL}}
+Expires: 2027-12-31T00:00:00.000Z
+Preferred-Languages: en, zh-Hant
+Canonical: {{SITE_ORIGIN}}/.well-known/security.txt
+```
+
+規則：
+- 只放一個 `Contact`（RFC 允許重複，但多個會讓自動化工具挑不準）；不要放個人手機或私人信箱。
+- `Policy:` 只在真的有對外安全政策頁時才加，不要指到 404。
+- 建議用 PGP clearsign 簽（`gpg --clearsign`），沒有金鑰就不簽，但要在回報裡說明「未簽章」。
+- 回應承諾要寫得做得到：目前只承諾「3 個工作日內回覆收到」，不要在 `security.txt` 裡寫漏洞獎金。
+- 部署後用 `curl -sI {{SITE_ORIGIN}}/.well-known/security.txt` 確認 `content-type: text/plain` 且回 200。
+
+## 需要業主決定
+
+1. `CONTACT_EMAIL` 用哪個信箱（建議 `security@` 網域信箱，與 `EMAIL_FROM` 分開）。
+2. 是否簽章（要一把長期 PGP 金鑰）。
+
+## 不自行宣稱的
+
+- 不寫「我們通過 SOC 2／ISO 27001」。
+- 不寫「所有資料都加密」（本地資料未加密，見 Privacy §2）。

@@ -1,0 +1,8 @@
+# cv-builder security contact
+# Unsigned: there is no long-lived PGP key yet (see docs/legal/DRAFT-security.txt).
+# Expires must stay in the future; refresh it 30 days before it lapses.
+
+Contact: mailto:security@localcvbuilder.com
+Expires: 2027-11-25T00:00:00.000Z
+Preferred-Languages: en, zh-Hant
+Canonical: https://localcvbuilder.com/.well-known/security.txt

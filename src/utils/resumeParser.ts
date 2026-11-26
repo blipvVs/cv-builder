@@ -1,7 +1,8 @@
 import pdfWorker from 'pdfjs-dist/build/pdf.worker.min.mjs?url'
 import { DEFAULT_THEME, FONT_OPTIONS, TEMPLATES } from '@/lib/constants'
+import { readResumeDocumentJson } from '@/lib/schemaMigrations'
 import { createItem, createSection } from '@/lib/sampleData'
-import { clamp, parseDateValue, sanitizeHtml, uid } from '@/lib/utils'
+import { clamp, parseDateValue, safePhotoDataUrl, sanitizeHtml, uid } from '@/lib/utils'
 import type {
   DateFormat,
   MarginSize,
@@ -689,16 +690,20 @@ async function extractDocxLines(file: File): Promise<string[]> {
 export async function parseResumeFile(file: File): Promise<ParseResult> {
   const extension = file.name.split('.').pop()?.toLowerCase() ?? ''
 
+  if (file.size > 15 * 1024 * 1024) {
+    throw new Error(
+      'That file is larger than 15 MB, which is more than this importer reads. ' +
+        'Export a smaller file, or split the document, then try again.',
+    )
+  }
+
   if (extension === 'json') {
     const text = await file.text()
-    let parsed: unknown
-    try {
-      parsed = JSON.parse(text)
-    } catch {
-      throw new Error('That JSON file could not be parsed.')
-    }
-    const theme = normalizeTheme((parsed as { theme?: unknown })?.theme)
-    const data = normalizeResumeData(parsed)
+    // Size, nesting, version and shape are checked before anything is
+    // normalised or written to the store; see `schemaMigrations.ts`.
+    const document = readResumeDocumentJson(text)
+    const theme = normalizeTheme(document.record.theme)
+    const data = normalizeResumeData(document.record)
     const itemCount = data.sections.reduce((total, section) => total + section.items.length, 0)
     return {
       data,
@@ -760,7 +765,7 @@ function normalizeNative(record: Record<string, unknown>): ResumeData {
     linkedin: stringValue(personalInput.linkedin),
     github: stringValue(personalInput.github),
     links: normalizeLinks(personalInput.links),
-    photo: typeof personalInput.photo === 'string' && personalInput.photo.startsWith('data:image') ? personalInput.photo : null,
+    photo: safePhotoDataUrl(personalInput.photo),
     photoShape: personalInput.photoShape === 'square' ? 'square' : 'circle',
     photoPosition: clamp(Number(personalInput.photoPosition) || 50, 0, 100),
     photoVisible: personalInput.photoVisible !== false,
@@ -868,7 +873,7 @@ function fromJsonResume(record: Record<string, unknown>): ResumeData {
         label: stringValue(profile.network),
         url: stringValue(profile.url),
       })),
-    photo: typeof basics.image === 'string' && basics.image.startsWith('data:image') ? basics.image : null,
+    photo: safePhotoDataUrl(basics.image),
     photoShape: 'circle',
     photoPosition: 50,
     photoVisible: true,
