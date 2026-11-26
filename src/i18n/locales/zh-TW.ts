@@ -34,8 +34,7 @@ export const zhTW: Dict = {
   'site.nav.openEditor': '開啟編輯器',
   'site.nav.primary': '主導覽',
 
-  'footer.tagline':
-    '私密、可預期的履歷工具。除非你主動匯出或備份，文件只留在你的瀏覽器裡。',
+  'footer.tagline': '隱私優先、結果可預期的履歷工具。文件在這個瀏覽器撰寫與保存，沒有文件伺服器。',
   'footer.badge': '本地優先設計',
   'footer.product': '產品',
   'footer.trust': '信任',
@@ -49,21 +48,19 @@ export const zhTW: Dict = {
   'footer.contact': '聯絡我們',
   'footer.signIn': '登入',
   'footer.howStorage': '本地儲存如何運作',
-  'footer.publicBeta': '公開測試',
-  'footer.noAccount': '免費使用',
+  'footer.publicBeta': '免費使用',
+  'footer.noAccount': '免帳號',
   'footer.noUploads': '不上傳履歷',
   'footer.copyright':
     '© {year} LocalCVBuilder。cv-builder 是香港特別行政區 LocalCVBuilder 的產品。',
   'footer.builtFor': '為不想上傳履歷的人而做。',
 
   'landing.meta.title': 'cv-builder — 私密、本地優先的履歷工具',
-  'landing.meta.description':
-    '以即時畫布、八款範本與本地 PDF 匯入，製作 ATS 看得懂的履歷。除非你啟用加密備份，履歷只留在瀏覽器裡。不以 AI 改寫內容。',
-  'landing.badge': '免費 · Google 登入',
-  'landing.hero.titleA': '一份永遠不',
-  'landing.hero.titleB': '離開瀏覽器的履歷。',
-  'landing.hero.lead':
-    '精準、本地優先的履歷編輯器：即時 A4 畫布、八款顧及 ATS 的範本，以及可預期的 PDF 匯入器。除非你開啟加密備份，否則不會上傳任何內容。不以 AI 改寫，也不把你鎖在服務裡。',
+  'landing.meta.description': '用即時畫布、八款範本與本機 PDF 匯入，做出顧及 ATS 的履歷。免帳號就能開始，履歷不會離開這個瀏覽器。不以 AI 改寫。',
+  'landing.badge': '免費 · 免帳號',
+  'landing.hero.titleA': '一份永遠不離開',
+  'landing.hero.titleB': '瀏覽器的履歷。',
+  'landing.hero.lead': '精準、本地優先的履歷編輯器：即時 A4 畫布、八款顧及 ATS 的範本，以及可預期的 PDF 匯入器。免帳號可寫 1 份，登入後可保存 5 份，內容永不上傳。',
   'landing.cta.start': '免費開始撰寫',
   'landing.cta.templates': '看看範本',
   'landing.assurance.device': '文件留在這部裝置',
@@ -77,20 +74,19 @@ export const zhTW: Dict = {
   'landing.mock.play': '繼續版型輪播',
   'landing.proof.label': '產品實況',
   'landing.proof.uploadedValue': '0 位元組',
-  'landing.proof.uploaded': '預設上傳的履歷內容',
+  'landing.proof.uploaded': '的履歷內容會被送往伺服器',
   'landing.proof.templatesValue': '8',
   'landing.proof.templates': '款附 ATS 評級的範本',
   'landing.proof.parsingValue': '100%',
   'landing.proof.parsing': '的解析在瀏覽器內完成',
-  'landing.proof.pageValue': '1 頁',
-  'landing.proof.page': '為目標，即時顯示超出多少',
+  'landing.proof.pageValue': '即時',
+  'landing.proof.page': '頁數與超出提示',
   'landing.features.eyebrow': '為何不一樣',
   'landing.features.title': '隱私是產品本身，不是一個設定。',
   'landing.features.lead':
     '大多數履歷工具要你先上傳職涯經歷，才讓你看範本。cv-builder 從「文件已經在你的裝置上」開始。',
   'landing.feature.local.title': '預設留在本地',
-  'landing.feature.local.body':
-    '履歷存在這個瀏覽器的 IndexedDB。草稿按在此登入的帳戶分開，預設不上傳任何內容；加密備份是選填的，只存密文。',
+  'landing.feature.local.body': '履歷存在這個瀏覽器的 IndexedDB。每個帳號有獨立工作區：免帳號 1 份、登入 5 份，履歷內容不會送往伺服器。',
   'landing.feature.ats.title': '顧及 ATS 的輸出',
   'landing.feature.ats.body':
     '單欄範本、可選取的 PDF 文字、真正的標題與克制的字距，設計成能通過履歷解析器。',
@@ -104,8 +100,7 @@ export const zhTW: Dict = {
   'landing.feature.inline.body':
     '點擊姓名、標題或項目符號，直接在頁面上輸入。拖曳章節與條目，而不破壞文件結構。',
   'landing.feature.portable.title': '設計成可帶走',
-  'landing.feature.portable.body':
-    '匯出含可選取文字層的設計 PDF、向量列印 PDF，或 JSON 備份。你的資料永遠不會被困在帳戶裡。',
+  'landing.feature.portable.body': '匯出可選取文字的設計版 PDF，或列印成純向量 PDF。檔案直接存到你的裝置，不留在任何帳號裡。',
   'landing.templates.eyebrow': '八個起點',
   'landing.templates.title': '尊重解析器的範本。',
   'landing.templates.lead':
@@ -116,12 +111,11 @@ export const zhTW: Dict = {
   'landing.step.import.title': '帶入現有履歷',
   'landing.step.import.body':
     '拖入 PDF、DOCX、TXT 或 JSON。匯入器在本地讀取，並建議章節、日期與聯絡資料。',
-  'landing.step.shape.title': '整理成一頁',
+  'landing.step.shape.title': '調整版面',
   'landing.step.shape.body':
     '選範本、在紙上編輯、拖曳章節；內容超出預算時用「填滿頁面」。',
   'landing.step.export.title': '匯出並保留副本',
-  'landing.step.export.body':
-    '下載含可選取文字層的設計 PDF、向量列印 PDF，或屬於你的 JSON 備份。',
+  'landing.step.export.body': '下載可選取文字的設計版 PDF，或列印向量 PDF。副本就在你自己的裝置上。',
   'landing.ats.eyebrow': '看解析器，不談承諾',
   'landing.ats.title': '這裡的「顧及 ATS」是甚麼意思',
   'landing.ats.lead':
@@ -136,20 +130,19 @@ export const zhTW: Dict = {
   'landing.ats.limitsLink': '閱讀限制 →',
   'landing.privacy.eyebrow': '本地優先的承諾',
   'landing.privacy.title': '你的職涯不是我們的資料集。',
-  'landing.privacy.body':
-    '沒有伺服器能讀取你的履歷。工作副本存在瀏覽器的 IndexedDB；解析用你機器上的 pdf.js 與 mammoth。唯一可選的上傳是加密備份，Worker 只儲存它無法解密的密文。遠端字型、追蹤腳本與廣告網絡都不在編輯器裡。',
-  'landing.privacy.bullet1': '以免費的 Google 登入開啟編輯器；履歷依然不會離開這個瀏覽器。',
+  'landing.privacy.body': '履歷不會送往伺服器，所以任何伺服器都讀不到。工作副本存在瀏覽器的 IndexedDB；解析由 pdf.js 與 mammoth 在你的電腦上完成。沒有備份上傳、沒有同步、沒有跨裝置副本。遠端字型、追蹤腳本與廣告網絡都不在編輯器裡。',
+  'landing.privacy.bullet1': '1 份免帳號；登入後可保存 5 份，各自獨立工作區。',
   'landing.privacy.bullet2': '相片在儲存前會先在本地縮小。',
-  'landing.privacy.bullet3': '可選的加密備份只存密文，而且你隨時可以刪除。',
-  'landing.privacy.bullet4': 'JSON 備份讓你隨時取得可攜副本。',
-  'landing.privacy.diagramLabel': '資料流向圖',
+  'landing.privacy.bullet3': '什麼都不上傳——沒有雲端備份，也沒有同步。',
+  'landing.privacy.bullet4': '這個瀏覽器是唯一的副本。請定期下載備份檔。',
+  'landing.privacy.diagramLabel': '檔案去哪裡',
   'landing.privacy.browser': '這個瀏覽器',
   'landing.privacy.browserSub': '履歷 · 相片 · 草稿',
   'landing.privacy.indexeddb': 'IndexedDB',
-  'landing.privacy.optionalEncrypted': '可選，已加密',
-  'landing.privacy.backup': '備份',
-  'landing.privacy.ciphertext': '只有密文',
-  'landing.privacy.noPlaintext': '沒有明文',
+  'landing.privacy.optionalEncrypted': '只在你匯出時',
+  'landing.privacy.backup': '匯出 PDF',
+  'landing.privacy.ciphertext': '存到你的裝置',
+  'landing.privacy.noPlaintext': '伺服器沒有副本',
   'landing.compare.eyebrow': '公平比較',
   'landing.compare.title': '工作一樣，預設不同。',
   'landing.compare.lead':
@@ -158,12 +151,12 @@ export const zhTW: Dict = {
   'landing.compare.header': '預設行為',
   'landing.compare.novo': 'Novoresume（Basic）',
   'landing.compare.canva': 'Canva（免費）',
-  'landing.compare.account.label': '開啟編輯器需要帳戶',
-  'landing.compare.account.us': 'Google 登入（免費）',
+  'landing.compare.account.label': '開始使用需要帳號嗎',
+  'landing.compare.account.us': '不用（選填）',
   'landing.compare.account.novo': '需要',
   'landing.compare.account.canva': '需要',
   'landing.compare.limit.label': '草稿上限',
-  'landing.compare.limit.us': '本機草稿最多 30 份',
+  'landing.compare.limit.us': '5 份（免帳號 1 份）',
   'landing.compare.limit.novo': '一份履歷、一頁',
   'landing.compare.limit.canva': '未公布履歷上限',
   'landing.compare.brand.label': '免費下載的品牌標示',
@@ -183,19 +176,16 @@ export const zhTW: Dict = {
   'landing.compare.offline.novo': '未列出',
   'landing.compare.offline.canva': '履歷功能未經確認',
   'landing.compare.note':
-    '比較只描述預設行為，並非涵蓋所有競爭者或付費方案。若協作比把檔案留在本地更重要，雲端工具也可以是正確選擇。',
-  'landing.compare.sources':
-    '方案條款於 2026 年 11 月 24 日讀自各廠商定價頁（novoresume.com/pricing 與 canva.com/pricing）。條款會變，上線前我們會再核對。',
+    '比較只描述預設行為，並非涵蓋所有競爭者的所有方案。若協作比把檔案留在本地更重要，雲端工具也可以是正確選擇。',
+  'landing.compare.sources': '方案條款於 2026 年 11 月 24 日讀自各官方定價頁：novoresume.com/pricing 與 canva.com/pricing。條款會變，我們定期重查。',
   'landing.faq.eyebrow': '直接回答',
   'landing.faq.title': '本地優先實際上是甚麼。',
-  'landing.faq.account.q': '我需要帳戶嗎？',
-  'landing.faq.account.a': '需要。以免費的 Google 登入即可開啟編輯器。帳戶是為了帳號本身與可選的加密備份；履歷仍在這個瀏覽器撰寫、儲存與匯出，登入不會上傳內容。',
+  'landing.faq.account.q': '開始使用需要帳號嗎？',
+  'landing.faq.account.a': '不用。不登入也能寫 1 份並匯出。用免費 Google 登入後可保存 5 份，各自在瀏覽器內的獨立工作區。兩種方式都不會上傳內容。',
   'landing.faq.upload.q': '我的履歷會被上傳到哪裡嗎？',
-  'landing.faq.upload.a':
-    '不會。解析、編輯、預覽與 PDF 產生全部在瀏覽器內執行。即使日後啟用加密備份，離開裝置的也只有密文。',
+  'landing.faq.upload.a': '不會。解析、編輯、預覽與 PDF 產生都在你的瀏覽器執行，履歷內容不會送往伺服器。',
   'landing.faq.clear.q': '如果我清除瀏覽器資料會怎樣？',
-  'landing.faq.clear.a':
-    '存在這個瀏覽器的文件會被移除。所以應用提供 JSON 備份與一次性的提醒。請把瀏覽器當作工作副本，而不是唯一的長期檔案庫。',
+  'landing.faq.clear.a': '存在這個瀏覽器的履歷會被刪除，伺服器上沒有副本可還原。請定期下載備份檔並放在安全的地方。',
   'landing.faq.linkedin.q': '我可以匯入 LinkedIn 的 PDF 嗎？',
   'landing.faq.linkedin.a':
     '通常可以。從 LinkedIn 將個人檔案匯出成 PDF，拖進匯入器；同一個本地解析器會讀取並建議可清理的章節。專用的 LinkedIn 匯入尚未建立，特殊版面可能需要多花點工夫整理。',
@@ -203,10 +193,10 @@ export const zhTW: Dict = {
   'landing.faq.ats.a':
     '直接 PDF 會在範本上加入一層可選取的隱形文字。若要完整向量 PDF，請用「列印／另存為 PDF」。兩種方式都保留視覺版面，並向解析器提供真正文字。',
   'landing.faq.cost.q': '要收費嗎？',
-  'landing.faq.cost.a': '目前完全免費。所有範本、匯出方式與加密備份都包含在內，沒有付費方案。',
+  'landing.faq.cost.a': '免費使用。所有範本與匯出方式都包含在內，寫 1 份也不需要帳號。',
   'landing.final.eyebrow': '準備好就開始',
   'landing.final.title': '寫好履歷，資料留在手上。',
-  'landing.final.body': '開啟範例、匯入現有檔案，或從白紙開始。一切都可以編輯、復原與匯出，履歷留在這個瀏覽器。',
+  'landing.final.body': '從八款範本挑一個直接打字，或匯入你現有的檔案。全部可編輯、可復原、可匯出，履歷留在這個瀏覽器。',
   'landing.final.cta': '開啟編輯器',
 
   'section.summary': '專業摘要',
@@ -244,9 +234,8 @@ export const zhTW: Dict = {
   'login.eyebrow': '你的帳戶',
   'login.heading': '登入 cv-builder',
   'login.headingSignedIn': '你的帳戶',
-  'login.lead': '用 Google 登入即可開啟編輯器。履歷仍在這個瀏覽器撰寫與儲存，登入不會上傳內容。',
-  'login.leadSignedIn':
-    '帳戶只涵蓋雲端部分。除非你明確啟用加密備份，履歷仍然留在這個瀏覽器。',
+  'login.lead': '用 Google 登入，可在這個瀏覽器保存最多 5 份履歷。免帳號也能寫 1 份，內容永不上傳。',
+  'login.leadSignedIn': '履歷存在這個瀏覽器，不在我們的伺服器。這個帳號在這裡有獨立工作區，與其他帳號分開。',
   'login.checkingSession': '正在檢查登入狀態…',
   'login.signedIn': '已登入',
   'login.unavailableTitle': '目前無法登入。',
@@ -268,11 +257,9 @@ export const zhTW: Dict = {
   'login.backHome': '返回首頁',
   'login.openEditor': '開啟編輯器',
   'login.justLookingTitle': '只是在看看？',
-  'login.justLookingBody':
-    '首頁說明了 cv-builder 的作用。登入後編輯器會在此開啟。',
+  'login.justLookingBody': '編輯器免帳號就能開，可放 1 份履歷；登入後提高到 5 份。',
   'login.deleteAccount': '刪除帳戶',
-  'login.deleteConfirm':
-    '刪除你的 cv-builder 帳戶？這會移除登入身分、任何加密備份，以及這個瀏覽器為該帳戶儲存的草稿。無法復原。',
+  'login.deleteConfirm': '刪除 cv-builder 帳號？這會移除登入身分，以及這個瀏覽器為該帳號保存的履歷。無法復原。',
   'login.deleteFailed': '無法刪除帳戶。',
   'login.deleteFailedLong': '無法刪除帳戶。請再試一次或聯絡支援。',
   'login.providerError': '無法開始 {provider} 登入。請稍後再試。',
@@ -280,13 +267,13 @@ export const zhTW: Dict = {
   'login.serviceFailed': '無法連接登入服務。請稍後再試。',
   'login.asideLabel': '帳戶如何運作',
   'login.asideEyebrow': '編輯的話 01',
-  'login.asideTitle': '認證的是雲端，不是文件。',
+  'login.asideTitle': '帳號是為了工作區，不是為了文件。',
   'login.asideBody': '編輯器圍繞一條簡單界線設計：履歷屬於瀏覽器。帳戶是進入工作區的門，文件本身從不隨它移動。',
   'login.asideLocal': '本地工作副本',
   'login.asideLocalSub': 'IndexedDB · 不上傳',
   'login.asideAccount': '你的帳戶',
-  'login.asideAccountSub': '端對端加密備份 · 手動還原 · 不會自動同步',
-  'login.asideList1': '履歷只留在這台裝置；除非你開啟加密備份，那時伺服器只存它讀不到的密文。',
+  'login.asideAccountSub': '最多 5 份 · 獨立工作區 · 不上傳',
+  'login.asideList1': '履歷留在這個裝置，永不上傳。',
   'login.asideList2': '毋須記住密碼，也沒有東西可儲存或洩漏。',
   'login.asideList3':
     '刪除帳戶會一併刪掉這台裝置為該帳戶存的草稿；其他帳戶不受影響。',
@@ -296,11 +283,9 @@ export const zhTW: Dict = {
   'login.legalPrivacy': '隱私政策',
   'login.legalSuffix': '。',
   'login.signOutRemove': '同時從此裝置移除我的履歷',
-  'login.signOutRemoveHint':
-    '會刪除這個瀏覽器為 {email} 儲存的草稿。加密雲端備份與其他帳戶不受影響。',
+  'login.signOutRemoveHint': '刪除這個瀏覽器為 {email} 保存的履歷。此瀏覽器的其他帳號不受影響。',
   'login.signOutRemoveConfirmTitle': '要從此裝置移除你的履歷嗎？',
-  'login.signOutRemoveConfirmBody':
-    '這個瀏覽器為 {email} 儲存的草稿會被刪除。無法復原，我們也無法還原 — 伺服器從來沒有副本。加密雲端備份仍留在伺服器。',
+  'login.signOutRemoveConfirmBody': '這個瀏覽器為 {email} 保存的履歷將被刪除。無法復原，伺服器也沒有副本可救。此瀏覽器的其他帳號不受影響。',
   'login.signOutRemoveConfirm': '移除並登出',
   'login.signOutRemoveFailed':
     '已登出，但無法移除草稿。請在瀏覽器設定中清除這個網站的資料。',
@@ -316,14 +301,13 @@ export const zhTW: Dict = {
   'auth.default': '登入未能完成。請再試一次 — 你寫的內容沒有遺失。',
 
   'gate.boot': '正在開啟你的本地工作區…',
-  'gate.docTitle': '登入以開啟編輯器 — cv-builder',
+  'gate.docTitle': '要保存多份履歷請登入 — cv-builder',
   'gate.beta': '免費 · 公開',
-  'gate.title': '登入以開啟編輯器',
-  'gate.lead': '編輯器免費開放給所有人，用 Google 登入即可開啟。履歷在這個瀏覽器撰寫與儲存，登入不會上傳內容。',
+  'gate.title': '保存最多 5 份履歷',
+  'gate.lead': '免帳號也能寫 1 份履歷。用 Google 登入可保存 5 份，各自在這個瀏覽器的獨立工作區。什麼都不會上傳。',
   'gate.backHome': '返回首頁',
   'gate.offlineTitle': '你目前離線。',
-  'gate.offlineBody':
-    '登入需要連線。一旦這個瀏覽器確認過登入，之後沒有連線也能開啟編輯器。',
+  'gate.offlineBody': '載入過後，離線也能使用編輯器；登入才需要連線。',
   'gate.checkingOptions': '正在檢查登入方式…',
   'gate.unavailableTitle': '登入暫時無法使用。',
   'gate.unavailableBody': '請稍後重新載入此頁，或過一會再回來。',
@@ -338,14 +322,14 @@ export const zhTW: Dict = {
   'gate.storageBlockedTitle': '這個瀏覽器無法記住你的登入狀態。',
   'gate.storageBlockedBody':
     '編輯器需要記住這個瀏覽器開啟的是哪個帳戶，但瀏覽器正阻止這項儲存 — 私密瀏覽或封鎖網站資料都可能造成。請允許這個網站的網站資料，然後重新載入。',
-  'gate.asideLabel': '為何編輯器需要登入',
+  'gate.asideLabel': '登入多了什麼',
   'gate.asideEyebrow': '私隱 01',
-  'gate.asideTitle': '登入開啟的是編輯器，不是你的檔案。',
-  'gate.asideBody': '登入開啟的是編輯器，以及你選擇使用的加密備份。文件本身從不離開瀏覽器，所以登入無法揭露你寫的內容。',
+  'gate.asideTitle': '登入分開的是工作區，不是檔案。',
+  'gate.asideBody': '登入後，這個瀏覽器會有每個帳號獨立的工作區與 5 份履歷的空間。文件本身不離開瀏覽器，所以登入不會讓別人看到你寫的內容。',
   'gate.asideLocal': '本地工作副本',
   'gate.asideLocalSub': 'IndexedDB · 不上傳',
   'gate.asideAccount': '你的帳戶',
-  'gate.asideAccountSub': 'Google 登入 · 不儲存密碼',
+  'gate.asideAccountSub': 'Google 登入 · 最多 5 份 · 不存密碼',
 
   'notfound.metaTitle': '找不到頁面 — cv-builder',
   'notfound.back': '返回 cv-builder',
@@ -382,8 +366,7 @@ export const zhTW: Dict = {
   'topbar.manageVersions': '管理草稿與履歷 — {name}',
   'topbar.untitled': '未命名',
   'topbar.localOnly': '僅限本地',
-  'topbar.localTitle':
-    '文件儲存在這個瀏覽器的 IndexedDB。只有你開啟加密備份時才會上傳。',
+  'topbar.localTitle': '文件存在這個瀏覽器的 IndexedDB，永不上傳。',
   'topbar.saving': '正在儲存草稿…',
   'topbar.dirty': '未儲存的變更',
   'topbar.saveError': '無法儲存',
@@ -650,8 +633,7 @@ export const zhTW: Dict = {
   'design.sectionSpacing': '章節間距',
   'design.pageBudget': '頁數預算',
   'design.onePage': '目標 1 頁',
-  'design.budgetNote':
-    '履歷超過一頁時，cv-builder 會警告並標出超出部分。用「填滿頁面」把所有文字與間距放大或縮小以填滿頁面，或直接下載 PDF，它會包含所有頁面。',
+  'design.budgetNote': '履歷超過頁數上限時會標出超出的部分，打字時也持續顯示頁數。用「填滿頁面」一次調整字級與間距填滿目前頁面，或下載 PDF——每一頁都會包含。',
   'design.fillPage': '填滿頁面 — 自動調整所有文字',
   'design.dates': '日期',
   'design.dateFormat': '日期格式',
@@ -769,8 +751,7 @@ export const zhTW: Dict = {
   'import.draftSavedTitle': '草稿已儲存在本地。',
   'import.draftSavedBody':
     '你現在可以關閉此視窗，之後從「最近匯入」或「草稿與履歷」還原。',
-  'import.draftFailed':
-    '解析後的草稿已在這個分頁開啟，但無法寫入本地儲存 — 瀏覽器儲存空間可能已滿。請匯出 JSON 備份或騰出空間。',
+  'import.draftFailed': '解析後的草稿已在這個分頁開啟，但寫不進本機儲存空間——瀏覽器可能滿了。請下載備份檔或清出空間。',
   'import.conflictTitle': '已有同名草稿',
   'import.conflictBody':
     '「{name}」最後編輯於 {time}。取代會把現有內容存成上一版，保留 30 天；其他草稿不受影響。',
@@ -806,11 +787,11 @@ export const zhTW: Dict = {
   'versions.description':
     '還原最近匯入的草稿，或在不同用途的履歷之間切換。所有草稿只儲存在這個瀏覽器。',
   'versions.saveDraft': '儲存草稿',
-  'versions.exportJson': '匯出 JSON',
+  'versions.exportJson': '下載備份檔',
   'versions.uploadFile': '匯入檔案',
   'versions.sample': '範例',
   'versions.newBlank': '新空白',
-  'versions.jsonDownloaded': '已下載 JSON 備份。',
+  'versions.jsonDownloaded': '已下載備份檔。',
   'versions.versionName': '版本名稱',
   'versions.saveName': '儲存名稱',
   'versions.cancelRename': '取消重新命名',
@@ -839,21 +820,19 @@ export const zhTW: Dict = {
     '已還原 {date} 的版本，但無法儲存草稿 — 重新載入頁面後會回到還原前的內容。',
   'versions.previousExpired': '該上一版已不再保留 — 副本只存 30 天。',
   'versions.count': '{count}／{limit} 份草稿',
-  'versions.countOver': '已有 {count} 份草稿 — 新增上限為 {limit} 份',
+  'versions.countOver': '{count} 份履歷——新增到 {limit} 份為止',
   'versions.spaceUsed': '這個網站在這個瀏覽器已用 {used}，可用上限約 {quota}',
   'versions.nearLimitTitle': '已有 {count} 份草稿 — 距離上限還有 {remaining} 份',
   'versions.nearLimitBody':
     '想留副本就先匯出，再刪掉一份。到 {limit} 份時，新增與複製會停止；與既有草稿同名的檔案仍可取代它。',
-  'versions.limitTitle': '在此登入的帳戶，新增草稿到 {limit} 份為止。',
-  'versions.limitBody':
-    '要空出位置請刪掉一份草稿（想留副本就先匯出）。與既有草稿同名的檔案，仍可取代那份草稿。',
-  'versions.addBlocked': '未新增：在此登入的帳戶已達 {limit} 份草稿上限。',
+  'versions.limitTitle': '這個工作區新增履歷到 {limit} 份為止。',
+  'versions.limitBody': '刪掉一份騰出空間（想留副本就先下載備份檔）。與現有履歷同名的檔案仍可取代該份履歷。',
+  'versions.addBlocked': '未新增：這個工作區已達 {limit} 份上限。',
   'versions.sourceBlank': '空白',
   'versions.sourceSample': '範例',
   'versions.sourceDuplicate': '複製',
   'versions.sourceCreated': '在此建立',
-  'versions.footer':
-    '復原記錄按版本分開，切換時會重設。清除網站資料前請先匯出 JSON 備份 — cv-builder 不會同步到伺服器。',
+  'versions.footer': '復原記錄依履歷分開，切換就重設。清除網站資料前請下載備份檔——伺服器沒有副本。',
 
   'backup.title': '加密雲端備份',
   'backup.description':
@@ -896,8 +875,7 @@ export const zhTW: Dict = {
   'guest.bringBody':
     '草稿會在你的帳戶中開啟，並從登出狀態的工作區移除。同一瀏覽器的其他帳戶不會看到。',
   'guest.exportTitle': '先存一份，再移除',
-  'guest.exportBody':
-    '把每份草稿下載成 JSON 檔，確認後才從這個瀏覽器刪除。之後在任何帳戶都能重新匯入。',
+  'guest.exportBody': '把每份草稿下載成備份檔，確認後才從這個瀏覽器移除。檔案可從任何帳號重新匯入。',
   'guest.exportConfirmTitle': '檔案存好了嗎？',
   'guest.exportConfirmBody':
     '已開始下載 {count} 個檔案。在你於下方確認前，這個瀏覽器不會刪除任何東西。',
@@ -915,11 +893,10 @@ export const zhTW: Dict = {
     '草稿還在這個瀏覽器，請不要清除網站資料。重新載入再試 — 若一直如此，請關閉這個網站的其他分頁，並確認私密瀏覽沒有阻止儲存。',
   'storage.unavailableRetry': '重新載入再試',
   'storage.title': '你的履歷只儲存在這個瀏覽器。',
-  'storage.body':
-    '清除網站資料、使用私密瀏覽或更換裝置都不會帶過去。請匯出 JSON 備份以保留可攜副本。',
-  'storage.export': '匯出備份',
+  'storage.body': '清除網站資料或使用私密瀏覽就會刪除，伺服器上沒有副本。請下載備份檔留一份自己的。',
+  'storage.export': '下載備份檔',
   'storage.downloaded': '已下載備份 — {file}',
-  'storage.failed': '無法匯出備份。請開啟「草稿與履歷」再試。',
+  'storage.failed': '無法下載備份檔。請開啟「草稿與履歷」再試一次。',
   'storage.dismiss': '關閉本地儲存提示',
 
   'inline.toolbar': '行內文字格式',
@@ -978,8 +955,7 @@ export const zhTW: Dict = {
   'import.conflictChoiceAtCap': '選「取代」或「放棄這次匯入」；要保留兩份，得先空出一份。',
   'import.keepBothBlocked':
     '這次匯入沒有存下來。要保留兩份，請關閉這個視窗，到「草稿與履歷」刪掉一份，再重新匯入這個檔案；或現在直接取代「{name}」。',
-  'import.blockedNewImport':
-    '這次匯入已在這裡開啟，但沒有存下來：在此登入的帳戶已有 {limit} 份草稿。請到「草稿與履歷」刪掉一份（想留副本就先匯出），再重新匯入這個檔案。',
+  'import.blockedNewImport': '這次匯入已在這裡開啟，但沒有存下來：這個工作區已有 {limit} 份履歷。請到「草稿與履歷」刪掉一份（想留副本就先下載備份檔），再重新匯入這個檔案。',
   'guest.moveLimit':
     '沒有任何變更：在此登入的帳戶已有 {account} 份草稿，登出前的工作區有 {guest} 份，合起來會超過 {limit} 份上限。請先從帳戶刪掉一份，再試一次。兩邊的草稿都沒有被更動。',
 }

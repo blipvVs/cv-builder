@@ -34,8 +34,7 @@ export const zhCN: Dict = {
   'site.nav.openEditor': '打开编辑器',
   'site.nav.primary': '主导航',
 
-  'footer.tagline':
-    '私密、可预期的简历工具。除非你主动导出或备份，文件只留在你的浏览器里。',
+  'footer.tagline': '隐私优先、结果可预期的简历工具。文件在这个浏览器撰写和保存，没有文件服务器。',
   'footer.badge': '本地优先设计',
   'footer.product': '产品',
   'footer.trust': '信任',
@@ -49,21 +48,19 @@ export const zhCN: Dict = {
   'footer.contact': '联系我们',
   'footer.signIn': '登录',
   'footer.howStorage': '本地存储如何运作',
-  'footer.publicBeta': '公开测试',
-  'footer.noAccount': '免费使用',
+  'footer.publicBeta': '免费使用',
+  'footer.noAccount': '免账户',
   'footer.noUploads': '不上传简历',
   'footer.copyright':
     '© {year} LocalCVBuilder。cv-builder 是香港特别行政区 LocalCVBuilder 的产品。',
   'footer.builtFor': '为不想上传简历的人而做。',
 
   'landing.meta.title': 'cv-builder — 私密、本地优先的简历工具',
-  'landing.meta.description':
-    '用实时画布、八款模板和本地 PDF 导入，制作 ATS 看得懂的简历。除非你启用加密备份，简历只留在浏览器里。不用 AI 改写内容。',
-  'landing.badge': '免费 · Google 登录',
-  'landing.hero.titleA': '一份永远不',
-  'landing.hero.titleB': '离开浏览器的简历。',
-  'landing.hero.lead':
-    '精准、本地优先的简历编辑器：实时 A4 画布、八款顾及 ATS 的模板，以及可预期的 PDF 导入器。除非你打开加密备份，否则不会上传任何内容。不用 AI 改写，也不会把你锁在服务里。',
+  'landing.meta.description': '用实时画布、八款模板和本地 PDF 导入，做出顾及 ATS 的简历。免账户即可开始，简历不会离开这个浏览器。不用 AI 改写。',
+  'landing.badge': '免费 · 免账户',
+  'landing.hero.titleA': '一份永不离开',
+  'landing.hero.titleB': '浏览器的简历。',
+  'landing.hero.lead': '精准、本地优先的简历编辑器：实时 A4 画布、八款顾及 ATS 的模板，以及可预期的 PDF 导入器。免账户可写 1 份，登录后可保存 5 份，内容永不上传。',
   'landing.cta.start': '免费开始撰写',
   'landing.cta.templates': '看看模板',
   'landing.assurance.device': '文件留在这台设备',
@@ -77,20 +74,19 @@ export const zhCN: Dict = {
   'landing.mock.play': '继续模板轮播',
   'landing.proof.label': '产品事实',
   'landing.proof.uploadedValue': '0 字节',
-  'landing.proof.uploaded': '默认上传的简历内容',
+  'landing.proof.uploaded': '的简历内容会被发送到服务器',
   'landing.proof.templatesValue': '8',
   'landing.proof.templates': '款带 ATS 评级的模板',
   'landing.proof.parsingValue': '100%',
   'landing.proof.parsing': '的解析在浏览器内完成',
-  'landing.proof.pageValue': '1 页',
-  'landing.proof.page': '为目标，实时显示超出多少',
+  'landing.proof.pageValue': '实时',
+  'landing.proof.page': '页数与超出提示',
   'landing.features.eyebrow': '为何不同',
   'landing.features.title': '隐私就是产品，不是一个设置。',
   'landing.features.lead':
     '大多数简历工具要你先上传职业经历，才让你看模板。cv-builder 从“文件已经在你的设备上”开始。',
   'landing.feature.local.title': '默认留在本地',
-  'landing.feature.local.body':
-    '简历存在这个浏览器的 IndexedDB。草稿按在此登录的账户分开，默认不上传任何内容；加密备份是选填的，只存密文。',
+  'landing.feature.local.body': '简历存在这个浏览器的 IndexedDB。每个账户有独立工作区：免账户 1 份、登录 5 份，简历内容不会发送到服务器。',
   'landing.feature.ats.title': '顾及 ATS 的输出',
   'landing.feature.ats.body':
     '单栏模板、可选择的 PDF 文字、真正的标题和克制的字距，设计成能通过简历解析器。',
@@ -104,8 +100,7 @@ export const zhCN: Dict = {
   'landing.feature.inline.body':
     '点击姓名、标题或项目符号，直接在页面上输入。拖动章节和条目，而不破坏文档结构。',
   'landing.feature.portable.title': '设计成可带走',
-  'landing.feature.portable.body':
-    '导出含可选择文字层的设计 PDF、矢量打印 PDF 或 JSON 备份。你的数据永远不会被困在账户里。',
+  'landing.feature.portable.body': '导出可选中文字的排版 PDF，或打印成纯矢量 PDF。文件直接存到你的设备，不留在任何账户里。',
   'landing.templates.eyebrow': '八个起点',
   'landing.templates.title': '尊重解析器的模板。',
   'landing.templates.lead':
@@ -116,12 +111,11 @@ export const zhCN: Dict = {
   'landing.step.import.title': '带入现有简历',
   'landing.step.import.body':
     '拖入 PDF、DOCX、TXT 或 JSON。导入器在本地读取，并建议章节、日期和联系方式。',
-  'landing.step.shape.title': '整理成一页',
+  'landing.step.shape.title': '调整版面',
   'landing.step.shape.body':
     '选模板、在纸上编辑、拖动章节；内容超出预算时用“填满页面”。',
   'landing.step.export.title': '导出并保留副本',
-  'landing.step.export.body':
-    '下载含可选择文字层的设计 PDF、矢量打印 PDF，或属于你的 JSON 备份。',
+  'landing.step.export.body': '下载可选中文字的排版 PDF，或打印矢量 PDF。副本就在你自己的设备上。',
   'landing.ats.eyebrow': '看解析器，不谈承诺',
   'landing.ats.title': '这里的“顾及 ATS”是什么意思',
   'landing.ats.lead':
@@ -136,20 +130,19 @@ export const zhCN: Dict = {
   'landing.ats.limitsLink': '阅读限制 →',
   'landing.privacy.eyebrow': '本地优先的承诺',
   'landing.privacy.title': '你的职业经历不是我们的数据集。',
-  'landing.privacy.body':
-    '没有服务器能读取你的简历。工作副本存在浏览器的 IndexedDB；解析用你机器上的 pdf.js 和 mammoth。唯一可选的上传是加密备份，Worker 只存储它无法解密的密文。远程字体、跟踪脚本和广告网络都不在编辑器里。',
-  'landing.privacy.bullet1': '用免费的 Google 登录打开编辑器；简历依然不会离开这个浏览器。',
+  'landing.privacy.body': '简历不会发送到服务器，所以任何服务器都读不到。工作副本存在浏览器的 IndexedDB；解析由 pdf.js 和 mammoth 在你的电脑上完成。没有备份上传、没有同步、没有跨设备副本。远程字体、跟踪脚本和广告网络都不在编辑器里。',
+  'landing.privacy.bullet1': '1 份免账户；登录后可保存 5 份，各自独立工作区。',
   'landing.privacy.bullet2': '照片在存储前会先在本地缩小。',
-  'landing.privacy.bullet3': '可选的加密备份只存密文，而且你随时可以删除。',
-  'landing.privacy.bullet4': 'JSON 备份让你随时取得可携带副本。',
-  'landing.privacy.diagramLabel': '数据流向图',
+  'landing.privacy.bullet3': '什么都不上传——没有云端备份，也没有同步。',
+  'landing.privacy.bullet4': '这个浏览器是唯一的副本。请定期下载备份文件。',
+  'landing.privacy.diagramLabel': '文件去哪里',
   'landing.privacy.browser': '这个浏览器',
   'landing.privacy.browserSub': '简历 · 照片 · 草稿',
   'landing.privacy.indexeddb': 'IndexedDB',
-  'landing.privacy.optionalEncrypted': '可选，已加密',
-  'landing.privacy.backup': '备份',
-  'landing.privacy.ciphertext': '只有密文',
-  'landing.privacy.noPlaintext': '没有明文',
+  'landing.privacy.optionalEncrypted': '只在你导出时',
+  'landing.privacy.backup': '导出 PDF',
+  'landing.privacy.ciphertext': '存到你的设备',
+  'landing.privacy.noPlaintext': '服务器没有副本',
   'landing.compare.eyebrow': '公平比较',
   'landing.compare.title': '工作一样，默认不同。',
   'landing.compare.lead':
@@ -158,12 +151,12 @@ export const zhCN: Dict = {
   'landing.compare.header': '默认行为',
   'landing.compare.novo': 'Novoresume（Basic）',
   'landing.compare.canva': 'Canva（免费）',
-  'landing.compare.account.label': '打开编辑器需要账户',
-  'landing.compare.account.us': 'Google 登录（免费）',
+  'landing.compare.account.label': '开始使用需要账户吗',
+  'landing.compare.account.us': '不用（选填）',
   'landing.compare.account.novo': '需要',
   'landing.compare.account.canva': '需要',
   'landing.compare.limit.label': '草稿上限',
-  'landing.compare.limit.us': '本地草稿最多 30 份',
+  'landing.compare.limit.us': '5 份（免账户 1 份）',
   'landing.compare.limit.novo': '一份简历、一页',
   'landing.compare.limit.canva': '未公布简历上限',
   'landing.compare.brand.label': '免费下载的品牌标识',
@@ -183,19 +176,16 @@ export const zhCN: Dict = {
   'landing.compare.offline.novo': '未列出',
   'landing.compare.offline.canva': '简历功能未经确认',
   'landing.compare.note':
-    '比较只描述默认行为，并非涵盖所有竞争产品或付费方案。如果协作比把文件留在本地更重要，云端工具也可以是正确选择。',
-  'landing.compare.sources':
-    '方案条款于 2026 年 11 月 24 日读自各厂商定价页（novoresume.com/pricing 和 canva.com/pricing）。条款会变，上线前我们会再核对。',
+    '比较只描述默认行为，并非涵盖所有竞争产品的所有方案。如果协作比把文件留在本地更重要，云端工具也可以是正确选择。',
+  'landing.compare.sources': '方案条款于 2026 年 11 月 24 日读自各官方定价页：novoresume.com/pricing 和 canva.com/pricing。条款会变，我们定期复查。',
   'landing.faq.eyebrow': '直接回答',
   'landing.faq.title': '本地优先实际上是什么。',
-  'landing.faq.account.q': '我需要账户吗？',
-  'landing.faq.account.a': '需要。用免费的 Google 登录即可打开编辑器。账户用于账号本身和可选的加密备份；简历仍在这个浏览器撰写、存储和导出，登录不会上传内容。',
+  'landing.faq.account.q': '开始使用需要账户吗？',
+  'landing.faq.account.a': '不用。不登录也能写 1 份并导出。用免费 Google 登录后可保存 5 份，各自在浏览器内的独立工作区。两种方式都不会上传内容。',
   'landing.faq.upload.q': '我的简历会被上传到哪里吗？',
-  'landing.faq.upload.a':
-    '不会。解析、编辑、预览和 PDF 生成全部在浏览器内运行。即使日后启用加密备份，离开设备的也只有密文。',
+  'landing.faq.upload.a': '不会。解析、编辑、预览和生成 PDF 都在你的浏览器运行，简历内容不会发送到服务器。',
   'landing.faq.clear.q': '如果我清除浏览器数据会怎样？',
-  'landing.faq.clear.a':
-    '存在这个浏览器的文件会被移除。所以应用提供 JSON 备份和一次性提醒。请把浏览器当作工作副本，而不是唯一的长期归档。',
+  'landing.faq.clear.a': '存在这个浏览器的简历会被删除，服务器上没有副本可还原。请定期下载备份文件，放在安全的地方。',
   'landing.faq.linkedin.q': '我可以导入 LinkedIn 的 PDF 吗？',
   'landing.faq.linkedin.a':
     '通常可以。从 LinkedIn 将个人资料导出成 PDF，拖进导入器；同一个本地解析器会读取并建议可清理的章节。专用的 LinkedIn 导入尚未建立，特殊版式可能需要多花点工夫整理。',
@@ -203,10 +193,10 @@ export const zhCN: Dict = {
   'landing.faq.ats.a':
     '直接 PDF 会在模板上加入一层可选择的隐形文字。若要完整矢量 PDF，请用“打印／另存为 PDF”。两种方式都保留视觉版式，并向解析器提供真正文字。',
   'landing.faq.cost.q': '要收费吗？',
-  'landing.faq.cost.a': '目前完全免费。所有模板、导出方式和加密备份都包含在内，没有付费方案。',
+  'landing.faq.cost.a': '免费使用。所有模板和导出方式都包含在内，写 1 份也不需要账户。',
   'landing.final.eyebrow': '准备好就开始',
   'landing.final.title': '写好简历，数据留在手上。',
-  'landing.final.body': '打开示例、导入现有文件，或从白纸开始。一切都可以编辑、撤销和导出，简历留在这个浏览器。',
+  'landing.final.body': '从八款模板挑一个直接输入，或导入你现有的文件。全部可编辑、可撤销、可导出，简历留在这个浏览器。',
   'landing.final.cta': '打开编辑器',
 
   'section.summary': '专业摘要',
@@ -244,9 +234,8 @@ export const zhCN: Dict = {
   'login.eyebrow': '你的账户',
   'login.heading': '登录 cv-builder',
   'login.headingSignedIn': '你的账户',
-  'login.lead': '用 Google 登录即可打开编辑器。简历仍在这个浏览器撰写和存储，登录不会上传内容。',
-  'login.leadSignedIn':
-    '账户只涵盖云端部分。除非你明确启用加密备份，简历仍然留在这个浏览器。',
+  'login.lead': '用 Google 登录，可在这个浏览器保存最多 5 份简历。免账户也能写 1 份，内容永不上传。',
+  'login.leadSignedIn': '简历存在这个浏览器，不在我们的服务器。这个账户在这里有独立工作区，与其他账户分开。',
   'login.checkingSession': '正在检查登录状态…',
   'login.signedIn': '已登录',
   'login.unavailableTitle': '目前无法登录。',
@@ -268,11 +257,9 @@ export const zhCN: Dict = {
   'login.backHome': '返回首页',
   'login.openEditor': '打开编辑器',
   'login.justLookingTitle': '只是看看？',
-  'login.justLookingBody':
-    '首页说明了 cv-builder 的作用。登录后编辑器会在这里打开。',
+  'login.justLookingBody': '编辑器免账户就能打开，可放 1 份简历；登录后提高到 5 份。',
   'login.deleteAccount': '删除账户',
-  'login.deleteConfirm':
-    '删除你的 cv-builder 账户？这会移除登录身份、任何加密备份，以及这个浏览器为该账户保存的草稿。无法恢复。',
+  'login.deleteConfirm': '删除 cv-builder 账户？这会移除登录身份，以及这个浏览器为该账户保存的简历。无法撤销。',
   'login.deleteFailed': '无法删除账户。',
   'login.deleteFailedLong': '无法删除账户。请重试或联系支持。',
   'login.providerError': '无法开始 {provider} 登录。请稍后再试。',
@@ -280,13 +267,13 @@ export const zhCN: Dict = {
   'login.serviceFailed': '无法连接登录服务。请稍后再试。',
   'login.asideLabel': '账户如何运作',
   'login.asideEyebrow': '编辑手记 01',
-  'login.asideTitle': '认证的是云端，不是文件。',
+  'login.asideTitle': '账户是为了工作区，不是为了文件。',
   'login.asideBody': '编辑器围绕一条简单界线设计：简历属于浏览器。账户是进入工作区的门，文件本身从不随它移动。',
   'login.asideLocal': '本地工作副本',
   'login.asideLocalSub': 'IndexedDB · 不上传',
   'login.asideAccount': '你的账户',
-  'login.asideAccountSub': '端到端加密备份 · 手动还原 · 不会自动同步',
-  'login.asideList1': '简历只留在这台设备；除非你开启加密备份，那时服务器只保存它读不到的密文。',
+  'login.asideAccountSub': '最多 5 份 · 独立工作区 · 不上传',
+  'login.asideList1': '简历留在这个设备，永不上传。',
   'login.asideList2': '无需记住密码，也没有东西可存储或泄露。',
   'login.asideList3':
     '删除账户会一并删除这台设备为该账户保存的草稿；其他账户不受影响。',
@@ -296,11 +283,9 @@ export const zhCN: Dict = {
   'login.legalPrivacy': '隐私政策',
   'login.legalSuffix': '。',
   'login.signOutRemove': '同时从这台设备移除我的简历',
-  'login.signOutRemoveHint':
-    '会删除这个浏览器为 {email} 保存的草稿。加密云端备份与其他账户不受影响。',
+  'login.signOutRemoveHint': '删除这个浏览器为 {email} 保存的简历。此浏览器的其他账户不受影响。',
   'login.signOutRemoveConfirmTitle': '要从这台设备移除你的简历吗？',
-  'login.signOutRemoveConfirmBody':
-    '这个浏览器为 {email} 保存的草稿会被删除。无法恢复，我们也无法还原 — 服务器从来没有副本。加密云端备份仍留在服务器。',
+  'login.signOutRemoveConfirmBody': '这个浏览器为 {email} 保存的简历将被删除。无法撤销，服务器也没有副本可救。此浏览器的其他账户不受影响。',
   'login.signOutRemoveConfirm': '移除并退出登录',
   'login.signOutRemoveFailed':
     '已退出登录，但无法移除草稿。请在浏览器设置中清除这个网站的数据。',
@@ -316,14 +301,13 @@ export const zhCN: Dict = {
   'auth.default': '登录未能完成。请再试一次 — 你写的内容没有丢失。',
 
   'gate.boot': '正在打开你的本地工作区…',
-  'gate.docTitle': '登录以打开编辑器 — cv-builder',
+  'gate.docTitle': '要保存多份简历请登录 — cv-builder',
   'gate.beta': '免费 · 公开',
-  'gate.title': '登录以打开编辑器',
-  'gate.lead': '编辑器免费开放给所有人，用 Google 登录即可打开。简历在这个浏览器撰写和存储，登录不会上传内容。',
+  'gate.title': '保存最多 5 份简历',
+  'gate.lead': '免账户也能写 1 份简历。用 Google 登录可保存 5 份，各自在这个浏览器的独立工作区。什么都不会上传。',
   'gate.backHome': '返回首页',
   'gate.offlineTitle': '你目前离线。',
-  'gate.offlineBody':
-    '登录需要连接。一旦这个浏览器确认过登录，之后没有连接也能打开编辑器。',
+  'gate.offlineBody': '加载过后，离线也能使用编辑器；登录才需要联网。',
   'gate.checkingOptions': '正在检查登录方式…',
   'gate.unavailableTitle': '登录暂时无法使用。',
   'gate.unavailableBody': '请稍后重新加载此页，或过一会儿再回来。',
@@ -338,14 +322,14 @@ export const zhCN: Dict = {
   'gate.storageBlockedTitle': '这个浏览器无法记住你的登录状态。',
   'gate.storageBlockedBody':
     '编辑器需要记住这个浏览器打开的是哪个账户，但浏览器正在阻止这项存储 — 无痕模式或屏蔽网站数据都可能造成。请允许这个网站的网站数据，然后重新加载。',
-  'gate.asideLabel': '为何编辑器需要登录',
+  'gate.asideLabel': '登录多了什么',
   'gate.asideEyebrow': '隐私 01',
-  'gate.asideTitle': '登录打开的是编辑器，不是你的文件。',
-  'gate.asideBody': '登录打开的是编辑器，以及你选择使用的加密备份。文件本身从不离开浏览器，所以登录无法暴露你写的内容。',
+  'gate.asideTitle': '登录分开的是工作区，不是文件。',
+  'gate.asideBody': '登录后，这个浏览器会有每个账户独立的工作区和 5 份简历的空间。文件本身不离开浏览器，所以登录不会让别人看到你写的内容。',
   'gate.asideLocal': '本地工作副本',
   'gate.asideLocalSub': 'IndexedDB · 不上传',
   'gate.asideAccount': '你的账户',
-  'gate.asideAccountSub': 'Google 登录 · 不存储密码',
+  'gate.asideAccountSub': 'Google 登录 · 最多 5 份 · 不存密码',
 
   'notfound.metaTitle': '找不到页面 — cv-builder',
   'notfound.back': '返回 cv-builder',
@@ -382,8 +366,7 @@ export const zhCN: Dict = {
   'topbar.manageVersions': '管理草稿和简历 — {name}',
   'topbar.untitled': '未命名',
   'topbar.localOnly': '仅限本地',
-  'topbar.localTitle':
-    '文件存储在这个浏览器的 IndexedDB。只有你打开加密备份时才会上传。',
+  'topbar.localTitle': '文件存在这个浏览器的 IndexedDB，永不上传。',
   'topbar.saving': '正在保存草稿…',
   'topbar.dirty': '未保存的更改',
   'topbar.saveError': '无法保存',
@@ -650,8 +633,7 @@ export const zhCN: Dict = {
   'design.sectionSpacing': '章节间距',
   'design.pageBudget': '页数预算',
   'design.onePage': '目标 1 页',
-  'design.budgetNote':
-    '简历超过一页时，cv-builder 会警告并标出超出部分。用“填满页面”把所有文字和间距放大或缩小以填满页面，或直接下载 PDF，它会包含所有页面。',
+  'design.budgetNote': '简历超过页数上限时会标出超出的部分，输入时也持续显示页数。用“填满页面”一次调整字号和间距填满当前页，或下载 PDF——每一页都会包含。',
   'design.fillPage': '填满页面 — 自动调整所有文字',
   'design.dates': '日期',
   'design.dateFormat': '日期格式',
@@ -769,8 +751,7 @@ export const zhCN: Dict = {
   'import.draftSavedTitle': '草稿已保存在本地。',
   'import.draftSavedBody':
     '你现在可以关闭此窗口，之后从“最近导入”或“草稿与简历”还原。',
-  'import.draftFailed':
-    '解析后的草稿已在这个标签页打开，但无法写入本地存储 — 浏览器存储空间可能已满。请导出 JSON 备份或腾出空间。',
+  'import.draftFailed': '解析后的草稿已在这个标签页打开，但写不进本地存储——浏览器可能满了。请下载备份文件或腾出空间。',
   'import.conflictTitle': '已有同名草稿',
   'import.conflictBody':
     '“{name}”最后编辑于 {time}。替换会把现有内容存为上一版，保留 30 天；其他草稿不受影响。',
@@ -803,11 +784,11 @@ export const zhCN: Dict = {
   'versions.description':
     '还原最近导入的草稿，或在不同用途的简历之间切换。所有草稿只存储在这个浏览器。',
   'versions.saveDraft': '保存草稿',
-  'versions.exportJson': '导出 JSON',
+  'versions.exportJson': '下载备份文件',
   'versions.uploadFile': '导入文件',
   'versions.sample': '示例',
   'versions.newBlank': '新空白',
-  'versions.jsonDownloaded': '已下载 JSON 备份。',
+  'versions.jsonDownloaded': '已下载备份文件。',
   'versions.versionName': '版本名称',
   'versions.saveName': '保存名称',
   'versions.cancelRename': '取消重命名',
@@ -836,21 +817,19 @@ export const zhCN: Dict = {
     '已还原 {date} 的版本，但无法保存草稿 — 重新加载页面后会回到还原前的内容。',
   'versions.previousExpired': '该上一版已不再保留 — 副本只存 30 天。',
   'versions.count': '{count}/{limit} 份草稿',
-  'versions.countOver': '已有 {count} 份草稿 — 新建上限为 {limit} 份',
+  'versions.countOver': '{count} 份简历——新增到 {limit} 份为止',
   'versions.spaceUsed': '这个网站在这个浏览器已用 {used}，可用上限约 {quota}',
   'versions.nearLimitTitle': '已有 {count} 份草稿 — 距上限还有 {remaining} 份',
   'versions.nearLimitBody':
     '想留副本就先导出，再删除一份。到 {limit} 份时，新建与复制会停止；与现有草稿同名的文件仍可替换它。',
-  'versions.limitTitle': '在此登录的账户，新建草稿到 {limit} 份为止。',
-  'versions.limitBody':
-    '要腾出位置请删除一份草稿（想留副本就先导出）。与现有草稿同名的文件，仍可替换那份草稿。',
-  'versions.addBlocked': '未添加：在此登录的账户已达 {limit} 份草稿上限。',
+  'versions.limitTitle': '这个工作区新建简历到 {limit} 份为止。',
+  'versions.limitBody': '删掉一份腾出空间（想留副本就先下载备份文件）。与现有简历同名的文件仍可替换该份简历。',
+  'versions.addBlocked': '未添加：这个工作区已达 {limit} 份上限。',
   'versions.sourceBlank': '空白',
   'versions.sourceSample': '示例',
   'versions.sourceDuplicate': '复制',
   'versions.sourceCreated': '在此创建',
-  'versions.footer':
-    '撤销记录按版本分开，切换时会重置。清除网站数据前请先导出 JSON 备份 — cv-builder 不会同步到服务器。',
+  'versions.footer': '撤销记录按简历分开，切换就重置。清除网站数据前请下载备份文件——服务器没有副本。',
 
   'backup.title': '加密云端备份',
   'backup.description':
@@ -893,8 +872,7 @@ export const zhCN: Dict = {
   'guest.bringBody':
     '草稿会在你的账户中打开，并从登出状态的工作区移除。同一浏览器的其他账户不会看到。',
   'guest.exportTitle': '先存一份，再移除',
-  'guest.exportBody':
-    '把每份草稿下载成 JSON 文件，确认后才从这个浏览器删除。之后在任何账户都能重新导入。',
+  'guest.exportBody': '把每份草稿下载成备份文件，确认后才从这个浏览器移除。文件可从任何账户重新导入。',
   'guest.exportConfirmTitle': '文件存好了吗？',
   'guest.exportConfirmBody':
     '已开始下载 {count} 个文件。在你于下方确认前，这个浏览器不会删除任何内容。',
@@ -912,11 +890,10 @@ export const zhCN: Dict = {
     '草稿还在这个浏览器，请不要清除网站数据。重新加载再试 — 若一直如此，请关闭这个网站的其他标签页，并确认无痕模式没有阻止存储。',
   'storage.unavailableRetry': '重新加载再试',
   'storage.title': '你的简历只存储在这个浏览器。',
-  'storage.body':
-    '清除网站数据、使用无痕模式或更换设备都不会带过去。请导出 JSON 备份以保留可携带副本。',
-  'storage.export': '导出备份',
+  'storage.body': '清除网站数据或使用无痕模式就会删除，服务器上没有副本。请下载备份文件留一份自己的。',
+  'storage.export': '下载备份文件',
   'storage.downloaded': '已下载备份 — {file}',
-  'storage.failed': '无法导出备份。请打开“草稿与简历”再试。',
+  'storage.failed': '无法下载备份文件。请打开“草稿与简历”再试一次。',
   'storage.dismiss': '关闭本地存储提示',
 
   'inline.toolbar': '行内文字格式',
@@ -975,8 +952,7 @@ export const zhCN: Dict = {
   'import.conflictChoiceAtCap': '选“替换”或“放弃这次导入”；要保留两份，得先空出一份。',
   'import.keepBothBlocked':
     '这次导入没有保存。要保留两份，请关闭这个窗口，到“草稿与简历”删除一份，再重新导入这个文件；或现在直接替换“{name}”。',
-  'import.blockedNewImport':
-    '这次导入已在这里打开，但没有保存：在此登录的账户已有 {limit} 份草稿。请到“草稿与简历”删除一份（想留副本就先导出），再重新导入这个文件。',
+  'import.blockedNewImport': '这次导入已在这里打开，但没有保存：这个工作区已有 {limit} 份简历。请到“草稿与简历”删掉一份（想留副本就先下载备份文件），再重新导入这个文件。',
   'guest.moveLimit':
     '没有任何变更：在此登录的账户已有 {account} 份草稿，登录前的工作区有 {guest} 份，合起来会超过 {limit} 份上限。请先从账户删除一份，再试一次。两边的草稿都没有被改动。',
 }

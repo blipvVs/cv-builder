@@ -18,11 +18,11 @@
 | 區塊 | 文案 | 行為 |
 | --- | --- | --- |
 | 標題 | `Your CV stays on this device.` | h1，不要用 landing 的 h1 文案 |
-| 說明 | `Paste your content, import a file, or start from a blank page. Nothing is uploaded unless you turn on encrypted backup.` | 一句，不換行硬斷 |
-| 主按鈕 | `Start blank` | 建立新文件並進入編輯器 |
+| 說明 | `Pick a template and start typing, or import your current file. One CV works without an account; nothing is uploaded.` | 一句，不換行硬斷 |
+| 主按鈕 | `Choose a template` | 先顯示 8 張模板卡；選定後以「該版型＋空白內容」建立文件（v0.3 #1，不再有純空白入口） |
 | 次按鈕 | `Import a file` | 開既有的 `ImportDialog`（`#cv-file`），不要另寫上傳邏輯 |
 | 第三 | `Open a sample` | 載入內建範例（若 repo 沒有內建範例，**不要**臨時生一份假履歷，先略過此按鈕並在回報說明） |
-| 模板卡 | 8 張 `TEMPLATES` | 點卡片＝以該模板 `Start blank`；標籤沿用 `template.ats` |
+| 模板卡 | 8 張 `TEMPLATES` | 點卡片＝以該模板建立空白 CV；標籤沿用 `template.ats` |
 
 驗收：
 - 空狀態下按 `Start blank` 後，空狀態消失、焦點落在姓名欄位、`saveState` 於一次 autosave 後為 `saved`。
@@ -65,14 +65,14 @@
 
 驗收：每個情境各一條 E2E（或擴充既有 spec），斷言文案**可見**且頁面無 `pageerror`。
 
-## 4. Beta 標示與已知限制
+## 4. 版本標示與已知限制
 
-TopBar 一顆 `Public beta`（`site-pill` 樣式，手機保留但不換行）。點開為一個 dialog／popover，列出**目前真實**的限制：
+頁尾與帳號頁顯示 `v0.3.0`（來源 `package.json`，不顯示 commit SHA）。`Public beta` 標籤已於 v0.3 移除（業主定案：不再以 beta 對外）。已知限制改放在同一顆 `site-pill` 的 `v0.3.0` 對話框，列出**目前真實**的限制：
 
 1. `Safari and iPhone "Save as PDF": the print dialog and headers/footers are not fully verified yet.`
 2. `Import limit: 15 MB per file.`
 3. `Importing PDF/DOCX works offline, but unusual layouts may need manual tidying.`
-4. `Encrypted backup is opt-in; without it, clearing browser data deletes the draft.`
+4. `Your CV lives only in this browser. Download a backup file and keep it somewhere safe.`
 5. `Share links are not available yet.`
 
 規則：

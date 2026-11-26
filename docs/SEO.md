@@ -69,13 +69,13 @@ Sitemap: {{SITE_ORIGIN}}/sitemap.xml
   "applicationCategory": "BusinessApplication",
   "operatingSystem": "Any (web browser)",
   "url": "{{SITE_ORIGIN}}/",
-  "description": "A local-first CV editor. Your document stays in your browser unless you enable encrypted backup.",
+  "description": "A local-first CV editor. Your CV stays in your browser — there is no document server.",
   "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
   "featureList": [
     "Eight ATS-aware templates",
     "Local PDF and DOCX import",
     "PDF export with a selectable text layer",
-    "Opt-in encrypted backup"
+    "One CV without an account, five when signed in"
   ]
 }
 ```

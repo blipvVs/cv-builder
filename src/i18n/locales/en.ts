@@ -43,8 +43,7 @@ export const en = {
   'site.nav.openEditor': 'Open editor',
   'site.nav.primary': 'Primary',
 
-  'footer.tagline':
-    'A private, deterministic CV builder. Your document stays in your browser unless you explicitly export or back it up.',
+  'footer.tagline': 'A private, deterministic CV builder. Your document is written and kept in this browser — there is no document server.',
   'footer.badge': 'Local-first by design',
   'footer.product': 'Product',
   'footer.trust': 'Trust',
@@ -58,8 +57,8 @@ export const en = {
   'footer.contact': 'Contact',
   'footer.signIn': 'Sign in',
   'footer.howStorage': 'How local storage works',
-  'footer.publicBeta': 'Public beta',
-  'footer.noAccount': 'Free to use',
+  'footer.publicBeta': 'Free to use',
+  'footer.noAccount': 'No account needed',
   'footer.noUploads': 'No CV uploads',
   'footer.copyright':
     '© {year} LocalCVBuilder. cv-builder is a product of LocalCVBuilder, Hong Kong SAR.',
@@ -67,13 +66,11 @@ export const en = {
 
   // --- landing --------------------------------------------------------------
   'landing.meta.title': 'cv-builder — A private, local-first CV builder',
-  'landing.meta.description':
-    'Build an ATS-ready CV with a live canvas, eight templates and local PDF import. Your CV stays in your browser unless you enable encrypted backup. No AI rewriting.',
-  'landing.badge': 'Free and open · Google sign-in',
+  'landing.meta.description': 'Build an ATS-ready CV with a live canvas, eight templates and local PDF import. Start without an account — your CV never leaves this browser. No AI rewriting.',
+  'landing.badge': 'Free · No account needed',
   'landing.hero.titleA': 'A CV that never',
   'landing.hero.titleB': 'leaves your browser.',
-  'landing.hero.lead':
-    'A precise, local-first resume editor with a live A4 canvas, eight ATS-aware templates and a deterministic PDF importer. Nothing is uploaded unless you turn on encrypted backup. No AI rewriting. No lock-in.',
+  'landing.hero.lead': 'A precise, local-first resume editor with a live A4 canvas, eight ATS-aware templates and a deterministic PDF importer. Write one CV without an account, sign in to keep up to five, and nothing is ever uploaded.',
   'landing.cta.start': 'Start writing — free',
   'landing.cta.templates': 'See the templates',
   'landing.assurance.device': 'Your document stays on this device',
@@ -87,20 +84,19 @@ export const en = {
   'landing.mock.play': 'Resume template rotation',
   'landing.proof.label': 'Product facts',
   'landing.proof.uploadedValue': '0 bytes',
-  'landing.proof.uploaded': 'of CV content uploaded by default',
+  'landing.proof.uploaded': 'of CV content sent to a server',
   'landing.proof.templatesValue': '8',
   'landing.proof.templates': 'templates with ATS grades',
   'landing.proof.parsingValue': '100%',
   'landing.proof.parsing': 'of parsing runs in the browser',
-  'landing.proof.pageValue': '1 page',
-  'landing.proof.page': 'target with a live overflow budget',
+  'landing.proof.pageValue': 'Live',
+  'landing.proof.page': 'page count with an overflow budget',
   'landing.features.eyebrow': 'Why it feels different',
   'landing.features.title': 'Privacy is the feature, not a setting.',
   'landing.features.lead':
     'Most resume tools ask you to upload your career history before they show you a template. cv-builder starts with the document already on your device.',
   'landing.feature.local.title': 'Local by default',
-  'landing.feature.local.body':
-    'Your CV lives in this browser’s IndexedDB. Drafts are separated by the account signed in here, nothing is uploaded by default, and encrypted backup is opt-in and stores ciphertext only.',
+  'landing.feature.local.body': 'Your CV lives in this browser’s IndexedDB. Each account gets its own workspace — one CV without an account, five when signed in — and no CV content is ever sent to a server.',
   'landing.feature.ats.title': 'ATS-aware output',
   'landing.feature.ats.body':
     'Single-column templates, selectable PDF text, real headings and restrained letter-spacing. Designed to survive resume parsers.',
@@ -114,8 +110,7 @@ export const en = {
   'landing.feature.inline.body':
     'Click a name, heading or bullet and type directly on the page. Drag sections and entries without losing the document structure.',
   'landing.feature.portable.title': 'Portable by design',
-  'landing.feature.portable.body':
-    'Export a designed PDF with a selectable text layer, a vector print PDF, or a JSON backup. Your data is never trapped in an account.',
+  'landing.feature.portable.body': 'Export a designed PDF with a selectable text layer, or print a fully vector PDF. The file goes straight to your device; no account holds it.',
   'landing.templates.eyebrow': 'Eight starting points',
   'landing.templates.title': 'Templates that respect the parser.',
   'landing.templates.lead':
@@ -126,12 +121,11 @@ export const en = {
   'landing.step.import.title': 'Bring your current CV',
   'landing.step.import.body':
     'Drop a PDF, DOCX, TXT or JSON file. The importer reads it locally and proposes sections, dates and contact details.',
-  'landing.step.shape.title': 'Shape the one-pager',
+  'landing.step.shape.title': 'Shape the layout',
   'landing.step.shape.body':
     'Pick a template, edit on the paper, drag sections and use Fill page when the document spills over the budget.',
   'landing.step.export.title': 'Export and keep a copy',
-  'landing.step.export.body':
-    'Download a designed PDF with a selectable text layer, a vector print PDF, or a JSON backup you own.',
+  'landing.step.export.body': 'Download a designed PDF with a selectable text layer, or print a vector PDF. Your own copy, on your own device.',
   'landing.ats.eyebrow': 'Parsers, not promises',
   'landing.ats.title': 'What “ATS-aware” means here',
   'landing.ats.lead':
@@ -146,22 +140,19 @@ export const en = {
   'landing.ats.limitsLink': 'Read the limits →',
   'landing.privacy.eyebrow': 'The local-first promise',
   'landing.privacy.title': 'Your career history is not our dataset.',
-  'landing.privacy.body':
-    'No server can read your CV. The working copy lives in IndexedDB inside your browser; parsing uses pdf.js and mammoth on your machine. The only opt-in upload is encrypted backup, which the Worker stores as ciphertext it cannot decrypt. Remote fonts, tracking scripts and ad networks are not part of the editor.',
-  'landing.privacy.bullet1':
-    'A free Google sign-in opens the editor; the CV still never leaves this browser.',
+  'landing.privacy.body': 'Your CV is never sent to a server, so no server can read it. The working copy lives in IndexedDB inside your browser; parsing uses pdf.js and mammoth on your machine. There is no backup upload, no sync and no cross-device copy. Remote fonts, tracking scripts and ad networks are not part of the editor.',
+  'landing.privacy.bullet1': 'No account is needed for one CV; signing in adds up to five, each in its own workspace.',
   'landing.privacy.bullet2': 'Photos are downscaled locally before they are stored.',
-  'landing.privacy.bullet3':
-    'Optional encrypted backup stores ciphertext only, and you can delete it at any time.',
-  'landing.privacy.bullet4': 'JSON backup gives you a portable copy at any time.',
-  'landing.privacy.diagramLabel': 'Data flow diagram',
+  'landing.privacy.bullet3': 'Nothing is uploaded — there is no cloud backup and no sync.',
+  'landing.privacy.bullet4': 'This browser is the only copy. Download a backup file regularly.',
+  'landing.privacy.diagramLabel': 'Where the file goes',
   'landing.privacy.browser': 'This browser',
   'landing.privacy.browserSub': 'CV · photos · drafts',
   'landing.privacy.indexeddb': 'IndexedDB',
-  'landing.privacy.optionalEncrypted': 'optional, encrypted',
-  'landing.privacy.backup': 'Backup',
-  'landing.privacy.ciphertext': 'ciphertext only',
-  'landing.privacy.noPlaintext': 'no plaintext',
+  'landing.privacy.optionalEncrypted': 'only when you export',
+  'landing.privacy.backup': 'PDF export',
+  'landing.privacy.ciphertext': 'saved to your device',
+  'landing.privacy.noPlaintext': 'no server copy',
   'landing.compare.eyebrow': 'A fair comparison',
   'landing.compare.title': 'Different defaults, not a different job.',
   'landing.compare.lead':
@@ -170,12 +161,12 @@ export const en = {
   'landing.compare.header': 'Default behaviour',
   'landing.compare.novo': 'Novoresume (Basic)',
   'landing.compare.canva': 'Canva (Free)',
-  'landing.compare.account.label': 'Account needed to open the editor',
-  'landing.compare.account.us': 'Google, free',
+  'landing.compare.account.label': 'Account needed to start',
+  'landing.compare.account.us': 'No — optional',
   'landing.compare.account.novo': 'Yes',
   'landing.compare.account.canva': 'Yes',
   'landing.compare.limit.label': 'Draft limit',
-  'landing.compare.limit.us': 'Up to 30 local drafts',
+  'landing.compare.limit.us': '5 CVs (1 without an account)',
   'landing.compare.limit.novo': 'One resume, one page',
   'landing.compare.limit.canva': 'No resume limit published',
   'landing.compare.brand.label': 'Branding on the free download',
@@ -196,19 +187,15 @@ export const en = {
   'landing.compare.offline.canva': 'Not verified for resumes',
   'landing.compare.note':
     'Comparison describes defaults, not every competitor or paid tier. Cloud tools can be the right choice when collaboration matters more than keeping the file local.',
-  'landing.compare.sources':
-    'Plan terms read from each vendor’s own pricing page on 24 November 2026: novoresume.com/pricing and canva.com/pricing. They change; we re-check before launch.',
+  'landing.compare.sources': 'Plan terms read from each vendor’s own pricing page on 24 November 2026: novoresume.com/pricing and canva.com/pricing. They change; we re-check periodically.',
   'landing.faq.eyebrow': 'Questions, answered plainly',
   'landing.faq.title': 'What local-first actually means.',
-  'landing.faq.account.q': 'Do I need an account?',
-  'landing.faq.account.a':
-    'Yes — a free Google sign-in opens the editor. The account exists for the account itself and the optional encrypted backup; the CV is still written, stored and exported in this browser, and signing in never uploads its content.',
+  'landing.faq.account.q': 'Do I need an account to start?',
+  'landing.faq.account.a': 'No. You can write and export one CV without signing in. A free Google sign-in gives you up to five CVs, each in its own workspace in this browser. Nothing is uploaded either way.',
   'landing.faq.upload.q': 'Is my CV uploaded anywhere?',
-  'landing.faq.upload.a':
-    'No. Parsing, editing, previewing and PDF generation all run in your browser. If you later enable encrypted backup, only ciphertext leaves the device.',
+  'landing.faq.upload.a': 'No. Parsing, editing, previewing and PDF generation all run in your browser, and no CV content is ever sent to a server.',
   'landing.faq.clear.q': 'What happens if I clear my browser data?',
-  'landing.faq.clear.a':
-    'The document stored in this browser is removed. That is why the app offers a JSON backup and a one-time reminder. Treat the browser as the working copy, not the only long-term archive.',
+  'landing.faq.clear.a': 'The CVs stored in this browser are removed, and there is no server copy to restore them from. Download a backup file regularly and keep it somewhere safe.',
   'landing.faq.linkedin.q': 'Can I import my LinkedIn PDF?',
   'landing.faq.linkedin.a':
     'Usually. Export your profile as a PDF from LinkedIn and drop it into the importer; the same local parser reads it and proposes sections you can clean up. A dedicated LinkedIn import is not built yet, so unusual layouts may need more tidying.',
@@ -216,12 +203,10 @@ export const en = {
   'landing.faq.ats.a':
     'The direct PDF includes a selectable, invisible text layer over the exact template. For a fully vector PDF, use Print / Save as PDF. Both paths keep the visual layout and expose real text to parsers.',
   'landing.faq.cost.q': 'How much will it cost?',
-  'landing.faq.cost.a':
-    'It is free to use today. Every template, export path and the encrypted backup are included, and there is no paid plan.',
+  'landing.faq.cost.a': 'It is free to use. Every template and export path is included, and a single CV needs no account.',
   'landing.final.eyebrow': 'Ready when you are',
   'landing.final.title': 'Write the CV. Keep the data.',
-  'landing.final.body':
-    'Open a sample, import your current file or start from a blank page. Everything is editable, undoable and exportable, and the CV stays in this browser.',
+  'landing.final.body': 'Pick one of the eight templates and start typing, or import your current file. Everything is editable, undoable and exportable, and the CV stays in this browser.',
   'landing.final.cta': 'Open the editor',
 
   // --- resumes / templates --------------------------------------------------
@@ -261,10 +246,8 @@ export const en = {
   'login.eyebrow': 'Your account',
   'login.heading': 'Sign in to cv-builder',
   'login.headingSignedIn': 'Your account',
-  'login.lead':
-    'Sign in with Google to open the editor. Your CV is still written and stored in this browser — signing in never uploads its content.',
-  'login.leadSignedIn':
-    'The account only covers the cloud layer. Your CV still lives in this browser unless you explicitly enable encrypted backup.',
+  'login.lead': 'Sign in with Google to keep up to five CVs in this browser. One CV works without an account — nothing is ever uploaded.',
+  'login.leadSignedIn': 'Your CVs live in this browser, not on our servers. This account has its own workspace here, separate from other accounts.',
   'login.checkingSession': 'Checking your session…',
   'login.signedIn': 'Signed in',
   'login.unavailableTitle': 'Sign-in is unavailable right now.',
@@ -288,11 +271,9 @@ export const en = {
   'login.backHome': 'Back to the homepage',
   'login.openEditor': 'Open the editor',
   'login.justLookingTitle': 'Just looking around?',
-  'login.justLookingBody':
-    'The homepage explains what cv-builder does. The editor opens here once you are signed in.',
+  'login.justLookingBody': 'The editor opens without an account, with room for one CV. Signing in raises that to five.',
   'login.deleteAccount': 'Delete account',
-  'login.deleteConfirm':
-    'Delete your cv-builder account? This removes the sign-in identity, any encrypted backups, and the drafts this browser stored for the account. This cannot be undone.',
+  'login.deleteConfirm': 'Delete your cv-builder account? This removes the sign-in identity and the CVs this browser stored for the account. This cannot be undone.',
   'login.deleteFailed': 'The account could not be deleted.',
   'login.deleteFailedLong': 'The account could not be deleted. Try again or contact support.',
   'login.providerError': 'We could not start {provider} sign-in. Try again in a moment.',
@@ -300,15 +281,14 @@ export const en = {
   'login.serviceFailed': 'We could not reach the sign-in service. Try again in a moment.',
   'login.asideLabel': 'How the account works',
   'login.asideEyebrow': 'Editorial note 01',
-  'login.asideTitle': 'Authenticate the cloud, not the document.',
+  'login.asideTitle': 'An account for the workspace, not the document.',
   'login.asideBody':
     'The editor is built around a simple boundary: the browser owns the CV. The account is the door to the workspace; the document itself never travels with it.',
   'login.asideLocal': 'Local working copy',
   'login.asideLocalSub': 'IndexedDB · no upload',
   'login.asideAccount': 'Your account',
-  'login.asideAccountSub': 'E2EE backup · manual restore · no auto-sync',
-  'login.asideList1':
-    'The CV stays on this device. Only if you turn on encrypted backup does the server hold ciphertext it cannot read.',
+  'login.asideAccountSub': 'Up to 5 CVs · separate workspace · no upload',
+  'login.asideList1': 'The CV stays on this device and is never uploaded.',
   'login.asideList2': 'No passwords to remember — nothing to store or leak.',
   'login.asideList3':
     'Deleting the account also removes the drafts this device stored for it; other accounts are not affected.',
@@ -318,11 +298,9 @@ export const en = {
   'login.legalPrivacy': 'Privacy Policy',
   'login.legalSuffix': '.',
   'login.signOutRemove': 'Also remove my CVs from this device',
-  'login.signOutRemoveHint':
-    'Deletes the drafts this browser stores for {email}. Encrypted cloud backups and other accounts are not affected.',
+  'login.signOutRemoveHint': 'Deletes the CVs this browser stores for {email}. Other accounts on this browser are not affected.',
   'login.signOutRemoveConfirmTitle': 'Remove your CVs from this device?',
-  'login.signOutRemoveConfirmBody':
-    'The drafts stored in this browser for {email} will be deleted. This cannot be undone, and we cannot restore them — the server never had a copy. Encrypted cloud backups stay on the server.',
+  'login.signOutRemoveConfirmBody': 'The CVs stored in this browser for {email} will be deleted. This cannot be undone, and we cannot restore them — there is no server copy. Other accounts on this browser are not affected.',
   'login.signOutRemoveConfirm': 'Remove and sign out',
   'login.signOutRemoveFailed':
     'You are signed out, but the drafts could not be removed. Clear this site’s data in your browser settings to remove them.',
@@ -342,15 +320,13 @@ export const en = {
 
   // --- editor sign-in wall --------------------------------------------------
   'gate.boot': 'Opening your local workspace…',
-  'gate.docTitle': 'Sign in to open the editor — cv-builder',
+  'gate.docTitle': 'Sign in to keep more than one CV — cv-builder',
   'gate.beta': 'Free and open',
-  'gate.title': 'Sign in to open the editor',
-  'gate.lead':
-    'The editor is free and open to everyone — sign in with Google to open it. Your CV is written and stored in this browser, and signing in never uploads its content.',
+  'gate.title': 'Keep up to five CVs',
+  'gate.lead': 'One CV works without an account. Sign in with Google to keep up to five, each in its own workspace in this browser. Nothing is uploaded.',
   'gate.backHome': 'Back to the homepage',
   'gate.offlineTitle': 'You are offline.',
-  'gate.offlineBody':
-    'Signing in needs a connection. Once this browser has confirmed a sign-in, the editor opens without one.',
+  'gate.offlineBody': 'The editor still works offline once it has loaded. Signing in needs a connection.',
   'gate.checkingOptions': 'Checking sign-in options…',
   'gate.unavailableTitle': 'Sign-in is temporarily unavailable.',
   'gate.unavailableBody': 'Refresh this page in a moment, or come back a little later.',
@@ -366,15 +342,14 @@ export const en = {
   'gate.storageBlockedTitle': 'This browser will not remember your sign-in.',
   'gate.storageBlockedBody':
     'The editor has to remember which account this browser opened, and this browser is blocking that storage — private mode or blocked site data can cause it. Allow site data for this site, then reload.',
-  'gate.asideLabel': 'Why the editor needs a sign-in',
+  'gate.asideLabel': 'What a sign-in adds',
   'gate.asideEyebrow': 'Privacy 01',
-  'gate.asideTitle': 'Sign-in opens the editor, not your file.',
-  'gate.asideBody':
-    'Signing in opens the editor and, if you want it, the encrypted backup. The document itself never leaves the browser, so a sign-in cannot expose what you write.',
+  'gate.asideTitle': 'Sign-in separates workspaces, not files.',
+  'gate.asideBody': 'Signing in gives this browser a workspace per account and room for five CVs. The document itself never leaves the browser, so a sign-in cannot expose what you write.',
   'gate.asideLocal': 'Local working copy',
   'gate.asideLocalSub': 'IndexedDB · no upload',
   'gate.asideAccount': 'Your account',
-  'gate.asideAccountSub': 'Google sign-in · no password stored',
+  'gate.asideAccountSub': 'Google sign-in · up to 5 CVs · no password stored',
 
   // --- 404 ------------------------------------------------------------------
   'notfound.metaTitle': 'Page not found — cv-builder',
@@ -415,8 +390,7 @@ export const en = {
   'topbar.manageVersions': 'Manage drafts & resumes — {name}',
   'topbar.untitled': 'Untitled',
   'topbar.localOnly': 'Local only',
-  'topbar.localTitle':
-    'Your document is stored in this browser’s IndexedDB. It is only uploaded if you turn on encrypted backup.',
+  'topbar.localTitle': 'Your document is stored in this browser’s IndexedDB and is never uploaded.',
   'topbar.saving': 'Saving draft…',
   'topbar.dirty': 'Unsaved changes',
   'topbar.saveError': 'Could not save',
@@ -692,8 +666,7 @@ export const en = {
   'design.sectionSpacing': 'Section spacing',
   'design.pageBudget': 'Page budget',
   'design.onePage': '1 page target',
-  'design.budgetNote':
-    'cv-builder warns when the CV spills past one page and marks the overflow. Use Fill page to resize all text and spacing up or down to fill the page, or download the PDF and it will include every page.',
+  'design.budgetNote': 'cv-builder marks the overflow as soon as the CV passes the page budget and shows the page count while you type. Use Fill page to resize all text and spacing to fill the current page, or download the PDF — it includes every page.',
   'design.fillPage': 'Fill page — auto-resize all text',
   'design.dates': 'Dates',
   'design.dateFormat': 'Date format',
@@ -814,8 +787,7 @@ export const en = {
   'import.draftSavedTitle': 'Draft saved locally.',
   'import.draftSavedBody':
     'You can close this window now and restore it from Recent imports or Drafts & resumes.',
-  'import.draftFailed':
-    'The parsed draft is open in this tab but could not be written to local storage — browser storage may be full. Export a JSON backup or free some space.',
+  'import.draftFailed': 'The parsed draft is open in this tab but could not be written to local storage — browser storage may be full. Download a backup file or free some space.',
   'import.conflictTitle': 'A draft with this name already exists',
   'import.conflictBody':
     '“{name}” was last edited {time}. Replacing it keeps the current version as “previous” for 30 days; other drafts are untouched.',
@@ -824,8 +796,7 @@ export const en = {
     'Replace it, or discard the new import. Keeping both needs a free slot.',
   'import.keepBothBlocked':
     'This import was not saved. To keep both, close this window, delete a draft in Drafts & resumes, then upload the file again — or replace “{name}” now.',
-  'import.blockedNewImport':
-    'This import is open here but was not saved: the account signed in here already holds {limit} drafts. Delete one in Drafts & resumes (export it first if you want a copy), then upload this file again.',
+  'import.blockedNewImport': 'This import is open here but was not saved: this workspace already holds {limit} CVs. Delete one in Drafts & resumes (download a backup file first if you want a copy), then upload this file again.',
   'import.keepBoth': 'Keep both',
   'import.keepBothNamed': 'Keep both — save as “{name}”',
   'import.keepBothDone': 'Kept both: “{newName}” added, “{name}” unchanged.',
@@ -859,11 +830,11 @@ export const en = {
   'versions.description':
     'Restore a draft from your last upload, or switch between tailored resumes. Every draft is stored in this browser only.',
   'versions.saveDraft': 'Save draft',
-  'versions.exportJson': 'Export JSON',
+  'versions.exportJson': 'Download backup file',
   'versions.uploadFile': 'Upload file',
   'versions.sample': 'Sample',
   'versions.newBlank': 'New blank',
-  'versions.jsonDownloaded': 'JSON backup downloaded.',
+  'versions.jsonDownloaded': 'Backup file downloaded.',
   'versions.versionName': 'Version name',
   'versions.saveName': 'Save name',
   'versions.cancelRename': 'Cancel rename',
@@ -894,21 +865,19 @@ export const en = {
   'versions.previousExpired':
     'That previous version is no longer available — copies are kept for 30 days.',
   'versions.count': '{count} of {limit} drafts',
-  'versions.countOver': '{count} drafts — new ones stop at {limit}',
+  'versions.countOver': '{count} CVs — new ones stop at {limit}',
   'versions.spaceUsed': '{used} of about {quota} — storage this site uses in this browser',
   'versions.nearLimitTitle': '{count} drafts — {remaining} more before the limit',
   'versions.nearLimitBody':
     'Export a draft to keep a copy, then delete it. At {limit} drafts, new drafts and duplicates stop; a file with the same name as an existing draft can still replace it.',
-  'versions.limitTitle': 'New drafts stop at {limit} for the account signed in here.',
-  'versions.limitBody':
-    'Delete a draft to make room — export it first if you want a copy. A file with the same name as an existing draft can still replace that draft.',
-  'versions.addBlocked': 'Not added: this account has reached its {limit}-draft limit.',
+  'versions.limitTitle': 'New CVs stop at {limit} in this workspace.',
+  'versions.limitBody': 'Delete a CV to make room — download a backup file first if you want a copy. A file with the same name as an existing CV can still replace it.',
+  'versions.addBlocked': 'Not added: this workspace has reached its {limit}-CV limit.',
   'versions.sourceBlank': 'Blank',
   'versions.sourceSample': 'Sample',
   'versions.sourceDuplicate': 'Copy',
   'versions.sourceCreated': 'Created here',
-  'versions.footer':
-    'Undo history is per version and resets when you switch. Export a JSON backup before clearing site data — cv-builder does not sync to a server.',
+  'versions.footer': 'Undo history is per CV and resets when you switch. Download a backup file before clearing site data — there is no server copy.',
 
   // --- encrypted backup -----------------------------------------------------
   'backup.title': 'Encrypted cloud backup',
@@ -991,8 +960,7 @@ export const en = {
   'guest.bringBody':
     'They open in your account on this browser and are removed from the signed-out workspace. Other accounts on this browser never see them.',
   'guest.exportTitle': 'Save a copy, then remove them',
-  'guest.exportBody':
-    'Downloads each draft as a JSON file, then asks you to confirm before removing them from this browser. Import the file again from any account.',
+  'guest.exportBody': 'Downloads each draft as a backup file, then asks you to confirm before removing them from this browser. The file can be imported again from any account.',
   'guest.exportConfirmTitle': 'Are the files saved?',
   'guest.exportConfirmBody':
     'This browser has started {count} download(s). Nothing is removed until you confirm below.',
@@ -1013,11 +981,10 @@ export const en = {
     'They are still in this browser, so do not clear site data. Reload to try again — if it keeps happening, close other tabs of this site and check that private mode is not blocking storage.',
   'storage.unavailableRetry': 'Reload and try again',
   'storage.title': 'Your CV is saved in this browser only.',
-  'storage.body':
-    'Clearing site data, using private mode or switching devices will not carry it over. Export a JSON backup to keep a portable copy.',
-  'storage.export': 'Export backup',
+  'storage.body': 'Clearing site data or using private mode deletes it, and there is no copy on a server. Download a backup file to keep your own copy.',
+  'storage.export': 'Download backup file',
   'storage.downloaded': 'Backup downloaded — {file}',
-  'storage.failed': 'Could not export a backup. Open Drafts & resumes and try again.',
+  'storage.failed': 'Could not download a backup file. Open Drafts & resumes and try again.',
   'storage.dismiss': 'Dismiss local storage notice',
 
   // --- inline editing on the paper -----------------------------------------

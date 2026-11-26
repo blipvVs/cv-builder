@@ -8,7 +8,7 @@ import type { MessageKey } from "@/i18n";
 export const CONTACT_EMAIL = "hello@localcvbuilder.com";
 export const SECURITY_EMAIL = "security@localcvbuilder.com";
 const OPERATOR = "LocalCVBuilder";
-const EFFECTIVE_DATE = "25 November 2026";
+const EFFECTIVE_DATE = "26 November 2026";
 
 type LegalKind = "privacy" | "terms" | "contact";
 
@@ -34,18 +34,18 @@ function Privacy() {
       <ul>
         <li>
           Your CVs, photos, drafts and theme stay in this browser’s storage,
-          separated by the account signed in there, unless you upload an
-          encrypted backup.
+          in a workspace per account. Nothing is uploaded unless you export a
+          file yourself.
         </li>
         <li>Importing a PDF, DOCX, TXT or JSON file happens on your device.</li>
         <li>
-          A free sign-in is needed to open the editor; the CV is still written,
-          stored and exported in this browser.
+          The editor opens without an account for one CV. A free sign-in gives
+          each account its own workspace in this browser and room for five.
         </li>
         <li>We do not sell personal data or use advertising cookies.</li>
         <li>
-          Clearing site data deletes the local working copy. Export a backup
-          first.
+          Clearing site data deletes the local working copy. Download a backup
+          file and keep it somewhere safe.
         </li>
       </ul>
 
@@ -66,27 +66,23 @@ function Privacy() {
         and abuse prevention. Those requests do not carry your CV content.
       </p>
       <p>
-        The public beta does not include third-party advertising, cross-site
-        tracking or a CV analytics pipeline. If privacy-friendly, cookieless
-        analytics are added, this page will name the provider and the data
-        collected before it is enabled.
+        The site does not include third-party advertising or cross-site
+        tracking. If privacy-friendly, cookieless analytics are added, this page
+        will name the provider and the data collected before it is enabled.
       </p>
 
-      <h2>4. Accounts and encrypted backup</h2>
+      <h2>4. Accounts and local drafts</h2>
       <p>
-        A free account is needed to open the editor. When you sign in, Better
-        Auth stores an email address or OAuth subject identifier, a session
-        record and — only if you explicitly create one — an encrypted backup of
-        your document. The
-        encryption key is derived from a passphrase in your browser. We receive
-        the ciphertext, IV and salt, but not the passphrase or the plaintext;
-        without the passphrase, the backup cannot be read by us, and there is no
-        recovery mechanism if it is lost.
+        An account is optional. Without one, you can write and export one CV.
+        Signing in gives each account its own workspace in this browser and room
+        for up to five CVs. When you sign in, Better Auth stores an email address
+        or OAuth subject identifier and a session record. No CV content, photo or
+        draft is sent to us or stored on our servers.
       </p>
       <p>
-        Deleting your account removes the identity, sessions and encrypted
-        backup, and also the drafts this browser stored for that account. Drafts
-        belonging to other accounts in the same browser are not affected.
+        Deleting your account removes the identity and sessions, and also the CVs
+        this browser stored for that account. CVs belonging to other accounts in
+        the same browser are not affected.
       </p>
 
       <h2>5. Cookies</h2>
@@ -106,8 +102,7 @@ function Privacy() {
         </li>
       </ul>
       <p>
-        Email sign-in is not enabled during the public beta, so no email
-        delivery provider is listed. If we enable it, or add any other
+        Email sign-in is not enabled, so no email delivery provider is listed. If we enable it, or add any other
         processor, this page will name the provider and the data it receives
         before it is switched on.
       </p>
@@ -123,8 +118,8 @@ function Privacy() {
       <p>
         Depending on where you live, you may have rights to access, correct,
         export, delete or restrict processing of personal data. Because the CV
-        is local, you can exercise most of these directly: export a JSON backup,
-        clear site data, or use a private window. For account data or hosting
+        is local, you can exercise most of these directly: download a backup
+        file, clear site data, or use a private window. For account data or hosting
         logs, contact us at the address below.
       </p>
 
@@ -132,8 +127,8 @@ function Privacy() {
       <p>
         We use HTTPS, a restrictive Content Security Policy, dependency review
         and local-only document processing. No system is perfectly secure: if
-        you use a shared computer, export your data and clear the site when you
-        finish.
+        you use a shared computer, download a backup file and clear the site
+        when you finish.
       </p>
 
       <h2>10. Children</h2>
@@ -172,32 +167,32 @@ function Terms() {
         These terms are an agreement between you and {OPERATOR}, a sole
         proprietorship established in the Hong Kong Special Administrative
         Region (“we”, “us”, “our”), which operates cv-builder. By using the
-        hosted site and editor, you agree to these terms. The editor is offered
-        as a public beta.
+        hosted site and editor, you agree to these terms. The editor is free to
+        use.
       </p>
 
       <h2>1. The service</h2>
       <p>
         cv-builder provides a browser-based CV editor. The document is stored
-        locally in your browser. We do not guarantee that a local copy will
+        locally in your browser. One CV can be written without an account;
+        signing in allows up to five. We do not guarantee that a local copy will
         survive browser cleanup, private browsing, storage pressure or device
-        loss. Export a backup for anything important.
+        loss. Download a backup file for anything important.
       </p>
 
-      <h2>2. Beta software</h2>
+      <h2>2. Availability and changes</h2>
       <p>
-        Features may change or be withdrawn during the beta. The service is
-        provided “as is” and “as available”, without warranties of fitness for a
-        particular purpose, uninterrupted availability or error-free operation.
+        Features may change or be withdrawn. The service is provided “as is” and
+        “as available”, without warranties of fitness for a particular purpose,
+        uninterrupted availability or error-free operation.
       </p>
 
       <h2>3. Your content</h2>
       <p>
         You retain all rights to the CV content you create. You are responsible
         for its accuracy and for having the right to use any text, image or link
-        you include. We claim no licence to your CV. If you upload an encrypted
-        backup, we store and transmit it only to return it to you; we cannot
-        read it.
+        you include. We claim no licence to your CV, and we never receive a copy
+        of it.
       </p>
 
       <h2>4. Acceptable use</h2>
@@ -234,12 +229,11 @@ function Terms() {
         excludes liability that cannot lawfully be excluded.
       </p>
 
-      <h2>8. Paid features</h2>
+      <h2>8. Price</h2>
       <p>
-        The local editor is free during the public beta. If paid features are
-        introduced, their price, billing terms and cancellation policy will be
-        presented before purchase. Writing and exporting a local CV is not
-        intended to require a paid plan.
+        cv-builder is free to use. Every template and export path is included at
+        no charge. If that ever changes, the price and billing terms will be
+        shown before anything is charged.
       </p>
 
       <h2>9. Changes and termination</h2>
@@ -316,12 +310,12 @@ function Contact() {
       <p>
         Because the CV is stored only in your browser, we cannot recover a
         document that was deleted by clearing site data or by using private
-        browsing. Export a JSON backup regularly.
+        browsing. Download a backup file regularly and keep it somewhere safe.
       </p>
 
       <h2>Response time</h2>
       <p>
-        This is a beta run by one person. We aim to reply within a few working
+        cv-builder is run by one person. We aim to reply within a few working
         days. Security reports are prioritised.
       </p>
     </>
