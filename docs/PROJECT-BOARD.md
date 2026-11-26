@@ -53,6 +53,14 @@
 - **尚未驗證**：正式站 A/B 帳號隔離（需第二個真 Google 帳號，屬業主）；正式站 claim 對話框（同樣需要真登入）；WebKit 在本機有輸入座標偏移（基線同樣重現，非產品）；實機 Safari iOS／Chrome Android。
 - 業主瀏覽器仍有改版前留下的 2 份訪客草稿（顯示 `2 / 1`），新增已被擋；組長沒有代刪。
 
+### v0.3.1 正式站複驗（2026-11-27，@測試上線 `e1715e2`，組長已合併）
+
+- 乾淨 browser context 對 `https://localcvbuilder.com` 跑 `LIVE_VERIFY=1`：**6/6 passed**。免登入 `/app` 可編輯、`v0.3.0`、`1 / 1`；建第 2 份被擋並顯示登入提示；頁數 **1 段 1/1、12 段 2/2、30 段 preview 4／sheet 3／標籤 4/3＋超頁提示／PDF 4**；全程 **0 筆 `/api/cv*`**（含帳號頁）；`/api/cv`、`/api/cv/list` 404、`/api/health` 200。
+- 部署物比對：首頁 `assets/index-BMj42uxK.js` 與 `fd8f679` 本機建置 hash 相同 → 線上跑的正是 master 的建置。
+- 本機閘門（`fd8f679`）：typecheck／typecheck:worker／build exit 0；`npm audit` 0；dist secret 掃描 0；Chromium 全量 **195 passed / 5 skipped / 0 failed**。
+- 合併：`test/v03-v031-verify` → `master` = **`a6587a2`**（只動 `tests/e2e/production/live.spec.ts`；建置 hash 不變，**無需重新部署**）。
+- 仍**未驗證**：正式站 A/B 隔離與 claim 對話框（缺第二個真 Google 帳號，屬業主）、正式站 5 MB 匯入、WebKit／實機行動瀏覽器、RUM 開關（業主）。這些不阻擋發布，但不得記為已驗。
+
 ---
 
 ## 0. 現況（2026-11-26 實測）
