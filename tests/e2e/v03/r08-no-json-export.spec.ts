@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { expect, test } from '@playwright/test'
 import { stubSignedInSession } from '../../support/session'
-import { openDrafts, openEditor, pendingV03 } from './helpers'
+import { openDrafts, openEditor, pendingV03, PREVIEW } from './helpers'
 
 /**
  * Requirement 8 — no "Export JSON" in the interface.
@@ -43,7 +43,7 @@ test.describe('requirement 8 — JSON is not a user-facing word', () => {
   test('the rescue copy is a "backup file" and still downloads real data', async ({ page }) => {
     await stubSignedInSession(page)
     await page.goto('/app', { waitUntil: 'domcontentloaded' })
-    await expect(page.locator('[aria-label="Resume preview"]')).toBeVisible({ timeout: 60_000 })
+    await expect(page.locator(PREVIEW)).toBeVisible({ timeout: 60_000 })
 
     const notice = page.locator('.storage-notice')
     await expect(notice, 'the local-first notice disappeared').toBeVisible()

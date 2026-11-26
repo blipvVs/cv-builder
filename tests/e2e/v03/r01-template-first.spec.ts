@@ -80,10 +80,28 @@ test.describe('requirement 1 — a new CV always starts from a template', () => 
     ).toBeVisible()
   })
 
+  /**
+   * KNOWN PRODUCT BUG (reported, not a test defect): `createVersion('blank')`
+   * builds its theme from `DEFAULT_THEME` and drops `options.template`, so a
+   * blank CV always renders Executive whatever the picker says. The Executive
+   * case above passes only because Executive *is* the default; this test pins
+   * the requirement that exposed it.
+   */
+  test.fixme('any chosen template is applied, not only the default', async ({ page }) => {
+    pendingV03('#1')
+    await createFromTemplate(page, 'Modern Tech')
+    expect(await renderedTemplateClass(page), 'Modern Tech was chosen but not rendered').toBe(
+      'doc--modern',
+    )
+  })
+
   test('Start blank in the import dialog opens the same picker', async ({ page }) => {
     pendingV03('#1')
     await page.getByRole('button', { name: 'Upload PDF' }).click()
-    const dialog = await openDrafts(page)
+    // The import dialog is already open; its overlay is what a person sees, so
+    // the picker must be reachable from inside it (not from the top bar).
+    const dialog = page.getByRole('dialog')
+    await expect(dialog).toBeVisible()
     await dialog.getByRole('button', { name: /Start blank/ }).click()
     await expect(templatePicker(page)).toBeVisible()
   })

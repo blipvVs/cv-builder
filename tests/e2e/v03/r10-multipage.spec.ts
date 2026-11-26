@@ -46,6 +46,7 @@ test.describe('requirement 10 — multi-page CVs up to three pages', () => {
     await expect(page.locator('.stage .page-sheet')).toHaveCount(pages)
 
     const pdf = await printPdf(page, testInfo, 'multi-page.pdf')
+    console.log(`[v03] #10 preview=${pages} pdf=${pdf.pages} limit=${await previewPageLimit(page)}`)
     expect(pdf.pages, `preview said ${pages}, print produced ${pdf.pages}`).toBe(pages)
     expect(pages, 'the agreed budget is three pages').toBeLessThanOrEqual(PAGE_CAP)
     expect(await previewPageLimit(page)).toBe(PAGE_CAP)

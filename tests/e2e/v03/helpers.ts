@@ -16,7 +16,12 @@ import { inspectPdf, type PdfInspection } from '../../support/pdf-text'
  * message rather than a vague "element not found".
  */
 
-export const PREVIEW = '[aria-label="Resume preview"]'
+/**
+ * The preview column, located by class rather than by its accessible name:
+ * `preview.aria` is translated, so a locale sweep (requirement 8) would look
+ * for an English label that the page no longer has.
+ */
+export const PREVIEW = '.stage'
 
 /** Decided by the owner on 2026-11-26 (see `.handoff/task-qa-v0.3.md`). */
 export const DRAFT_CAP = 5
@@ -83,12 +88,30 @@ export async function draftCount(page: Page): Promise<{ count: number; limit: nu
 
 /** Preview page counter, e.g. `2 / 3 pages` → 2. */
 export async function previewPageCount(page: Page): Promise<number> {
+  // The preview measures the document after fonts and layout settle. Reading
+  // the label the instant an import finishes can catch a transient count (a
+  // full-suite run under load saw 2 for a one-page CV, then 1). Wait for the
+  // same value twice before judging, so the assertion stays exact without
+  // racing the layout.
+  await page.evaluate(async () => {
+    await (document as Document & { fonts?: FontFaceSet }).fonts?.ready
+  })
   const label = page.locator('.pages-label')
   await expect(label).toBeVisible()
-  const text = (await label.textContent()) ?? ''
-  const match = text.match(/(\d+)\s*\/\s*(\d+)/)
-  if (!match) throw new Error(`unexpected preview page label: ${JSON.stringify(text)}`)
-  return Number(match[1])
+
+  let previous = -1
+  let stable = -1
+  for (let attempt = 0; attempt < 20 && stable < 0; attempt += 1) {
+    const text = (await label.textContent()) ?? ''
+    const match = text.match(/(\d+)\s*\/\s*(\d+)/)
+    if (!match) throw new Error(`unexpected preview page label: ${JSON.stringify(text)}`)
+    const value = Number(match[1])
+    if (value === previous) stable = value
+    previous = value
+    if (stable < 0) await page.waitForTimeout(150)
+  }
+  if (stable < 0) throw new Error('the preview page count never settled')
+  return stable
 }
 
 /** The page budget the preview announces, so a test never hard-codes it twice. */

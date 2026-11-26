@@ -46,19 +46,17 @@ const ROUTES: RouteCase[] = [
   },
   {
     path: '/app',
-    name: 'editor gate',
+    name: 'editor (guest)',
     title: /cv-builder/i,
     canonical: null,
     expectVisible: async (page) => {
-      // No session in preview, and the editor now requires one: the wall is
-      // the expected page, and the workspace must not exist in the DOM.
-      await expect(page.getByTestId('editor-sign-in-wall')).toBeVisible()
-      await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-        /Sign in to open the editor/,
-      )
-      expect(await page.locator('[aria-label="Resume preview"]').count()).toBe(0)
-      expect(await page.locator('#personal-name').count()).toBe(0)
-      expect(await page.getByRole('button', { name: 'PDF', exact: true }).count()).toBe(0)
+      // v0.3: no sign-in wall. A signed-out visitor edits one CV in the guest
+      // workspace, and the top bar names that limit instead of blocking.
+      await expect(page.locator('.stage')).toBeVisible({ timeout: 60_000 })
+      await expect(page.getByTestId('editor-sign-in-wall')).toHaveCount(0)
+      await expect(page.locator('#personal-name')).toBeVisible()
+      await expect(page.getByTestId('app-version')).toHaveText('v0.3.0')
+      await expect(page.getByTestId('draft-count')).toContainText('1')
     },
   },
   {
@@ -70,9 +68,9 @@ const ROUTES: RouteCase[] = [
       await expect(page.getByRole('heading', { level: 1 })).toHaveText(
         /Sign in to cv-builder/,
       )
-      // The copy says the editor is free and requires a Google sign-in; the
-      // capability-dependent parts are asserted in the describe block below.
-      await expect(page.getByText(/Sign in with Google to open the editor/i)).toBeVisible()
+      // The copy now says a CV works without an account; signing in raises the
+      // limit to five. It must not claim the editor is locked behind a login.
+      await expect(page.getByText(/One CV works without an account/i)).toBeVisible()
     },
   },
   {
@@ -93,7 +91,7 @@ const ROUTES: RouteCase[] = [
       expect(await page.getByText('blipvvs@gmail.com').count()).toBe(0)
       // 生效日要與條款頁一致（同一常數）。
       await expect(page.locator('.site-eyebrow').first()).toHaveText(
-        /Effective 25 November 2026/,
+        /Effective 26 November 2026/,
       )
     },
   },
@@ -110,7 +108,7 @@ const ROUTES: RouteCase[] = [
         'governed by the laws of the Hong Kong Special Administrative Region',
       )
       await expect(page.locator('.site-eyebrow').first()).toHaveText(
-        /Effective 25 November 2026/,
+        /Effective 26 November 2026/,
       )
     },
   },
@@ -200,12 +198,12 @@ test.describe('login page against the configured auth providers', () => {
 
     const body = page.locator('body')
 
-    // The editor requires a sign-in now, so the only anonymous exit is the
-    // public site — never a link that looks like it opens the workspace.
-    await expect(
-      page.getByRole('link', { name: /Back to the homepage/i }).first(),
-    ).toBeVisible()
-    expect(await page.locator('a[href="/app"]').count()).toBe(0)
+    // A signed-out visitor must not be told an account is required: the page
+    // explains the one-CV guest editor and points back to the site, whose CTA
+    // is the entry point. (A direct /app link here is a copy decision for the
+    // product owner, not a gate.)
+    await expect(page.getByText(/One CV works without an account/i)).toBeVisible()
+    await expect(page.locator('a[href="/app"]')).toHaveCount(0)
 
     if (capabilities?.magicLink === true) {
       await expect(page.locator('#auth-email')).toBeVisible()
@@ -245,8 +243,9 @@ test.describe('login page against the configured auth providers', () => {
 })
 
 /**
- * The editor route is now the one page a signed-out visitor must not reach.
- * The preview has no auth Worker, so both states are produced by answering
+ * `/app` is the guest editor in v0.3: everyone may edit one local CV, and an
+ * account only changes which local workspace is open and how many CVs fit.
+ * The preview has no auth Worker, so each state is produced by answering
  * `/api/auth/get-session` the way the Worker would — no skip, no env flag.
  */
 test.describe('editor access gate', () => {
@@ -255,50 +254,37 @@ test.describe('editor access gate', () => {
     magicLink: false,
   }
 
-  async function expectNoWorkspace(page: Page) {
-    // Absent from the DOM, not merely hidden: the lazy chunk never loaded.
-    expect(await page.locator('[aria-label="Resume preview"]').count()).toBe(0)
-    expect(await page.locator('#personal-name').count()).toBe(0)
-    expect(await page.getByRole('button', { name: 'PDF', exact: true }).count()).toBe(0)
+  /** The guest workspace is mounted: one CV, no wall, no account data. */
+  async function expectGuestEditor(page: Page) {
+    await expect(page.locator('.stage')).toBeVisible({ timeout: 60_000 })
+    await expect(page.locator('#personal-name')).toBeVisible()
+    await expect(page.getByTestId('editor-sign-in-wall')).toHaveCount(0)
   }
 
-  test('signed out: the wall replaces the workspace and offers Google', async ({ page }) => {
+  test('signed out: the one-CV editor opens, with no wall', async ({ page }) => {
     const guard = await attachConsoleGuard(page)
     await stubSignedOutSession(page)
     await stubAuthCapabilities(page, GOOGLE_ONLY)
 
     await page.goto('/app', { waitUntil: 'domcontentloaded' })
 
-    await expect(page.getByTestId('editor-sign-in-wall')).toBeVisible()
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-      /Sign in to open the editor/,
-    )
-    await expect(page.getByRole('button', { name: /Continue with Google/i })).toBeVisible()
-
-    // Only configured providers appear: no disabled stand-ins.
-    await expect(page.getByRole('button', { name: /Continue with GitHub/i })).toHaveCount(0)
-    await expect(page.getByRole('button', { name: /Continue with LinkedIn/i })).toHaveCount(0)
-
-    await expectNoWorkspace(page)
-
-    const wall = page.getByTestId('editor-sign-in-wall')
-    await expect(wall).toContainText(/never uploads its content/i)
-    await expect(wall).toContainText(/stored in this browser/i)
+    await expectGuestEditor(page)
+    // The sign-in offer is a top-bar link, so it never blocks the page.
+    await expect(page.getByRole('link', { name: /Guest · 1 CV/i }).first()).toBeVisible()
 
     const text = await page.locator('body').innerText()
     expect(text).not.toMatch(/RESEND_API_KEY|EMAIL_FROM|auth Worker|wrangler|npm run/i)
 
-    await guard.assertClean('editor wall')
+    await guard.assertClean('editor guest')
   })
 
-  test('signed out: a deep /app path is gated too', async ({ page }) => {
+  test('signed out: a deep /app path also opens the guest editor', async ({ page }) => {
     await stubSignedOutSession(page)
     await stubAuthCapabilities(page, GOOGLE_ONLY)
 
     await page.goto('/app/deep/path?next=%2Fapp', { waitUntil: 'domcontentloaded' })
 
-    await expect(page.getByTestId('editor-sign-in-wall')).toBeVisible()
-    await expectNoWorkspace(page)
+    await expectGuestEditor(page)
   })
 
   test('signed in: the workspace renders as before', async ({ page }) => {
@@ -337,20 +323,20 @@ test.describe('editor access gate', () => {
     await page.goto('/app', { waitUntil: 'domcontentloaded' })
 
     await expect(page.getByRole('status')).toContainText('Opening your local workspace')
-    expect(await page.locator('[aria-label="Resume preview"]').count()).toBe(0)
+    expect(await page.locator('.stage').count()).toBe(0)
     expect(await page.locator('#personal-name').count()).toBe(0)
 
-    await expect(page.getByTestId('editor-sign-in-wall')).toBeVisible()
-    await expectNoWorkspace(page)
+    // No session: the guest workspace opens once the answer arrives.
+    await expectGuestEditor(page)
   })
 
-  test('signing out returns the same /app to the wall', async ({ page }) => {
+  test('signing out returns the same /app to the guest workspace', async ({ page }) => {
     await stubSignedInSession(page)
     await page.route('**/api/auth/sign-out', (route) =>
       route.fulfill({ status: 200, contentType: 'application/json', body: '{}' }),
     )
 
-    // The account view is the only place with a sign-out button now.
+    // The account view is where the sign-out button lives now.
     await page.goto('/login?manage=1', { waitUntil: 'domcontentloaded' })
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Your account/)
 
@@ -361,8 +347,11 @@ test.describe('editor access gate', () => {
     await page.getByRole('button', { name: 'Sign out' }).click()
     await page.waitForURL(/\/app$/)
 
-    await expect(page.getByTestId('editor-sign-in-wall')).toBeVisible()
-    await expectNoWorkspace(page)
+    await expectGuestEditor(page)
+    // Signing out must not keep the account's workspace hint around.
+    await expect
+      .poll(() => page.evaluate(() => window.localStorage.getItem('cvbuilder.session-hint.v1')))
+      .toBeNull()
   })
 
   test('offline: a confirmed sign-in still opens the local editor', async ({ page }) => {
@@ -381,23 +370,33 @@ test.describe('editor access gate', () => {
           }),
         )
       } catch {
-        /* storage disabled: the test then fails on the wall below */
+        /* storage disabled: the test then fails when the editor does not open */
       }
     })
     await page.route('**/api/auth/get-session*', (route) => route.abort())
 
     await page.goto('/app', { waitUntil: 'domcontentloaded' })
 
-    await expect(page.locator('[aria-label="Resume preview"]')).toBeVisible({ timeout: 30_000 })
+    await expect(page.locator('.stage')).toBeVisible({ timeout: 30_000 })
     await expect(page.locator('#personal-name')).toBeVisible()
     await expect(page.getByTestId('editor-sign-in-wall')).toHaveCount(0)
   })
 
-  test('offline: a hint that names only an email cannot open a workspace', async ({ page }) => {
+  test('offline: an email-only hint opens the guest workspace, never an account', async ({
+    page,
+  }) => {
     // The record an older build wrote. An email maps to no database, so the
-    // only safe answer is the wall — never a guess at "the only account here".
+    // offline page edits the guest workspace — never a guess at "the only
+    // account here", and never an account's drafts.
     await page.addInitScript(() => {
       Object.defineProperty(navigator, 'onLine', { get: () => false })
+      const opened: string[] = []
+      Object.defineProperty(window, '__qaOpenedDatabases', { value: opened, configurable: true })
+      const original = IDBFactory.prototype.open
+      IDBFactory.prototype.open = function (name: string, version?: number) {
+        opened.push(String(name))
+        return original.call(this, name, version)
+      }
       try {
         window.localStorage.setItem(
           'cvbuilder.session-hint.v1',
@@ -411,11 +410,26 @@ test.describe('editor access gate', () => {
 
     await page.goto('/app', { waitUntil: 'domcontentloaded' })
 
-    await expect(page.getByTestId('editor-sign-in-wall')).toBeVisible({ timeout: 30_000 })
-    await expectNoWorkspace(page)
+    await expectGuestEditor(page)
+    expect(
+      await page.evaluate(() => {
+        const hint = JSON.parse(
+          window.localStorage.getItem('cvbuilder.session-hint.v1') ?? 'null',
+        ) as { userId?: string } | null
+        return hint?.userId ?? null
+      }),
+      'an email-only hint must not be upgraded into an account id',
+    ).toBeNull()
+    expect(
+      await page.evaluate(
+        () => (window as unknown as { __qaOpenedDatabases?: string[] }).__qaOpenedDatabases ?? [],
+      ),
+    ).not.toContain('cvbuilder.cv.u.qa')
   })
 
-  test('offline without a confirmed sign-in: the wall says so', async ({ page }) => {
+  test('offline without a confirmed sign-in: the guest editor still opens', async ({ page }) => {
+    // Local-first: the document is in this browser, so a missing connection
+    // must not hide it behind a wall.
     await page.addInitScript(() => {
       Object.defineProperty(navigator, 'onLine', { get: () => false })
     })
@@ -423,10 +437,7 @@ test.describe('editor access gate', () => {
 
     await page.goto('/app', { waitUntil: 'domcontentloaded' })
 
-    const wall = page.getByTestId('editor-sign-in-wall')
-    await expect(wall).toBeVisible()
-    await expect(wall).toContainText(/You are offline/i)
-    await expectNoWorkspace(page)
+    await expectGuestEditor(page)
   })
 
   test('online, the server outranks a stale hint', async ({ page }) => {
@@ -445,8 +456,7 @@ test.describe('editor access gate', () => {
 
     await page.goto('/app', { waitUntil: 'domcontentloaded' })
 
-    await expect(page.getByTestId('editor-sign-in-wall')).toBeVisible()
-    await expectNoWorkspace(page)
+    await expectGuestEditor(page)
     // A revoked or expired session must not leave the hint behind.
     expect(
       await page.evaluate(() => window.localStorage.getItem('cvbuilder.session-hint.v1')),

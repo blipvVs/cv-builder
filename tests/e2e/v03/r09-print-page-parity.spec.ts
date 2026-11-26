@@ -42,6 +42,7 @@ test.describe('requirement 9 — preview pages equal printed pages', () => {
     expect(preview, 'the short CV should fit one page').toBe(1)
 
     const pdf = await printPdf(page, testInfo, 'one-page.pdf')
+    console.log(`[v03] #9 preview=${preview} pdf=${pdf.pages} limit=${await previewPageLimit(page)}`)
     expect(pdf.pages, `preview said ${preview}, print produced ${pdf.pages} pages`).toBe(preview)
     expect(pdf.text).toContain('One Page Candidate')
 

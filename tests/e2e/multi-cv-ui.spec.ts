@@ -8,8 +8,8 @@ import { STUB_DATABASE, stubSignedInSession } from '../support/session'
  * Three promises are checked against the real dialogs:
  *   1. A same-name upload offers Keep both / Replace / Discard, and keeping
  *      both produces `name (2)`, then `name (3)` without a second naming rule.
- *   2. At 30 drafts a new draft is refused with an actionable sentence, while
- *      overwriting an existing draft still works.
+ *   2. At five drafts (the v0.3 account cap) a new draft is refused with an
+ *      actionable sentence, while overwriting an existing draft still works.
  *   3. The storage line says this site (origin), and simply disappears when the
  *      browser will not report a quota.
  */
@@ -81,8 +81,9 @@ async function upload(
   })
 }
 
-/** Thirty already-stored drafts, one of them uploaded from `draft-1.json`. */
-async function seedThirtyDrafts(page: Page) {
+/** Five already-stored drafts — the v0.3 account cap, one of them uploaded
+ *  from `draft-1.json`. */
+async function seedFiveDrafts(page: Page) {
   await page.evaluate(
     async ({ databaseName }) => {
       const personal = (fullName: string) => ({
@@ -99,7 +100,7 @@ async function seedThirtyDrafts(page: Page) {
         photoPosition: 50,
         photoVisible: true,
       })
-      const versions = Array.from({ length: 30 }, (_, index) => {
+      const versions = Array.from({ length: 5 }, (_, index) => {
         const number = index + 1
         return {
           id: `ver_limit_${number}`,
@@ -234,7 +235,7 @@ test('e2e: same-name upload offers three choices and keeps both as (2) then (3)'
   await guard.assertClean('e2e 同名上傳三選一＋保留兩份')
 })
 
-test('e2e: 30 drafts block new drafts but still allow an overwrite', async ({
+test('e2e: five drafts block new drafts but still allow an overwrite', async ({
   page,
 }) => {
   test.setTimeout(180_000)
@@ -242,7 +243,7 @@ test('e2e: 30 drafts block new drafts but still allow an overwrite', async ({
   await stubSignedInSession(page)
   await page.goto('/', { waitUntil: 'domcontentloaded' })
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible({ timeout: 30_000 })
-  await seedThirtyDrafts(page)
+  await seedFiveDrafts(page)
 
   await page.goto('/app', { waitUntil: 'domcontentloaded' })
   await expect(page.locator(PREVIEW)).toBeVisible({ timeout: 60_000 })
@@ -250,25 +251,33 @@ test('e2e: 30 drafts block new drafts but still allow an overwrite', async ({
   if (await dismiss.isVisible().catch(() => false)) await dismiss.click()
   await expect(page.locator('#personal-name')).toHaveValue('Draft 1')
 
-  // 1. The dialog states the count and the limit, and every "add" control is
-  //    disabled while overwrite-related controls stay available.
+  // 1. The dialog states the count and the limit. v0.3 keeps the controls
+  //    clickable and refuses with a named reason, so no path is silently dead.
   await openDrafts(page)
-  await expect(page.getByText('30 of 30 drafts')).toBeVisible()
+  await expect(page.getByText('5 of 5 drafts')).toBeVisible()
   await expect(
-    page.getByText('New drafts stop at 30 for the account signed in here.'),
+    page.getByText('New CVs stop at 5 in this workspace.'),
   ).toBeVisible()
   await expect(
     page.getByText(
-      'Delete a draft to make room — export it first if you want a copy. A file with the same name as an existing draft can still replace that draft.',
+      'Delete a CV to make room — download a backup file first if you want a copy. A file with the same name as an existing CV can still replace it.',
     ),
   ).toBeVisible()
-  await expect(page.getByRole('button', { name: 'New blank' })).toBeDisabled()
-  await expect(page.getByRole('button', { name: 'Sample' })).toBeDisabled()
-  await expect(
-    page.getByRole('button', { name: 'Duplicate Draft 1', exact: true }),
-  ).toBeDisabled()
-  await expect(page.locator('.version-row')).toHaveCount(30)
+  await expect(page.locator('.version-row')).toHaveCount(5)
   await expect(page.getByText('Created here').first()).toBeVisible()
+
+  // Every "add" path is refused at the cap, and none of them adds a draft.
+  const blocked = 'Not added: this workspace has reached its 5-CV limit.'
+  await page.getByRole('button', { name: 'New blank' }).click()
+  await expect(page.getByText(blocked).first()).toBeVisible()
+  await expect(page.getByTestId('draft-picker')).toHaveCount(0)
+  await page.getByRole('button', { name: 'Sample', exact: true }).click()
+  await expect(page.getByText(blocked).first()).toBeVisible()
+  await page
+    .getByRole('button', { name: 'Duplicate Draft 1', exact: true })
+    .click()
+  await expect(page.getByText(blocked).first()).toBeVisible()
+  await expect(page.locator('.version-row')).toHaveCount(5)
 
   if (await reportsQuota(page)) {
     await expect(page.getByText(/storage this site uses in this browser/)).toBeVisible()
@@ -277,7 +286,7 @@ test('e2e: 30 drafts block new drafts but still allow an overwrite', async ({
   }
   // Same dialog on a 390px phone: the count, notice and rows must not overflow.
   await page.setViewportSize({ width: 390, height: 720 })
-  await expect(page.getByText('30 of 30 drafts')).toBeVisible()
+  await expect(page.getByText('5 of 5 drafts')).toBeVisible()
   expect(
     await page.evaluate(
       () => document.documentElement.scrollWidth - window.innerWidth,
@@ -290,7 +299,7 @@ test('e2e: 30 drafts block new drafts but still allow an overwrite', async ({
   await openDrafts(page)
   await page.getByRole('button', { name: 'Upload file' }).click()
   await expect(
-    page.getByText('New drafts stop at 30 for the account signed in here.'),
+    page.getByText('New CVs stop at 5 in this workspace.'),
   ).toBeVisible()
   await expect(page.getByRole('button', { name: 'Start blank' })).toBeDisabled()
   await expect(page.getByRole('button', { name: 'Load sample' })).toBeDisabled()
@@ -303,7 +312,7 @@ test('e2e: 30 drafts block new drafts but still allow an overwrite', async ({
   await upload(page, 'brand-new.json', 'Brand New', 'Should not be added')
   await expect(
     page.getByText(
-      'This import is open here but was not saved: the account signed in here already holds 30 drafts. Delete one in Drafts & resumes (export it first if you want a copy), then upload this file again.',
+      'This import is open here but was not saved: this workspace already holds 5 CVs. Delete one in Drafts & resumes (download a backup file first if you want a copy), then upload this file again.',
     ),
   ).toBeVisible()
   await expect(
@@ -331,11 +340,11 @@ test('e2e: 30 drafts block new drafts but still allow an overwrite', async ({
   ).toBeVisible()
   await expect(page.locator('#personal-name')).toHaveValue('Draft One Replaced')
 
-  // 5. Overwrite did not add a 31st draft.
+  // 5. Overwrite did not add a sixth draft.
   await openDrafts(page)
-  await expect(page.getByText('30 of 30 drafts')).toBeVisible()
-  await expect(page.locator('.version-row')).toHaveCount(30)
+  await expect(page.getByText('5 of 5 drafts')).toBeVisible()
+  await expect(page.locator('.version-row')).toHaveCount(5)
   await page.keyboard.press('Escape')
 
-  await guard.assertClean('e2e 30 份上限＋覆蓋仍可用')
+  await guard.assertClean('e2e 5 份上限＋覆蓋仍可用')
 })

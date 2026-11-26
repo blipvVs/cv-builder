@@ -45,6 +45,11 @@ function draft(
 function install(versions: ResumeVersion[], activeVersionId: string) {
   const active = versions.find((version) => version.id === activeVersionId) ?? versions[0]
   useResumeStore.setState({
+    // These specs describe a signed-in account workspace: v0.3 caps it at five
+    // drafts, and `duplicateVersion` reads the cap from the store. Without this
+    // the node-side default is the guest budget (one) and a duplicate is
+    // refused for a reason the test is not about.
+    documentLimit: 5,
     versions,
     activeVersionId: active.id,
     data: structuredClone(active.data),
