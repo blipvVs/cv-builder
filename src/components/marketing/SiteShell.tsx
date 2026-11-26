@@ -3,6 +3,7 @@ import { useEffect } from 'react'
 import { FileText, Moon, Sun } from 'lucide-react'
 import { useUiStore } from '@/store/useUiStore'
 import { useT } from '@/i18n'
+import { APP_VERSION_LABEL } from '@/lib/version'
 import type { MessageKey } from '@/i18n'
 import { LanguageSwitcher } from '@/components/i18n/LanguageSwitcher'
 
@@ -118,6 +119,7 @@ export function SiteFooter() {
       <div className="site-footer__bottom">
         <span>{t('footer.copyright', { year: new Date().getFullYear() })}</span>
         <span>{t('footer.builtFor')}</span>
+        <span className="site-footer__version" data-testid="app-version">{APP_VERSION_LABEL}</span>
       </div>
     </footer>
   )

@@ -384,6 +384,7 @@ export const zhTW: Dict = {
   'topbar.localOnly': '僅限本地',
   'topbar.localTitle':
     '文件儲存在這個瀏覽器的 IndexedDB。只有你開啟加密備份時才會上傳。',
+  'topbar.versionTitle': '版本',
   'topbar.saving': '正在儲存草稿…',
   'topbar.dirty': '未儲存的變更',
   'topbar.saveError': '無法儲存',

@@ -19,6 +19,7 @@ import { signInErrorKey } from '@/lib/authError'
 import { deleteScopeDatabase } from '@/lib/storage'
 import { authClient, useSession, type AuthCapabilities, type SocialProvider } from '@/lib/auth-client'
 import { useT } from '@/i18n'
+import { APP_VERSION_LABEL } from '@/lib/version'
 import type { MessageKey } from '@/i18n'
 
 /**
@@ -445,6 +446,13 @@ export function LoginPage() {
               </a>
             </div>
           </div>
+
+          <p
+            className="mt-4 font-mono text-[10px] uppercase tracking-[0.12em] text-ink-3"
+            data-testid="app-version"
+          >
+            {APP_VERSION_LABEL}
+          </p>
 
           {signedIn ? (
             <button
