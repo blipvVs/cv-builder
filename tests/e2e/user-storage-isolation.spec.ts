@@ -47,6 +47,56 @@ async function switchAccount(page: Page, session: ReturnType<typeof fakeSession>
   await stubSignedInSession(page, session)
 }
 
+/** Put a real-shaped workspace straight into a database, the way an earlier
+ *  boot would have left one. Used where the UI cannot create the state under
+ *  test (a signed-out workspace, a database that must already exist). */
+async function seedWorkspace(
+  page: Page,
+  databaseName: string,
+  draft: { id: string; name: string; fullName: string },
+) {
+  await page.evaluate(
+    async ({ databaseName, draft }) => {
+      const payload = {
+        version: 1,
+        activeVersionId: draft.id,
+        versions: [
+          {
+            id: draft.id,
+            name: draft.name,
+            updatedAt: 1,
+            data: { personal: { fullName: draft.fullName }, sections: [] },
+            theme: {},
+          },
+        ],
+      }
+      await new Promise<void>((resolve, reject) => {
+        const request = indexedDB.open(databaseName, 1)
+        request.onupgradeneeded = () => {
+          if (!request.result.objectStoreNames.contains('state')) {
+            request.result.createObjectStore('state')
+          }
+        }
+        request.onsuccess = () => {
+          const database = request.result
+          const transaction = database.transaction('state', 'readwrite')
+          transaction.objectStore('state').put(payload, 'active')
+          transaction.oncomplete = () => {
+            database.close()
+            resolve()
+          }
+          transaction.onerror = () => {
+            database.close()
+            reject(transaction.error)
+          }
+        }
+        request.onerror = () => reject(request.error)
+      })
+    },
+    { databaseName, draft },
+  )
+}
+
 test('two accounts on one page never share drafts', async ({ page }) => {
   test.setTimeout(180_000)
   const guard = await attachConsoleGuard(page)
@@ -312,4 +362,46 @@ test('signing out with removal deletes that account and only that account', asyn
   await expect(page.locator('#personal-name')).toHaveValue(SAMPLE_NAME, { timeout: 30_000 })
 
   await guard.assertClean('sign out with removal')
+})
+
+test('guest drafts are removed only after the download is confirmed', async ({ page }) => {
+  test.setTimeout(180_000)
+  const guard = await attachConsoleGuard(page)
+  const account = fakeSession({ userId: 'acct-confirm', email: 'confirm@localcvbuilder.test' })
+
+  // A signed-out workspace with one draft. `/app` is behind the sign-in wall,
+  // so the draft is seeded the way a pre-T1 build would have left it.
+  await stubSignedOutSession(page)
+  await page.goto('/', { waitUntil: 'domcontentloaded' })
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible({ timeout: 30_000 })
+  await seedWorkspace(page, 'cvbuilder.cv.guest', {
+    id: 'ver_guest',
+    name: 'Before Sign-in',
+    fullName: 'Guest Candidate',
+  })
+
+  await switchAccount(page, account)
+  await page.goto('/app', { waitUntil: 'domcontentloaded' })
+
+  const dialog = page.getByRole('dialog')
+  await expect(dialog).toBeVisible({ timeout: 60_000 })
+  await expect(dialog).toContainText('1 draft')
+
+  // First click only starts the downloads; a blocked download cannot throw, so
+  // the drafts must still be here until the person says they are saved.
+  await page.getByRole('button', { name: /Save a copy, then remove them/i }).click()
+  await expect(dialog).toContainText(/Nothing is removed until you confirm/i)
+  expect(await storedDatabases(page)).toContain('cvbuilder.cv.guest')
+
+  await page.getByRole('button', { name: /I saved them/i }).click()
+
+  await expect(page.locator(PREVIEW)).toBeVisible({ timeout: 60_000 })
+  await expect.poll(() => storedDatabases(page)).not.toContain('cvbuilder.cv.guest')
+
+  // A first visit that never adopts a legacy database leaves no empty shells.
+  const names = await storedDatabases(page)
+  expect(names).not.toContain('cvbuilder.cv')
+  expect(names).not.toContain('dossier.cv')
+
+  await guard.assertClean('guest draft download confirmation')
 })

@@ -325,7 +325,12 @@ export function EditorAccessGate({ children }: EditorAccessGateProps) {
 
     if (user.id === bootUserId) {
       // Normally written by the effect that caused the reload; this covers a
-      // hint another tab cleared while the session stayed valid.
+      // hint another tab cleared while the session stayed valid. A malformed
+      // id would name a database the next boot drops, so treat it as blocked.
+      if (!isValidUserId(user.id)) {
+        setBlocked(true)
+        return
+      }
       if (hint?.userId !== user.id) {
         const next: SessionHint = { email: user.email, userId: user.id, confirmedAt: Date.now() }
         if (!writeSessionHint(next)) {

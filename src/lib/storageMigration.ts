@@ -19,6 +19,8 @@ import type { StorageScope } from '@/lib/storageScope'
  * It is not a single IndexedDB transaction — the write is one `put` of the
  * whole payload, and the copy is read back and compared before the guest
  * database is deleted. A failure therefore leaves the guest copy untouched.
+ * An account workspace that cannot be read is a failure too: copying over it
+ * blind could destroy drafts that are already there.
  */
 
 /** `Foo` → `Foo (2)` → `Foo (3)`, matching the naming the import dialog will
@@ -66,9 +68,15 @@ export async function adoptScopeIntoUser({
 
   const guest = source.state
   const target = await readScopeState(to)
+  // An unreadable target is not an empty target. Treating it as empty would
+  // write the guest payload over drafts the account already had, so refuse the
+  // whole move and leave the guest copy where it is.
+  if (target.status !== 'ok') {
+    throw new Error('The account workspace could not be read, so nothing was copied.')
+  }
 
   let merged: StoredState
-  if (target.status === 'ok' && target.state) {
+  if (target.state) {
     const takenIds = new Set(target.state.versions.map((version) => version.id))
     const takenNames = target.state.versions.map((version) => version.name)
     const appended = guest.versions.map((version) => {

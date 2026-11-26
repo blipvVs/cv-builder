@@ -31,6 +31,7 @@ export function LocalDraftsClaim({
 }) {
   const t = useT()
   const [busy, setBusy] = useState<'bring' | 'download' | null>(null)
+  const [stage, setStage] = useState<'choice' | 'confirmRemove'>('choice')
   const [error, setError] = useState('')
 
   const finish = () => {
@@ -55,7 +56,12 @@ export function LocalDraftsClaim({
     finish()
   }
 
-  const downloadAndClear = async () => {
+  /**
+   * "Save a copy" ends with the downloads *started*, not finished: a browser
+   * that blocks the second download does not throw here. Removal is therefore a
+   * second, explicit step, so a blocked download can never delete the only copy.
+   */
+  const downloadCopies = () => {
     setBusy('download')
     setError('')
     try {
@@ -63,9 +69,22 @@ export function LocalDraftsClaim({
       // the drafts the dialog is talking about. One file per draft.
       const versions = useResumeStore.getState().versions
       for (const version of versions) exportVersionJson(version.id)
-      await clearScope({ kind: 'guest' })
     } catch {
       setError(t('guest.exportFailed'))
+      setBusy(null)
+      return
+    }
+    setBusy(null)
+    setStage('confirmRemove')
+  }
+
+  const removeDownloaded = async () => {
+    setBusy('download')
+    setError('')
+    try {
+      await clearScope({ kind: 'guest' })
+    } catch {
+      setError(t('guest.removeFailed'))
       setBusy(null)
       return
     }
@@ -83,48 +102,85 @@ export function LocalDraftsClaim({
         title={t('guest.title')}
         description={t('guest.body')}
         footer={
-          <>
-            <button
-              type="button"
-              className="site-btn site-btn--secondary"
-              disabled={busy !== null}
-              onClick={() => void downloadAndClear()}
-            >
-              {busy === 'download' ? (
-                <Loader2 size={15} className="auth-spin" aria-hidden="true" />
-              ) : (
-                <Download size={15} aria-hidden="true" />
-              )}
-              {t('guest.exportTitle')}
-            </button>
-            <button
-              type="button"
-              className="site-btn site-btn--primary"
-              disabled={busy !== null}
-              autoFocus
-              onClick={() => void bring()}
-            >
-              {busy === 'bring' ? (
-                <Loader2 size={15} className="auth-spin" aria-hidden="true" />
-              ) : (
-                <MoveRight size={15} aria-hidden="true" />
-              )}
-              {t('guest.bringTitle', { email })}
-            </button>
-          </>
+          stage === 'confirmRemove' ? (
+            <>
+              <button
+                type="button"
+                className="site-btn site-btn--secondary"
+                disabled={busy !== null}
+                onClick={() => {
+                  setStage('choice')
+                  setError('')
+                }}
+              >
+                {t('guest.exportConfirmBack')}
+              </button>
+              <button
+                type="button"
+                className="site-btn site-btn--danger"
+                disabled={busy !== null}
+                autoFocus
+                onClick={() => void removeDownloaded()}
+              >
+                {busy === 'download' ? (
+                  <Loader2 size={15} className="auth-spin" aria-hidden="true" />
+                ) : null}
+                {t('guest.exportConfirm')}
+              </button>
+            </>
+          ) : (
+            <>
+              <button
+                type="button"
+                className="site-btn site-btn--secondary"
+                disabled={busy !== null}
+                onClick={downloadCopies}
+              >
+                {busy === 'download' ? (
+                  <Loader2 size={15} className="auth-spin" aria-hidden="true" />
+                ) : (
+                  <Download size={15} aria-hidden="true" />
+                )}
+                {t('guest.exportTitle')}
+              </button>
+              <button
+                type="button"
+                className="site-btn site-btn--primary"
+                disabled={busy !== null}
+                autoFocus
+                onClick={() => void bring()}
+              >
+                {busy === 'bring' ? (
+                  <Loader2 size={15} className="auth-spin" aria-hidden="true" />
+                ) : (
+                  <MoveRight size={15} aria-hidden="true" />
+                )}
+                {t('guest.bringTitle', { email })}
+              </button>
+            </>
+          )
         }
       >
         <p className="guest-claim__count" role="status">
           {countLabel}
         </p>
-        <div className="guest-claim__option">
-          <strong>{t('guest.bringTitle', { email })}</strong>
-          <p>{t('guest.bringBody')}</p>
-        </div>
-        <div className="guest-claim__option">
-          <strong>{t('guest.exportTitle')}</strong>
-          <p>{t('guest.exportBody')}</p>
-        </div>
+        {stage === 'confirmRemove' ? (
+          <div className="guest-claim__option">
+            <strong>{t('guest.exportConfirmTitle')}</strong>
+            <p>{t('guest.exportConfirmBody', { count })}</p>
+          </div>
+        ) : (
+          <>
+            <div className="guest-claim__option">
+              <strong>{t('guest.bringTitle', { email })}</strong>
+              <p>{t('guest.bringBody')}</p>
+            </div>
+            <div className="guest-claim__option">
+              <strong>{t('guest.exportTitle')}</strong>
+              <p>{t('guest.exportBody')}</p>
+            </div>
+          </>
+        )}
         {error ? (
           <p className="auth-error" role="alert">
             {error}

@@ -123,18 +123,44 @@ function openDatabase(name: string): Promise<IDBDatabase | null> {
   })
 }
 
+/**
+ * Whether `name` already exists, without opening it.
+ *
+ * `null` means the browser has no `indexedDB.databases()`; the caller then has
+ * to open the database, which creates it if missing.
+ */
+async function databaseExists(name: string): Promise<boolean | null> {
+  if (typeof indexedDB === 'undefined') return null
+  const factory = indexedDB as IDBFactory & {
+    databases?: () => Promise<IDBDatabaseInfo[]>
+  }
+  if (typeof factory.databases !== 'function') return null
+  try {
+    const databases = await factory.databases()
+    return databases.some((database) => database.name === name)
+  } catch {
+    return null
+  }
+}
+
 async function readByName(name: string): Promise<ReadResult> {
+  // Opening a database creates it. A read of "the old shared database" on a
+  // first visit must not leave two empty databases behind, so check the name
+  // list first where the browser supports it.
+  const existed = await databaseExists(name)
+  if (existed === false) return { status: 'ok', state: null }
+
   const database = await openDatabase(name)
   if (!database) return { status: 'unavailable' }
 
+  let state: StoredState | null
   try {
-    const state = await new Promise<StoredState | null>((resolve, reject) => {
+    state = await new Promise<StoredState | null>((resolve, reject) => {
       const transaction = database.transaction(STORE_NAME, 'readonly')
       const request = transaction.objectStore(STORE_NAME).get(STATE_KEY)
       request.onsuccess = () => resolve(isStoredState(request.result) ? request.result : null)
       request.onerror = () => reject(request.error ?? new Error('IndexedDB read failed.'))
     })
-    return { status: 'ok', state }
   } catch {
     // A read that fails is not the same as an empty database: seeding here
     // could overwrite a document we simply could not see.
@@ -142,6 +168,13 @@ async function readByName(name: string): Promise<ReadResult> {
   } finally {
     database.close()
   }
+
+  if (state === null && existed === null) {
+    // No `databases()`: the open above may have just created an empty shell.
+    // Remove it (best effort — a failure leaves an empty database, not data).
+    void deleteByName(name).catch(() => undefined)
+  }
+  return { status: 'ok', state }
 }
 
 async function writeByName(name: string, payload: StoredState): Promise<void> {

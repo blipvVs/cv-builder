@@ -241,3 +241,40 @@ console.log('已複製', payload.versions.length, '份；重新載入 /app 確�
 - [x] 沒有新依賴。
 - [x] 五語系同一個 commit，`i18n.spec` 綠。
 - [ ] T3 的 `previous`、T2 的份數／用量、T4 的 Worker／D1：本輪完全沒碰。
+
+## 9. 審查修正 F1–F8（2026-11-26 第二輪）
+
+依 `.handoff/t1-review.md`。設計未改、T2/T3/T4 未碰、無新依賴、未部署、未跑 D1 migration、`dist/` 未 commit；
+五語系與程式在同一批 commit。
+
+| # | 改了什麼 | 證據 |
+| --- | --- | --- |
+| F1 | 五份 `login.asideList3` 改成「刪除帳號會一併刪掉這台裝置為該帳戶存的草稿；其他帳戶不受影響」（en/ja/ko/zh-TW/zh-CN 同義），與 `LoginPage` 的 `deleteAccount` 及同頁 `deleteConfirm` 一致。 | `tests/unit/i18n.spec.ts` 五語系 key／placeholder 比對通過；`login.deleteConfirm` 未改。 |
+| F2 | `LegalPage.tsx` §4 與 `docs/legal/PRIVACY.md` 同步改寫：刪帳號「也刪這台瀏覽器為該帳戶存的草稿，同瀏覽器其他帳戶不受影響」。`LoginPage.deleteAccount`：伺服器刪除成功但本機 DB 刪不掉時，留在 `/login` 顯示 `login.deleteLocalRemoveFailed`（「帳號已刪除，但這台裝置的草稿未能移除，請到瀏覽器設定清除本站資料」），不再只 `console.warn`；成功才靜默轉址。 | 程式路徑人工核對；五語系新 key 由 i18n 測試守住。失敗分支沒有自動測試（見下）。 |
+| F3 | `LocalDraftsClaim` 下載改成兩步：先逐份 `exportVersionJson`，進入 `confirmRemove` 階段（「檔案存好了嗎？」＋下載數），按「已存好，從瀏覽器移除」才 `clearScope`。錯誤拆成 `guest.exportFailed`（下載未完成／版本不存在，草稿仍在本機）與 `guest.removeFailed`（下載成功但移除失敗，草稿仍在本機）。`guest.exportBody` 五語系同步說明「確認後才刪」。 | 新增 e2e `guest drafts are removed only after the download is confirmed`：第一次點擊後 guest DB 仍在，確認後才消失；chromium + webkit 皆過。 |
+| F4 | `adoptScopeIntoUser`：`readScopeState(to)` 非 `ok` 直接 `throw`，不再當成空目標；guest 整批不寫、來源不動，UI 顯示 `guest.moveFailed`。 | 新增 e2e `an unreadable account workspace refuses the move and keeps both copies`：預先放入 guest 與帳號各一份草稿，block 該帳號 DB 的 `open`，按「移入」後顯示錯誤，guest 與帳號 DB 都還在，且帳號 DB 讀回仍是自己的 `Account Draft`（未被 guest 覆蓋）。 |
+| F5 | `LegalPage.tsx` §4 首句與 `PRIVACY.md` 同句：`Signing in is optional.` → `A free account is needed to open the editor. When you sign in, ...`，與 §1「需要免費登入」一致。 | 同 F2 的人工核對；頁面與 md 逐字同步。 |
+| F6 | `tests/e2e/storage-failure.spec.ts` 補 `a database that opens but refuses writes shows Not saved`：只把 `IDBObjectStore.prototype.put` 改成 throw（DB 可開可讀），編輯姓名後等 450ms debounce，斷言 `.save-state[data-state="error"]` 可見且文字為 `Could not save`。design §1.4 的寫入失敗面回到覆蓋範圍。 | 該 test 在 chromium + webkit 皆通過。 |
+| F7 | `storage.ts` 新增 `databaseExists()`：`readByName` 先用 `indexedDB.databases()` 判斷存在，不存在直接回 `{ok, null}`，不再 `open` 建空 DB；不支援 `databases()` 的瀏覽器才退回 open，讀到 null 時再把剛建的空殼 `deleteDatabase`（best effort）。`bootstrapStorage` 的 unscoped／dossier 讀取都走同一條。 | `user-storage-isolation` 的既有 migration 測試仍過；新 F3 測試順帶斷言首次載入後沒有 `cvbuilder.cv`／`dossier.cv` 空殼。回到 open 的退回路徑在兩個引擎都測不到（都支援 `databases()`），列為未驗證。 |
+| F8 | `EditorAccessGate.tsx` 同帳號分支寫 hint 前先過 `isValidUserId`，畸形 id 直接 `blocked`，不再變成 guest 開機＋blocked 畫面。 | 型別與既有 gate 行為測試通過；此為純防呆，沒有獨立測試。 |
+
+### 9.1 本輪驗證（2026-11-26 13:0x HKT）
+
+| 指令 | 結果 |
+| --- | --- |
+| `npm run typecheck` | 0 error |
+| `npm run typecheck:worker` | 0 error |
+| `npm run build` | ✓ 11.26s（只有既有 >500 kB chunk 警告） |
+| `npm test` | **249 passed / 3 skipped**（5.8m，chromium + webkit） |
+| `tests/e2e/storage-failure.spec.ts` | 8 passed（4 情境 × 2 引擎，含 F4、F6 新測試） |
+| `tests/e2e/user-storage-isolation.spec.ts` | 10 passed（5 情境 × 2 引擎，含 F3 新測試） |
+
+F7 的改動讓「阻擋 IndexedDB」的既有 e2e 需要一起改：`blockIndexedDb()` 現在同時讓 `databases()` reject
+（真實的 private mode／政策封鎖是整個 factory 不可用，不是只有 `open` 拋錯）；否則讀取會短路成「沒有這個 DB」而 seed。
+
+### 9.2 仍然測不到的部分
+
+- F2 的「伺服器已刪帳號、本機刪除失敗」畫面：沒有 e2e 模擬 `deleteDatabase` 失敗（需要 onblocked／刪除拒絕），目前只有程式路徑與字串核對。
+- F7 的 `indexedDB.databases()` 不支援時的退回路徑（open 後刪空殼）：chromium／webkit 都支援 `databases()`，只能靠閱讀程式與型別保證。
+- F3 的「瀏覽器擋下第二個下載」本身無法從 Playwright 穩定重現；測試證明的是「確認前不刪」這個結構性保證，不是瀏覽器擋下載的行為。
+- F8 的畸形 user id 分支：`resolveBootScope` 會先擋，實務上到不了，沒有測試。
