@@ -8,7 +8,6 @@ import {
   snapshotFromVersion,
 } from '../../src/lib/versionSnapshots'
 import { portableResume } from '../../src/lib/backup'
-import { backupDocumentFor } from '../../src/lib/backup-client'
 import { clearHistory, undo, useResumeStore } from '../../src/store/useResumeStore'
 import type { ResumeData, ResumeVersion, ThemeConfig } from '../../src/types/resume'
 
@@ -299,15 +298,5 @@ test.describe('snapshots stay out of backups', () => {
     const payload = portableResume()
     expect(JSON.stringify(payload)).not.toContain('previous')
     expect(payload.personal.fullName).toBe('Second')
-  })
-
-  test('the cloud backup document carries the open draft only', () => {
-    install([draft('a', 'Alpha', 'First')], 'a')
-    current().importResume(resume('Second'), theme(), undefined, { replaceVersionId: 'a' })
-
-    const document = backupDocumentFor(current())
-    expect(document.name).toBe('Alpha')
-    expect(document.data.personal.fullName).toBe('Second')
-    expect(JSON.stringify(document)).not.toContain('previous')
   })
 })

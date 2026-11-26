@@ -248,8 +248,7 @@ export const ko: Dict = {
   'login.heading': 'cv-builder에 로그인',
   'login.headingSignedIn': '내 계정',
   'login.lead': 'Google로 로그인하면 편집기가 열립니다. CV는 이 브라우저에서 작성·저장되며, 로그인으로 내용이 업로드되지 않습니다.',
-  'login.leadSignedIn':
-    '계정은 클라우드 계층만 담당합니다. 암호화 백업을 직접 켜지 않는 한 CV는 이 브라우저에 있습니다.',
+  'login.leadSignedIn': '계정은 이 브라우저가 누구의 로컬 작업 공간을 열지 정할 뿐입니다. 이력서는 기기에 남고 내용은 서버로 전송되지 않습니다.',
   'login.checkingSession': '세션을 확인하는 중…',
   'login.signedIn': '로그인됨',
   'login.unavailableTitle': '지금은 로그인을 사용할 수 없습니다.',
@@ -272,11 +271,9 @@ export const ko: Dict = {
   'login.backHome': '홈페이지로 돌아가기',
   'login.openEditor': '편집기 열기',
   'login.justLookingTitle': '둘러보는 중인가요?',
-  'login.justLookingBody':
-    'cv-builder가 하는 일은 홈페이지에서 설명합니다. 로그인하면 여기서 편집기가 열립니다.',
+  'login.justLookingBody': '홈페이지에서 cv-builder 기능을 볼 수 있습니다. 계정 없이도 바로 편집기를 열어 이력서 1개를 만들 수 있습니다.',
   'login.deleteAccount': '계정 삭제',
-  'login.deleteConfirm':
-    'cv-builder 계정을 삭제할까요? 로그인 정보, 암호화 백업, 이 브라우저가 해당 계정용으로 저장한 초안이 삭제됩니다. 되돌릴 수 없습니다.',
+  'login.deleteConfirm': 'cv-builder 계정을 삭제할까요? 로그인 정보와 이 브라우저가 저장한 초안이 삭제됩니다. 되돌릴 수 없습니다.',
   'login.deleteFailed': '계정을 삭제하지 못했습니다.',
   'login.deleteFailedLong': '계정을 삭제하지 못했습니다. 다시 시도하거나 지원팀에 문의하세요.',
   'login.providerError': '{provider} 로그인을 시작하지 못했습니다. 잠시 후 다시 시도하세요.',
@@ -290,9 +287,8 @@ export const ko: Dict = {
   'login.asideLocal': '로컬 작업 사본',
   'login.asideLocalSub': 'IndexedDB · 업로드 없음',
   'login.asideAccount': '내 계정',
-  'login.asideAccountSub': 'E2EE 백업 · 수동 복원 · 자동 동기화 없음',
-  'login.asideList1':
-    'CV는 이 기기에 남습니다. 암호화 백업을 켠 경우에만 서버가 읽을 수 없는 암호문을 보관합니다.',
+  'login.asideAccountSub': '이력서 5개 · 계정마다 하나의 작업 공간',
+  'login.asideList1': '이력서는 이 기기에만 남습니다. 계정은 이 브라우저가 누구의 작업 공간을 여는지만 정하며, 이력서 내용은 서버로 전송되지 않습니다.',
   'login.asideList2': '기억할 비밀번호가 없습니다. 저장하거나 유출할 것도 없습니다.',
   'login.asideList3':
     '계정을 삭제하면 이 기기에 저장된 해당 계정의 초안도 함께 삭제됩니다. 다른 계정에는 영향을 주지 않습니다.',
@@ -302,11 +298,9 @@ export const ko: Dict = {
   'login.legalPrivacy': '개인정보 처리방침',
   'login.legalSuffix': '에 동의하는 것으로 간주됩니다.',
   'login.signOutRemove': '이 기기에서 내 이력서도 삭제',
-  'login.signOutRemoveHint':
-    '이 브라우저가 {email} 계정에 저장한 초안을 삭제합니다. 암호화된 클라우드 백업과 다른 계정에는 영향을 주지 않습니다.',
+  'login.signOutRemoveHint': '{email} 계정을 위해 이 브라우저가 저장한 초안을 삭제합니다. 다른 계정에는 영향이 없습니다.',
   'login.signOutRemoveConfirmTitle': '이 기기에서 이력서를 삭제할까요?',
-  'login.signOutRemoveConfirmBody':
-    '이 브라우저에 {email} 계정으로 저장된 초안을 삭제합니다. 되돌릴 수 없고 저희도 복원할 수 없습니다(서버에 사본이 없습니다). 암호화 클라우드 백업은 서버에 남습니다.',
+  'login.signOutRemoveConfirmBody': '{email} 계정을 위해 이 브라우저가 저장한 초안이 삭제되며 되돌릴 수 없습니다. 서버에는 원래 사본이 없습니다.',
   'login.signOutRemoveConfirm': '삭제하고 로그아웃',
   'login.signOutRemoveFailed':
     '로그아웃했지만 초안을 삭제하지 못했습니다. 브라우저 설정에서 이 사이트의 데이터를 지우세요.',
@@ -869,39 +863,6 @@ export const ko: Dict = {
   'versions.footer':
     '실행 취소 기록은 버전별이며 전환하면 초기화됩니다. 사이트 데이터를 지우기 전에 JSON 백업을 내보내세요. cv-builder는 서버에 동기화하지 않습니다.',
 
-  'backup.title': '암호화 클라우드 백업',
-  'backup.description':
-    '선택 사항. 백업은 서버에 도달하기 전에 이 탭에서 입력한 암호로 암호화됩니다. 로그인: {email}.',
-  'backup.checking': '확인 중…',
-  'backup.on': '백업 켜짐',
-  'backup.notSetUp': '설정 안 됨',
-  'backup.defaultName': '암호화 백업',
-  'backup.updated': ' · {date} 업데이트',
-  'backup.restore': '복원',
-  'backup.replace': '교체',
-  'backup.deleteAria': '암호화 클라우드 백업 삭제',
-  'backup.create': '암호화 백업 만들기',
-  'backup.warningSave': '이 암호를 잊으면 우리를 포함해 누구도 백업을 복호화할 수 없습니다.',
-  'backup.warningRestore': '이 백업을 만들 때 사용한 암호를 입력하세요.',
-  'backup.passphrase': '암호',
-  'backup.confirmPassphrase': '암호 확인',
-  'backup.phMin': '10자 이상',
-  'backup.phYour': '암호 입력',
-  'backup.phAgain': '다시 입력',
-  'backup.encryptSave': '암호화하고 저장',
-  'backup.decryptRestore': '복호화하고 복원',
-  'backup.errStatus': '백업 상태를 읽지 못했습니다.',
-  'backup.errShort': '10자 이상의 암호를 사용하세요.',
-  'backup.errMismatch': '암호가 일치하지 않습니다.',
-  'backup.saved': '암호화 백업을 저장했습니다. 서버는 암호문만 받았습니다.',
-  'backup.errSave': '백업을 저장하지 못했습니다.',
-  'backup.restored': '“{name}”을 복원해 새 로컬 버전으로 열었습니다.',
-  'backup.errRestore': '백업을 복원하지 못했습니다.',
-  'backup.deleteConfirm':
-    '이 계정의 암호화 클라우드 백업을 삭제할까요? 되돌릴 수 없습니다.',
-  'backup.deleted': '암호화 클라우드 백업을 삭제했습니다.',
-  'backup.errDelete': '백업을 삭제하지 못했습니다.',
-
   // --- 로그인 전 초안 -----------------------------------------------------
   'guest.title': '로그인 전에 만든 초안',
   'guest.body':
@@ -961,40 +922,6 @@ export const ko: Dict = {
   'date.present': '현재',
 
   // --- 클라우드 복사본 (T4) / T2 문구 수정 -------------------------------
-  'backup.deviceVsCloud':
-    '이 기기의 초안은 암호 없이 자동으로 저장됩니다. 클라우드 복사본은 직접 만들어야 하며, 업로드 전에 이 탭에서 암호화되고 둘이 자동으로 동기화되지는 않습니다.',
-  'backup.cloudCount': '클라우드 복사본 {count}/{limit}개',
-  'backup.empty':
-    '아직 클라우드 복사본이 없습니다. 클라우드 복사본은 직접 올리는 암호화된 스냅샷이며, 이 기기의 초안을 동기화하지 않습니다.',
-  'backup.newCopy': '클라우드 복사본 만들기',
-  'backup.restoreCopy': '복원',
-  'backup.downloadCopy': '내려받기',
-  'backup.replaceCopy': '교체',
-  'backup.deleteCopyAria': '클라우드 복사본 “{name}” 삭제',
-  'backup.docName': '이름',
-  'backup.docNameDefault': '백업 {date}',
-  'backup.docNameNotEncrypted': '이 이름은 암호화되지 않습니다. 개인 정보를 넣지 마세요.',
-  'backup.pickDraft': '올릴 초안',
-  'backup.cloudReplaced':
-    '“{name}” 클라우드 복사본을 교체했습니다. 서버가 받은 것은 암호문뿐입니다.',
-  'backup.downloaded': '복호화한 JSON 사본을 내려받았습니다: {name}',
-  'backup.deleteDocTitle': '이 클라우드 복사본을 삭제할까요?',
-  'backup.deleteDocBody':
-    '“{name}” 클라우드 복사본을 서버에서 삭제합니다. 이 기기의 초안은 그대로입니다.',
-  'backup.deleteDocHint':
-    '되돌릴 수 없습니다. 나중에 필요할 수 있으면 이 창을 닫고 먼저 JSON 사본을 내려받으세요.',
-  'backup.errList': '클라우드 복사본을 불러오지 못했습니다.',
-  'backup.errDownload': '클라우드 복사본을 내려받지 못했습니다.',
-  'backup.errExpired':
-    '로그인이 만료되었습니다. 다시 로그인하세요. 이 기기의 내용은 변경되지 않았습니다.',
-  'backup.errExpiredAction': '다시 로그인',
-  'backup.errDraftLimit':
-    '이 계정에는 이미 초안이 {limit}개 있습니다. 클라우드 복사본을 복원하려면 “초안 및 이력서”에서 하나를 삭제하세요.',
-  'backup.errPassphrase':
-    '그 암호로는 이 클라우드 복사본을 복호화하지 못했습니다. 확인하고 다시 시도하세요.',
-  'backup.errNotDocument': '복호화했지만 유효한 cv-builder 문서가 아닙니다.',
-  'backup.legacyFailed':
-    '이전 단일 백업을 아직 클라우드 목록으로 복사하지 못했습니다. 데이터는 그대로 있으며 다음 방문에 다시 시도합니다.',
   'import.conflictChoiceAtCap':
     '교체하거나 새 가져오기를 버리세요. 둘 다 유지하려면 빈자리가 필요합니다.',
   'import.keepBothBlocked':

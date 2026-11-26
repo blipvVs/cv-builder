@@ -245,8 +245,7 @@ export const zhTW: Dict = {
   'login.heading': '登入 cv-builder',
   'login.headingSignedIn': '你的帳戶',
   'login.lead': '用 Google 登入即可開啟編輯器。履歷仍在這個瀏覽器撰寫與儲存，登入不會上傳內容。',
-  'login.leadSignedIn':
-    '帳戶只涵蓋雲端部分。除非你明確啟用加密備份，履歷仍然留在這個瀏覽器。',
+  'login.leadSignedIn': '帳號只決定這個瀏覽器要開啟誰的本機工作區。履歷留在這台裝置，CV 內容不會送到伺服器。',
   'login.checkingSession': '正在檢查登入狀態…',
   'login.signedIn': '已登入',
   'login.unavailableTitle': '目前無法登入。',
@@ -268,11 +267,9 @@ export const zhTW: Dict = {
   'login.backHome': '返回首頁',
   'login.openEditor': '開啟編輯器',
   'login.justLookingTitle': '只是在看看？',
-  'login.justLookingBody':
-    '首頁說明了 cv-builder 的作用。登入後編輯器會在此開啟。',
+  'login.justLookingBody': '首頁會說明 cv-builder 的功能。你也可以直接開編輯器——不用帳號就能先做 1 份 CV。',
   'login.deleteAccount': '刪除帳戶',
-  'login.deleteConfirm':
-    '刪除你的 cv-builder 帳戶？這會移除登入身分、任何加密備份，以及這個瀏覽器為該帳戶儲存的草稿。無法復原。',
+  'login.deleteConfirm': '要刪除 cv-builder 帳號嗎？這會移除登入身分，以及這個瀏覽器為該帳號儲存的草稿。無法復原。',
   'login.deleteFailed': '無法刪除帳戶。',
   'login.deleteFailedLong': '無法刪除帳戶。請再試一次或聯絡支援。',
   'login.providerError': '無法開始 {provider} 登入。請稍後再試。',
@@ -285,8 +282,8 @@ export const zhTW: Dict = {
   'login.asideLocal': '本地工作副本',
   'login.asideLocalSub': 'IndexedDB · 不上傳',
   'login.asideAccount': '你的帳戶',
-  'login.asideAccountSub': '端對端加密備份 · 手動還原 · 不會自動同步',
-  'login.asideList1': '履歷只留在這台裝置；除非你開啟加密備份，那時伺服器只存它讀不到的密文。',
+  'login.asideAccountSub': '5 份 CV · 每個帳號一個工作區',
+  'login.asideList1': '履歷只留在這台裝置。帳號只決定這個瀏覽器開啟誰的工作區，CV 內容永遠不會送到伺服器。',
   'login.asideList2': '毋須記住密碼，也沒有東西可儲存或洩漏。',
   'login.asideList3':
     '刪除帳戶會一併刪掉這台裝置為該帳戶存的草稿；其他帳戶不受影響。',
@@ -296,11 +293,9 @@ export const zhTW: Dict = {
   'login.legalPrivacy': '隱私政策',
   'login.legalSuffix': '。',
   'login.signOutRemove': '同時從此裝置移除我的履歷',
-  'login.signOutRemoveHint':
-    '會刪除這個瀏覽器為 {email} 儲存的草稿。加密雲端備份與其他帳戶不受影響。',
+  'login.signOutRemoveHint': '會刪除這個瀏覽器為 {email} 儲存的草稿，不影響其他帳號。',
   'login.signOutRemoveConfirmTitle': '要從此裝置移除你的履歷嗎？',
-  'login.signOutRemoveConfirmBody':
-    '這個瀏覽器為 {email} 儲存的草稿會被刪除。無法復原，我們也無法還原 — 伺服器從來沒有副本。加密雲端備份仍留在伺服器。',
+  'login.signOutRemoveConfirmBody': '這個瀏覽器為 {email} 儲存的草稿會被刪除，無法復原，我們也救不回來——伺服器從來沒有副本。',
   'login.signOutRemoveConfirm': '移除並登出',
   'login.signOutRemoveFailed':
     '已登出，但無法移除草稿。請在瀏覽器設定中清除這個網站的資料。',
@@ -855,38 +850,6 @@ export const zhTW: Dict = {
   'versions.footer':
     '復原記錄按版本分開，切換時會重設。清除網站資料前請先匯出 JSON 備份 — cv-builder 不會同步到伺服器。',
 
-  'backup.title': '加密雲端備份',
-  'backup.description':
-    '選填。備份在送達伺服器前，會在這個分頁用你的密語加密。登入身分：{email}。',
-  'backup.checking': '檢查中…',
-  'backup.on': '已開啟備份',
-  'backup.notSetUp': '尚未設定',
-  'backup.defaultName': '加密備份',
-  'backup.updated': ' · 更新於 {date}',
-  'backup.restore': '還原',
-  'backup.replace': '取代',
-  'backup.deleteAria': '刪除加密雲端備份',
-  'backup.create': '建立加密備份',
-  'backup.warningSave': '若忘記這組密語，包括我們在內，沒有人能解密備份。',
-  'backup.warningRestore': '請輸入建立這個備份時使用的密語。',
-  'backup.passphrase': '密語',
-  'backup.confirmPassphrase': '確認密語',
-  'backup.phMin': '至少 10 個字元',
-  'backup.phYour': '你的密語',
-  'backup.phAgain': '再輸入一次',
-  'backup.encryptSave': '加密並儲存',
-  'backup.decryptRestore': '解密並還原',
-  'backup.errStatus': '無法讀取備份狀態。',
-  'backup.errShort': '請使用至少 10 個字元的密語。',
-  'backup.errMismatch': '兩次輸入的密語不一致。',
-  'backup.saved': '已儲存加密備份。伺服器只收到密文。',
-  'backup.errSave': '無法儲存備份。',
-  'backup.restored': '已還原「{name}」並以新的本地版本開啟。',
-  'backup.errRestore': '無法還原備份。',
-  'backup.deleteConfirm': '刪除這個帳戶的加密雲端備份？此操作無法復原。',
-  'backup.deleted': '已刪除加密雲端備份。',
-  'backup.errDelete': '無法刪除備份。',
-
   // --- 登入前的草稿 -------------------------------------------------------
   'guest.title': '登入前建立的草稿',
   'guest.body': '這個瀏覽器還留著登出狀態工作區的草稿。請選擇怎麼處理，不會自動合併。',
@@ -945,36 +908,6 @@ export const zhTW: Dict = {
   'date.present': '現在',
 
   // --- 雲端備份（T4）／T2 文案修正 ----------------------------------------
-  'backup.deviceVsCloud':
-    '「這台裝置」的草稿會自動保存，不需要密碼。「雲端」是手動的：每份都在這個分頁加密後才上傳，兩者不會自動同步。',
-  'backup.cloudCount': '{count}／{limit} 份雲端備份',
-  'backup.empty':
-    '還沒有雲端備份。雲端備份是你主動上傳的加密快照，不會同步這台裝置上的草稿。',
-  'backup.newCopy': '新增雲端備份',
-  'backup.restoreCopy': '還原',
-  'backup.downloadCopy': '下載',
-  'backup.replaceCopy': '取代',
-  'backup.deleteCopyAria': '刪除雲端備份「{name}」',
-  'backup.docName': '名稱',
-  'backup.docNameDefault': '備份 {date}',
-  'backup.docNameNotEncrypted': '這個名稱不加密，請不要填入私人細節。',
-  'backup.pickDraft': '要上傳的草稿',
-  'backup.cloudReplaced': '已取代雲端備份「{name}」。伺服器只收到密文。',
-  'backup.downloaded': '已下載解密後的 JSON 副本：{name}',
-  'backup.deleteDocTitle': '要刪除這份雲端備份嗎？',
-  'backup.deleteDocBody': '「{name}」會從伺服器移除；這台裝置上的草稿維持不變。',
-  'backup.deleteDocHint':
-    '刪除後無法復原。如果可能還需要，請先關閉這個對話框並下載一份 JSON 副本。',
-  'backup.errList': '無法載入雲端備份。',
-  'backup.errDownload': '無法下載這份雲端備份。',
-  'backup.errExpired': '登入已過期，請重新登入；這台裝置上的內容沒有被更動。',
-  'backup.errExpiredAction': '重新登入',
-  'backup.errDraftLimit':
-    '在此登入的帳戶已有 {limit} 份草稿。還原雲端備份前，請先到「草稿與履歷」刪掉一份。',
-  'backup.errPassphrase': '這個密碼片語無法解密這份雲端備份。請確認後再試一次。',
-  'backup.errNotDocument': '已解密，但這不是有效的 cv-builder 文件。',
-  'backup.legacyFailed':
-    '先前的單份備份還沒能複製到雲端列表。資料仍在，下次進入頁面會再試一次。',
   'import.conflictChoiceAtCap': '選「取代」或「放棄這次匯入」；要保留兩份，得先空出一份。',
   'import.keepBothBlocked':
     '這次匯入沒有存下來。要保留兩份，請關閉這個視窗，到「草稿與履歷」刪掉一份，再重新匯入這個檔案；或現在直接取代「{name}」。',

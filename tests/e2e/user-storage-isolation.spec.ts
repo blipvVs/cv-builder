@@ -323,15 +323,13 @@ test('signing out with removal deletes that account and only that account', asyn
       body: JSON.stringify(signedIn ? account : null),
     }),
   )
-  // The preview server has no Worker, so the account page's backup probe would
-  // log a 500 that has nothing to do with this test.
-  await page.route('**/api/cv**', (route) =>
-    route.fulfill({
-      status: 200,
-      contentType: 'application/json',
-      body: JSON.stringify({ exists: false }),
-    }),
-  )
+  // The preview server has no Worker, so no backup probe runs here; keep the
+  // route asserted absent below.
+  const cvRequests: string[] = []
+  await page.route('**/api/cv**', (route) => {
+    cvRequests.push(route.request().url())
+    return route.fulfill({ status: 404, body: '' })
+  })
   await page.route('**/api/auth/sign-out*', (route) => {
     // The next load must see a real sign-out, not the previous stub.
     signedIn = false
@@ -360,6 +358,9 @@ test('signing out with removal deletes that account and only that account', asyn
   await page.reload({ waitUntil: 'domcontentloaded' })
   await expect(page.locator(PREVIEW)).toBeVisible({ timeout: 60_000 })
   await expect(page.locator('#personal-name')).toHaveValue(SAMPLE_NAME, { timeout: 30_000 })
+
+  // v0.3 removed the cloud copy entirely: the account page must not probe it.
+  expect(cvRequests).toEqual([])
 
   await guard.assertClean('sign out with removal')
 })
