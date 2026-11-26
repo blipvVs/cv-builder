@@ -288,7 +288,8 @@ export const ja: Dict = {
   'login.asideLocalSub': 'IndexedDB · アップロードなし',
   'login.asideAccount': 'あなたのアカウント',
   'login.asideAccountSub': 'E2EE バックアップ · 手動で復元 · 自動同期なし',
-  'login.asideList1': 'CVはこのブラウザーに留まり、サーバーには置かれません。',
+  'login.asideList1':
+    'CVはこの端末に留まります。暗号化バックアップを有効にした場合のみ、サーバーは読めない暗号文を保存します。',
   'login.asideList2': '覚えるパスワードはありません。保存も漏洩もありません。',
   'login.asideList3':
     'アカウントを削除すると、この端末に保存されたそのアカウントの下書きも削除されます。他のアカウントには影響しません。',

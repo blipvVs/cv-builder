@@ -288,7 +288,8 @@ export const ko: Dict = {
   'login.asideLocalSub': 'IndexedDB · 업로드 없음',
   'login.asideAccount': '내 계정',
   'login.asideAccountSub': 'E2EE 백업 · 수동 복원 · 자동 동기화 없음',
-  'login.asideList1': 'CV는 이 브라우저에 남고 우리 서버에 저장되지 않습니다.',
+  'login.asideList1':
+    'CV는 이 기기에 남습니다. 암호화 백업을 켠 경우에만 서버가 읽을 수 없는 암호문을 보관합니다.',
   'login.asideList2': '기억할 비밀번호가 없습니다. 저장하거나 유출할 것도 없습니다.',
   'login.asideList3':
     '계정을 삭제하면 이 기기에 저장된 해당 계정의 초안도 함께 삭제됩니다. 다른 계정에는 영향을 주지 않습니다.',

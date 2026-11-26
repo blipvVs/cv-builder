@@ -283,7 +283,7 @@ export const zhTW: Dict = {
   'login.asideLocalSub': 'IndexedDB · 不上傳',
   'login.asideAccount': '你的帳戶',
   'login.asideAccountSub': '端對端加密備份 · 手動還原 · 不會自動同步',
-  'login.asideList1': '履歷留在這個瀏覽器，永遠不在我們的伺服器。',
+  'login.asideList1': '履歷只留在這台裝置；除非你開啟加密備份，那時伺服器只存它讀不到的密文。',
   'login.asideList2': '毋須記住密碼，也沒有東西可儲存或洩漏。',
   'login.asideList3':
     '刪除帳戶會一併刪掉這台裝置為該帳戶存的草稿；其他帳戶不受影響。',

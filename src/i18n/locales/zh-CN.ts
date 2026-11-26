@@ -283,7 +283,7 @@ export const zhCN: Dict = {
   'login.asideLocalSub': 'IndexedDB · 不上传',
   'login.asideAccount': '你的账户',
   'login.asideAccountSub': '端到端加密备份 · 手动还原 · 不会自动同步',
-  'login.asideList1': '简历留在这个浏览器，永远不在我们的服务器。',
+  'login.asideList1': '简历只留在这台设备；除非你开启加密备份，那时服务器只保存它读不到的密文。',
   'login.asideList2': '无需记住密码，也没有东西可存储或泄露。',
   'login.asideList3':
     '删除账户会一并删除这台设备为该账户保存的草稿；其他账户不受影响。',

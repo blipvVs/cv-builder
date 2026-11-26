@@ -304,7 +304,8 @@ export const en = {
   'login.asideLocalSub': 'IndexedDB · no upload',
   'login.asideAccount': 'Your account',
   'login.asideAccountSub': 'E2EE backup · manual restore · no auto-sync',
-  'login.asideList1': 'The CV stays in this browser, never on our server.',
+  'login.asideList1':
+    'The CV stays on this device. Only if you turn on encrypted backup does the server hold ciphertext it cannot read.',
   'login.asideList2': 'No passwords to remember — nothing to store or leak.',
   'login.asideList3':
     'Deleting the account also removes the drafts this device stored for it; other accounts are not affected.',
