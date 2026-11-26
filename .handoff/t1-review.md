@@ -98,3 +98,25 @@
 ## 4. T3 開工前要注意的一件事
 
 `saveSnapshot()` 現在有兩道前置：`!editorMounted` 直接 return（`useResumeStore.ts:675`）、boot scope 不一致拒寫（`:677`）。T3 的 `previous` 快照與 `pruneExpiredSnapshots` 必須放在這兩道**之後**，否則 gate／認領對話框期間（App 未 mount）會寫入或清掉不該動的資料；T3 也不要為了方便把 `editorMounted` 或 `hydratedScope` 拿掉。
+
+## 5. 覆核結果（2026-11-26 13:20，第二輪）
+
+只覆核 F1–F8 是否改對（不重審設計），加上 Chief 複查發現的 F9。分支 `feat/t1-user-scoped-storage` 第二輪 commit：`5fcd018`、`df1a739`、`912924d`（F9＋本檔）。
+
+| # | 結論 | 證據（file:line） | 備註 |
+| --- | --- | --- | --- |
+| F1 | PASS | `src/i18n/locales/en.ts:309-310`、`ja.ts:293-294`、`ko.ts:293-294`、`zh-TW.ts:288-289`、`zh-CN.ts:288-289`；顯示於 `src/pages/LoginPage.tsx`（aside 清單） | 五語系都改成「刪除帳號會一併刪掉這台裝置為該帳戶存的草稿；其他帳戶不受影響」，與 `LoginPage.tsx:186-198` 的 `deleteAccount` 一致 |
+| F2 | PASS | `src/pages/LegalPage.tsx:86-90`、`docs/legal/PRIVACY.md:36`；失敗提示 `src/pages/LoginPage.tsx:188-196`、字串 `en.ts` `login.deleteLocalRemoveFailed` | 句子與程式同義；本機刪除失敗時留在 `/login` 顯示訊息、不轉址。onblocked 畫面本身無自動測試，接受（照 Chief 指示不為可測性改設計） |
+| F3 | PASS | `src/components/app/LocalDraftsClaim.tsx:64-92`（下載→`stage='confirmRemove'`→才 `clearScope`）、錯誤拆成 `guest.exportFailed`／`guest.removeFailed`；e2e `tests/e2e/user-storage-isolation.spec.ts`（guest 移除需確認） | 瀏覽器檔第二個下載本身無法穩定重現，接受；結構上「確認前不刪」已由 e2e 守住 |
+| F4 | PASS | `src/lib/storageMigration.ts:68-77`（`target.status !== 'ok'` → `throw`） | 另有 e2e `an unreadable account workspace refuses the move and keeps both copies`，斷言兩份都還在、帳號未被覆蓋 |
+| F5 | PASS | `src/pages/LegalPage.tsx:77-82`、`docs/legal/PRIVACY.md:34` | 「Signing in is optional」已改成「A free account is needed to open the editor」，與 §1 一致 |
+| F6 | PASS | `tests/e2e/storage-failure.spec.ts:151-169`（只讓 `IDBObjectStore.put` throw） | 斷言 `.save-state[data-state="error"]` 與 `Could not save|Not saved`，chromium＋webkit |
+| F7 | PASS | `src/lib/storage.ts:132-144`（`databaseExists` 先問 `indexedDB.databases()`）、`:146-178`（不存在直接回 `{ok, null}`；不支援時 open 後刪空殼） | `databases()` 不支援的退回路徑兩個引擎都走不到，接受為閱讀＋型別保證 |
+| F8 | PASS | `src/components/app/EditorAccessGate.tsx:329-333`（同帳號分支先 `isValidUserId`，畸形即 `blocked`） | 純防呆，無獨立測試，接受 |
+| F9 | PASS | `src/i18n/locales/en.ts:307-308`、`ja.ts:291-292`、`ko.ts:291-292`、`zh-TW.ts:286`、`zh-CN.ts:286` | `login.asideList1` 五語系一致改成「只留在這台裝置；開啟加密備份時伺服器只存讀不到的密文」；`npx playwright test tests/unit/i18n.spec.ts` 22 passed |
+
+**驗證（本輪我自己跑）**：`npm run typecheck` 0 error；`npx playwright test tests/unit/i18n.spec.ts` 22 passed；`npm run build` ✓ 6.90s（僅既有 >500 kB chunk 警告）。未重跑整套，依 Chief 指示。
+
+**合併**：`git merge --no-ff feat/t1-user-scoped-storage` → master `ce6eeb7`（分支 `912924d`）。未部署、未跑 D1 migration。
+
+**未驗證（照實留下）**：F2 的 `onblocked` 刪除畫面、F7 的 `databases()` 退回路徑、F3 瀏覽器實際擋下載、F8 畸形 id 分支——四項都只有程式路徑與型別保證。
