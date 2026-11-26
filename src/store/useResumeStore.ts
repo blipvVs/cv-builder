@@ -630,13 +630,11 @@ export const useResumeStore = create<ResumeState>()(
           theme:
             kind === 'duplicate'
               ? { ...state.theme }
-              : kind === 'sample'
-                ? {
-                    ...DEFAULT_THEME,
-                    pageLimit: 3,
-                    template: options?.template ?? DEFAULT_THEME.template,
-                  }
-                : { ...DEFAULT_THEME },
+              : {
+                  ...DEFAULT_THEME,
+                  pageLimit: 3,
+                  template: options?.template ?? DEFAULT_THEME.template,
+                },
           origin: kind,
         }
         set({
