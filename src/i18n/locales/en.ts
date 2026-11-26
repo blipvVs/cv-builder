@@ -59,7 +59,7 @@ export const en = {
   'footer.signIn': 'Sign in',
   'footer.howStorage': 'How local storage works',
   'footer.publicBeta': 'Public beta',
-  'footer.noAccount': 'No account required',
+  'footer.noAccount': 'Free to use',
   'footer.noUploads': 'No CV uploads',
   'footer.copyright':
     '© {year} LocalCVBuilder. cv-builder is a product of LocalCVBuilder, Hong Kong SAR.',
@@ -69,7 +69,7 @@ export const en = {
   'landing.meta.title': 'cv-builder — A private, local-first CV builder',
   'landing.meta.description':
     'Build an ATS-ready CV with a live canvas, eight templates and local PDF import. Your CV stays in your browser unless you enable encrypted backup. No AI rewriting.',
-  'landing.badge': 'Public beta · No account required',
+  'landing.badge': 'Free and open · Google sign-in',
   'landing.hero.titleA': 'A CV that never',
   'landing.hero.titleB': 'leaves your browser.',
   'landing.hero.lead':
@@ -119,7 +119,7 @@ export const en = {
     'Every layout uses real headings, readable dates and text that survives PDF extraction. Some are deliberately conservative; Split Sidebar is the one marked Review layout because it uses two columns.',
   'landing.templates.cta': 'Open the editor',
   'landing.steps.eyebrow': 'From file to final draft',
-  'landing.steps.title': 'Three steps. No account detour.',
+  'landing.steps.title': 'Three steps to a finished CV.',
   'landing.step.import.title': 'Bring your current CV',
   'landing.step.import.body':
     'Drop a PDF, DOCX, TXT or JSON file. The importer reads it locally and proposes sections, dates and contact details.',
@@ -145,7 +145,8 @@ export const en = {
   'landing.privacy.title': 'Your career history is not our dataset.',
   'landing.privacy.body':
     'No server can read your CV. The working copy lives in IndexedDB inside your browser; parsing uses pdf.js and mammoth on your machine. The only opt-in upload is encrypted backup, which the Worker stores as ciphertext it cannot decrypt. Remote fonts, tracking scripts and ad networks are not part of the editor.',
-  'landing.privacy.bullet1': 'No account needed to write, import or export.',
+  'landing.privacy.bullet1':
+    'A free Google sign-in opens the editor; the CV still never leaves this browser.',
   'landing.privacy.bullet2': 'Photos are downscaled locally before they are stored.',
   'landing.privacy.bullet3':
     'Optional encrypted backup stores ciphertext only, and you can delete it at any time.',
@@ -166,8 +167,8 @@ export const en = {
   'landing.compare.header': 'Default behaviour',
   'landing.compare.novo': 'Novoresume (Basic)',
   'landing.compare.canva': 'Canva (Free)',
-  'landing.compare.account.label': 'Account needed to create and save',
-  'landing.compare.account.us': 'No',
+  'landing.compare.account.label': 'Account needed to open the editor',
+  'landing.compare.account.us': 'Google, free',
   'landing.compare.account.novo': 'Yes',
   'landing.compare.account.canva': 'Yes',
   'landing.compare.limit.label': 'Free-tier document limit',
@@ -198,7 +199,7 @@ export const en = {
   'landing.faq.title': 'What local-first actually means.',
   'landing.faq.account.q': 'Do I need an account?',
   'landing.faq.account.a':
-    'No. The editor opens straight into a local document. An optional account exists for encrypted backup, including restoring on another device; share links are planned. It is never a gate on editing or downloading.',
+    'Yes — a free Google sign-in opens the editor. The account exists for the account itself and the optional encrypted backup; the CV is still written, stored and exported in this browser, and signing in never uploads its content.',
   'landing.faq.upload.q': 'Is my CV uploaded anywhere?',
   'landing.faq.upload.a':
     'No. Parsing, editing, previewing and PDF generation all run in your browser. If you later enable encrypted backup, only ciphertext leaves the device.',
@@ -213,11 +214,11 @@ export const en = {
     'The direct PDF includes a selectable, invisible text layer over the exact template. For a fully vector PDF, use Print / Save as PDF. Both paths keep the visual layout and expose real text to parsers.',
   'landing.faq.cost.q': 'How much will it cost?',
   'landing.faq.cost.a':
-    'The local editor is free during public beta. Paid plans, if introduced, will cover cloud conveniences such as encrypted sync and share links — not the ability to write and export a CV.',
+    'It is free to use today. Every template, export path and the encrypted backup are included, and there is no paid plan.',
   'landing.final.eyebrow': 'Ready when you are',
   'landing.final.title': 'Write the CV. Keep the data.',
   'landing.final.body':
-    'Open a sample, import your current file or start from a blank page. Everything is editable, undoable and exportable without an account.',
+    'Open a sample, import your current file or start from a blank page. Everything is editable, undoable and exportable, and the CV stays in this browser.',
   'landing.final.cta': 'Open the editor',
 
   // --- resumes / templates --------------------------------------------------
@@ -254,11 +255,11 @@ export const en = {
 
   // --- login ----------------------------------------------------------------
   'login.metaTitle': 'Sign in — cv-builder',
-  'login.eyebrow': 'Beta account',
+  'login.eyebrow': 'Your account',
   'login.heading': 'Sign in to cv-builder',
   'login.headingSignedIn': 'Your account',
   'login.lead':
-    'Signing in opens the editor during the private beta. Your CV is still written and stored in this browser — signing in never uploads its content.',
+    'Sign in with Google to open the editor. Your CV is still written and stored in this browser — signing in never uploads its content.',
   'login.leadSignedIn':
     'The account only covers the cloud layer. Your CV still lives in this browser unless you explicitly enable encrypted backup.',
   'login.checkingSession': 'Checking your session…',
@@ -267,9 +268,9 @@ export const en = {
   'login.unavailableBody':
     'Refresh this page in a moment, or go back to the homepage and try again shortly.',
   'login.checkingOptions': 'Checking available sign-in options…',
-  'login.comingSoonTitle': 'Sign in with Google is coming soon.',
+  'login.comingSoonTitle': 'Sign-in is unavailable right now.',
   'login.comingSoonBody':
-    'The editor is opening to invited beta users shortly. Your CV stays in this browser in the meantime.',
+    'Google sign-in is not enabled on this site at the moment. Your CV stays in this browser in the meantime.',
   'login.emailLinkHint': 'Use the email link below to sign in.',
   'login.continueWith': 'Continue with {provider}',
   'login.opening': 'Opening…',
@@ -298,10 +299,10 @@ export const en = {
   'login.asideEyebrow': 'Editorial note 01',
   'login.asideTitle': 'Authenticate the cloud, not the document.',
   'login.asideBody':
-    'The editor is designed around a simple boundary: the browser owns the CV. The account is the door to the workspace; the document itself never travels with it.',
+    'The editor is built around a simple boundary: the browser owns the CV. The account is the door to the workspace; the document itself never travels with it.',
   'login.asideLocal': 'Local working copy',
   'login.asideLocalSub': 'IndexedDB · no upload',
-  'login.asideAccount': 'Beta account',
+  'login.asideAccount': 'Your account',
   'login.asideAccountSub': 'E2EE backup · cross-device · share links',
   'login.asideList1': 'The CV stays in this browser, never on our server.',
   'login.asideList2': 'No passwords to remember — nothing to store or leak.',
@@ -325,10 +326,10 @@ export const en = {
   // --- editor sign-in wall --------------------------------------------------
   'gate.boot': 'Opening your local workspace…',
   'gate.docTitle': 'Sign in to open the editor — cv-builder',
-  'gate.beta': 'Private beta',
+  'gate.beta': 'Free and open',
   'gate.title': 'Sign in to open the editor',
   'gate.lead':
-    'The editor is open to invited beta users, so it sits behind a sign-in. Your CV is written and stored in this browser — signing in never uploads its content.',
+    'The editor is free and open to everyone — sign in with Google to open it. Your CV is written and stored in this browser, and signing in never uploads its content.',
   'gate.backHome': 'Back to the homepage',
   'gate.offlineTitle': 'You are offline.',
   'gate.offlineBody':
@@ -336,9 +337,9 @@ export const en = {
   'gate.checkingOptions': 'Checking sign-in options…',
   'gate.unavailableTitle': 'Sign-in is temporarily unavailable.',
   'gate.unavailableBody': 'Refresh this page in a moment, or come back a little later.',
-  'gate.notOpenTitle': 'Sign-in is not open yet.',
+  'gate.notOpenTitle': 'Sign-in is unavailable right now.',
   'gate.notOpenBody':
-    'We are inviting the first beta users shortly. Your CV stays in this browser in the meantime.',
+    'Google sign-in is not enabled on this site at the moment. Your CV stays in this browser in the meantime.',
   'gate.providerError': 'We could not start {provider} sign-in. Try again in a moment.',
   'gate.returnHint': 'You will come back to the editor after signing in.',
   'gate.localTitle': 'Where your document lives',
@@ -346,13 +347,13 @@ export const en = {
     'The CV you write here is kept in this browser’s local storage. An account is only the door to the editor; it does not carry the document.',
   'gate.readPrivacy': 'Read the privacy policy',
   'gate.asideLabel': 'Why the editor needs a sign-in',
-  'gate.asideEyebrow': 'Private beta 01',
+  'gate.asideEyebrow': 'Privacy 01',
   'gate.asideTitle': 'Sign-in opens the editor, not your file.',
   'gate.asideBody':
-    'During the beta the workspace is limited to invited accounts. The document itself never leaves the browser, so a sign-in cannot expose what you write.',
+    'Signing in opens the editor and, if you want it, the encrypted backup. The document itself never leaves the browser, so a sign-in cannot expose what you write.',
   'gate.asideLocal': 'Local working copy',
   'gate.asideLocalSub': 'IndexedDB · no upload',
-  'gate.asideAccount': 'Beta account',
+  'gate.asideAccount': 'Your account',
   'gate.asideAccountSub': 'Google sign-in · no password stored',
 
   // --- 404 ------------------------------------------------------------------

@@ -50,7 +50,7 @@ export const ko: Dict = {
   'footer.signIn': '로그인',
   'footer.howStorage': '로컬 저장 방식',
   'footer.publicBeta': '공개 베타',
-  'footer.noAccount': '계정 불필요',
+  'footer.noAccount': '무료로 사용',
   'footer.noUploads': 'CV 업로드 없음',
   'footer.copyright':
     '© {year} LocalCVBuilder. cv-builder는 홍콩 특별행정구의 LocalCVBuilder 제품입니다.',
@@ -59,7 +59,7 @@ export const ko: Dict = {
   'landing.meta.title': 'cv-builder — 프라이빗 로컬 우선 CV 빌더',
   'landing.meta.description':
     '실시간 캔버스, 8개 템플릿, 로컬 PDF 가져오기로 ATS에 맞는 CV를 만드세요. 암호화 백업을 켜지 않는 한 CV는 브라우저에 남습니다. AI로 문장을 다시 쓰지 않습니다.',
-  'landing.badge': '공개 베타 · 계정 불필요',
+  'landing.badge': '무료 · Google 로그인',
   'landing.hero.titleA': '브라우저 밖으로',
   'landing.hero.titleB': '나가지 않는 CV.',
   'landing.hero.lead':
@@ -109,7 +109,7 @@ export const ko: Dict = {
     '모든 레이아웃은 실제 제목, 읽기 쉬운 날짜, PDF 추출을 견디는 텍스트를 사용합니다. 일부는 의도적으로 보수적이며, 2단을 쓰는 Split Sidebar만 “검토 필요 레이아웃”으로 표시됩니다.',
   'landing.templates.cta': '편집기 열기',
   'landing.steps.eyebrow': '파일에서 최종본까지',
-  'landing.steps.title': '세 단계. 계정 우회 없음.',
+  'landing.steps.title': '세 단계로 완성하는 CV.',
   'landing.step.import.title': '현재 CV 가져오기',
   'landing.step.import.body':
     'PDF, DOCX, TXT, JSON 파일을 끌어다 놓으세요. 가져오기가 기기에서 읽고 섹션, 날짜, 연락처를 제안합니다.',
@@ -135,7 +135,7 @@ export const ko: Dict = {
   'landing.privacy.title': '당신의 경력은 우리의 데이터셋이 아닙니다.',
   'landing.privacy.body':
     '어떤 서버도 당신의 CV를 읽을 수 없습니다. 작업 사본은 브라우저의 IndexedDB에 있고, 분석은 기기의 pdf.js와 mammoth가 합니다. 유일한 선택적 업로드는 암호화 백업이며, Worker는 복호화할 수 없는 암호문으로 저장합니다. 원격 글꼴, 추적 스크립트, 광고 네트워크는 편집기에 없습니다.',
-  'landing.privacy.bullet1': '작성, 가져오기, 내보내기에 계정이 필요 없습니다.',
+  'landing.privacy.bullet1': '무료 Google 로그인으로 편집기를 엽니다. CV는 여전히 이 브라우저를 떠나지 않습니다.',
   'landing.privacy.bullet2': '사진은 저장 전에 기기에서 축소됩니다.',
   'landing.privacy.bullet3':
     '선택적 암호화 백업은 암호문만 저장하며 언제든 삭제할 수 있습니다.',
@@ -156,8 +156,8 @@ export const ko: Dict = {
   'landing.compare.header': '기본 동작',
   'landing.compare.novo': 'Novoresume(Basic)',
   'landing.compare.canva': 'Canva(무료)',
-  'landing.compare.account.label': '작성·저장에 계정 필요',
-  'landing.compare.account.us': '아니요',
+  'landing.compare.account.label': '편집기를 열려면 계정 필요',
+  'landing.compare.account.us': 'Google 로그인(무료)',
   'landing.compare.account.novo': '예',
   'landing.compare.account.canva': '예',
   'landing.compare.limit.label': '무료 플랜 문서 제한',
@@ -188,7 +188,7 @@ export const ko: Dict = {
   'landing.faq.title': '로컬 우선이 실제로 뜻하는 것.',
   'landing.faq.account.q': '계정이 필요한가요?',
   'landing.faq.account.a':
-    '아니요. 편집기는 로컬 문서를 바로 엽니다. 계정은 암호화 백업(다른 기기에서 복원 포함)을 위한 선택 기능이며 공유 링크는 계획 중입니다. 편집이나 다운로드의 전제 조건이 된 적도, 될 일도 없습니다.',
+    '네. 무료 Google 로그인으로 편집기를 엽니다. 계정은 선택 사항인 암호화 백업을 위한 것이며, CV는 이 브라우저에서 작성·저장·내보내기됩니다. 로그인으로 내용이 업로드되지 않습니다.',
   'landing.faq.upload.q': 'CV가 어딘가로 업로드되나요?',
   'landing.faq.upload.a':
     '아니요. 분석, 편집, 미리보기, PDF 생성이 모두 브라우저에서 실행됩니다. 나중에 암호화 백업을 켜도 기기 밖으로 나가는 것은 암호문뿐입니다.',
@@ -202,12 +202,11 @@ export const ko: Dict = {
   'landing.faq.ats.a':
     '직접 PDF에는 템플릿 위에 선택 가능한 보이지 않는 텍스트 레이어가 들어갑니다. 완전한 벡터 PDF가 필요하면 인쇄/PDF로 저장을 쓰세요. 두 경로 모두 시각적 레이아웃을 유지하고 파서에 실제 텍스트를 전달합니다.',
   'landing.faq.cost.q': '비용은 얼마인가요?',
-  'landing.faq.cost.a':
-    '공개 베타 동안 로컬 편집기는 무료입니다. 유료 플랜을 도입하더라도 암호화 동기화나 공유 링크 같은 클라우드 편의 기능이 대상이며, CV를 작성하고 내보내는 능력은 아닙니다.',
+  'landing.faq.cost.a': '현재 완전히 무료입니다. 모든 템플릿과 내보내기 방식, 암호화 백업이 포함되며 유료 플랜은 없습니다.',
   'landing.final.eyebrow': '준비되면',
   'landing.final.title': 'CV는 쓰고, 데이터는 간직하세요.',
   'landing.final.body':
-    '예시를 열거나 현재 파일을 가져오거나 빈 페이지에서 시작하세요. 계정 없이 모두 편집, 되돌리기, 내보내기가 가능합니다.',
+    '예시를 열거나 현재 파일을 가져오거나 빈 페이지에서 시작하세요. 모두 편집·되돌리기·내보내기가 가능하며 CV는 이 브라우저에 남습니다.',
   'landing.final.cta': '편집기 열기',
 
   'section.summary': '직무 요약',
@@ -242,11 +241,10 @@ export const ko: Dict = {
   'tpl.ats.good': '양호',
 
   'login.metaTitle': '로그인 — cv-builder',
-  'login.eyebrow': '베타 계정',
+  'login.eyebrow': '내 계정',
   'login.heading': 'cv-builder에 로그인',
   'login.headingSignedIn': '내 계정',
-  'login.lead':
-    '프라이빗 베타 동안 로그인하면 편집기가 열립니다. CV는 여전히 이 브라우저에서 작성·저장되며, 로그인으로 내용이 업로드되지 않습니다.',
+  'login.lead': 'Google로 로그인하면 편집기가 열립니다. CV는 이 브라우저에서 작성·저장되며, 로그인으로 내용이 업로드되지 않습니다.',
   'login.leadSignedIn':
     '계정은 클라우드 계층만 담당합니다. 암호화 백업을 직접 켜지 않는 한 CV는 이 브라우저에 있습니다.',
   'login.checkingSession': '세션을 확인하는 중…',
@@ -255,9 +253,8 @@ export const ko: Dict = {
   'login.unavailableBody':
     '잠시 후 이 페이지를 새로고침하거나, 홈페이지로 돌아가 조금 뒤에 다시 시도하세요.',
   'login.checkingOptions': '사용 가능한 로그인 방법을 확인하는 중…',
-  'login.comingSoonTitle': 'Google 로그인이 곧 제공됩니다.',
-  'login.comingSoonBody':
-    '곧 초대된 베타 사용자에게 편집기를 공개합니다. 그동안 CV는 이 브라우저에 저장됩니다.',
+  'login.comingSoonTitle': '지금은 로그인을 사용할 수 없습니다.',
+  'login.comingSoonBody': '이 사이트에서는 Google 로그인이 아직 활성화되지 않았습니다. 그동안 CV는 이 브라우저에 저장됩니다.',
   'login.emailLinkHint': '아래 이메일 링크로 로그인하세요.',
   'login.continueWith': '{provider}로 계속',
   'login.opening': '여는 중…',
@@ -289,7 +286,7 @@ export const ko: Dict = {
     '편집기는 단순한 경계를 중심으로 설계되었습니다. CV의 주인은 브라우저입니다. 계정은 작업 공간의 문일 뿐이며 문서 자체는 함께 이동하지 않습니다.',
   'login.asideLocal': '로컬 작업 사본',
   'login.asideLocalSub': 'IndexedDB · 업로드 없음',
-  'login.asideAccount': '베타 계정',
+  'login.asideAccount': '내 계정',
   'login.asideAccountSub': 'E2EE 백업 · 기기 간 · 공유 링크',
   'login.asideList1': 'CV는 이 브라우저에 남고 우리 서버에 저장되지 않습니다.',
   'login.asideList2': '기억할 비밀번호가 없습니다. 저장하거나 유출할 것도 없습니다.',
@@ -311,10 +308,10 @@ export const ko: Dict = {
 
   'gate.boot': '로컬 작업 공간을 여는 중…',
   'gate.docTitle': '편집기를 열려면 로그인하세요 — cv-builder',
-  'gate.beta': '프라이빗 베타',
+  'gate.beta': '무료 · 공개',
   'gate.title': '편집기를 열려면 로그인',
   'gate.lead':
-    '편집기는 초대된 베타 사용자에게 공개되어 로그인 뒤에 있습니다. CV는 이 브라우저에서 작성·저장되며, 로그인으로 내용이 업로드되지 않습니다.',
+    '편집기는 누구나 무료로 사용할 수 있습니다. Google로 로그인해 여세요. CV는 이 브라우저에서 작성·저장되며, 로그인으로 내용이 업로드되지 않습니다.',
   'gate.backHome': '홈페이지로 돌아가기',
   'gate.offlineTitle': '오프라인 상태입니다.',
   'gate.offlineBody':
@@ -322,9 +319,8 @@ export const ko: Dict = {
   'gate.checkingOptions': '로그인 방법을 확인하는 중…',
   'gate.unavailableTitle': '로그인을 일시적으로 사용할 수 없습니다.',
   'gate.unavailableBody': '잠시 후 페이지를 새로고침하거나 조금 뒤에 다시 오세요.',
-  'gate.notOpenTitle': '로그인이 아직 열리지 않았습니다.',
-  'gate.notOpenBody':
-    '곧 첫 베타 사용자를 초대합니다. 그동안 CV는 이 브라우저에 저장됩니다.',
+  'gate.notOpenTitle': '지금은 로그인을 사용할 수 없습니다.',
+  'gate.notOpenBody': '이 사이트에서는 Google 로그인이 아직 활성화되지 않았습니다. 그동안 CV는 이 브라우저에 저장됩니다.',
   'gate.providerError': '{provider} 로그인을 시작하지 못했습니다. 잠시 후 다시 시도하세요.',
   'gate.returnHint': '로그인 후 편집기로 돌아옵니다.',
   'gate.localTitle': '문서가 저장되는 곳',
@@ -332,13 +328,13 @@ export const ko: Dict = {
     '여기서 작성한 CV는 이 브라우저의 로컬 저장소에 보관됩니다. 계정은 편집기로 들어가는 문일 뿐 문서를 옮기지 않습니다.',
   'gate.readPrivacy': '개인정보 처리방침 읽기',
   'gate.asideLabel': '편집기에 로그인이 필요한 이유',
-  'gate.asideEyebrow': '프라이빗 베타 01',
+  'gate.asideEyebrow': '개인정보 01',
   'gate.asideTitle': '로그인은 편집기를 열 뿐, 당신의 파일을 열지 않습니다.',
   'gate.asideBody':
-    '베타 동안 작업 공간은 초대된 계정으로 제한됩니다. 문서 자체는 브라우저를 떠나지 않으므로 로그인으로 작성 내용이 노출될 수 없습니다.',
+    '로그인으로 열리는 것은 편집기와, 원할 경우 암호화 백업입니다. 문서 자체는 브라우저를 떠나지 않으므로 로그인으로 작성 내용이 노출될 수 없습니다.',
   'gate.asideLocal': '로컬 작업 사본',
   'gate.asideLocalSub': 'IndexedDB · 업로드 없음',
-  'gate.asideAccount': '베타 계정',
+  'gate.asideAccount': '내 계정',
   'gate.asideAccountSub': 'Google 로그인 · 비밀번호 저장 없음',
 
   'notfound.metaTitle': '페이지를 찾을 수 없습니다 — cv-builder',

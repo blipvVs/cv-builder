@@ -70,10 +70,9 @@ const ROUTES: RouteCase[] = [
       await expect(page.getByRole('heading', { level: 1 })).toHaveText(
         /Sign in to cv-builder/,
       )
-      // The copy now explains the beta gate instead of promising an accountless
-      // editor; the capability-dependent parts are asserted in the describe
-      // block below.
-      await expect(page.getByText(/Signing in opens the editor/i)).toBeVisible()
+      // The copy says the editor is free and requires a Google sign-in; the
+      // capability-dependent parts are asserted in the describe block below.
+      await expect(page.getByText(/Sign in with Google to open the editor/i)).toBeVisible()
     },
   },
   {
@@ -230,7 +229,7 @@ test.describe('login page against the configured auth providers', () => {
         Object.values(capabilities.providers ?? {}).some(Boolean) ||
         capabilities.magicLink === true
       if (!anyConfigured) {
-        await expect(body).toContainText(/Sign in with Google is coming soon/i)
+        await expect(body).toContainText(/Sign-in is unavailable right now/i)
       }
     }
 
