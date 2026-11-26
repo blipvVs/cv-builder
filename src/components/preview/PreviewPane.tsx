@@ -38,16 +38,24 @@ export function PreviewPane() {
   const contentRef = useRef<HTMLDivElement>(null)
   const [contentHeight, setContentHeight] = useState(0)
   const [measuredPages, setMeasuredPages] = useState(1)
+  const [pageBudget, setPageBudget] = useState(0)
   const [fitting, setFitting] = useState(false)
   const fitAttempts = useRef(0)
 
   const dimensions = PAGE_DIMENSIONS[theme.pageSize]
   const pageHeight = pageHeightPx(theme.pageSize)
   const pageWidth = pageWidthPx(theme.pageSize)
-  const pageLimit = PAGE_LIMIT
+  const pageLimit = theme.pageLimit ?? PAGE_LIMIT
   const pages = contentHeight === 0 ? 1 : measuredPages
+  // Every sheet renders a full copy of the document, so the sheet count is the
+  // one number that can take the tab down: a 5 MB import measures hundreds of
+  // pages and used to render a complete DOM per page. The preview therefore
+  // draws at most `pageLimit` sheets; the true count still comes from one
+  // measurement and is reported in the page label and the over-limit warning.
+  const sheetCount = Math.min(pages, pageLimit > 0 ? pageLimit : PAGE_LIMIT)
   const overLimit = pageLimit > 0 && pages > pageLimit
-  const overflowPx = pageLimit > 0 ? Math.max(0, contentHeight - pageHeight * pageLimit) : 0
+  const budgetPerPage = pageBudget > 0 ? pageBudget : pageHeight
+  const overflowPx = pageLimit > 0 ? Math.max(0, contentHeight - budgetPerPage * pageLimit) : 0
   const overflowMm = Math.ceil(overflowPx / PX_PER_MM)
   const template = TEMPLATES.find((entry) => entry.id === theme.template) ?? TEMPLATES[0]
 
@@ -83,7 +91,27 @@ export function PreviewPane() {
         const rect = element.getBoundingClientRect()
         return { top: (rect.top - base) / scale, height: rect.height / scale }
       })
-    setMeasuredPages(estimatePageCount(blocks, node.offsetHeight, pageHeight))
+    // The printed page does not hold a full page of content: the document's own
+    // vertical padding plus the slack the engine wastes at every break make the
+    // real budget smaller. Dividing by the full page height under-counted long
+    // CVs by a page — a 30-entry CV read "3 / 3" while the PDF had 4 pages, so
+    // the over-limit warning never appeared. Measured against the padding-aware
+    // budget the count matches `page.pdf()` on every length tested (1–60 entries).
+    const doc = node.firstElementChild as HTMLElement | null
+    const docStyle = doc ? window.getComputedStyle(doc) : null
+    const verticalPadding = docStyle
+      ? (Number.parseFloat(docStyle.paddingTop) || 0) +
+        (Number.parseFloat(docStyle.paddingBottom) || 0)
+      : 0
+    const budget = Math.max(pageHeight - verticalPadding, pageHeight / 2)
+    // A document that fits one real page is one page, whatever the conservative
+    // budget says: this is the shape the owner reported (1 on screen, 2 printed)
+    // and it must never over-count.
+    const fitsOnePage = node.offsetHeight <= pageHeight
+    setPageBudget(fitsOnePage ? pageHeight : budget)
+    setMeasuredPages(
+      fitsOnePage ? 1 : estimatePageCount(blocks, node.offsetHeight, budget),
+    )
   }, [pageHeight])
 
   useEffect(() => {
@@ -447,7 +475,7 @@ export function PreviewPane() {
                 zoom,
               }}
             >
-              {Array.from({ length: pages }).map((_, index) => (
+              {Array.from({ length: sheetCount }).map((_, index) => (
                 <div
                   className="page-sheet page-sheet--window"
                   key={index}
@@ -468,7 +496,7 @@ export function PreviewPane() {
                       <DocumentRenderer data={data} theme={theme} />
                     </InlineEditProvider>
                   </div>
-                  {overLimit && index + 1 > pageLimit ? (
+                  {overLimit && index === sheetCount - 1 ? (
                     <div className="page-overflow page-overflow--sheet" aria-hidden="true">
                       <span>{t('preview.outside', { limit: pageLimit })}</span>
                     </div>

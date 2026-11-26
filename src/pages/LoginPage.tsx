@@ -437,10 +437,18 @@ export function LoginPage() {
             <div>
               <strong>{t('login.justLookingTitle')}</strong>
               <p>{t('login.justLookingBody')}</p>
-              <a href="/" className="auth-local__link">
-                {t('login.backHome')}
-                <ArrowRight size={13} aria-hidden="true" />
-              </a>
+              <div className="auth-local__links">
+                {!signedIn ? (
+                  <a href="/app" className="auth-local__link" data-testid="login-open-editor">
+                    {t('login.openEditor')}
+                    <ArrowRight size={13} aria-hidden="true" />
+                  </a>
+                ) : null}
+                <a href="/" className="auth-local__link">
+                  {t('login.backHome')}
+                  <ArrowRight size={13} aria-hidden="true" />
+                </a>
+              </div>
             </div>
           </div>
 

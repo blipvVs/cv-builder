@@ -1,5 +1,6 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { ArrowRight } from 'lucide-react'
+import { LocalDraftsClaim } from '@/components/app/LocalDraftsClaim'
 import { applyPageMeta } from '@/lib/pageMeta'
 import {
   accessState,
@@ -11,6 +12,7 @@ import {
   type AccessState,
   type SessionHint,
 } from '@/lib/accessGate'
+import { claimableGuestDrafts } from '@/lib/storageMigration'
 import { getBootScope } from '@/lib/storage'
 import { isValidUserId } from '@/lib/storageScope'
 import { useSession } from '@/lib/auth-client'
@@ -89,6 +91,10 @@ export function EditorAccessGate({ children }: EditorAccessGateProps) {
     typeof navigator === 'undefined' ? true : navigator.onLine,
   )
   const [blocked, setBlocked] = useState(false)
+  // Drafts waiting in the signed-out workspace, on offer before the reload into
+  // the account the server just named.
+  const [claimCount, setClaimCount] = useState(0)
+  const claimChecked = useRef(false)
 
   // Set once by bootstrapStorage before this module was imported.
   const scope = getBootScope()
@@ -145,6 +151,27 @@ export function EditorAccessGate({ children }: EditorAccessGateProps) {
       }
 
       const next: SessionHint = { email: user.email, userId: user.id, confirmedAt: Date.now() }
+
+      // This page booted into the signed-out workspace, so the drafts the person
+      // just made are still here and this is the last moment they can be asked
+      // about: after the reload, `/app` opens the account's database and the
+      // guest one is unreachable from the editor. Offer the choice instead of
+      // reloading, once, and only when there is something to offer.
+      if (bootUserId === null && !claimChecked.current) {
+        claimChecked.current = true
+        let count = 0
+        try {
+          count = (await claimableGuestDrafts()).count
+        } catch {
+          count = 0
+        }
+        if (cancelled) return
+        if (count > 0) {
+          setClaimCount(count)
+          return
+        }
+      }
+
       if (!writeSessionHint(next)) {
         setBlocked(true)
         return
@@ -210,6 +237,18 @@ export function EditorAccessGate({ children }: EditorAccessGateProps) {
 
   if (blocked) return <StorageBlockedNotice />
   if (state === 'pending') return <EditorBootScreen />
+  // The signed-out drafts, on offer before this tab moves into the account the
+  // server just named. The editor is not mounted yet, so nothing autosaves while
+  // the choice is open; the dialog writes the hint and reloads when it is done.
+  if (claimCount > 0 && session?.user && session.user.id !== bootUserId) {
+    return (
+      <LocalDraftsClaim
+        email={session.user.email}
+        userId={session.user.id}
+        count={claimCount}
+      />
+    )
+  }
   // Do not flash an account's workspace while the server's "no session" is
   // being turned into a reload into the guest database.
   if (state === 'signedOut' && scope.kind === 'user') return <EditorBootScreen />
