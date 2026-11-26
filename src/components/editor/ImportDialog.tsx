@@ -194,6 +194,12 @@ export function ImportDialog({
     };
   }, []);
 
+  // The template picker sits on top of this dialog; closing this one must not
+  // leave the picker behind on its own.
+  useEffect(() => {
+    if (!open) setTemplateOpen(false);
+  }, [open]);
+
   useEffect(() => {
     if (!open) return;
     if (resetTimerRef.current) {

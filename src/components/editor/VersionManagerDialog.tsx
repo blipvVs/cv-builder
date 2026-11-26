@@ -70,6 +70,12 @@ export function VersionManagerDialog({
     quota: string;
   } | null>(null);
 
+  // The template picker sits on top of this dialog. Closing this one (Escape,
+  // the overlay, the top bar) must not leave the picker open on its own.
+  useEffect(() => {
+    if (!open) setTemplateOpen(false);
+  }, [open]);
+
   // Measured on open and whenever the draft count changes (add, delete,
   // import). No polling: `navigator.storage.estimate()` is coarse anyway, and
   // a number that moves while the dialog sits idle would only distract.
