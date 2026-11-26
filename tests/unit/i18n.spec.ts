@@ -5,6 +5,7 @@ import {
   matchLocale,
   translate,
   type Locale,
+  type MessageKey,
 } from '../../src/i18n/core'
 import { en } from '../../src/i18n/locales/en'
 import { ja } from '../../src/i18n/locales/ja'
@@ -61,16 +62,21 @@ test.describe('detectLocale', () => {
   })
 })
 
+const DICTIONARIES: Record<Locale, Record<string, string>> = {
+  en,
+  ja,
+  ko,
+  'zh-TW': zhTW,
+  'zh-CN': zhCN,
+}
+
+const placeholders = (value: string) =>
+  [...value.matchAll(/\{(\w+)\}/g)].map((match) => match[1]).sort()
+
 test.describe('dictionaries', () => {
   test('all five locales carry exactly the English keys', () => {
     const keys = Object.keys(en).sort()
-    const dictionaries: Record<Locale, Record<string, string>> = {
-      en,
-      ja,
-      ko,
-      'zh-TW': zhTW,
-      'zh-CN': zhCN,
-    }
+    const dictionaries = DICTIONARIES
     expect(Object.keys(dictionaries)).toEqual([...LOCALES])
     for (const locale of LOCALES) {
       expect(Object.keys(dictionaries[locale]).sort(), locale).toEqual(keys)
@@ -78,6 +84,22 @@ test.describe('dictionaries', () => {
         expect(dictionaries[locale][key]?.trim(), `${locale} ${key}`).not.toBe('')
       }
     }
+  })
+
+  test('every locale uses the same placeholders as English', () => {
+    for (const locale of LOCALES) {
+      for (const key of Object.keys(en) as MessageKey[]) {
+        expect(placeholders(DICTIONARIES[locale][key]), `${locale} ${key}`).toEqual(
+          placeholders(en[key]),
+        )
+      }
+    }
+  })
+
+  test('a key that escapes the types shows the key, never English', () => {
+    const missing = 'not.a.real.key' as MessageKey
+    expect(translate('ja', missing)).toBe('not.a.real.key')
+    expect(translate('zh-TW', missing)).toBe('not.a.real.key')
   })
 
   test('interpolation keeps the value and both languages differ', () => {

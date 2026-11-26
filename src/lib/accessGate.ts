@@ -1,7 +1,7 @@
 /**
  * Editor access gate — the pure half.
  *
- * The editor is behind a sign-in during the private beta, so the decision
+ * The editor is behind a Google sign-in, so the decision
  * "show the boot screen / show the wall / show the editor" and the handling
  * of a `?next=` return path must not live inside a component that imports
  * `cloudflare:workers` or a store. Keeping them here lets the unit tests pin
