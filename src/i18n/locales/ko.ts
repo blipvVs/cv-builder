@@ -394,6 +394,7 @@ export const ko: Dict = {
   'topbar.localOnly': '로컬 전용',
   'topbar.localTitle':
     '문서는 이 브라우저의 IndexedDB에 저장됩니다. 암호화 백업을 켤 때만 업로드됩니다.',
+  'topbar.draftCountTitle': '이 작업 공간의 이력서',
   'topbar.saving': '초안 저장 중…',
   'topbar.dirty': '저장되지 않은 변경',
   'topbar.saveError': '저장하지 못함',
@@ -415,6 +416,8 @@ export const ko: Dict = {
   'topbar.account': '계정: {email}',
   'topbar.signInAccount': '로그인 또는 계정 관리',
   'topbar.signInAccountShort': '로그인 / 계정',
+  'topbar.guest': '게스트 · 1개',
+  'topbar.guestTitle': '로그인하면 이 브라우저에 이력서를 최대 5개까지 보관할 수 있습니다.',
   'topbar.switchLight': '밝은 테마로 전환',
   'topbar.switchDark': '어두운 테마로 전환',
   'topbar.lightTheme': '밝은 테마',
@@ -823,6 +826,7 @@ export const ko: Dict = {
   'versions.uploadFile': '파일 가져오기',
   'versions.sample': '예시',
   'versions.newBlank': '새 빈 문서',
+  'versions.signInForMore': '이 작업 공간에는 이력서를 1개만 저장할 수 있습니다. 로그인하면 두 번째 이력서를 보관할 수 있습니다.',
   'versions.jsonDownloaded': 'JSON 백업을 내려받았습니다.',
   'versions.versionName': '버전 이름',
   'versions.saveName': '이름 저장',
@@ -852,7 +856,7 @@ export const ko: Dict = {
   'versions.previousRestoredUnsaved':
     '{date} 버전으로 복원했지만 초안을 저장하지 못했습니다 — 페이지를 새로 고치면 복원 전 내용으로 돌아갑니다.',
   'versions.previousExpired': '그 이전 버전은 더 이상 없습니다. 보관 기간은 30일입니다.',
-  'versions.count': '{count}/{limit}개 초안',
+  'versions.count': '{count} / {limit}개 초안',
   'versions.countOver': '초안 {count}개 — 새 초안은 {limit}개까지',
   'versions.spaceUsed': '이 사이트가 이 브라우저에서 사용 중: {used}(최대 약 {quota})',
   'versions.nearLimitTitle': '초안 {count}개 — 한도까지 {remaining}개 남음',

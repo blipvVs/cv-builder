@@ -1,10 +1,12 @@
 import { expect, test } from '@playwright/test'
 import {
-  VERSION_SOFT_CAP,
-  VERSION_WARN_AT,
+  ACCOUNT_DOCUMENT_LIMIT,
+  GUEST_DOCUMENT_LIMIT,
   canAddVersion,
+  documentLimitFor,
   uniqueVersionName,
   versionCapacity,
+  wouldExceedVersionCap,
 } from '../../src/lib/versionLimits'
 import { formatBytes, formatStorageUsage } from '../../src/lib/formatBytes'
 
@@ -19,33 +21,34 @@ import { formatBytes, formatStorageUsage } from '../../src/lib/formatBytes'
  */
 
 test.describe('version capacity', () => {
-  test('the warning starts at 25 and the cap stops at 30', () => {
-    expect(VERSION_WARN_AT).toBe(25)
-    expect(VERSION_SOFT_CAP).toBe(30)
+  test('an account holds five drafts, a signed-out workspace one', () => {
+    expect(ACCOUNT_DOCUMENT_LIMIT).toBe(5)
+    expect(GUEST_DOCUMENT_LIMIT).toBe(1)
+    expect(documentLimitFor('account')).toBe(5)
+    expect(documentLimitFor('guest')).toBe(1)
   })
 
-  test('counts below 25 are ok', () => {
-    for (const count of [0, 1, 24]) {
-      expect(versionCapacity(count), String(count)).toBe('ok')
-    }
+  test('the warning starts one slot before the limit', () => {
+    for (const count of [0, 1, 2, 3]) expect(versionCapacity(count, 5), String(count)).toBe('ok')
+    expect(versionCapacity(4, 5)).toBe('near')
+    expect(versionCapacity(5, 5)).toBe('full')
+    expect(versionCapacity(0, 1)).toBe('ok')
+    expect(versionCapacity(1, 1)).toBe('full')
   })
 
-  test('25 to 29 is near the limit', () => {
-    for (const count of [25, 26, 29]) {
-      expect(versionCapacity(count), String(count)).toBe('near')
-    }
+  test('another draft may be added below the limit only', () => {
+    expect(canAddVersion(4, 5)).toBe(true)
+    expect(canAddVersion(5, 5)).toBe(false)
+    expect(canAddVersion(6, 5)).toBe(false)
+    expect(canAddVersion(0, 1)).toBe(true)
+    expect(canAddVersion(1, 1)).toBe(false)
   })
 
-  test('30 and above is full', () => {
-    for (const count of [30, 31, 99]) {
-      expect(versionCapacity(count), String(count)).toBe('full')
-    }
-  })
-
-  test('another draft may be added at 29 but not at 30 or 31', () => {
-    expect(canAddVersion(29)).toBe(true)
-    expect(canAddVersion(30)).toBe(false)
-    expect(canAddVersion(31)).toBe(false)
+  test('a bulk move counts against the account limit', () => {
+    expect(wouldExceedVersionCap(4, 1, 5)).toBe(false)
+    expect(wouldExceedVersionCap(4, 2, 5)).toBe(true)
+    expect(wouldExceedVersionCap(0, 1, 1)).toBe(false)
+    expect(wouldExceedVersionCap(1, 1, 1)).toBe(true)
   })
 })
 

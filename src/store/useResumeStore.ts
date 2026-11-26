@@ -24,7 +24,7 @@ import {
   type StoredState,
 } from '@/lib/storage'
 import { isSnapshotFresh, pruneExpiredSnapshots, snapshotFromVersion } from '@/lib/versionSnapshots'
-import { canAddVersion, uniqueVersionName } from '@/lib/versionLimits'
+import { canAddVersion, documentLimitFor, uniqueVersionName } from '@/lib/versionLimits'
 import { sameScope } from '@/lib/storageScope'
 import { useUiStore } from '@/store/useUiStore'
 
@@ -42,6 +42,8 @@ interface ImportResumeOptions {
 export type RestoreSnapshotResult = 'ok' | 'missing' | 'expired'
 
 interface ResumeState {
+  /** Drafts this workspace may hold: 5 for an account, 1 signed out. */
+  documentLimit: number
   data: ResumeData
   theme: ThemeConfig
   versions: ResumeVersion[]
@@ -103,6 +105,7 @@ function defaultItemFor(section: ResumeSection): ResumeItem {
 
 function seededVersions(): { versions: ResumeVersion[]; activeVersionId: string; data: ResumeData; theme: ThemeConfig } {
   const now = Date.now()
+  const accountWorkspace = getBootScope().kind === 'user'
   const frontend: ResumeVersion = {
     id: 'ver_frontend',
     name: 'Frontend Resume',
@@ -118,7 +121,9 @@ function seededVersions(): { versions: ResumeVersion[]; activeVersionId: string;
     theme: { ...DEFAULT_THEME, template: 'modern', accentColor: '#334155', pageLimit: 1 },
   }
   return {
-    versions: [frontend, fullstack],
+    // A signed-out workspace holds exactly one CV; the second seeded sample is
+    // for accounts, where five slots exist and the manager has something to show.
+    versions: accountWorkspace ? [frontend, fullstack] : [frontend],
     activeVersionId: frontend.id,
     data: structuredClone(frontend.data),
     theme: { ...frontend.theme },
@@ -139,7 +144,7 @@ function hydrate(): { versions: ResumeVersion[]; activeVersionId: string; data: 
           photo: safePhotoDataUrl(version.data.personal.photo),
         },
       },
-      theme: { ...DEFAULT_THEME, ...version.theme, pageLimit: 1 as const },
+      theme: { ...DEFAULT_THEME, ...version.theme },
     }))
     const active = versions.find((version) => version.id === stored.activeVersionId) ?? versions[0]
     if (!active?.data?.personal || !Array.isArray(active.data.sections)) return seededVersions()
@@ -177,6 +182,7 @@ export const useResumeStore = create<ResumeState>()(
   temporal(
     (set, get) => ({
       ...initial,
+      documentLimit: documentLimitFor(getBootScope().kind === 'user' ? 'account' : 'guest'),
 
       updatePersonal: (patch) =>
         set((state) => ({ data: { ...state.data, personal: { ...state.data.personal, ...patch } } })),
@@ -541,6 +547,9 @@ export const useResumeStore = create<ResumeState>()(
           }
         }
 
+        // The store is the last line of defence: a caller that forgot its own
+        // check must not be able to create a sixth CV.
+        if (!canAddVersion(current.versions.length, current.documentLimit)) return
         const id = uid('ver')
         const version: ResumeVersion = {
           id,
@@ -566,7 +575,7 @@ export const useResumeStore = create<ResumeState>()(
         // Soft cap: a parsed upload must not become a 31st draft. Returning
         // null (rather than silently doing nothing) lets the dialog show the
         // actionable limit notice instead of "draft saved".
-        if (!canAddVersion(current.versions.length)) return null
+        if (!canAddVersion(current.versions.length, current.documentLimit)) return null
         const id = uid('ver')
         const now = Date.now()
         const version: ResumeVersion = {
@@ -591,7 +600,7 @@ export const useResumeStore = create<ResumeState>()(
         const state = get()
         // One guard for blank, sample and duplicate: all three add a draft.
         // Overwrites never reach here.
-        if (!canAddVersion(state.versions.length)) return false
+        if (!canAddVersion(state.versions.length, state.documentLimit)) return false
         const base = state.versions.map((version) =>
           version.id === state.activeVersionId
             ? { ...version, data: state.data, theme: state.theme, updatedAt: Date.now() }
@@ -660,7 +669,7 @@ export const useResumeStore = create<ResumeState>()(
 
       duplicateVersion: (versionId) => {
         const state = get()
-        if (!canAddVersion(state.versions.length)) return false
+        if (!canAddVersion(state.versions.length, state.documentLimit)) return false
         const source = state.versions.find((version) => version.id === versionId)
         if (!source) return false
         const data = versionId === state.activeVersionId ? state.data : source.data

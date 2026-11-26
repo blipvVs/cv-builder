@@ -118,6 +118,8 @@ export function TopBar({
         state.versions.find((version) => version.id === state.activeVersionId)
           ?.name,
     ) ?? t("topbar.untitled");
+  const versionsCount = useResumeStore((state) => state.versions.length);
+  const documentLimit = useResumeStore((state) => state.documentLimit);
   const canUndo = useStore(
     useResumeStore.temporal,
     (state) => state.pastStates.length > 0,
@@ -170,6 +172,19 @@ export function TopBar({
       </button>
 
       <div className="ml-auto flex items-center gap-1">
+        <span
+          className="chip hide-md tabular"
+          data-testid="draft-count"
+          title={t("topbar.draftCountTitle")}
+        >
+          {versionsCount} / {documentLimit}
+        </span>
+        {!session ? (
+          <a href="/login" className="chip hide-md" title={t("topbar.guestTitle")}>
+            <UserRound size={11} aria-hidden="true" />
+            {t("topbar.guest")}
+          </a>
+        ) : null}
         <span
           className="chip hide-md"
           title={t("topbar.localTitle")}

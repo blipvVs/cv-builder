@@ -12,7 +12,7 @@ import { Button } from "@/components/ui/button";
 import { saveSnapshot, useResumeStore } from "@/store/useResumeStore";
 import { useUiStore } from "@/store/useUiStore";
 import { relativeTime } from "@/lib/utils";
-import { VERSION_SOFT_CAP, canAddVersion, uniqueVersionName, versionCapacity } from "@/lib/versionLimits";
+import { canAddVersion, uniqueVersionName, versionCapacity } from "@/lib/versionLimits";
 import { toast } from "@/components/ui/toast";
 import { parseResumeFile } from "@/utils/resumeParser";
 import type { ParseResult } from "@/utils/resumeParser";
@@ -75,6 +75,7 @@ export function ImportDialog({
   const createVersion = useResumeStore((state) => state.createVersion);
   const switchVersion = useResumeStore((state) => state.switchVersion);
   const versions = useResumeStore((state) => state.versions);
+  const documentLimit = useResumeStore((state) => state.documentLimit);
   const activeVersionId = useResumeStore((state) => state.activeVersionId);
   const lastSavedAt = useUiStore((state) => state.lastSavedAt);
   const currentTheme = useResumeStore((state) => state.theme);
@@ -102,9 +103,9 @@ export function ImportDialog({
   // Overwriting is allowed at the cap; only adding is not. These two flags are
   // read from the live list, so the UI updates the moment a draft is deleted
   // in the other dialog.
-  const atCap = !canAddVersion(versions.length);
-  const nearCap = versionCapacity(versions.length) === "near";
-  const remaining = Math.max(0, VERSION_SOFT_CAP - versions.length);
+  const atCap = !canAddVersion(versions.length, documentLimit);
+  const nearCap = versionCapacity(versions.length, documentLimit) === "near";
+  const remaining = Math.max(0, documentLimit - versions.length);
   const blockedDraft =
     stage === "review" && Boolean(result) && !conflict && !savedDraftId && atCap;
 
@@ -223,7 +224,7 @@ export function ImportDialog({
 
   const addLocalDraft = (kind: "blank" | "sample") => {
     if (!createVersion(kind)) {
-      toast(t("versions.addBlocked", { limit: VERSION_SOFT_CAP }), "danger");
+      toast(t("versions.addBlocked", { limit: documentLimit }), "danger");
       return;
     }
     toast(kind === "blank" ? t("import.blankAdded") : t("import.sampleAdded"));
@@ -259,7 +260,7 @@ export function ImportDialog({
     // Last line of defence (the button is already disabled): an overwrite is
     // fine, a new draft is not.
     if (!replaceVersionId && !canAddVersion(versions.length)) {
-      toast(t("versions.addBlocked", { limit: VERSION_SOFT_CAP }), "danger");
+      toast(t("versions.addBlocked", { limit: documentLimit }), "danger");
       return;
     }
     const name = importedName();
@@ -422,7 +423,7 @@ export function ImportDialog({
                 />
                 <div>
                   <p className="font-medium text-ink">
-                    {t("versions.limitTitle", { limit: VERSION_SOFT_CAP })}
+                    {t("versions.limitTitle", { limit: documentLimit })}
                   </p>
                   <p className="mt-1">{t("versions.limitBody")}</p>
                 </div>
@@ -677,10 +678,10 @@ export function ImportDialog({
                 />
                 <div>
                   <p className="font-medium text-ink">
-                    {t("versions.limitTitle", { limit: VERSION_SOFT_CAP })}
+                    {t("versions.limitTitle", { limit: documentLimit })}
                   </p>
                   <p className="mt-1" id="import-limit-hint">
-                    {t("import.blockedNewImport", { limit: VERSION_SOFT_CAP })}
+                    {t("import.blockedNewImport", { limit: documentLimit })}
                   </p>
                 </div>
               </div>
