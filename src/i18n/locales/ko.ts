@@ -34,8 +34,7 @@ export const ko: Dict = {
   'site.nav.openEditor': '편집기 열기',
   'site.nav.primary': '주요 메뉴',
 
-  'footer.tagline':
-    '프라이빗하고 예측 가능한 CV 빌더. 직접 내보내거나 백업하지 않는 한 문서는 브라우저에 남습니다.',
+  'footer.tagline': '개인정보를 지키는 결정적 이력서 빌더. 문서는 이 브라우저에서 작성·보관되며 문서 서버는 없습니다.',
   'footer.badge': '처음부터 로컬 우선',
   'footer.product': '제품',
   'footer.trust': '신뢰',
@@ -49,21 +48,19 @@ export const ko: Dict = {
   'footer.contact': '문의',
   'footer.signIn': '로그인',
   'footer.howStorage': '로컬 저장 방식',
-  'footer.publicBeta': '공개 베타',
-  'footer.noAccount': '무료로 사용',
+  'footer.publicBeta': '무료로 사용',
+  'footer.noAccount': '계정 필요 없음',
   'footer.noUploads': 'CV 업로드 없음',
   'footer.copyright':
     '© {year} LocalCVBuilder. cv-builder는 홍콩 특별행정구의 LocalCVBuilder 제품입니다.',
   'footer.builtFor': 'CV를 업로드하고 싶지 않은 사람을 위해 만들었습니다.',
 
   'landing.meta.title': 'cv-builder — 프라이빗 로컬 우선 CV 빌더',
-  'landing.meta.description':
-    '실시간 캔버스, 8개 템플릿, 로컬 PDF 가져오기로 ATS에 맞는 CV를 만드세요. 암호화 백업을 켜지 않는 한 CV는 브라우저에 남습니다. AI로 문장을 다시 쓰지 않습니다.',
-  'landing.badge': '무료 · Google 로그인',
+  'landing.meta.description': '실시간 캔버스, 8개 템플릿, 로컬 PDF 가져오기로 ATS를 고려한 이력서를 만드세요. 계정 없이 시작할 수 있고 이력서는 이 브라우저를 벗어나지 않습니다. AI로 다시 쓰지 않습니다.',
+  'landing.badge': '무료 · 계정 필요 없음',
   'landing.hero.titleA': '브라우저 밖으로',
   'landing.hero.titleB': '나가지 않는 CV.',
-  'landing.hero.lead':
-    '실시간 A4 캔버스, ATS를 고려한 8개 템플릿, 예측 가능한 PDF 가져오기를 갖춘 정교한 로컬 우선 이력서 편집기. 암호화 백업을 켜지 않으면 아무것도 업로드되지 않습니다. AI로 다시 쓰지 않고, 특정 서비스에 묶이지도 않습니다.',
+  'landing.hero.lead': '실시간 A4 캔버스, ATS를 고려한 8개 템플릿, 예측 가능한 PDF 가져오기를 갖춘 정교한 로컬 우선 이력서 편집기. 계정 없이 1개, 로그인하면 5개까지 보관할 수 있으며 어떤 내용도 업로드되지 않습니다.',
   'landing.cta.start': '무료로 작성 시작',
   'landing.cta.templates': '템플릿 보기',
   'landing.assurance.device': '문서는 이 기기에 남습니다',
@@ -77,20 +74,19 @@ export const ko: Dict = {
   'landing.mock.play': '템플릿 전환 다시 시작',
   'landing.proof.label': '제품 정보',
   'landing.proof.uploadedValue': '0바이트',
-  'landing.proof.uploaded': '기본으로 업로드되는 CV 내용',
+  'landing.proof.uploaded': '의 CV 내용이 서버로 전송됩니다',
   'landing.proof.templatesValue': '8',
   'landing.proof.templates': 'ATS 등급이 있는 템플릿',
   'landing.proof.parsingValue': '100%',
   'landing.proof.parsing': '브라우저에서 처리되는 분석',
-  'landing.proof.pageValue': '1페이지',
-  'landing.proof.page': '목표, 넘치는 양을 실시간 표시',
+  'landing.proof.pageValue': '실시간',
+  'landing.proof.page': '페이지 수와 초과 표시',
   'landing.features.eyebrow': '다른 이유',
   'landing.features.title': '개인정보 보호는 설정이 아니라 제품입니다.',
   'landing.features.lead':
     '대부분의 이력서 도구는 템플릿을 보여주기 전에 경력 이력을 업로드하라고 합니다. cv-builder는 문서가 이미 기기에 있는 상태에서 시작합니다.',
   'landing.feature.local.title': '기본이 로컬',
-  'landing.feature.local.body':
-    '이력서는 이 브라우저의 IndexedDB에 저장됩니다. 초안은 여기서 로그인한 계정별로 나뉘고, 기본적으로 아무것도 업로드되지 않으며, 암호화 백업은 선택 사항으로 암호문만 저장합니다.',
+  'landing.feature.local.body': '이력서는 이 브라우저의 IndexedDB에 저장됩니다. 계정마다 별도의 워크스페이스가 있고(계정 없이 1개, 로그인 시 5개), CV 내용은 서버로 전송되지 않습니다.',
   'landing.feature.ats.title': 'ATS를 고려한 출력',
   'landing.feature.ats.body':
     '단일 단 템플릿, 선택 가능한 PDF 텍스트, 실제 제목, 절제된 자간. 이력서 파서를 견디도록 설계했습니다.',
@@ -104,8 +100,7 @@ export const ko: Dict = {
   'landing.feature.inline.body':
     '이름, 제목, 글머리 기호를 클릭해 페이지에서 바로 입력하세요. 문서 구조를 잃지 않고 섹션과 항목을 끌 수 있습니다.',
   'landing.feature.portable.title': '가지고 다닐 수 있는 설계',
-  'landing.feature.portable.body':
-    '선택 가능한 텍스트 레이어가 있는 디자인 PDF, 벡터 인쇄 PDF, JSON 백업을 내보내세요. 데이터가 계정에 갇히지 않습니다.',
+  'landing.feature.portable.body': '텍스트를 선택할 수 있는 디자인 PDF로 내보내거나 완전한 벡터 PDF로 인쇄하세요. 파일은 기기로 바로 저장되고 계정에 남지 않습니다.',
   'landing.templates.eyebrow': '8가지 시작점',
   'landing.templates.title': '파서를 존중하는 템플릿.',
   'landing.templates.lead':
@@ -116,12 +111,11 @@ export const ko: Dict = {
   'landing.step.import.title': '현재 CV 가져오기',
   'landing.step.import.body':
     'PDF, DOCX, TXT, JSON 파일을 끌어다 놓으세요. 가져오기가 기기에서 읽고 섹션, 날짜, 연락처를 제안합니다.',
-  'landing.step.shape.title': '한 장으로 다듬기',
+  'landing.step.shape.title': '레이아웃 다듬기',
   'landing.step.shape.body':
     '템플릿을 고르고 종이에서 편집하고 섹션을 끌어 보세요. 예산을 넘으면 “페이지 채우기”를 쓰면 됩니다.',
   'landing.step.export.title': '내보내고 사본 보관',
-  'landing.step.export.body':
-    '선택 가능한 텍스트 레이어가 있는 디자인 PDF, 벡터 인쇄 PDF, 내 소유의 JSON 백업을 내려받으세요.',
+  'landing.step.export.body': '텍스트를 선택할 수 있는 디자인 PDF를 내려받거나 벡터 PDF로 인쇄하세요. 사본은 내 기기에 남습니다.',
   'landing.ats.eyebrow': '약속이 아니라 파서',
   'landing.ats.title': '여기서 “ATS 대응”의 의미',
   'landing.ats.lead':
@@ -136,21 +130,19 @@ export const ko: Dict = {
   'landing.ats.limitsLink': '한계 읽기 →',
   'landing.privacy.eyebrow': '로컬 우선 약속',
   'landing.privacy.title': '당신의 경력은 우리의 데이터셋이 아닙니다.',
-  'landing.privacy.body':
-    '어떤 서버도 당신의 CV를 읽을 수 없습니다. 작업 사본은 브라우저의 IndexedDB에 있고, 분석은 기기의 pdf.js와 mammoth가 합니다. 유일한 선택적 업로드는 암호화 백업이며, Worker는 복호화할 수 없는 암호문으로 저장합니다. 원격 글꼴, 추적 스크립트, 광고 네트워크는 편집기에 없습니다.',
-  'landing.privacy.bullet1': '무료 Google 로그인으로 편집기를 엽니다. CV는 여전히 이 브라우저를 떠나지 않습니다.',
+  'landing.privacy.body': '이력서는 서버로 전송되지 않으므로 서버가 읽을 수 없습니다. 작업 사본은 브라우저 안의 IndexedDB에 있고, 분석은 pdf.js와 mammoth가 기기에서 수행합니다. 백업 업로드, 동기화, 기기 간 사본은 없습니다. 원격 글꼴, 추적 스크립트, 광고 네트워크는 편집기에 포함되지 않습니다.',
+  'landing.privacy.bullet1': '1개는 계정 없이 쓸 수 있고, 로그인하면 5개까지 각각 별도 워크스페이스에 보관됩니다.',
   'landing.privacy.bullet2': '사진은 저장 전에 기기에서 축소됩니다.',
-  'landing.privacy.bullet3':
-    '선택적 암호화 백업은 암호문만 저장하며 언제든 삭제할 수 있습니다.',
-  'landing.privacy.bullet4': 'JSON 백업으로 언제든 휴대 가능한 사본을 만들 수 있습니다.',
-  'landing.privacy.diagramLabel': '데이터 흐름도',
+  'landing.privacy.bullet3': '아무것도 업로드되지 않습니다. 클라우드 백업도 동기화도 없습니다.',
+  'landing.privacy.bullet4': '이 브라우저가 유일한 사본입니다. 정기적으로 백업 파일을 내려받으세요.',
+  'landing.privacy.diagramLabel': '파일이 가는 곳',
   'landing.privacy.browser': '이 브라우저',
   'landing.privacy.browserSub': 'CV · 사진 · 초안',
   'landing.privacy.indexeddb': 'IndexedDB',
-  'landing.privacy.optionalEncrypted': '선택, 암호화',
-  'landing.privacy.backup': '백업',
-  'landing.privacy.ciphertext': '암호문만',
-  'landing.privacy.noPlaintext': '평문 없음',
+  'landing.privacy.optionalEncrypted': '내보낼 때만',
+  'landing.privacy.backup': 'PDF 내보내기',
+  'landing.privacy.ciphertext': '기기에 저장',
+  'landing.privacy.noPlaintext': '서버 사본 없음',
   'landing.compare.eyebrow': '공정한 비교',
   'landing.compare.title': '일은 같고, 기본값이 다릅니다.',
   'landing.compare.lead':
@@ -159,12 +151,12 @@ export const ko: Dict = {
   'landing.compare.header': '기본 동작',
   'landing.compare.novo': 'Novoresume(Basic)',
   'landing.compare.canva': 'Canva(무료)',
-  'landing.compare.account.label': '편집기를 열려면 계정 필요',
-  'landing.compare.account.us': 'Google 로그인(무료)',
+  'landing.compare.account.label': '시작에 계정이 필요한가',
+  'landing.compare.account.us': '아니요 — 선택',
   'landing.compare.account.novo': '예',
   'landing.compare.account.canva': '예',
   'landing.compare.limit.label': '초안 한도',
-  'landing.compare.limit.us': '로컬 초안 최대 30개',
+  'landing.compare.limit.us': 'CV 5개(계정 없이 1개)',
   'landing.compare.limit.novo': '이력서 1개, 1페이지',
   'landing.compare.limit.canva': '이력서 제한 미공개',
   'landing.compare.brand.label': '무료 다운로드의 브랜드 표시',
@@ -185,19 +177,15 @@ export const ko: Dict = {
   'landing.compare.offline.canva': '이력서에 대해 미확인',
   'landing.compare.note':
     '비교는 기본 동작을 설명하며 모든 경쟁사나 유료 플랜을 포괄하지 않습니다. 협업이 파일을 로컬에 두는 것보다 중요하다면 클라우드 도구가 더 나은 선택일 수 있습니다.',
-  'landing.compare.sources':
-    '요금제 조건은 2026년 11월 24일 각 업체의 요금 페이지(novoresume.com/pricing, canva.com/pricing)에서 확인했습니다. 내용은 바뀔 수 있어 출시 전에 다시 확인합니다.',
+  'landing.compare.sources': '각사 요금 페이지(novoresume.com/pricing, canva.com/pricing)를 2026년 11월 24일에 확인한 내용입니다. 바뀔 수 있어 정기적으로 다시 확인합니다.',
   'landing.faq.eyebrow': '솔직한 답변',
   'landing.faq.title': '로컬 우선이 실제로 뜻하는 것.',
-  'landing.faq.account.q': '계정이 필요한가요?',
-  'landing.faq.account.a':
-    '네. 무료 Google 로그인으로 편집기를 엽니다. 계정은 선택 사항인 암호화 백업을 위한 것이며, CV는 이 브라우저에서 작성·저장·내보내기됩니다. 로그인으로 내용이 업로드되지 않습니다.',
+  'landing.faq.account.q': '시작하려면 계정이 필요한가요?',
+  'landing.faq.account.a': '아니요. 로그인 없이 이력서 1개를 작성하고 내보낼 수 있습니다. 무료 Google 로그인을 하면 5개까지, 각각 이 브라우저의 별도 워크스페이스에 보관됩니다. 어느 쪽이든 내용은 업로드되지 않습니다.',
   'landing.faq.upload.q': 'CV가 어딘가로 업로드되나요?',
-  'landing.faq.upload.a':
-    '아니요. 분석, 편집, 미리보기, PDF 생성이 모두 브라우저에서 실행됩니다. 나중에 암호화 백업을 켜도 기기 밖으로 나가는 것은 암호문뿐입니다.',
+  'landing.faq.upload.a': '아니요. 분석, 편집, 미리보기, PDF 생성이 모두 브라우저에서 실행되며 CV 내용은 서버로 전송되지 않습니다.',
   'landing.faq.clear.q': '브라우저 데이터를 지우면 어떻게 되나요?',
-  'landing.faq.clear.a':
-    '이 브라우저에 저장된 문서가 삭제됩니다. 그래서 앱이 JSON 백업과 일회성 알림을 제공합니다. 브라우저는 작업 사본이지 유일한 장기 보관소가 아니라고 생각하세요.',
+  'landing.faq.clear.a': '이 브라우저에 저장된 CV가 삭제되며, 서버에 복원할 사본은 없습니다. 정기적으로 백업 파일을 내려받아 안전한 곳에 보관하세요.',
   'landing.faq.linkedin.q': 'LinkedIn PDF를 가져올 수 있나요?',
   'landing.faq.linkedin.a':
     '대개 가능합니다. LinkedIn에서 프로필을 PDF로 내보내 가져오기에 넣으면 같은 로컬 파서가 읽고 정리할 섹션을 제안합니다. LinkedIn 전용 가져오기는 아직 없어 특이한 레이아웃은 손질이 더 필요할 수 있습니다.',
@@ -205,11 +193,10 @@ export const ko: Dict = {
   'landing.faq.ats.a':
     '직접 PDF에는 템플릿 위에 선택 가능한 보이지 않는 텍스트 레이어가 들어갑니다. 완전한 벡터 PDF가 필요하면 인쇄/PDF로 저장을 쓰세요. 두 경로 모두 시각적 레이아웃을 유지하고 파서에 실제 텍스트를 전달합니다.',
   'landing.faq.cost.q': '비용은 얼마인가요?',
-  'landing.faq.cost.a': '현재 완전히 무료입니다. 모든 템플릿과 내보내기 방식, 암호화 백업이 포함되며 유료 플랜은 없습니다.',
+  'landing.faq.cost.a': '무료로 사용할 수 있습니다. 모든 템플릿과 내보내기 방법이 포함되며, 이력서 1개에는 계정도 필요 없습니다.',
   'landing.final.eyebrow': '준비되면',
   'landing.final.title': 'CV는 쓰고, 데이터는 간직하세요.',
-  'landing.final.body':
-    '예시를 열거나 현재 파일을 가져오거나 빈 페이지에서 시작하세요. 모두 편집·되돌리기·내보내기가 가능하며 CV는 이 브라우저에 남습니다.',
+  'landing.final.body': '8개 템플릿 중 하나를 골라 입력하거나 지금 쓰는 파일을 가져오세요. 모두 편집·되돌리기·내보내기가 가능하고 CV는 이 브라우저에 남습니다.',
   'landing.final.cta': '편집기 열기',
 
   'section.summary': '직무 요약',
@@ -247,9 +234,7 @@ export const ko: Dict = {
   'login.eyebrow': '내 계정',
   'login.heading': 'cv-builder에 로그인',
   'login.headingSignedIn': '내 계정',
-  'login.lead': 'Google로 로그인하면 편집기가 열립니다. CV는 이 브라우저에서 작성·저장되며, 로그인으로 내용이 업로드되지 않습니다.',
-  'login.leadSignedIn': '계정은 이 브라우저가 누구의 로컬 작업 공간을 열지 정할 뿐입니다. 이력서는 기기에 남고 내용은 서버로 전송되지 않습니다.',
-  'login.checkingSession': '세션을 확인하는 중…',
+  'login.lead': 'Google로 로그인하면 이 브라우저에 CV를 5개까지 보관할 수 있습니다. 계정 없이도 1개를 쓸 수 있고, 어떤 내용도 업로드되지 않습니다.',  'login.leadSignedIn': 'CV는 서버가 아니라 이 브라우저에 있습니다. 이 계정에는 다른 계정과 분리된 전용 워크스페이스가 있습니다.',  'login.checkingSession': '세션을 확인하는 중…',
   'login.signedIn': '로그인됨',
   'login.unavailableTitle': '지금은 로그인을 사용할 수 없습니다.',
   'login.unavailableBody':
@@ -271,25 +256,20 @@ export const ko: Dict = {
   'login.backHome': '홈페이지로 돌아가기',
   'login.openEditor': '편집기 열기',
   'login.justLookingTitle': '둘러보는 중인가요?',
-  'login.justLookingBody': '홈페이지에서 cv-builder 기능을 볼 수 있습니다. 계정 없이도 바로 편집기를 열어 이력서 1개를 만들 수 있습니다.',
-  'login.deleteAccount': '계정 삭제',
-  'login.deleteConfirm': 'cv-builder 계정을 삭제할까요? 로그인 정보와 이 브라우저가 저장한 초안이 삭제됩니다. 되돌릴 수 없습니다.',
-  'login.deleteFailed': '계정을 삭제하지 못했습니다.',
+  'login.justLookingBody': '편집기는 계정 없이도 열리며 CV 1개를 둘 수 있습니다. 로그인하면 5개까지 늘어납니다.',  'login.deleteAccount': '계정 삭제',  'login.deleteConfirm': 'cv-builder 계정을 삭제할까요? 로그인 정보와 이 브라우저가 이 계정을 위해 저장한 CV가 삭제됩니다. 되돌릴 수 없습니다.',  'login.deleteFailed': '계정을 삭제하지 못했습니다.',
   'login.deleteFailedLong': '계정을 삭제하지 못했습니다. 다시 시도하거나 지원팀에 문의하세요.',
   'login.providerError': '{provider} 로그인을 시작하지 못했습니다. 잠시 후 다시 시도하세요.',
   'login.magicLinkFailed': '링크를 보내지 못했습니다. 다른 이메일 주소로 시도하세요.',
   'login.serviceFailed': '로그인 서비스에 연결하지 못했습니다. 잠시 후 다시 시도하세요.',
   'login.asideLabel': '계정 작동 방식',
   'login.asideEyebrow': '편집 노트 01',
-  'login.asideTitle': '인증하는 것은 클라우드이지 문서가 아닙니다.',
+  'login.asideTitle': '계정은 문서가 아니라 워크스페이스를 위한 것.',
   'login.asideBody':
     '편집기는 단순한 경계를 중심으로 설계되었습니다. CV의 주인은 브라우저입니다. 계정은 작업 공간의 문일 뿐이며 문서 자체는 함께 이동하지 않습니다.',
   'login.asideLocal': '로컬 작업 사본',
   'login.asideLocalSub': 'IndexedDB · 업로드 없음',
   'login.asideAccount': '내 계정',
-  'login.asideAccountSub': '이력서 5개 · 계정마다 하나의 작업 공간',
-  'login.asideList1': '이력서는 이 기기에만 남습니다. 계정은 이 브라우저가 누구의 작업 공간을 여는지만 정하며, 이력서 내용은 서버로 전송되지 않습니다.',
-  'login.asideList2': '기억할 비밀번호가 없습니다. 저장하거나 유출할 것도 없습니다.',
+  'login.asideAccountSub': 'CV 5개까지 · 별도 워크스페이스 · 업로드 없음',  'login.asideList1': 'CV는 이 기기에 남고 업로드되지 않습니다.',  'login.asideList2': '기억할 비밀번호가 없습니다. 저장하거나 유출할 것도 없습니다.',
   'login.asideList3':
     '계정을 삭제하면 이 기기에 저장된 해당 계정의 초안도 함께 삭제됩니다. 다른 계정에는 영향을 주지 않습니다.',
   'login.legalPrefix': '계속하면',
@@ -298,10 +278,7 @@ export const ko: Dict = {
   'login.legalPrivacy': '개인정보 처리방침',
   'login.legalSuffix': '에 동의하는 것으로 간주됩니다.',
   'login.signOutRemove': '이 기기에서 내 이력서도 삭제',
-  'login.signOutRemoveHint': '{email} 계정을 위해 이 브라우저가 저장한 초안을 삭제합니다. 다른 계정에는 영향이 없습니다.',
-  'login.signOutRemoveConfirmTitle': '이 기기에서 이력서를 삭제할까요?',
-  'login.signOutRemoveConfirmBody': '{email} 계정을 위해 이 브라우저가 저장한 초안이 삭제되며 되돌릴 수 없습니다. 서버에는 원래 사본이 없습니다.',
-  'login.signOutRemoveConfirm': '삭제하고 로그아웃',
+  'login.signOutRemoveHint': '이 브라우저가 {email}을(를) 위해 저장한 CV를 삭제합니다. 이 브라우저의 다른 계정에는 영향이 없습니다.',  'login.signOutRemoveConfirmTitle': '이 기기에서 이력서를 삭제할까요?',  'login.signOutRemoveConfirmBody': '이 브라우저가 {email}을(를) 위해 저장한 CV가 삭제됩니다. 되돌릴 수 없고 서버 사본이 없어 복원할 수 없습니다. 이 브라우저의 다른 계정에는 영향이 없습니다.',  'login.signOutRemoveConfirm': '삭제하고 로그아웃',
   'login.signOutRemoveFailed':
     '로그아웃했지만 초안을 삭제하지 못했습니다. 브라우저 설정에서 이 사이트의 데이터를 지우세요.',
 
@@ -318,15 +295,13 @@ export const ko: Dict = {
   'auth.default': '로그인이 완료되지 않았습니다. 다시 시도하세요. 작성한 내용은 사라지지 않았습니다.',
 
   'gate.boot': '로컬 작업 공간을 여는 중…',
-  'gate.docTitle': '편집기를 열려면 로그인하세요 — cv-builder',
+  'gate.docTitle': 'CV를 두 개 이상 보관하려면 로그인 — cv-builder',
   'gate.beta': '무료 · 공개',
-  'gate.title': '편집기를 열려면 로그인',
-  'gate.lead':
-    '편집기는 누구나 무료로 사용할 수 있습니다. Google로 로그인해 여세요. CV는 이 브라우저에서 작성·저장되며, 로그인으로 내용이 업로드되지 않습니다.',
+  'gate.title': 'CV를 5개까지 보관',
+  'gate.lead': '계정 없이도 CV 1개를 작성할 수 있습니다. Google로 로그인하면 5개까지, 각각 이 브라우저의 별도 워크스페이스에 보관됩니다. 아무것도 업로드되지 않습니다.',
   'gate.backHome': '홈페이지로 돌아가기',
   'gate.offlineTitle': '오프라인 상태입니다.',
-  'gate.offlineBody':
-    '로그인에는 연결이 필요합니다. 이 브라우저가 한 번 로그인을 확인하면 그다음부터는 연결 없이 편집기가 열립니다.',
+  'gate.offlineBody': '한 번 불러온 뒤에는 오프라인에서도 편집기를 쓸 수 있습니다. 로그인에는 연결이 필요합니다.',
   'gate.checkingOptions': '로그인 방법을 확인하는 중…',
   'gate.unavailableTitle': '로그인을 일시적으로 사용할 수 없습니다.',
   'gate.unavailableBody': '잠시 후 페이지를 새로고침하거나 조금 뒤에 다시 오세요.',
@@ -341,15 +316,14 @@ export const ko: Dict = {
   'gate.storageBlockedTitle': '이 브라우저는 로그인 상태를 기억할 수 없습니다.',
   'gate.storageBlockedBody':
     '편집기는 이 브라우저에서 연 계정을 저장해야 하는데, 브라우저가 그 저장을 막고 있습니다(시크릿 모드나 사이트 데이터 차단이 원인일 수 있습니다). 이 사이트의 사이트 데이터를 허용한 뒤 새로고침하세요.',
-  'gate.asideLabel': '편집기에 로그인이 필요한 이유',
+  'gate.asideLabel': '로그인으로 늘어나는 것',
   'gate.asideEyebrow': '개인정보 01',
-  'gate.asideTitle': '로그인은 편집기를 열 뿐, 당신의 파일을 열지 않습니다.',
-  'gate.asideBody':
-    '로그인으로 열리는 것은 편집기와, 원할 경우 암호화 백업입니다. 문서 자체는 브라우저를 떠나지 않으므로 로그인으로 작성 내용이 노출될 수 없습니다.',
+  'gate.asideTitle': '로그인이 나누는 것은 워크스페이스이지 파일이 아닙니다.',
+  'gate.asideBody': '로그인하면 이 브라우저에 계정별 워크스페이스와 CV 5개 공간이 생깁니다. 문서 자체는 브라우저를 벗어나지 않으므로 로그인으로 작성 내용이 노출되지 않습니다.',
   'gate.asideLocal': '로컬 작업 사본',
   'gate.asideLocalSub': 'IndexedDB · 업로드 없음',
   'gate.asideAccount': '내 계정',
-  'gate.asideAccountSub': 'Google 로그인 · 비밀번호 저장 없음',
+  'gate.asideAccountSub': 'Google 로그인 · CV 5개까지 · 비밀번호 저장 없음',
 
   'notfound.metaTitle': '페이지를 찾을 수 없습니다 — cv-builder',
   'notfound.back': 'cv-builder로 돌아가기',
@@ -386,11 +360,7 @@ export const ko: Dict = {
   'topbar.manageVersions': '초안 및 이력서 관리 — {name}',
   'topbar.untitled': '제목 없음',
   'topbar.localOnly': '로컬 전용',
-  'topbar.localTitle':
-    '문서는 이 브라우저의 IndexedDB에 저장됩니다. 암호화 백업을 켤 때만 업로드됩니다.',
-  'topbar.versionTitle': '버전',
-  'topbar.draftCountTitle': '이 작업 공간의 이력서',
-  'topbar.saving': '초안 저장 중…',
+  'topbar.localTitle': '문서는 이 브라우저의 IndexedDB에 저장되며 업로드되지 않습니다.',  'topbar.versionTitle': '버전',  'topbar.draftCountTitle': '이 작업 공간의 이력서',  'topbar.saving': '초안 저장 중…',
   'topbar.dirty': '저장되지 않은 변경',
   'topbar.saveError': '저장하지 못함',
   'topbar.savedAgo': '초안 저장됨 · {time}',
@@ -658,9 +628,7 @@ export const ko: Dict = {
   'design.pageMargins': '페이지 여백',
   'design.sectionSpacing': '섹션 간격',
   'design.pageBudget': '페이지 예산',
-  'design.onePage': '최대 3페이지',
-  'design.budgetNote': '이력서가 3페이지를 넘으면 cv-builder가 알려 주고 넘친 부분을 표시합니다. ‘페이지 채우기’로 글자와 간격을 조정하거나 인쇄／PDF 저장하세요. 모든 페이지가 출력되며 항목이 중간에 잘리지 않습니다.',
-  'design.fillPage': '페이지 채우기 — 모든 텍스트 자동 조정',
+  'design.onePage': '최대 3페이지',  'design.budgetNote': '이력서가 3페이지를 넘으면 cv-builder가 알려 주고 넘친 부분을 표시합니다. ‘페이지 채우기’로 글자와 간격을 조정하거나 인쇄／PDF 저장하세요. 모든 페이지가 출력되며 항목이 중간에 잘리지 않습니다.',  'design.fillPage': '페이지 채우기 — 모든 텍스트 자동 조정',
   'design.dates': '날짜',
   'design.dateFormat': '날짜 형식',
   'design.contactIcons': '연락처 아이콘',
@@ -777,8 +745,7 @@ export const ko: Dict = {
   'import.draftSavedTitle': '초안을 로컬에 저장했습니다.',
   'import.draftSavedBody':
     '이 창을 닫아도 최근 가져오기 또는 초안 및 이력서에서 복원할 수 있습니다.',
-  'import.draftFailed':
-    '분석한 초안은 이 탭에 열려 있지만 로컬 저장소에 쓰지 못했습니다. 브라우저 저장 공간이 가득 찼을 수 있습니다. JSON 백업을 내보내거나 공간을 확보하세요.',
+  'import.draftFailed': '가져온 초안이 이 탭에 열려 있지만 로컬 저장소에 쓰지 못했습니다. 브라우저 저장 공간이 부족할 수 있습니다. 백업 파일을 내려받거나 공간을 확보하세요.',
   'import.conflictTitle': '같은 이름의 초안이 이미 있습니다',
   'import.conflictBody':
     '“{name}” 초안은 {time}에 마지막으로 편집되었습니다. 교체하면 현재 내용이 “이전 버전”으로 30일 동안 보관되며 다른 초안은 그대로입니다.',
@@ -816,15 +783,7 @@ export const ko: Dict = {
   'versions.description':
     '최근 가져온 초안을 복원하거나 용도별 이력서를 전환하세요. 모든 초안은 이 브라우저에만 저장됩니다.',
   'versions.saveDraft': '초안 저장',
-  'versions.uploadFile': '파일 가져오기',
-  'versions.sample': '예시',
-  'versions.newBlank': '새 빈 문서',
-  'versions.chooseTemplate': '레이아웃 선택',
-  'versions.chooseTemplateLead':
-    '모든 빈 이력서는 8가지 레이아웃 중 하나에서 시작합니다. 고르면 바로 종이에 입력할 수 있습니다.',
-  'versions.useTemplate': '이 레이아웃 사용',
-  'versions.signInForMore': '이 작업 공간에는 이력서를 1개만 저장할 수 있습니다. 로그인하면 두 번째 이력서를 보관할 수 있습니다.',
-  'versions.versionName': '버전 이름',
+  'versions.uploadFile': '파일 가져오기',  'versions.sample': '예시',  'versions.newBlank': '새 빈 문서',  'versions.chooseTemplate': '레이아웃 선택',  'versions.chooseTemplateLead':    '모든 빈 이력서는 8가지 레이아웃 중 하나에서 시작합니다. 고르면 바로 종이에 입력할 수 있습니다.',  'versions.useTemplate': '이 레이아웃 사용',  'versions.signInForMore': '이 작업 공간에는 이력서를 1개만 저장할 수 있습니다. 로그인하면 두 번째 이력서를 보관할 수 있습니다.',  'versions.versionName': '버전 이름',
   'versions.saveName': '이름 저장',
   'versions.cancelRename': '이름 변경 취소',
   'versions.currentlyOpen': '현재 열려 있음',
@@ -852,22 +811,18 @@ export const ko: Dict = {
   'versions.previousRestoredUnsaved':
     '{date} 버전으로 복원했지만 초안을 저장하지 못했습니다 — 페이지를 새로 고치면 복원 전 내용으로 돌아갑니다.',
   'versions.previousExpired': '그 이전 버전은 더 이상 없습니다. 보관 기간은 30일입니다.',
-  'versions.count': '{count} / {limit}개 초안',
-  'versions.countOver': '초안 {count}개 — 새 초안은 {limit}개까지',
-  'versions.spaceUsed': '이 사이트가 이 브라우저에서 사용 중: {used}(최대 약 {quota})',
+  'versions.count': '{count}/{limit}개 초안',  'versions.countOver': 'CV {count}개 — 새 CV는 {limit}개까지',  'versions.spaceUsed': '이 사이트가 이 브라우저에서 사용 중: {used}(최대 약 {quota})',
   'versions.nearLimitTitle': '초안 {count}개 — 한도까지 {remaining}개 남음',
   'versions.nearLimitBody':
     '사본을 남기려면 초안을 내보낸 뒤 삭제하세요. {limit}개에 도달하면 새 초안과 복제는 멈추지만, 기존 초안과 같은 이름의 파일은 그 초안을 교체할 수 있습니다.',
-  'versions.limitTitle': '여기서 로그인한 계정에서는 새 초안을 {limit}개까지 만들 수 있습니다.',
-  'versions.limitBody':
-    '자리를 만들려면 초안을 삭제하세요(사본이 필요하면 먼저 내보내세요). 기존 초안과 같은 이름의 파일은 그 초안을 교체할 수 있습니다.',
-  'versions.addBlocked': '추가하지 않았습니다. 여기서 로그인한 계정이 초안 {limit}개 한도에 도달했습니다.',
+  'versions.limitTitle': '이 워크스페이스에서는 새 CV를 {limit}개까지 만들 수 있습니다.',
+  'versions.limitBody': 'CV를 삭제해 자리를 만드세요(사본이 필요하면 먼저 백업 파일을 내려받으세요). 기존 CV와 같은 이름의 파일은 그 CV를 대체할 수 있습니다.',
+  'versions.addBlocked': '추가하지 못했습니다. 이 워크스페이스가 {limit}개 한도에 도달했습니다.',
   'versions.sourceBlank': '빈 문서',
   'versions.sourceSample': '샘플',
   'versions.sourceDuplicate': '복사본',
   'versions.sourceCreated': '여기서 만듦',
-  'versions.footer': '실행 취소 기록은 버전마다 따로이며 전환하면 초기화됩니다. 사이트 데이터를 지우기 전에 백업 파일을 내려받으세요. cv-builder는 서버와 동기화하지 않습니다.',
-
+  'versions.footer': '실행 취소 기록은 CV마다 따로이며 전환하면 초기화됩니다. 사이트 데이터를 지우기 전에 백업 파일을 내려받으세요. 서버 사본은 없습니다.',
   // --- 로그인 전 초안 -----------------------------------------------------
   'guest.title': '로그인 전에 만든 초안',
   'guest.body':
@@ -878,8 +833,7 @@ export const ko: Dict = {
   'guest.bringBody':
     '이 브라우저의 계정에서 열리고 로그아웃 상태 작업 공간에서는 삭제됩니다. 이 브라우저의 다른 계정에는 보이지 않습니다.',
   'guest.exportTitle': '사본을 저장한 뒤 삭제',
-  'guest.exportBody':
-    '각 초안을 JSON 파일로 내려받은 뒤 확인하고 나서 이 브라우저에서 삭제합니다. 파일은 어느 계정에서든 다시 가져올 수 있습니다.',
+  'guest.exportBody': '각 초안을 백업 파일로 내려받고, 확인한 뒤 이 브라우저에서 삭제합니다. 파일은 어느 계정에서든 다시 가져올 수 있습니다.',
   'guest.exportConfirmTitle': '파일을 저장했나요?',
   'guest.exportConfirmBody':
     '내려받기가 {count}건 시작되었습니다. 아래에서 확인하기 전에는 이 브라우저에서 아무것도 삭제되지 않습니다.',
@@ -897,11 +851,7 @@ export const ko: Dict = {
     '초안은 이 브라우저에 그대로 있습니다. 사이트 데이터를 지우지 마세요. 새로고침해서 다시 시도하세요. 반복되면 이 사이트의 다른 탭을 닫고 시크릿 모드가 저장을 막고 있지 않은지 확인하세요.',
   'storage.unavailableRetry': '새로고침해서 다시 시도',
   'storage.title': 'CV는 이 브라우저에만 저장됩니다.',
-  'storage.body': '사이트 데이터를 지우거나 시크릿 모드를 쓰거나 기기를 바꾸면 함께 이동하지 않습니다. 백업 파일을 내려받아 휴대할 수 있는 사본을 남기세요.',
-  'storage.export': '백업 파일 내려받기',
-  'storage.downloaded': '백업을 내려받았습니다 — {file}',
-  'storage.failed': '백업 파일을 내려받지 못했습니다. ‘초안과 이력서’를 열어 다시 시도하세요.',
-  'storage.dismiss': '로컬 저장 알림 닫기',
+  'storage.body': '사이트 데이터를 지우거나 시크릿 모드를 쓰면 삭제되며, 서버에 사본이 없습니다. 내 사본을 챙기려면 백업 파일을 내려받으세요.',  'storage.export': '백업 파일 내려받기',  'storage.downloaded': '백업을 내려받았습니다 — {file}',  'storage.failed': '백업 파일을 내려받지 못했습니다. “초안 및 이력서”를 열고 다시 시도하세요.',  'storage.dismiss': '로컬 저장 알림 닫기',
 
   'inline.toolbar': '인라인 텍스트 서식',
   'inline.size': '크기',
@@ -930,8 +880,7 @@ export const ko: Dict = {
     '교체하거나 새 가져오기를 버리세요. 둘 다 유지하려면 빈자리가 필요합니다.',
   'import.keepBothBlocked':
     '이 가져오기는 저장되지 않았습니다. 둘 다 유지하려면 이 창을 닫고 “초안 및 이력서”에서 초안 하나를 삭제한 뒤 파일을 다시 가져오세요. 지금 “{name}” 초안을 교체할 수도 있습니다.',
-  'import.blockedNewImport':
-    '이 가져오기는 열려 있지만 저장되지 않았습니다. 여기서 로그인한 계정에는 이미 초안이 {limit}개 있습니다. “초안 및 이력서”에서 하나를 삭제하고(사본이 필요하면 먼저 내보내세요) 이 파일을 다시 가져오세요.',
+  'import.blockedNewImport': '이 가져오기는 열려 있지만 저장되지 않았습니다. 이 워크스페이스에는 이미 CV가 {limit}개 있습니다. “초안 및 이력서”에서 하나를 삭제하고(사본이 필요하면 먼저 백업 파일을 내려받으세요) 이 파일을 다시 가져오세요.',
   'guest.moveLimit':
     '아무것도 옮기지 않았습니다. 이 계정에는 이미 초안이 {account}개 있고 로그인 전 작업 공간에는 {guest}개가 있어 {limit}개 한도를 넘습니다. 먼저 계정에서 초안을 하나 삭제한 뒤 다시 시도하세요. 양쪽 모두 그대로입니다.',
 }

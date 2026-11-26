@@ -34,8 +34,7 @@ export const ja: Dict = {
   'site.nav.openEditor': 'エディターを開く',
   'site.nav.primary': 'メインナビ',
 
-  'footer.tagline':
-    'プライベートで再現性のあるCVビルダー。書き出しやバックアップを明示的に行わない限り、書類はブラウザーの中に留まります。',
+  'footer.tagline': 'プライバシー重視の決定的な履歴書ビルダー。書類はこのブラウザーで作成・保存され、書類用のサーバーはありません。',
   'footer.badge': 'ローカル優先設計',
   'footer.product': '製品',
   'footer.trust': '信頼',
@@ -49,21 +48,19 @@ export const ja: Dict = {
   'footer.contact': 'お問い合わせ',
   'footer.signIn': 'ログイン',
   'footer.howStorage': 'ローカル保存の仕組み',
-  'footer.publicBeta': 'パブリックベータ',
-  'footer.noAccount': '無料で利用可能',
+  'footer.publicBeta': '無料で利用できます',
+  'footer.noAccount': 'アカウント不要',
   'footer.noUploads': 'CVのアップロードなし',
   'footer.copyright':
     '© {year} LocalCVBuilder。cv-builder は香港特別行政区の LocalCVBuilder の製品です。',
   'footer.builtFor': 'CVをアップロードしたくない人のために作りました。',
 
   'landing.meta.title': 'cv-builder — プライベートでローカル優先のCVビルダー',
-  'landing.meta.description':
-    'ライブキャンバス、8つのテンプレート、ローカルでのPDF読み込みでATS対応のCVを作成。暗号化バックアップを有効にしない限り、CVはブラウザーの中に留まります。AIによる書き換えはありません。',
-  'landing.badge': '無料・Google ログイン',
+  'landing.meta.description': 'ライブキャンバス、8つのテンプレート、ローカルでの PDF 読み込みで ATS を意識した履歴書を作成。アカウントなしで始められ、履歴書がこのブラウザーの外に出ることはありません。AI による書き換えなし。',
+  'landing.badge': '無料 · アカウント不要',
   'landing.hero.titleA': 'ブラウザーの外に',
   'landing.hero.titleB': '出ないCVを。',
-  'landing.hero.lead':
-    'ライブA4キャンバス、ATSを意識した8つのテンプレート、決定的なPDFインポーターを備えた、正確なローカル優先の履歴書エディター。暗号化バックアップをオンにしない限り何もアップロードされません。AIによる書き換えも、囲い込みもありません。',
+  'landing.hero.lead': 'ライブ A4 キャンバス、ATS を意識した 8 つのテンプレート、決定的な PDF インポーターを備えた、正確なローカル優先の履歴書エディター。アカウントなしで 1 件、ログインすれば 5 件まで保存でき、内容がアップロードされることはありません。',
   'landing.cta.start': '無料で書き始める',
   'landing.cta.templates': 'テンプレートを見る',
   'landing.assurance.device': '書類はこの端末に留まります',
@@ -77,20 +74,19 @@ export const ja: Dict = {
   'landing.mock.play': 'テンプレートの切り替えを再開',
   'landing.proof.label': '製品の事実',
   'landing.proof.uploadedValue': '0バイト',
-  'landing.proof.uploaded': '既定でアップロードされるCV内容',
+  'landing.proof.uploaded': 'CV 内容のうちサーバーへ送られる量',
   'landing.proof.templatesValue': '8',
   'landing.proof.templates': 'ATS評価付きテンプレート',
   'landing.proof.parsingValue': '100%',
   'landing.proof.parsing': 'の解析がブラウザー内で完結',
-  'landing.proof.pageValue': '1ページ',
-  'landing.proof.page': 'を目標に、あふれ量をその場で表示',
+  'landing.proof.pageValue': '常時表示',
+  'landing.proof.page': 'ページ数と超過の目安',
   'landing.features.eyebrow': '他とは違う理由',
   'landing.features.title': 'プライバシーは設定ではなく、製品そのもの。',
   'landing.features.lead':
     '多くの履歴書ツールは、テンプレートを見せる前に職歴のアップロードを求めます。cv-builder は、書類がすでにあなたの端末にある状態から始まります。',
   'landing.feature.local.title': '既定でローカル',
-  'landing.feature.local.body':
-    '履歴書はこのブラウザーの IndexedDB に保存されます。下書きはここでログインしたアカウントごとに分かれ、既定では何もアップロードされません。暗号化バックアップは任意で、暗号文のみを保存します。',
+  'landing.feature.local.body': '履歴書はこのブラウザーの IndexedDB に保存されます。アカウントごとに独立したワークスペースがあり（アカウントなしで 1 件、ログインで 5 件）、CV の内容がサーバーへ送られることはありません。',
   'landing.feature.ats.title': 'ATSを意識した出力',
   'landing.feature.ats.body':
     '1段組のテンプレート、選択できるPDFテキスト、本物の見出し、控えめな字間。履歴書パーサーに耐えるよう設計しています。',
@@ -104,8 +100,7 @@ export const ja: Dict = {
   'landing.feature.inline.body':
     '氏名・見出し・箇条書きをクリックして、ページ上で直接入力。書類構造を保ったまま、セクションや項目をドラッグできます。',
   'landing.feature.portable.title': '持ち運べる設計',
-  'landing.feature.portable.body':
-    '選択可能なテキスト層を持つデザインPDF、ベクター印刷PDF、JSONバックアップを書き出せます。データがアカウントに閉じ込められることはありません。',
+  'landing.feature.portable.body': 'テキストを選択できるデザイン PDF を書き出すか、完全にベクターの PDF を印刷できます。ファイルは端末に直接保存され、アカウントには残りません。',
   'landing.templates.eyebrow': '8つの出発点',
   'landing.templates.title': 'パーサーを尊重するテンプレート。',
   'landing.templates.lead':
@@ -116,12 +111,11 @@ export const ja: Dict = {
   'landing.step.import.title': '今のCVを持ち込む',
   'landing.step.import.body':
     'PDF・DOCX・TXT・JSONをドロップ。インポーターが端末内で読み取り、セクション・日付・連絡先を提案します。',
-  'landing.step.shape.title': '1ページに整える',
+  'landing.step.shape.title': 'レイアウトを整える',
   'landing.step.shape.body':
     'テンプレートを選び、紙面で編集し、セクションをドラッグ。ページからあふれたら「ページを埋める」を使います。',
   'landing.step.export.title': '書き出して手元に残す',
-  'landing.step.export.body':
-    '選択可能なテキスト層を持つデザインPDF、ベクター印刷PDF、自分のものになるJSONバックアップをダウンロードできます。',
+  'landing.step.export.body': 'テキストを選択できるデザイン PDF をダウンロードするか、ベクター PDF を印刷します。コピーはあなたの端末に残ります。',
   'landing.ats.eyebrow': '約束ではなく、パーサー',
   'landing.ats.title': 'ここでの「ATS対応」の意味',
   'landing.ats.lead':
@@ -136,21 +130,19 @@ export const ja: Dict = {
   'landing.ats.limitsLink': '限界を読む →',
   'landing.privacy.eyebrow': 'ローカル優先の約束',
   'landing.privacy.title': 'あなたの職歴は、私たちのデータセットではありません。',
-  'landing.privacy.body':
-    'どのサーバーもあなたのCVを読めません。作業コピーはブラウザー内の IndexedDB にあり、解析は端末上の pdf.js と mammoth が行います。唯一の任意アップロードは暗号化バックアップで、Worker は復号できない暗号文として保存します。リモートフォント、追跡スクリプト、広告ネットワークはエディターに含まれません。',
-  'landing.privacy.bullet1': '無料の Google ログインでエディターを開きます。CV は今までどおりブラウザーの外に出ません。',
+  'landing.privacy.body': '履歴書はサーバーへ送られないため、サーバー側から読むことはできません。作業コピーはブラウザー内の IndexedDB にあり、解析は pdf.js と mammoth が端末上で行います。バックアップのアップロード、同期、端末間のコピーはありません。リモートフォント、トラッキングスクリプト、広告ネットワークはエディターに含まれません。',
+  'landing.privacy.bullet1': '1 件ならアカウント不要。ログインすると 5 件まで、それぞれ独立したワークスペースに保存できます。',
   'landing.privacy.bullet2': '写真は保存前に端末内で縮小されます。',
-  'landing.privacy.bullet3':
-    '任意の暗号化バックアップは暗号文のみを保存し、いつでも削除できます。',
-  'landing.privacy.bullet4': 'JSONバックアップでいつでも持ち運べるコピーを取れます。',
-  'landing.privacy.diagramLabel': 'データフロー図',
+  'landing.privacy.bullet3': '何もアップロードされません。クラウドバックアップも同期もありません。',
+  'landing.privacy.bullet4': 'このブラウザーが唯一のコピーです。定期的にバックアップファイルをダウンロードしてください。',
+  'landing.privacy.diagramLabel': 'ファイルの行き先',
   'landing.privacy.browser': 'このブラウザー',
   'landing.privacy.browserSub': 'CV · 写真 · 下書き',
   'landing.privacy.indexeddb': 'IndexedDB',
-  'landing.privacy.optionalEncrypted': '任意・暗号化',
-  'landing.privacy.backup': 'バックアップ',
-  'landing.privacy.ciphertext': '暗号文のみ',
-  'landing.privacy.noPlaintext': '平文なし',
+  'landing.privacy.optionalEncrypted': '書き出すときだけ',
+  'landing.privacy.backup': 'PDF 書き出し',
+  'landing.privacy.ciphertext': '端末に保存',
+  'landing.privacy.noPlaintext': 'サーバーにコピーなし',
   'landing.compare.eyebrow': '公平な比較',
   'landing.compare.title': '仕事は同じ、既定値が違う。',
   'landing.compare.lead':
@@ -159,12 +151,12 @@ export const ja: Dict = {
   'landing.compare.header': '既定の動作',
   'landing.compare.novo': 'Novoresume（Basic）',
   'landing.compare.canva': 'Canva（無料）',
-  'landing.compare.account.label': 'エディターを開くのにアカウントが必要',
-  'landing.compare.account.us': 'Google ログイン（無料）',
+  'landing.compare.account.label': '始めるのにアカウントが必要か',
+  'landing.compare.account.us': '不要（任意）',
   'landing.compare.account.novo': 'はい',
   'landing.compare.account.canva': 'はい',
   'landing.compare.limit.label': '下書きの上限',
-  'landing.compare.limit.us': 'ローカル下書きは最大 30 件',
+  'landing.compare.limit.us': 'CV 5 件（アカウントなしは 1 件）',
   'landing.compare.limit.novo': '履歴書1件、1ページ',
   'landing.compare.limit.canva': '履歴書の上限は非公開',
   'landing.compare.brand.label': '無料ダウンロードのブランド表示',
@@ -185,19 +177,15 @@ export const ja: Dict = {
   'landing.compare.offline.canva': '履歴書では未確認',
   'landing.compare.note':
     '比較は既定値を示すもので、すべての競合他社や有料プランを網羅するものではありません。共同作業をファイルのローカル保持より重視するなら、クラウドツールが正解になることもあります。',
-  'landing.compare.sources':
-    'プラン条件は2026年11月24日に各社の料金ページ（novoresume.com/pricing と canva.com/pricing）から確認しました。内容は変わるため、公開前に再確認します。',
+  'landing.compare.sources': '各社の料金ページ（novoresume.com/pricing、canva.com/pricing）を 2026 年 11 月 24 日に確認した内容です。内容は変わるため、定期的に再確認します。',
   'landing.faq.eyebrow': '率直な回答',
   'landing.faq.title': 'ローカル優先が実際に意味すること。',
-  'landing.faq.account.q': 'アカウントは必要ですか？',
-  'landing.faq.account.a':
-    'はい。無料の Google ログインでエディターが開きます。アカウントは暗号化バックアップ（任意）のためにあり、CV はこのブラウザーで作成・保存・書き出しされます。ログインで内容がアップロードされることはありません。',
+  'landing.faq.account.q': '始めるのにアカウントは必要ですか？',
+  'landing.faq.account.a': 'いいえ。ログインせずに 1 件の CV を書いて書き出せます。無料の Google ログインで 5 件まで、それぞれこのブラウザー内の独立したワークスペースに保存できます。どちらでも内容はアップロードされません。',
   'landing.faq.upload.q': 'CVはどこかにアップロードされますか？',
-  'landing.faq.upload.a':
-    'いいえ。解析・編集・プレビュー・PDF生成はすべてブラウザー内で動きます。後から暗号化バックアップを有効にした場合も、端末から出るのは暗号文だけです。',
+  'landing.faq.upload.a': 'いいえ。解析、編集、プレビュー、PDF 生成はすべてブラウザー内で動き、CV の内容がサーバーへ送られることはありません。',
   'landing.faq.clear.q': 'ブラウザーのデータを消したらどうなりますか？',
-  'landing.faq.clear.a':
-    'このブラウザーに保存された書類は削除されます。そのためアプリはJSONバックアップと一度きりのリマインダーを用意しています。ブラウザーは作業コピーであり、唯一の長期保管場所ではないと考えてください。',
+  'landing.faq.clear.a': 'このブラウザーに保存された CV は削除され、サーバーに復元できるコピーはありません。定期的にバックアップファイルをダウンロードし、安全な場所に保管してください。',
   'landing.faq.linkedin.q': 'LinkedInのPDFを読み込めますか？',
   'landing.faq.linkedin.a':
     'たいていは可能です。LinkedInからプロフィールをPDFで書き出してインポーターにドロップすると、同じローカルパーサーが読み取り、修正できるセクションを提案します。LinkedIn専用の読み込みは未実装のため、特殊なレイアウトは手直しが必要な場合があります。',
@@ -205,10 +193,10 @@ export const ja: Dict = {
   'landing.faq.ats.a':
     '直接PDFには、テンプレートの上に選択可能な不可視テキスト層が入ります。完全なベクターPDFが必要なら「印刷／PDFとして保存」を使ってください。どちらも見た目のレイアウトを保ち、パーサーに本物のテキストを渡します。',
   'landing.faq.cost.q': '料金はいくらですか？',
-  'landing.faq.cost.a': '現在は完全に無料です。すべてのテンプレート、書き出し方法、暗号化バックアップを含み、有料プランはありません。',
+  'landing.faq.cost.a': '無料で使えます。すべてのテンプレートと書き出し方法が含まれ、CV 1 件ならアカウントも不要です。',
   'landing.final.eyebrow': '準備ができたら',
   'landing.final.title': 'CVを書く。データは手元に。',
-  'landing.final.body': 'サンプルを開くか、今のファイルを読み込むか、白紙から始めましょう。すべて編集・取り消し・書き出しができ、CV はこのブラウザーに留まります。',
+  'landing.final.body': '8 つのテンプレートから選んで入力するか、今のファイルを読み込んでください。すべて編集・元に戻す・書き出しができ、CV はこのブラウザーに残ります。',
   'landing.final.cta': 'エディターを開く',
 
   'section.summary': '職務要約',
@@ -246,9 +234,7 @@ export const ja: Dict = {
   'login.eyebrow': 'あなたのアカウント',
   'login.heading': 'cv-builder にログイン',
   'login.headingSignedIn': 'あなたのアカウント',
-  'login.lead': 'Google でログインするとエディターが開きます。CV はこのブラウザーで作成・保存され、ログインで内容がアップロードされることはありません。',
-  'login.leadSignedIn': 'アカウントは、このブラウザーが誰のローカル作業領域を開くかだけを決めます。履歴書は端末に残り、内容がサーバーへ送られることはありません。',
-  'login.checkingSession': 'セッションを確認しています…',
+  'login.lead': 'Google でログインすると、このブラウザーに CV を 5 件まで保存できます。アカウントなしでも 1 件は使え、内容がアップロードされることはありません。',  'login.leadSignedIn': 'CV はサーバーではなく、このブラウザーにあります。このアカウントには他のアカウントと分かれた専用のワークスペースがあります。',  'login.checkingSession': 'セッションを確認しています…',
   'login.signedIn': 'ログイン済み',
   'login.unavailableTitle': '現在ログインを利用できません。',
   'login.unavailableBody':
@@ -270,10 +256,7 @@ export const ja: Dict = {
   'login.backHome': 'ホームページに戻る',
   'login.openEditor': 'エディターを開く',
   'login.justLookingTitle': '見ているだけですか？',
-  'login.justLookingBody': 'トップページに cv-builder の説明があります。アカウントなしでも、そのまま編集を開いて履歴書を 1 件作れます。',
-  'login.deleteAccount': 'アカウントを削除',
-  'login.deleteConfirm': 'cv-builder アカウントを削除しますか？ログイン情報と、このブラウザーが保存した下書きが削除されます。元に戻せません。',
-  'login.deleteFailed': 'アカウントを削除できませんでした。',
+  'login.justLookingBody': 'エディターはアカウントなしでも開け、CV 1 件を置けます。ログインすると 5 件までになります。',  'login.deleteAccount': 'アカウントを削除',  'login.deleteConfirm': 'cv-builder のアカウントを削除しますか？ログイン情報と、このブラウザーがこのアカウント用に保存した CV が削除されます。元に戻せません。',  'login.deleteFailed': 'アカウントを削除できませんでした。',
   'login.deleteFailedLong':
     'アカウントを削除できませんでした。もう一度試すか、サポートにお問い合わせください。',
   'login.providerError': '{provider} のログインを開始できませんでした。少ししてからお試しください。',
@@ -281,15 +264,13 @@ export const ja: Dict = {
   'login.serviceFailed': 'ログインサービスに接続できませんでした。少ししてからお試しください。',
   'login.asideLabel': 'アカウントの仕組み',
   'login.asideEyebrow': '編集ノート 01',
-  'login.asideTitle': '認証するのはクラウドであり、書類ではありません。',
+  'login.asideTitle': 'アカウントは書類ではなくワークスペースのため。',
   'login.asideBody':
     'エディターは単純な境界で設計されています。CV を所有するのはブラウザーです。アカウントはワークスペースへの扉であり、書類そのものが一緒に移動することはありません。',
   'login.asideLocal': 'ローカルの作業コピー',
   'login.asideLocalSub': 'IndexedDB · アップロードなし',
   'login.asideAccount': 'あなたのアカウント',
-  'login.asideAccountSub': '履歴書 5 件 · アカウントごとに 1 ワークスペース',
-  'login.asideList1': '履歴書はこの端末にだけ残ります。アカウントはこのブラウザーが誰のワークスペースを開くかだけを決め、履歴書の内容が送られることはありません。',
-  'login.asideList2': '覚えるパスワードはありません。保存も漏洩もありません。',
+  'login.asideAccountSub': 'CV 5 件まで · 独立ワークスペース · アップロードなし',  'login.asideList1': 'CV はこの端末に残り、アップロードされることはありません。',  'login.asideList2': '覚えるパスワードはありません。保存も漏洩もありません。',
   'login.asideList3':
     'アカウントを削除すると、この端末に保存されたそのアカウントの下書きも削除されます。他のアカウントには影響しません。',
   'login.legalPrefix': '続行すると、',
@@ -298,10 +279,7 @@ export const ja: Dict = {
   'login.legalPrivacy': 'プライバシーポリシー',
   'login.legalSuffix': 'に同意したものとみなされます。',
   'login.signOutRemove': 'この端末から履歴書も削除する',
-  'login.signOutRemoveHint': '{email} のためにこのブラウザーが保存した下書きを削除します。他のアカウントには影響しません。',
-  'login.signOutRemoveConfirmTitle': 'この端末から履歴書を削除しますか？',
-  'login.signOutRemoveConfirmBody': '{email} のためにこのブラウザーが保存した下書きは削除され、元に戻せません。サーバーには元々コピーがありません。',
-  'login.signOutRemoveConfirm': '削除してログアウト',
+  'login.signOutRemoveHint': 'このブラウザーが {email} 用に保存した CV を削除します。このブラウザーの他のアカウントには影響しません。',  'login.signOutRemoveConfirmTitle': 'この端末から履歴書を削除しますか？',  'login.signOutRemoveConfirmBody': 'このブラウザーが {email} 用に保存した CV は削除されます。元に戻せず、サーバーにコピーがないため復元できません。このブラウザーの他のアカウントには影響しません。',  'login.signOutRemoveConfirm': '削除してログアウト',
   'login.signOutRemoveFailed':
     'ログアウトしましたが、下書きを削除できませんでした。ブラウザーの設定でこのサイトのデータを消去してください。',
 
@@ -319,15 +297,13 @@ export const ja: Dict = {
   'auth.default': 'ログインが完了しませんでした。もう一度お試しください。書いた内容は失われていません。',
 
   'gate.boot': 'ローカルワークスペースを開いています…',
-  'gate.docTitle': 'エディターを開くにはログインしてください — cv-builder',
+  'gate.docTitle': '2 件目以降の CV を保存するにはログイン — cv-builder',
   'gate.beta': '無料・公開中',
-  'gate.title': 'エディターを開くにはログイン',
-  'gate.lead':
-    'エディターは誰でも無料で使えます。Google でログインして開いてください。CV はこのブラウザーで作成・保存され、ログインで内容がアップロードされることはありません。',
+  'gate.title': 'CV を 5 件まで保存',
+  'gate.lead': 'アカウントなしでも 1 件の CV を書けます。Google でログインすると 5 件まで、それぞれこのブラウザー内の独立したワークスペースに保存できます。何もアップロードされません。',
   'gate.backHome': 'ホームページに戻る',
   'gate.offlineTitle': 'オフラインです。',
-  'gate.offlineBody':
-    'ログインには接続が必要です。このブラウザーが一度ログインを確認すれば、以降は接続なしでエディターが開きます。',
+  'gate.offlineBody': '読み込み済みならオフラインでもエディターは使えます。ログインには接続が必要です。',
   'gate.checkingOptions': 'ログイン方法を確認しています…',
   'gate.unavailableTitle': 'ログインは一時的に利用できません。',
   'gate.unavailableBody': '少し待って再読み込みするか、しばらくしてから戻ってきてください。',
@@ -342,15 +318,14 @@ export const ja: Dict = {
   'gate.storageBlockedTitle': 'このブラウザーはログイン状態を記憶できません。',
   'gate.storageBlockedBody':
     'エディターは、このブラウザーで開いたアカウントを保存する必要がありますが、ブラウザーがその保存を妨げています（プライベートモードやサイトデータのブロックが原因です）。このサイトのサイトデータを許可してから再読み込みしてください。',
-  'gate.asideLabel': 'エディターにログインが必要な理由',
+  'gate.asideLabel': 'ログインで増えるもの',
   'gate.asideEyebrow': 'プライバシー 01',
-  'gate.asideTitle': 'ログインが開くのはエディターであり、あなたのファイルではありません。',
-  'gate.asideBody':
-    'ログインで開くのはエディターと、希望すれば暗号化バックアップです。書類そのものはブラウザーの外に出ないため、ログインで書いた内容が露出することはありません。',
+  'gate.asideTitle': 'ログインが分けるのはワークスペースで、ファイルではありません。',
+  'gate.asideBody': 'ログインすると、このブラウザーにアカウントごとのワークスペースと CV 5 件分の枠ができます。書類そのものはブラウザーの外に出ないため、ログインで書いた内容が見られることはありません。',
   'gate.asideLocal': 'ローカルの作業コピー',
   'gate.asideLocalSub': 'IndexedDB · アップロードなし',
   'gate.asideAccount': 'あなたのアカウント',
-  'gate.asideAccountSub': 'Googleログイン · パスワード保存なし',
+  'gate.asideAccountSub': 'Google ログイン · CV 5 件まで · パスワード保存なし',
 
   'notfound.metaTitle': 'ページが見つかりません — cv-builder',
   'notfound.back': 'cv-builder に戻る',
@@ -387,11 +362,7 @@ export const ja: Dict = {
   'topbar.manageVersions': '下書きと履歴書を管理 — {name}',
   'topbar.untitled': '無題',
   'topbar.localOnly': 'ローカルのみ',
-  'topbar.localTitle':
-    '書類はこのブラウザーの IndexedDB に保存されています。暗号化バックアップをオンにした場合だけアップロードされます。',
-  'topbar.versionTitle': 'バージョン',
-  'topbar.draftCountTitle': 'このワークスペースの履歴書',
-  'topbar.saving': '下書きを保存中…',
+  'topbar.localTitle': '書類はこのブラウザーの IndexedDB に保存され、アップロードされることはありません。',  'topbar.versionTitle': 'バージョン',  'topbar.draftCountTitle': 'このワークスペースの履歴書',  'topbar.saving': '下書きを保存中…',
   'topbar.dirty': '未保存の変更',
   'topbar.saveError': '保存できません',
   'topbar.savedAgo': '下書きを保存しました（{time}）',
@@ -661,9 +632,7 @@ export const ja: Dict = {
   'design.pageMargins': 'ページ余白',
   'design.sectionSpacing': 'セクション間隔',
   'design.pageBudget': 'ページ予算',
-  'design.onePage': '最大 3 ページ',
-  'design.budgetNote': '履歴書が 3 ページを超えると cv-builder が警告し、はみ出し部分を示します。「ページを埋める」で文字と余白を調整するか、印刷／PDF 保存してください。すべてのページが出力され、項目が途中で切れることはありません。',
-  'design.fillPage': 'ページを埋める — 全テキストを自動調整',
+  'design.onePage': '最大 3 ページ',  'design.budgetNote': '履歴書が 3 ページを超えると cv-builder が警告し、はみ出し部分を示します。「ページを埋める」で文字と余白を調整するか、印刷／PDF 保存してください。すべてのページが出力され、項目が途中で切れることはありません。',  'design.fillPage': 'ページを埋める — 全テキストを自動調整',
   'design.dates': '日付',
   'design.dateFormat': '日付形式',
   'design.contactIcons': '連絡先アイコン',
@@ -781,8 +750,7 @@ export const ja: Dict = {
   'import.draftSavedTitle': '下書きをローカルに保存しました。',
   'import.draftSavedBody':
     'このウィンドウを閉じても、「最近の読み込み」または「下書きと履歴書」から復元できます。',
-  'import.draftFailed':
-    '解析した下書きはこのタブで開いていますが、ローカルストレージに書き込めませんでした。ブラウザーの保存領域が満杯かもしれません。JSONバックアップを書き出すか、空きを作ってください。',
+  'import.draftFailed': '読み込んだ下書きはこのタブで開いていますが、ローカルストレージに保存できませんでした。ブラウザーの空き容量が足りない可能性があります。バックアップファイルをダウンロードするか、容量を空けてください。',
   'import.conflictTitle': '同じ名前の下書きがすでにあります',
   'import.conflictBody':
     '「{name}」は {time} に最後に編集されました。置き換えると現在の内容は「前のバージョン」として 30 日間保持され、他の下書きには影響しません。',
@@ -820,15 +788,7 @@ export const ja: Dict = {
   'versions.description':
     '最近読み込んだ下書きを復元するか、用途別の履歴書を切り替えます。下書きはすべてこのブラウザーにのみ保存されます。',
   'versions.saveDraft': '下書きを保存',
-  'versions.uploadFile': 'ファイルを読み込む',
-  'versions.sample': 'サンプル',
-  'versions.newBlank': '新しい白紙',
-  'versions.chooseTemplate': 'レイアウトを選ぶ',
-  'versions.chooseTemplateLead':
-    '空白の履歴書は 8 つのレイアウトのどれかから始まります。選ぶとそのまま紙面に入力できます。',
-  'versions.useTemplate': 'このレイアウトを使う',
-  'versions.signInForMore': 'このワークスペースに保存できる履歴書は 1 件です。ログインすると 2 件目を保存できます。',
-  'versions.versionName': 'バージョン名',
+  'versions.uploadFile': 'ファイルを読み込む',  'versions.sample': 'サンプル',  'versions.newBlank': '新しい白紙',  'versions.chooseTemplate': 'レイアウトを選ぶ',  'versions.chooseTemplateLead':    '空白の履歴書は 8 つのレイアウトのどれかから始まります。選ぶとそのまま紙面に入力できます。',  'versions.useTemplate': 'このレイアウトを使う',  'versions.signInForMore': 'このワークスペースに保存できる履歴書は 1 件です。ログインすると 2 件目を保存できます。',  'versions.versionName': 'バージョン名',
   'versions.saveName': '名前を保存',
   'versions.cancelRename': '名前の変更を中止',
   'versions.currentlyOpen': '現在開いています',
@@ -857,21 +817,19 @@ export const ja: Dict = {
     '{date} のバージョンに戻しましたが、下書きを保存できませんでした — ページを再読み込みすると復元前の内容に戻ります。',
   'versions.previousExpired': 'その前のバージョンは利用できません。保持期間は 30 日です。',
   'versions.count': '{count} / {limit} 件の下書き',
-  'versions.countOver': '下書き {count} 件 — 新規は {limit} 件まで',
+  'versions.countOver': '{count} 件の CV — 新規は {limit} 件まで',
   'versions.spaceUsed': 'このサイトがこのブラウザーで使用中: {used}（上限 約 {quota}）',
   'versions.nearLimitTitle': '下書き {count} 件 — 上限まであと {remaining} 件',
   'versions.nearLimitBody':
     '控えを残すなら下書きを書き出してから削除してください。{limit} 件に達すると新規作成と複製は止まりますが、既存の下書きと同じ名前のファイルなら置き換えられます。',
-  'versions.limitTitle': 'ここでログイン中のアカウントでは、新規の下書きは {limit} 件までです。',
-  'versions.limitBody':
-    '空きを作るには下書きを削除してください（控えが要るなら先に書き出します）。既存の下書きと同じ名前のファイルなら、その下書きを置き換えられます。',
-  'versions.addBlocked': '追加しませんでした。ここでログイン中のアカウントは下書き {limit} 件の上限に達しています。',
+  'versions.limitTitle': 'このワークスペースでは、新しい CV は {limit} 件までです。',
+  'versions.limitBody': 'CV を削除して空きを作ってください（控えが要るなら先にバックアップファイルをダウンロード）。既存の CV と同じ名前のファイルは、その CV を置き換えられます。',
+  'versions.addBlocked': '追加できませんでした。このワークスペースは {limit} 件の上限に達しています。',
   'versions.sourceBlank': '白紙',
   'versions.sourceSample': 'サンプル',
   'versions.sourceDuplicate': 'コピー',
   'versions.sourceCreated': 'この画面で作成',
-  'versions.footer': '取り消し履歴はバージョンごとで、切り替えるとリセットされます。サイトデータを消す前にバックアップファイルをダウンロードしてください。cv-builder はサーバーに同期しません。',
-
+  'versions.footer': '元に戻す履歴は CV ごとで、切り替えるとリセットされます。サイトデータを消す前にバックアップファイルをダウンロードしてください。サーバーにコピーはありません。',
   // --- ログイン前の下書き -----------------------------------------------
   'guest.title': 'ログイン前に作成した下書き',
   'guest.body':
@@ -882,8 +840,7 @@ export const ja: Dict = {
   'guest.bringBody':
     'このブラウザーのアカウントで開き、ログアウト状態のワークスペースからは削除します。このブラウザーの別のアカウントには表示されません。',
   'guest.exportTitle': 'コピーを保存してから削除',
-  'guest.exportBody':
-    '各下書きを JSON ファイルとしてダウンロードし、確認してからこのブラウザーから削除します。ファイルはどのアカウントからでも読み込めます。',
+  'guest.exportBody': '各下書きをバックアップファイルとしてダウンロードし、確認後にこのブラウザーから削除します。ファイルはどのアカウントからでも再度読み込めます。',
   'guest.exportConfirmTitle': 'ファイルを保存しましたか？',
   'guest.exportConfirmBody':
     'ダウンロードが {count} 件始まりました。下の確認をするまで、このブラウザーからは何も削除されません。',
@@ -901,11 +858,7 @@ export const ja: Dict = {
     '下書きはこのブラウザーに残っています。サイトデータは消去しないでください。再読み込みしてやり直してください。繰り返す場合は、このサイトの他のタブを閉じ、プライベートモードが保存を妨げていないか確認してください。',
   'storage.unavailableRetry': '再読み込みしてやり直す',
   'storage.title': 'CVはこのブラウザーにのみ保存されています。',
-  'storage.body': 'サイトデータの消去、プライベートモード、端末の変更では引き継がれません。バックアップファイルをダウンロードすると持ち運べるコピーを残せます。',
-  'storage.export': 'バックアップファイルをダウンロード',
-  'storage.downloaded': 'バックアップをダウンロードしました — {file}',
-  'storage.failed': 'バックアップファイルをダウンロードできませんでした。「下書きと履歴書」を開いて再試行してください。',
-  'storage.dismiss': 'ローカル保存の通知を閉じる',
+  'storage.body': 'サイトデータの消去やプライベートモードでは削除され、サーバーにコピーはありません。自分の控えとしてバックアップファイルをダウンロードしてください。',  'storage.export': 'バックアップファイルをダウンロード',  'storage.downloaded': 'バックアップをダウンロードしました — {file}',  'storage.failed': 'バックアップファイルをダウンロードできませんでした。「下書きと履歴書」を開いてもう一度お試しください。',  'storage.dismiss': 'ローカル保存の通知を閉じる',
 
   'inline.toolbar': 'インラインテキスト書式',
   'inline.size': 'サイズ',
@@ -934,8 +887,7 @@ export const ja: Dict = {
     '置き換えるか、新しい読み込みを破棄してください。両方残すには空きが必要です。',
   'import.keepBothBlocked':
     'この読み込みは保存されていません。両方残すには、この画面を閉じて「下書きと履歴書」で 1 件削除し、もう一度ファイルを読み込んでください。今すぐ「{name}」を置き換えることもできます。',
-  'import.blockedNewImport':
-    'この読み込みは開いていますが、保存されていません。ここでログイン中のアカウントにはすでに下書きが {limit} 件あります。「下書きと履歴書」で 1 件削除し（控えが要るなら先に書き出します）、このファイルをもう一度読み込んでください。',
+  'import.blockedNewImport': 'この読み込みは開いていますが、保存されていません。このワークスペースにはすでに CV が {limit} 件あります。「下書きと履歴書」で 1 件削除し（控えが要るなら先にバックアップファイルをダウンロード）、このファイルをもう一度読み込んでください。',
   'guest.moveLimit':
     '何も移動していません。このアカウントにはすでに下書きが {account} 件あり、ログイン前の作業領域には {guest} 件あるため、{limit} 件の上限を超えます。先にアカウントの下書きを 1 件削除してから、もう一度お試しください。どちらも変更されていません。',
 }

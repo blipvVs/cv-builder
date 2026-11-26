@@ -1,7 +1,7 @@
 # Terms of Service — 定稿文字（2026-11-25）
 
 狀態：**定稿**，對應 `src/pages/LegalPage.tsx` 的 `Terms` 元件。頁面是唯一真實來源；本檔若與畫面不同，以畫面為準。
-生效日：**25 November 2026**。不具法律意見。
+生效日：**26 November 2026**（v0.3 文案：免登入 1 份／登入 5 份、移除 public beta 與付費敘述）。不具法律意見。
 營運主體：**LocalCVBuilder**，香港特別行政區個人獨資（sole proprietorship）。公開地址只寫「Hong Kong SAR」；沒有街道地址、沒有公司註冊號。
 準據法與管轄：**香港特別行政區法律**；爭議由**香港法院專屬管轄**（保留消費者所在地強制規定的權利）。
 信箱：`hello@localcvbuilder.com`（條款問題）、`security@localcvbuilder.com`（安全）。
@@ -10,19 +10,19 @@
 
 ---
 
-These terms are an agreement between you and LocalCVBuilder, a sole proprietorship established in the Hong Kong Special Administrative Region (“we”, “us”, “our”), which operates cv-builder. By using the hosted site and editor, you agree to these terms. The editor is offered as a public beta.
+These terms are an agreement between you and LocalCVBuilder, a sole proprietorship established in the Hong Kong Special Administrative Region (“we”, “us”, “our”), which operates cv-builder. By using the hosted site and editor, you agree to these terms. The editor is free to use.
 
 ## 1. The service
 
-cv-builder provides a browser-based CV editor. The document is stored locally in your browser. We do not guarantee that a local copy will survive browser cleanup, private browsing, storage pressure or device loss. Export a backup for anything important.
+cv-builder provides a browser-based CV editor. The document is stored locally in your browser. One CV can be written without an account; signing in allows up to five. We do not guarantee that a local copy will survive browser cleanup, private browsing, storage pressure or device loss. Download a backup file for anything important.
 
-## 2. Beta software
+## 2. Availability and changes
 
-Features may change or be withdrawn during the beta. The service is provided “as is” and “as available”, without warranties of fitness for a particular purpose, uninterrupted availability or error-free operation.
+Features may change or be withdrawn. The service is provided “as is” and “as available”, without warranties of fitness for a particular purpose, uninterrupted availability or error-free operation.
 
 ## 3. Your content
 
-You retain all rights to the CV content you create. You are responsible for its accuracy and for having the right to use any text, image or link you include. We claim no licence to your CV. If you upload an encrypted backup, we store and transmit it only to return it to you; we cannot read it.
+You retain all rights to the CV content you create. You are responsible for its accuracy and for having the right to use any text, image or link you include. We claim no licence to your CV, and we never receive a copy of it.
 
 ## 4. Acceptable use
 
@@ -42,9 +42,9 @@ CVs may contain links to third-party sites. We are not responsible for their con
 
 To the maximum extent permitted by law, we are not liable for indirect, incidental or consequential losses, or for lost data, lost opportunities or lost profits arising from use of the service. Nothing in these terms excludes liability that cannot lawfully be excluded.
 
-## 8. Paid features
+## 8. Price
 
-The local editor is free during the public beta. If paid features are introduced, their price, billing terms and cancellation policy will be presented before purchase. Writing and exporting a local CV is not intended to require a paid plan.
+cv-builder is free to use. Every template and export path is included at no charge. If that ever changes, the price and billing terms will be shown before anything is charged.
 
 ## 9. Changes and termination
 
