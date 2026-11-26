@@ -1,6 +1,7 @@
 # cv-builder — 執行看板
 
-> 最後更新：2026-11-26 第八輪（landing 輪播控制列改成跨語系一致的 2×2，`feat/landing-mock-polish`，**未合併、未部署**，等業主說「部署」）。
+> 最後更新：2026-11-27 v0.3.1（三個 QA 缺陷修好、已合併並部署：`master` `28d69dd`、Worker `4d26c0e6`）。
+> 第八輪（landing 輪播控制列改成跨語系一致的 2×2，`feat/landing-mock-polish`，**未合併、未部署**，等業主說「部署」）。
 > 第四輪（**文案修正 `fix/public-copy` 已合併（`1cab306`）並部署到正式站**：Worker `605903fb-8be1-4ce7-ab0b-71ad78d7fd04`、首頁 `index-B6qDaW0c.js`；i18n 5 語系已在 localcvbuilder.com 可用，M3 i18n 上線。仍等業主在 dashboard 關掉 Cloudflare RUM 注入（`beacon.min.js` 實查仍在）。M1 全表仍是 12／13）
 > 這份看板是「現在做什麼」；產品定位與完整規劃在 [launch-plan.md](./launch-plan.md)。
 > 每完成一項就把 `[ ]` 改成 `[x]`，並在下面補一行日期與 commit。
@@ -40,12 +41,17 @@
 
 | # | 嚴重度 | 症狀 | 根因（組長實查） | 狀態 |
 | --- | --- | --- | --- | --- |
-| BUG-1 | P1 | 5 MB JSON 匯入 renderer crash | `PreviewPane.tsx` 每頁完整渲染一份 `DocumentRenderer`，頁數由內容高度算出、無上限 | `fix/v03-defects` 修復中 |
-| BUG-2 | P1 | 訪客草稿登入後沒有「帶進帳號／下載」 | `LocalDraftsClaim` 在 `ee7eae3` 後沒有任何地方 render（基線在 `EditorAccessGate.tsx:437`） | 同上 |
-| BUG-3 | P2 | 選非 Executive 模板仍渲染 Executive | `useResumeStore.ts:640` blank 分支丟掉 `options.template` | 同上 |
+| BUG-1 | P1 | 5 MB JSON 匯入 renderer crash | `PreviewPane.tsx` 每頁完整渲染一份 `DocumentRenderer`，頁數由內容高度算出、無上限 | [x] `efc46f9`：sheet 數鉗在 `pageLimit`，量測改 padding-aware |
+| BUG-2 | P1 | 訪客草稿登入後沒有「帶進帳號／下載」 | `LocalDraftsClaim` 在 `ee7eae3` 後沒有任何地方 render（基線在 `EditorAccessGate.tsx:437`） | [x] `a7f1c2c`：登入時先 render claim 對話框 |
+| BUG-3 | P2 | 選非 Executive 模板仍渲染 Executive | `useResumeStore.ts:640` blank 分支丟掉 `options.template` | [x] `03e5c4a`：blank 與 sample 共用同一組 theme |
+| P3 | — | 訪客 `0 / 1` 顯示 near-limit；`/login` 沒有直接進編輯器 | — | [x] `6dba668` |
 
-- 工單：`.handoff/task-fix-v03-defects.md`。修完 → 組長實跑 typecheck／build → 部署 → @測試上線 複驗（含正式站）。
-- **尚未驗證**：正式站 A/B 帳號隔離（需第二個真 Google 帳號，屬業主）；WebKit 在本機有輸入座標偏移（基線同樣重現，非產品）；實機 Safari iOS／Chrome Android。
+- **v0.3.1 已合併並部署（2026-11-27）**：`master` = `28d69dd`，Worker **`4d26c0e6-2848-4c53-b450-cb49c92185df`**，首頁 `index-BMj42uxK.js`；`/api/cv`、`/api/cv/list` 404、`/api/health` 200。
+- 組長驗證（`28d69dd`）：`typecheck`／`typecheck:worker`／`build` exit 0；Chromium 全量 **193 passed / 5 skipped / 0 failed**（v03 十條 26 passed / 1 skipped）。重開 4 條原本 `fixme` 的缺陷守門（5 MB 匯入、claim 兩條、非預設模板）全部轉綠；另修 3 條因 claim 對話框改變流程的舊斷言與 2 條舊行為斷言（`0/1` 不再 near-limit、`/login` 有 `/app` 連結）。
+- 正式站實查：`/app` 顯示 `v0.3.0`、`2 / 1`、`新空白` 被擋並顯示「登入後就能保留第 2 份」、草稿對話框有「下載備份檔」、`/login` 有「開啟編輯器」。
+- 頁數：1 段＝1 張 sheet／PDF 1 頁；12 段＝2／2；30 段以上 sheet 停在 3、標籤 4/3 起出現超頁提示（PDF 4+ 頁，屬已宣告的上限行為）。
+- **尚未驗證**：正式站 A/B 帳號隔離（需第二個真 Google 帳號，屬業主）；正式站 claim 對話框（同樣需要真登入）；WebKit 在本機有輸入座標偏移（基線同樣重現，非產品）；實機 Safari iOS／Chrome Android。
+- 業主瀏覽器仍有改版前留下的 2 份訪客草稿（顯示 `2 / 1`），新增已被擋；組長沒有代刪。
 
 ---
 
