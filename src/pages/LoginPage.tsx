@@ -183,12 +183,15 @@ export function LoginPage() {
       }
       // The account is gone from the server; leaving a complete local copy of
       // the same person behind would contradict the privacy page. A failure is
-      // reported, never silently swallowed.
+      // shown on this page, because redirecting would hide it.
       if (userId) {
         try {
           await deleteScopeDatabase({ kind: 'user', userId })
         } catch (error) {
           console.warn('The local drafts for the deleted account could not be removed', error)
+          removeSessionHint()
+          setError({ key: 'login.deleteLocalRemoveFailed' })
+          return
         }
       }
       removeSessionHint()

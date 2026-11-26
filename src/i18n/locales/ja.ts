@@ -290,7 +290,8 @@ export const ja: Dict = {
   'login.asideAccountSub': 'E2EE バックアップ · 手動で復元 · 自動同期なし',
   'login.asideList1': 'CVはこのブラウザーに留まり、サーバーには置かれません。',
   'login.asideList2': '覚えるパスワードはありません。保存も漏洩もありません。',
-  'login.asideList3': 'アカウントを削除しても、ローカルのCVは削除されません。',
+  'login.asideList3':
+    'アカウントを削除すると、この端末に保存されたそのアカウントの下書きも削除されます。他のアカウントには影響しません。',
   'login.legalPrefix': '続行すると、',
   'login.legalTerms': '利用規約',
   'login.legalAnd': 'および',
@@ -305,6 +306,9 @@ export const ja: Dict = {
   'login.signOutRemoveConfirm': '削除してログアウト',
   'login.signOutRemoveFailed':
     'ログアウトしましたが、下書きを削除できませんでした。ブラウザーの設定でこのサイトのデータを消去してください。',
+
+  'login.deleteLocalRemoveFailed':
+    'アカウントは削除されましたが、このブラウザーに保存されたそのアカウントの下書きを削除できませんでした。削除するには、ブラウザー設定でこのサイトのデータを消去してください。',
 
   'auth.accessDenied': 'ログインは取り消されました。準備ができたら、いつでも再試行できます。',
   'auth.stateMismatch':
@@ -879,7 +883,14 @@ export const ja: Dict = {
     'このブラウザーのアカウントで開き、ログアウト状態のワークスペースからは削除します。このブラウザーの別のアカウントには表示されません。',
   'guest.exportTitle': 'コピーを保存してから削除',
   'guest.exportBody':
-    '各下書きを JSON ファイルとしてダウンロードし、このブラウザーから削除します。ファイルはどのアカウントからでも読み込めます。',
+    '各下書きを JSON ファイルとしてダウンロードし、確認してからこのブラウザーから削除します。ファイルはどのアカウントからでも読み込めます。',
+  'guest.exportConfirmTitle': 'ファイルを保存しましたか？',
+  'guest.exportConfirmBody':
+    'ダウンロードが {count} 件始まりました。下の確認をするまで、このブラウザーからは何も削除されません。',
+  'guest.exportConfirm': '保存しました — ブラウザーから削除',
+  'guest.exportConfirmBack': '戻る',
+  'guest.removeFailed':
+    'ファイルは保存されましたが、このブラウザーから下書きを削除できませんでした。下書きはまだ残っています。削除するにはブラウザー設定でこのサイトのデータを消去してください。',
   'guest.moveFailed':
     '下書きを移動できなかったため、何も変更されておらず、このブラウザーに残っています。もう一度試すか、コピーをダウンロードしてください。',
   'guest.exportFailed':

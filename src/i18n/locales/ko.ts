@@ -290,7 +290,8 @@ export const ko: Dict = {
   'login.asideAccountSub': 'E2EE 백업 · 수동 복원 · 자동 동기화 없음',
   'login.asideList1': 'CV는 이 브라우저에 남고 우리 서버에 저장되지 않습니다.',
   'login.asideList2': '기억할 비밀번호가 없습니다. 저장하거나 유출할 것도 없습니다.',
-  'login.asideList3': '계정을 삭제해도 로컬 CV는 삭제되지 않습니다.',
+  'login.asideList3':
+    '계정을 삭제하면 이 기기에 저장된 해당 계정의 초안도 함께 삭제됩니다. 다른 계정에는 영향을 주지 않습니다.',
   'login.legalPrefix': '계속하면',
   'login.legalTerms': '이용약관',
   'login.legalAnd': '및',
@@ -305,6 +306,9 @@ export const ko: Dict = {
   'login.signOutRemoveConfirm': '삭제하고 로그아웃',
   'login.signOutRemoveFailed':
     '로그아웃했지만 초안을 삭제하지 못했습니다. 브라우저 설정에서 이 사이트의 데이터를 지우세요.',
+
+  'login.deleteLocalRemoveFailed':
+    '계정은 삭제되었지만 이 브라우저에 저장된 해당 계정의 초안을 삭제하지 못했습니다. 삭제하려면 브라우저 설정에서 이 사이트의 데이터를 지우세요.',
 
   'auth.accessDenied': '로그인이 취소되었습니다. 준비되면 언제든 다시 시도할 수 있습니다.',
   'auth.stateMismatch':
@@ -874,7 +878,14 @@ export const ko: Dict = {
     '이 브라우저의 계정에서 열리고 로그아웃 상태 작업 공간에서는 삭제됩니다. 이 브라우저의 다른 계정에는 보이지 않습니다.',
   'guest.exportTitle': '사본을 저장한 뒤 삭제',
   'guest.exportBody':
-    '각 초안을 JSON 파일로 내려받은 뒤 이 브라우저에서 삭제합니다. 파일은 어느 계정에서든 다시 가져올 수 있습니다.',
+    '각 초안을 JSON 파일로 내려받은 뒤 확인하고 나서 이 브라우저에서 삭제합니다. 파일은 어느 계정에서든 다시 가져올 수 있습니다.',
+  'guest.exportConfirmTitle': '파일을 저장했나요?',
+  'guest.exportConfirmBody':
+    '내려받기가 {count}건 시작되었습니다. 아래에서 확인하기 전에는 이 브라우저에서 아무것도 삭제되지 않습니다.',
+  'guest.exportConfirm': '저장했습니다 — 브라우저에서 삭제',
+  'guest.exportConfirmBack': '뒤로',
+  'guest.removeFailed':
+    '파일은 저장되었지만 이 브라우저에서 초안을 삭제하지 못했습니다. 초안은 그대로 남아 있습니다. 삭제하려면 브라우저 설정에서 이 사이트의 데이터를 지우세요.',
   'guest.moveFailed':
     '초안을 옮기지 못해 아무것도 바뀌지 않았고, 초안은 이 브라우저에 그대로 있습니다. 다시 시도하거나 사본을 내려받으세요.',
   'guest.exportFailed':

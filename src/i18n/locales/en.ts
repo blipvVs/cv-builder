@@ -306,7 +306,8 @@ export const en = {
   'login.asideAccountSub': 'E2EE backup · manual restore · no auto-sync',
   'login.asideList1': 'The CV stays in this browser, never on our server.',
   'login.asideList2': 'No passwords to remember — nothing to store or leak.',
-  'login.asideList3': 'Deleting the account never deletes the local CV.',
+  'login.asideList3':
+    'Deleting the account also removes the drafts this device stored for it; other accounts are not affected.',
   'login.legalPrefix': 'By continuing you agree to the',
   'login.legalTerms': 'Terms',
   'login.legalAnd': 'and',
@@ -321,6 +322,9 @@ export const en = {
   'login.signOutRemoveConfirm': 'Remove and sign out',
   'login.signOutRemoveFailed':
     'You are signed out, but the drafts could not be removed. Clear this site’s data in your browser settings to remove them.',
+
+  'login.deleteLocalRemoveFailed':
+    'Your account was deleted, but the drafts this browser stored for it could not be removed. Clear this site’s data in your browser settings to remove them.',
 
   'auth.accessDenied': 'Sign-in was cancelled. You can try again whenever you are ready.',
   'auth.stateMismatch':
@@ -910,7 +914,14 @@ export const en = {
     'They open in your account on this browser and are removed from the signed-out workspace. Other accounts on this browser never see them.',
   'guest.exportTitle': 'Save a copy, then remove them',
   'guest.exportBody':
-    'Downloads each draft as a JSON file, then deletes it from this browser. Import the file again from any account.',
+    'Downloads each draft as a JSON file, then asks you to confirm before removing them from this browser. Import the file again from any account.',
+  'guest.exportConfirmTitle': 'Are the files saved?',
+  'guest.exportConfirmBody':
+    'This browser has started {count} download(s). Nothing is removed until you confirm below.',
+  'guest.exportConfirm': 'I saved them — remove from this browser',
+  'guest.exportConfirmBack': 'Back',
+  'guest.removeFailed':
+    'The files were saved, but the drafts could not be removed from this browser. They are still here; clear this site’s data in your browser settings to remove them.',
   'guest.moveFailed':
     'The drafts could not be moved, so nothing changed and they are still in this browser. Try again, or download a copy instead.',
   'guest.exportFailed':

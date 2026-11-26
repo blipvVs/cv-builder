@@ -285,7 +285,8 @@ export const zhTW: Dict = {
   'login.asideAccountSub': '端對端加密備份 · 手動還原 · 不會自動同步',
   'login.asideList1': '履歷留在這個瀏覽器，永遠不在我們的伺服器。',
   'login.asideList2': '毋須記住密碼，也沒有東西可儲存或洩漏。',
-  'login.asideList3': '刪除帳戶永遠不會刪除本地履歷。',
+  'login.asideList3':
+    '刪除帳戶會一併刪掉這台裝置為該帳戶存的草稿；其他帳戶不受影響。',
   'login.legalPrefix': '繼續即表示你同意',
   'login.legalTerms': '服務條款',
   'login.legalAnd': '與',
@@ -300,6 +301,9 @@ export const zhTW: Dict = {
   'login.signOutRemoveConfirm': '移除並登出',
   'login.signOutRemoveFailed':
     '已登出，但無法移除草稿。請在瀏覽器設定中清除這個網站的資料。',
+
+  'login.deleteLocalRemoveFailed':
+    '伺服器帳號已刪除，但這台裝置的草稿未能移除。請到瀏覽器設定清除這個網站的資料。',
 
   'auth.accessDenied': '登入已取消。你隨時可以再試。',
   'auth.stateMismatch': '這次登入已逾時，或在另一個分頁開啟過。請從此頁重新開始。',
@@ -861,7 +865,14 @@ export const zhTW: Dict = {
     '草稿會在你的帳戶中開啟，並從登出狀態的工作區移除。同一瀏覽器的其他帳戶不會看到。',
   'guest.exportTitle': '先存一份，再移除',
   'guest.exportBody':
-    '把每份草稿下載成 JSON 檔，再從這個瀏覽器刪除。之後在任何帳戶都能重新匯入。',
+    '把每份草稿下載成 JSON 檔，確認後才從這個瀏覽器刪除。之後在任何帳戶都能重新匯入。',
+  'guest.exportConfirmTitle': '檔案存好了嗎？',
+  'guest.exportConfirmBody':
+    '已開始下載 {count} 個檔案。在你於下方確認前，這個瀏覽器不會刪除任何東西。',
+  'guest.exportConfirm': '已存好，從瀏覽器移除',
+  'guest.exportConfirmBack': '返回',
+  'guest.removeFailed':
+    '檔案已存好，但無法從這個瀏覽器移除草稿。草稿還在；請到瀏覽器設定清除這個網站的資料。',
   'guest.moveFailed':
     '草稿搬不過去，所以沒有任何變更，仍留在這個瀏覽器。請再試一次，或改為下載一份。',
   'guest.exportFailed':

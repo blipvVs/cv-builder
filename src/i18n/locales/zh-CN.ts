@@ -285,7 +285,8 @@ export const zhCN: Dict = {
   'login.asideAccountSub': '端到端加密备份 · 手动还原 · 不会自动同步',
   'login.asideList1': '简历留在这个浏览器，永远不在我们的服务器。',
   'login.asideList2': '无需记住密码，也没有东西可存储或泄露。',
-  'login.asideList3': '删除账户永远不会删除本地简历。',
+  'login.asideList3':
+    '删除账户会一并删除这台设备为该账户保存的草稿；其他账户不受影响。',
   'login.legalPrefix': '继续即表示你同意',
   'login.legalTerms': '服务条款',
   'login.legalAnd': '和',
@@ -300,6 +301,9 @@ export const zhCN: Dict = {
   'login.signOutRemoveConfirm': '移除并退出登录',
   'login.signOutRemoveFailed':
     '已退出登录，但无法移除草稿。请在浏览器设置中清除这个网站的数据。',
+
+  'login.deleteLocalRemoveFailed':
+    '服务器账户已删除，但这台设备的草稿未能移除。请到浏览器设置清除这个网站的数据。',
 
   'auth.accessDenied': '登录已取消。你随时可以再试。',
   'auth.stateMismatch': '这次登录已过期，或在另一个标签页打开过。请从此页重新开始。',
@@ -858,7 +862,14 @@ export const zhCN: Dict = {
     '草稿会在你的账户中打开，并从登出状态的工作区移除。同一浏览器的其他账户不会看到。',
   'guest.exportTitle': '先存一份，再移除',
   'guest.exportBody':
-    '把每份草稿下载成 JSON 文件，再从这个浏览器删除。之后在任何账户都能重新导入。',
+    '把每份草稿下载成 JSON 文件，确认后才从这个浏览器删除。之后在任何账户都能重新导入。',
+  'guest.exportConfirmTitle': '文件存好了吗？',
+  'guest.exportConfirmBody':
+    '已开始下载 {count} 个文件。在你于下方确认前，这个浏览器不会删除任何内容。',
+  'guest.exportConfirm': '已存好，从浏览器移除',
+  'guest.exportConfirmBack': '返回',
+  'guest.removeFailed':
+    '文件已存好，但无法从这个浏览器移除草稿。草稿还在；请到浏览器设置清除这个网站的数据。',
   'guest.moveFailed':
     '草稿搬不过去，所以没有任何变更，仍留在这个浏览器。请再试一次，或改为下载一份。',
   'guest.exportFailed':

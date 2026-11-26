@@ -74,9 +74,10 @@ function Privacy() {
 
       <h2>4. Accounts and encrypted backup</h2>
       <p>
-        Signing in is optional. If you create an account, Better Auth stores an
-        email address or OAuth subject identifier, a session record and — only
-        if you explicitly create one — an encrypted backup of your document. The
+        A free account is needed to open the editor. When you sign in, Better
+        Auth stores an email address or OAuth subject identifier, a session
+        record and — only if you explicitly create one — an encrypted backup of
+        your document. The
         encryption key is derived from a passphrase in your browser. We receive
         the ciphertext, IV and salt, but not the passphrase or the plaintext;
         without the passphrase, the backup cannot be read by us, and there is no
@@ -84,8 +85,8 @@ function Privacy() {
       </p>
       <p>
         Deleting your account removes the identity, sessions and encrypted
-        backup. It does not delete the local CV in your browser, because we
-        never had a copy of it.
+        backup, and also the drafts this browser stored for that account. Drafts
+        belonging to other accounts in the same browser are not affected.
       </p>
 
       <h2>5. Cookies</h2>

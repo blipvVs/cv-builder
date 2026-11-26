@@ -31,9 +31,9 @@ The public beta does not include third-party advertising, cross-site tracking or
 
 ## 4. Accounts and encrypted backup
 
-Signing in is optional. If you create an account, Better Auth stores an email address or OAuth subject identifier, a session record and — only if you explicitly create one — an encrypted backup of your document. The encryption key is derived from a passphrase in your browser. We receive the ciphertext, IV and salt, but not the passphrase or the plaintext; without the passphrase, the backup cannot be read by us, and there is no recovery mechanism if it is lost.
+A free account is needed to open the editor. When you sign in, Better Auth stores an email address or OAuth subject identifier, a session record and — only if you explicitly create one — an encrypted backup of your document. The encryption key is derived from a passphrase in your browser. We receive the ciphertext, IV and salt, but not the passphrase or the plaintext; without the passphrase, the backup cannot be read by us, and there is no recovery mechanism if it is lost.
 
-Deleting your account removes the identity, sessions and encrypted backup. It does not delete the local CV in your browser, because we never had a copy of it.
+Deleting your account removes the identity, sessions and encrypted backup, and also the drafts this browser stored for that account. Drafts belonging to other accounts in the same browser are not affected.
 
 ## 5. Cookies
 
