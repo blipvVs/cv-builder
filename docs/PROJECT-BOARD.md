@@ -10,7 +10,7 @@
 
 | 項目 | 狀態 |
 | --- | --- |
-| 分支 | `master` = **`54e2dc4`**（PR #2 合併，2026-11-26；merge commit 的第二個父是 PR head `10cf940`，CI 6 checks 綠）。**i18n 已在 master**，但**尚未部署**。文案修正分支 `fix/public-copy`（從 `54e2dc4` 開，@程式開發）——2026-11-26 10:05 實查：本機與遠端都還沒有這支分支 |
+| 分支 | `master` = **`54e2dc4`**（PR #2 合併，2026-11-26；merge commit 的第二個父是 PR head `10cf940`，CI 6 checks 綠）。**i18n 已在 master**，但**尚未部署**。文案修正分支 `fix/public-copy`（從 `54e2dc4` 開，@程式開發）——2026-11-26 10:05 本機已建立、尚未推遠端，工作區有 8 個未提交的 src 檔（組長不動這些檔） |
 | 正式站 | `https://localcvbuilder.com`：**舊建置，尚未反映 `master`**。本輪實查：首頁載入 `assets/index-BbZKXljH.js`（＝`22f61f4` 的建置），本機 `54e2dc4` 建置是 `index-Dtu36Ipe.js`；正式站**沒有語言切換器**。`/api/health` 200、登入正常。www 301 → apex |
 | 基線 | `c5a4f1a`（Sprint 2 收斂，7 顆語意 commit：`3df6ec9` → `c5a4f1a`）；主線 `master` `54e2dc4`（PR #1、#2 都已收）；`v0.2.0` tag 停在 `4714875` |
 | Tag | `v0.2.0` → `4714875`（annotated，未隨 M1 移動；下一個 milestone 再 tag） |
