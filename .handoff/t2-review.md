@@ -98,7 +98,17 @@
 4. **多分頁**：上限讀的是本分頁的 store；同一 origin 兩個分頁各自新增時，兩邊都看不到對方的草稿（T1 以來就是 last-write-wins，沒有跨分頁同步）。不是 T2 引入，也不該用上限去補；若要處理屬 T4 之後的同步題。
 5. **雲端還原的來源標籤**：走 `importResume` 預設 `sourceType: 'manual'`，版本列顯示 `Created here`，對「還原」不精確（T2 前顯示 `Manual`，同樣不精確，不是回歸）。T4 重寫該路徑時一併給來源。
 
-## 4. 備註（不影響判定）
+## 4. 審查期間另一份文案 QA（不改變程式判定）
+
+`.handoff/copy-review-t2.md`（2026-11-26 14:29，工作樹內的建議稿，`src/` 未動）在我審查途中出現；我已讀過，並把它列為**上線前**的文案工作，不是 T4：
+
+- **不阻擋合併**：四條 high 全是字串／缺一個狀態專用句，程式行為本身正確（上限擋新增、覆蓋可用、匯出不含快照）。QA 文件自己的結論也是「程式碼審查不因文案被擋」。
+- **high 2 條與我的 §3 是同一件事**：H1「31 of 30」就是雲端還原／訪客併入超過 30 的顯示後果；H2／H3 是上限畫面沿用 `versions.limitBody`、沒有說「這次匯入沒存」。
+- **一條我漏看、但屬文案不是程式**：M1 — 上限是 **per account**（`storageScope.ts` 每個帳號一個 DB），T2 的新句寫成「這個瀏覽器」。句意低估容量，不會造成資料遺失；與用量列的「這個網站在這個瀏覽器」（origin 統計，正確）是兩件事，不要一起改。
+- **一個 a11y 小點**：`ImportDialog.tsx:332` 的 `autoFocus` 在被 disabled 的「保留兩份」上，等於沒有初始焦點；建議與文案同一顆 commit 改成聚焦「取代」。
+- 判定：**合併後、部署前**用一顆 i18n commit 收掉（5 份字典一起，含 2 個新 key 的 ImportDialog 條件）。不開在 T4，避免與 T4 的 `ImportDialog.tsx` 撞。
+
+## 5. 備註（不影響判定）
 
 - `.handoff/t2-multi-cv-ui.md` §3 寫「unit 14 條」，實際是 16 條（`tests/unit/version-limits.spec.ts`：容量 5、命名 5、`formatBytes` 3、`formatStorageUsage` 3）。
 - 真機 Safari 的 `navigator.storage.estimate()` 仍未實機驗；e2e 用雙向斷言（有 quota 必須顯示、沒有必須消失），所以兩種行為都不會紅，但也沒有實機截圖。
