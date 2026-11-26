@@ -50,7 +50,7 @@ export const zhCN: Dict = {
   'footer.signIn': '登录',
   'footer.howStorage': '本地存储如何运作',
   'footer.publicBeta': '公开测试',
-  'footer.noAccount': '无需账户',
+  'footer.noAccount': '免费使用',
   'footer.noUploads': '不上传简历',
   'footer.copyright':
     '© {year} LocalCVBuilder。cv-builder 是香港特别行政区 LocalCVBuilder 的产品。',
@@ -59,7 +59,7 @@ export const zhCN: Dict = {
   'landing.meta.title': 'cv-builder — 私密、本地优先的简历工具',
   'landing.meta.description':
     '用实时画布、八款模板和本地 PDF 导入，制作 ATS 看得懂的简历。除非你启用加密备份，简历只留在浏览器里。不用 AI 改写内容。',
-  'landing.badge': '公开测试 · 无需账户',
+  'landing.badge': '免费 · Google 登录',
   'landing.hero.titleA': '一份永远不',
   'landing.hero.titleB': '离开浏览器的简历。',
   'landing.hero.lead':
@@ -109,7 +109,7 @@ export const zhCN: Dict = {
     '每个版式都使用真正的标题、易读的日期，以及能通过 PDF 提取的文字。有些刻意保守；Split Sidebar 因为用两栏，标记为“需检查版式”。',
   'landing.templates.cta': '打开编辑器',
   'landing.steps.eyebrow': '从文件到定稿',
-  'landing.steps.title': '三个步骤，不必绕去注册。',
+  'landing.steps.title': '三个步骤，完成一份简历。',
   'landing.step.import.title': '带入现有简历',
   'landing.step.import.body':
     '拖入 PDF、DOCX、TXT 或 JSON。导入器在本地读取，并建议章节、日期和联系方式。',
@@ -135,7 +135,7 @@ export const zhCN: Dict = {
   'landing.privacy.title': '你的职业经历不是我们的数据集。',
   'landing.privacy.body':
     '没有服务器能读取你的简历。工作副本存在浏览器的 IndexedDB；解析用你机器上的 pdf.js 和 mammoth。唯一可选的上传是加密备份，Worker 只存储它无法解密的密文。远程字体、跟踪脚本和广告网络都不在编辑器里。',
-  'landing.privacy.bullet1': '撰写、导入、导出都无需账户。',
+  'landing.privacy.bullet1': '用免费的 Google 登录打开编辑器；简历依然不会离开这个浏览器。',
   'landing.privacy.bullet2': '照片在存储前会先在本地缩小。',
   'landing.privacy.bullet3': '可选的加密备份只存密文，而且你随时可以删除。',
   'landing.privacy.bullet4': 'JSON 备份让你随时取得可携带副本。',
@@ -155,8 +155,8 @@ export const zhCN: Dict = {
   'landing.compare.header': '默认行为',
   'landing.compare.novo': 'Novoresume（Basic）',
   'landing.compare.canva': 'Canva（免费）',
-  'landing.compare.account.label': '创建和保存需要账户',
-  'landing.compare.account.us': '不需要',
+  'landing.compare.account.label': '打开编辑器需要账户',
+  'landing.compare.account.us': 'Google 登录（免费）',
   'landing.compare.account.novo': '需要',
   'landing.compare.account.canva': '需要',
   'landing.compare.limit.label': '免费方案文件上限',
@@ -186,8 +186,7 @@ export const zhCN: Dict = {
   'landing.faq.eyebrow': '直接回答',
   'landing.faq.title': '本地优先实际上是什么。',
   'landing.faq.account.q': '我需要账户吗？',
-  'landing.faq.account.a':
-    '不需要。编辑器直接打开本地文件。账户是为了加密备份（包括在另一台设备还原）而设的选项，分享链接则在规划中。它永远不会成为编辑或下载的前提。',
+  'landing.faq.account.a': '需要。用免费的 Google 登录即可打开编辑器。账户用于账号本身和可选的加密备份；简历仍在这个浏览器撰写、存储和导出，登录不会上传内容。',
   'landing.faq.upload.q': '我的简历会被上传到哪里吗？',
   'landing.faq.upload.a':
     '不会。解析、编辑、预览和 PDF 生成全部在浏览器内运行。即使日后启用加密备份，离开设备的也只有密文。',
@@ -201,12 +200,10 @@ export const zhCN: Dict = {
   'landing.faq.ats.a':
     '直接 PDF 会在模板上加入一层可选择的隐形文字。若要完整矢量 PDF，请用“打印／另存为 PDF”。两种方式都保留视觉版式，并向解析器提供真正文字。',
   'landing.faq.cost.q': '要收费吗？',
-  'landing.faq.cost.a':
-    '公开测试期间，本地编辑器免费。日后若推出付费方案，会涵盖加密同步、分享链接等云端便利功能，而不是撰写和导出简历的能力。',
+  'landing.faq.cost.a': '目前完全免费。所有模板、导出方式和加密备份都包含在内，没有付费方案。',
   'landing.final.eyebrow': '准备好就开始',
   'landing.final.title': '写好简历，数据留在手上。',
-  'landing.final.body':
-    '打开示例、导入现有文件，或从白纸开始。一切都可以在无需账户的情况下编辑、撤销和导出。',
+  'landing.final.body': '打开示例、导入现有文件，或从白纸开始。一切都可以编辑、撤销和导出，简历留在这个浏览器。',
   'landing.final.cta': '打开编辑器',
 
   'section.summary': '专业摘要',
@@ -241,11 +238,10 @@ export const zhCN: Dict = {
   'tpl.ats.good': '良好',
 
   'login.metaTitle': '登录 — cv-builder',
-  'login.eyebrow': '测试账户',
+  'login.eyebrow': '你的账户',
   'login.heading': '登录 cv-builder',
   'login.headingSignedIn': '你的账户',
-  'login.lead':
-    '私人测试期间，登录后才会打开编辑器。简历仍然在这个浏览器撰写和存储，登录不会上传内容。',
+  'login.lead': '用 Google 登录即可打开编辑器。简历仍在这个浏览器撰写和存储，登录不会上传内容。',
   'login.leadSignedIn':
     '账户只涵盖云端部分。除非你明确启用加密备份，简历仍然留在这个浏览器。',
   'login.checkingSession': '正在检查登录状态…',
@@ -253,9 +249,8 @@ export const zhCN: Dict = {
   'login.unavailableTitle': '目前无法登录。',
   'login.unavailableBody': '请稍后重新加载此页，或回到首页再试。',
   'login.checkingOptions': '正在检查可用的登录方式…',
-  'login.comingSoonTitle': 'Google 登录即将推出。',
-  'login.comingSoonBody':
-    '编辑器即将开放给受邀测试用户。在此之前，简历会留在这个浏览器。',
+  'login.comingSoonTitle': '目前无法登录。',
+  'login.comingSoonBody': '此网站尚未启用 Google 登录。在此之前，简历会留在这个浏览器。',
   'login.emailLinkHint': '请用下方的邮件链接登录。',
   'login.continueWith': '用 {provider} 继续',
   'login.opening': '正在打开…',
@@ -283,11 +278,10 @@ export const zhCN: Dict = {
   'login.asideLabel': '账户如何运作',
   'login.asideEyebrow': '编辑手记 01',
   'login.asideTitle': '认证的是云端，不是文件。',
-  'login.asideBody':
-    '编辑器围绕一条简单界线设计：简历属于浏览器。账户是进入工作区的门，文件本身从不随它移动。',
+  'login.asideBody': '编辑器围绕一条简单界线设计：简历属于浏览器。账户是进入工作区的门，文件本身从不随它移动。',
   'login.asideLocal': '本地工作副本',
   'login.asideLocalSub': 'IndexedDB · 不上传',
-  'login.asideAccount': '测试账户',
+  'login.asideAccount': '你的账户',
   'login.asideAccountSub': '端到端加密备份 · 跨设备 · 分享链接',
   'login.asideList1': '简历留在这个浏览器，永远不在我们的服务器。',
   'login.asideList2': '无需记住密码，也没有东西可存储或泄露。',
@@ -307,10 +301,9 @@ export const zhCN: Dict = {
 
   'gate.boot': '正在打开你的本地工作区…',
   'gate.docTitle': '登录以打开编辑器 — cv-builder',
-  'gate.beta': '私人测试',
+  'gate.beta': '免费 · 公开',
   'gate.title': '登录以打开编辑器',
-  'gate.lead':
-    '编辑器开放给受邀测试用户，所以在登录之后。简历在这个浏览器撰写和存储，登录不会上传内容。',
+  'gate.lead': '编辑器免费开放给所有人，用 Google 登录即可打开。简历在这个浏览器撰写和存储，登录不会上传内容。',
   'gate.backHome': '返回首页',
   'gate.offlineTitle': '你目前离线。',
   'gate.offlineBody':
@@ -318,8 +311,8 @@ export const zhCN: Dict = {
   'gate.checkingOptions': '正在检查登录方式…',
   'gate.unavailableTitle': '登录暂时无法使用。',
   'gate.unavailableBody': '请稍后重新加载此页，或过一会儿再回来。',
-  'gate.notOpenTitle': '登录尚未开放。',
-  'gate.notOpenBody': '我们即将邀请第一批测试用户。在此之前，简历会留在这个浏览器。',
+  'gate.notOpenTitle': '目前无法登录。',
+  'gate.notOpenBody': '此网站尚未启用 Google 登录。在此之前，简历会留在这个浏览器。',
   'gate.providerError': '无法开始 {provider} 登录。请稍后再试。',
   'gate.returnHint': '登录后会回到编辑器。',
   'gate.localTitle': '文件放在哪里',
@@ -327,13 +320,12 @@ export const zhCN: Dict = {
     '你在这里撰写的简历存在这个浏览器的本地存储。账户只是编辑器的门，不会带着文件走。',
   'gate.readPrivacy': '阅读隐私政策',
   'gate.asideLabel': '为何编辑器需要登录',
-  'gate.asideEyebrow': '私人测试 01',
+  'gate.asideEyebrow': '隐私 01',
   'gate.asideTitle': '登录打开的是编辑器，不是你的文件。',
-  'gate.asideBody':
-    '测试期间工作区只限受邀账户。文件本身从不离开浏览器，所以登录无法暴露你写的内容。',
+  'gate.asideBody': '登录打开的是编辑器，以及你选择使用的加密备份。文件本身从不离开浏览器，所以登录无法暴露你写的内容。',
   'gate.asideLocal': '本地工作副本',
   'gate.asideLocalSub': 'IndexedDB · 不上传',
-  'gate.asideAccount': '测试账户',
+  'gate.asideAccount': '你的账户',
   'gate.asideAccountSub': 'Google 登录 · 不存储密码',
 
   'notfound.metaTitle': '找不到页面 — cv-builder',

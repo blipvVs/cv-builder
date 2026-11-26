@@ -2,7 +2,7 @@ import {
   createContext,
   useCallback,
   useContext,
-  useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -41,7 +41,10 @@ export function LocaleProvider({ children }: { children: ReactNode }) {
   // someone who never picked one.
   const chosenByHand = useRef(readStoredLocale() !== null)
 
-  useEffect(() => {
+  // Layout effect, not effect: the first paint for a Japanese or Chinese
+  // reader is already in that language, so `<html lang>` must be set before the
+  // browser paints rather than one frame later.
+  useLayoutEffect(() => {
     setActiveLocale(locale)
     if (!chosenByHand.current) return
     try {

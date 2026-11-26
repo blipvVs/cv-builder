@@ -1,5 +1,5 @@
 import { getLocale, translatorFor } from '@/i18n/core'
-import type { MessageKey } from '@/i18n/core'
+import type { MessageKey, Translator } from '@/i18n/core'
 import { loginErrorPath } from './loginErrorPath'
 
 export { loginErrorPath }
@@ -24,15 +24,23 @@ const MESSAGE_KEYS: Record<string, MessageKey> = {
   email_not_found: 'auth.emailNotFound',
 }
 
-export const DEFAULT_SIGN_IN_ERROR = translatorFor(getLocale())('auth.default')
-
-/** Codes are echoed back by the provider, so only a small, known shape reaches
- *  the page: anything else is collapsed to the default sentence. */
-export function signInErrorMessage(raw: string | null | undefined): string {
-  const t = translatorFor(getLocale())
-  if (typeof raw !== 'string') return t('auth.default')
+/** Codes are echoed back by the provider, so only a small, known shape is
+ *  accepted: anything else collapses to the default sentence's key. */
+export function signInErrorKey(raw: string | null | undefined): MessageKey {
+  if (typeof raw !== 'string') return 'auth.default'
   const code = raw.trim().toLowerCase()
-  if (!/^[a-z0-9_]{1,64}$/.test(code)) return t('auth.default')
-  const key = MESSAGE_KEYS[code]
-  return key ? t(key) : t('auth.default')
+  if (!/^[a-z0-9_]{1,64}$/.test(code)) return 'auth.default'
+  return MESSAGE_KEYS[code] ?? 'auth.default'
+}
+
+/**
+ * One sentence for a provider code. Callers that re-render on a language
+ * change should resolve the key with their own translator (`useT()`), so the
+ * sentence follows the reader instead of being frozen at import time.
+ */
+export function signInErrorMessage(
+  raw: string | null | undefined,
+  t: Translator = translatorFor(getLocale()),
+): string {
+  return t(signInErrorKey(raw))
 }

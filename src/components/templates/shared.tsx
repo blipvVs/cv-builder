@@ -9,7 +9,7 @@ import type {
 } from '@/types/resume'
 import { FONT_OPTIONS, MARGIN_MM, fontStackFor } from '@/lib/constants'
 import { formatDateRange, formatDateValue, safePhotoDataUrl, stripHtml, withProtocol } from '@/lib/utils'
-import { useT } from '@/i18n'
+import { useLocale, useT } from '@/i18n'
 import {
   InlineRichText,
   InlineText,
@@ -193,7 +193,8 @@ export function DateRange({
   theme: ThemeConfig
   className?: string
 }) {
-  const label = formatDateRange(item.startDate, item.endDate, item.current, theme.dateFormat)
+  const { locale } = useLocale()
+  const label = formatDateRange(item.startDate, item.endDate, item.current, theme.dateFormat, locale)
   if (!label) return null
   return <span className={className}>{label}</span>
 }
@@ -207,7 +208,8 @@ export function SingleDate({
   theme: ThemeConfig
   className?: string
 }) {
-  const value = formatDateValue(item.endDate || item.startDate, theme.dateFormat)
+  const { locale } = useLocale()
+  const value = formatDateValue(item.endDate || item.startDate, theme.dateFormat, locale)
   if (!value) return null
   return <span className={className}>{value}</span>
 }

@@ -50,7 +50,7 @@ export const ja: Dict = {
   'footer.signIn': 'ログイン',
   'footer.howStorage': 'ローカル保存の仕組み',
   'footer.publicBeta': 'パブリックベータ',
-  'footer.noAccount': 'アカウント不要',
+  'footer.noAccount': '無料で利用可能',
   'footer.noUploads': 'CVのアップロードなし',
   'footer.copyright':
     '© {year} LocalCVBuilder。cv-builder は香港特別行政区の LocalCVBuilder の製品です。',
@@ -59,7 +59,7 @@ export const ja: Dict = {
   'landing.meta.title': 'cv-builder — プライベートでローカル優先のCVビルダー',
   'landing.meta.description':
     'ライブキャンバス、8つのテンプレート、ローカルでのPDF読み込みでATS対応のCVを作成。暗号化バックアップを有効にしない限り、CVはブラウザーの中に留まります。AIによる書き換えはありません。',
-  'landing.badge': 'パブリックベータ · アカウント不要',
+  'landing.badge': '無料・Google ログイン',
   'landing.hero.titleA': 'ブラウザーの外に',
   'landing.hero.titleB': '出ないCVを。',
   'landing.hero.lead':
@@ -109,7 +109,7 @@ export const ja: Dict = {
     'どのレイアウトも、本物の見出し、読みやすい日付、PDF抽出に耐えるテキストを使います。あえて保守的なものもあり、2段組の Split Sidebar だけが「要確認レイアウト」と表示されます。',
   'landing.templates.cta': 'エディターを開く',
   'landing.steps.eyebrow': 'ファイルから最終稿まで',
-  'landing.steps.title': '3ステップ。アカウントの寄り道なし。',
+  'landing.steps.title': '3ステップで履歴書の完成へ。',
   'landing.step.import.title': '今のCVを持ち込む',
   'landing.step.import.body':
     'PDF・DOCX・TXT・JSONをドロップ。インポーターが端末内で読み取り、セクション・日付・連絡先を提案します。',
@@ -135,7 +135,7 @@ export const ja: Dict = {
   'landing.privacy.title': 'あなたの職歴は、私たちのデータセットではありません。',
   'landing.privacy.body':
     'どのサーバーもあなたのCVを読めません。作業コピーはブラウザー内の IndexedDB にあり、解析は端末上の pdf.js と mammoth が行います。唯一の任意アップロードは暗号化バックアップで、Worker は復号できない暗号文として保存します。リモートフォント、追跡スクリプト、広告ネットワークはエディターに含まれません。',
-  'landing.privacy.bullet1': '作成・読み込み・書き出しにアカウントは不要です。',
+  'landing.privacy.bullet1': '無料の Google ログインでエディターを開きます。CV は今までどおりブラウザーの外に出ません。',
   'landing.privacy.bullet2': '写真は保存前に端末内で縮小されます。',
   'landing.privacy.bullet3':
     '任意の暗号化バックアップは暗号文のみを保存し、いつでも削除できます。',
@@ -156,8 +156,8 @@ export const ja: Dict = {
   'landing.compare.header': '既定の動作',
   'landing.compare.novo': 'Novoresume（Basic）',
   'landing.compare.canva': 'Canva（無料）',
-  'landing.compare.account.label': '作成・保存にアカウントが必要',
-  'landing.compare.account.us': 'いいえ',
+  'landing.compare.account.label': 'エディターを開くのにアカウントが必要',
+  'landing.compare.account.us': 'Google ログイン（無料）',
   'landing.compare.account.novo': 'はい',
   'landing.compare.account.canva': 'はい',
   'landing.compare.limit.label': '無料枠の書類数制限',
@@ -188,7 +188,7 @@ export const ja: Dict = {
   'landing.faq.title': 'ローカル優先が実際に意味すること。',
   'landing.faq.account.q': 'アカウントは必要ですか？',
   'landing.faq.account.a':
-    'いいえ。エディターはローカルの書類を直接開きます。アカウントは暗号化バックアップ（別端末での復元を含む）のための任意機能で、共有リンクは計画中です。編集やダウンロードの前提になることはありません。',
+    'はい。無料の Google ログインでエディターが開きます。アカウントは暗号化バックアップ（任意）のためにあり、CV はこのブラウザーで作成・保存・書き出しされます。ログインで内容がアップロードされることはありません。',
   'landing.faq.upload.q': 'CVはどこかにアップロードされますか？',
   'landing.faq.upload.a':
     'いいえ。解析・編集・プレビュー・PDF生成はすべてブラウザー内で動きます。後から暗号化バックアップを有効にした場合も、端末から出るのは暗号文だけです。',
@@ -202,12 +202,10 @@ export const ja: Dict = {
   'landing.faq.ats.a':
     '直接PDFには、テンプレートの上に選択可能な不可視テキスト層が入ります。完全なベクターPDFが必要なら「印刷／PDFとして保存」を使ってください。どちらも見た目のレイアウトを保ち、パーサーに本物のテキストを渡します。',
   'landing.faq.cost.q': '料金はいくらですか？',
-  'landing.faq.cost.a':
-    'パブリックベータ期間中、ローカルエディターは無料です。有料プランを導入する場合も、暗号化同期や共有リンクといったクラウドの利便性が対象で、CVを書いて書き出す権利ではありません。',
+  'landing.faq.cost.a': '現在は完全に無料です。すべてのテンプレート、書き出し方法、暗号化バックアップを含み、有料プランはありません。',
   'landing.final.eyebrow': '準備ができたら',
   'landing.final.title': 'CVを書く。データは手元に。',
-  'landing.final.body':
-    'サンプルを開くか、今のファイルを読み込むか、白紙から始めましょう。すべてアカウントなしで編集・取り消し・書き出しができます。',
+  'landing.final.body': 'サンプルを開くか、今のファイルを読み込むか、白紙から始めましょう。すべて編集・取り消し・書き出しができ、CV はこのブラウザーに留まります。',
   'landing.final.cta': 'エディターを開く',
 
   'section.summary': '職務要約',
@@ -242,11 +240,10 @@ export const ja: Dict = {
   'tpl.ats.good': '良好',
 
   'login.metaTitle': 'ログイン — cv-builder',
-  'login.eyebrow': 'ベータアカウント',
+  'login.eyebrow': 'あなたのアカウント',
   'login.heading': 'cv-builder にログイン',
   'login.headingSignedIn': 'あなたのアカウント',
-  'login.lead':
-    'プライベートベータ期間中は、ログインするとエディターが開きます。CVは引き続きこのブラウザーで作成・保存され、ログインで内容がアップロードされることはありません。',
+  'login.lead': 'Google でログインするとエディターが開きます。CV はこのブラウザーで作成・保存され、ログインで内容がアップロードされることはありません。',
   'login.leadSignedIn':
     'アカウントが対象とするのはクラウド層だけです。暗号化バックアップを明示的に有効にしない限り、CVはこのブラウザーにあります。',
   'login.checkingSession': 'セッションを確認しています…',
@@ -255,9 +252,8 @@ export const ja: Dict = {
   'login.unavailableBody':
     '少し待ってからこのページを再読み込みするか、ホームページに戻ってしばらくしてからお試しください。',
   'login.checkingOptions': '利用できるログイン方法を確認しています…',
-  'login.comingSoonTitle': 'Googleでのログインは近日公開です。',
-  'login.comingSoonBody':
-    'まもなく招待制ベータの利用者にエディターを公開します。それまでの間、CVはこのブラウザーに保存されます。',
+  'login.comingSoonTitle': '現在ログインを利用できません。',
+  'login.comingSoonBody': 'このサイトでは Google ログインがまだ有効になっていません。それまでの間、CV はこのブラウザーに保存されます。',
   'login.emailLinkHint': '下のメールリンクでログインしてください。',
   'login.continueWith': '{provider} で続ける',
   'login.opening': '開いています…',
@@ -287,10 +283,10 @@ export const ja: Dict = {
   'login.asideEyebrow': '編集ノート 01',
   'login.asideTitle': '認証するのはクラウドであり、書類ではありません。',
   'login.asideBody':
-    'エディターは単純な境界で設計されています。CVを所有するのはブラウザーです。アカウントはワークスペースへの扉であり、書類そのものが一緒に移動することはありません。',
+    'エディターは単純な境界で設計されています。CV を所有するのはブラウザーです。アカウントはワークスペースへの扉であり、書類そのものが一緒に移動することはありません。',
   'login.asideLocal': 'ローカルの作業コピー',
   'login.asideLocalSub': 'IndexedDB · アップロードなし',
-  'login.asideAccount': 'ベータアカウント',
+  'login.asideAccount': 'あなたのアカウント',
   'login.asideAccountSub': 'E2EEバックアップ · 端末間 · 共有リンク',
   'login.asideList1': 'CVはこのブラウザーに留まり、サーバーには置かれません。',
   'login.asideList2': '覚えるパスワードはありません。保存も漏洩もありません。',
@@ -313,10 +309,10 @@ export const ja: Dict = {
 
   'gate.boot': 'ローカルワークスペースを開いています…',
   'gate.docTitle': 'エディターを開くにはログインしてください — cv-builder',
-  'gate.beta': 'プライベートベータ',
+  'gate.beta': '無料・公開中',
   'gate.title': 'エディターを開くにはログイン',
   'gate.lead':
-    'エディターは招待制ベータの利用者に公開されているため、ログインの後ろにあります。CVはこのブラウザーで作成・保存され、ログインで内容がアップロードされることはありません。',
+    'エディターは誰でも無料で使えます。Google でログインして開いてください。CV はこのブラウザーで作成・保存され、ログインで内容がアップロードされることはありません。',
   'gate.backHome': 'ホームページに戻る',
   'gate.offlineTitle': 'オフラインです。',
   'gate.offlineBody':
@@ -324,9 +320,8 @@ export const ja: Dict = {
   'gate.checkingOptions': 'ログイン方法を確認しています…',
   'gate.unavailableTitle': 'ログインは一時的に利用できません。',
   'gate.unavailableBody': '少し待って再読み込みするか、しばらくしてから戻ってきてください。',
-  'gate.notOpenTitle': 'ログインはまだ公開されていません。',
-  'gate.notOpenBody':
-    'まもなく最初のベータ利用者を招待します。それまでの間、CVはこのブラウザーに保存されます。',
+  'gate.notOpenTitle': '現在ログインを利用できません。',
+  'gate.notOpenBody': 'このサイトでは Google ログインがまだ有効になっていません。それまでの間、CV はこのブラウザーに保存されます。',
   'gate.providerError': '{provider} のログインを開始できませんでした。少ししてからお試しください。',
   'gate.returnHint': 'ログイン後、エディターに戻ります。',
   'gate.localTitle': '書類の保存場所',
@@ -334,13 +329,13 @@ export const ja: Dict = {
     'ここで書いたCVは、このブラウザーのローカルストレージに保存されます。アカウントはエディターへの扉にすぎず、書類を持ち運ぶものではありません。',
   'gate.readPrivacy': 'プライバシーポリシーを読む',
   'gate.asideLabel': 'エディターにログインが必要な理由',
-  'gate.asideEyebrow': 'プライベートベータ 01',
+  'gate.asideEyebrow': 'プライバシー 01',
   'gate.asideTitle': 'ログインが開くのはエディターであり、あなたのファイルではありません。',
   'gate.asideBody':
-    'ベータ期間中、ワークスペースは招待されたアカウントに限られます。書類そのものはブラウザーの外に出ないため、ログインで書いた内容が露出することはありません。',
+    'ログインで開くのはエディターと、希望すれば暗号化バックアップです。書類そのものはブラウザーの外に出ないため、ログインで書いた内容が露出することはありません。',
   'gate.asideLocal': 'ローカルの作業コピー',
   'gate.asideLocalSub': 'IndexedDB · アップロードなし',
-  'gate.asideAccount': 'ベータアカウント',
+  'gate.asideAccount': 'あなたのアカウント',
   'gate.asideAccountSub': 'Googleログイン · パスワード保存なし',
 
   'notfound.metaTitle': 'ページが見つかりません — cv-builder',

@@ -8,7 +8,7 @@ import { ItemFields } from '@/components/editor/ItemFields'
 import { SkillGroupEditor } from '@/components/editor/SkillsEditor'
 import { toast } from '@/components/ui/toast'
 import { formatDateRange } from '@/lib/utils'
-import { useT } from '@/i18n'
+import { useLocale, useT } from '@/i18n'
 
 export function ItemCard({
   section,
@@ -20,6 +20,7 @@ export function ItemCard({
   index: number
 }) {
   const t = useT()
+  const { locale } = useLocale()
   const [open, setOpen] = useState(() => !item.title.trim() && !item.subtitle.trim())
   const toggleItem = useResumeStore((state) => state.toggleItem)
   const duplicateItem = useResumeStore((state) => state.duplicateItem)
@@ -44,7 +45,7 @@ export function ItemCard({
       ? item.skills.length === 1
         ? t('item.skillCountOne', { count: item.skills.length })
         : t('item.skillCountOther', { count: item.skills.length })
-      : [item.subtitle, formatDateRange(item.startDate, item.endDate, item.current, theme.dateFormat)]
+      : [item.subtitle, formatDateRange(item.startDate, item.endDate, item.current, theme.dateFormat, locale)]
           .filter(Boolean)
           .join(' · ')
 

@@ -109,10 +109,24 @@ function interpolate(template: string, vars?: Vars): string {
   )
 }
 
-/** Translate one key in a given locale, with English as the last resort. */
+/**
+ * Translate one key in a given locale.
+ *
+ * Every locale is typed against the English dictionary, so a missing key is a
+ * compile error, not a page in the wrong language. The runtime guard below is
+ * only for a mistake that escapes the types (an object index from a URL, say):
+ * it says so in development and shows the key — never English in a locale that
+ * is not English, because that would hide the gap from the reader and from us.
+ */
 export function translate(locale: Locale, key: MessageKey, vars?: Vars): string {
-  const dict = DICTIONARIES[locale] ?? en
-  return interpolate(dict[key] ?? en[key] ?? key, vars)
+  const dict: Partial<Dict> = DICTIONARIES[locale] ?? en
+  if (!(key in dict) || dict[key] === undefined) {
+    if (typeof console !== 'undefined') {
+      console.warn(`[i18n] missing message "${key}" for locale "${locale}"`)
+    }
+    return key
+  }
+  return interpolate(dict[key], vars)
 }
 
 export type Translator = (key: MessageKey, vars?: Vars) => string
