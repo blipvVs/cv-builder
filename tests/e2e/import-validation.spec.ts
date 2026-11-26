@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import { attachConsoleGuard } from '../support/console-guard'
-import { stubSignedInSession } from '../support/session'
+import { STUB_DATABASE, stubSignedInSession } from '../support/session'
 
 /**
  * M1 ② — the JSON import must refuse a broken file in words a person can act
@@ -87,10 +87,10 @@ interface StoreSnapshot {
 }
 
 async function readStore(page: Page): Promise<StoreSnapshot> {
-  return page.evaluate(async () => {
+  return page.evaluate(async (databaseName) => {
     const nameInput = document.querySelector<HTMLInputElement>('#personal-name')
     const stored = await new Promise<string>((resolve) => {
-      const open = indexedDB.open('cvbuilder.cv')
+      const open = indexedDB.open(databaseName)
       open.onerror = () => resolve('unavailable')
       open.onsuccess = () => {
         const database = open.result
@@ -117,7 +117,7 @@ async function readStore(page: Page): Promise<StoreSnapshot> {
       }
     })
     return { name: nameInput?.value ?? '', stored }
-  })
+  }, STUB_DATABASE)
 }
 
 async function openEditor(page: Page) {

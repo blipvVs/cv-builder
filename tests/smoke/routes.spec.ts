@@ -367,14 +367,18 @@ test.describe('editor access gate', () => {
 
   test('offline: a confirmed sign-in still opens the local editor', async ({ page }) => {
     // The document lives in this browser, so losing the network must not lock
-    // the owner out of it. Simulate an offline reload: no connection, the
-    // session check fails, and the earlier confirmed sign-in is on record.
+    // the owner out of it. Per-account storage means the hint must name the
+    // account: without it there is no workspace to open.
     await page.addInitScript(() => {
       Object.defineProperty(navigator, 'onLine', { get: () => false })
       try {
         window.localStorage.setItem(
           'cvbuilder.session-hint.v1',
-          JSON.stringify({ email: 'qa@localcvbuilder.test', confirmedAt: Date.now() }),
+          JSON.stringify({
+            email: 'qa@localcvbuilder.test',
+            userId: 'stub-user',
+            confirmedAt: Date.now(),
+          }),
         )
       } catch {
         /* storage disabled: the test then fails on the wall below */
@@ -387,6 +391,28 @@ test.describe('editor access gate', () => {
     await expect(page.locator('[aria-label="Resume preview"]')).toBeVisible({ timeout: 30_000 })
     await expect(page.locator('#personal-name')).toBeVisible()
     await expect(page.getByTestId('editor-sign-in-wall')).toHaveCount(0)
+  })
+
+  test('offline: a hint that names only an email cannot open a workspace', async ({ page }) => {
+    // The record an older build wrote. An email maps to no database, so the
+    // only safe answer is the wall — never a guess at "the only account here".
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, 'onLine', { get: () => false })
+      try {
+        window.localStorage.setItem(
+          'cvbuilder.session-hint.v1',
+          JSON.stringify({ email: 'qa@localcvbuilder.test', confirmedAt: Date.now() }),
+        )
+      } catch {
+        /* storage disabled */
+      }
+    })
+    await page.route('**/api/auth/get-session*', (route) => route.abort())
+
+    await page.goto('/app', { waitUntil: 'domcontentloaded' })
+
+    await expect(page.getByTestId('editor-sign-in-wall')).toBeVisible({ timeout: 30_000 })
+    await expectNoWorkspace(page)
   })
 
   test('offline without a confirmed sign-in: the wall says so', async ({ page }) => {

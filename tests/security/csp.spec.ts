@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import { attachConsoleGuard } from '../support/console-guard'
-import { stubSignedInSession } from '../support/session'
+import { installSignedInSession } from '../support/session'
 import {
   CSP_RUNNABLE,
   CSP_URL,
@@ -76,10 +76,13 @@ async function assertNoViolations(page: Page, step: string) {
 
 async function openEditor(page: Page) {
   // The editor is behind a sign-in; this build has no auth Worker, so the
-  // session is answered locally (the same stub the smoke suite uses).
-  await stubSignedInSession(page)
+  // session is answered inside the page. This suite allows service workers, and
+  // the first load now signs in and reloads into the account workspace — a
+  // reload Playwright's request routing does not reliably see once a worker
+  // controls the page (WebKit especially). The fetch override survives both.
+  await installSignedInSession(page.context())
   await page.goto('/app', { waitUntil: 'domcontentloaded' })
-  await expect(page.locator('[aria-label="Resume preview"]')).toBeVisible()
+  await expect(page.locator('[aria-label="Resume preview"]')).toBeVisible({ timeout: 45_000 })
   const dismiss = page.getByRole('button', { name: 'Dismiss local storage notice' })
   if (await dismiss.isVisible().catch(() => false)) await dismiss.click()
 }

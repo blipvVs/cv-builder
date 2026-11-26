@@ -13,27 +13,52 @@ import type { BrowserContext, Page } from '@playwright/test'
 const future = () => new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString()
 const past = () => new Date(Date.now() - 60 * 1000).toISOString()
 
-export const FAKE_SESSION = {
-  session: {
-    id: 'stub-session',
-    token: 'stub-token',
-    userId: 'stub-user',
-    expiresAt: future(),
-    createdAt: past(),
-    updatedAt: past(),
-    ipAddress: '127.0.0.1',
-    userAgent: 'playwright',
-  },
-  user: {
-    id: 'stub-user',
-    email: 'qa@localcvbuilder.test',
-    name: 'QA Tester',
-    emailVerified: true,
-    image: null,
-    createdAt: past(),
-    updatedAt: past(),
-  },
+export interface FakeSessionOptions {
+  userId?: string
+  email?: string
+  name?: string
 }
+
+/**
+ * A session payload for any account. The local workspace is keyed by
+ * `user.id`, so the account-switch tests need more than the one default.
+ */
+export function fakeSession({
+  userId = 'stub-user',
+  email = 'qa@localcvbuilder.test',
+  name = 'QA Tester',
+}: FakeSessionOptions = {}) {
+  return {
+    session: {
+      id: `stub-session-${userId}`,
+      token: `stub-token-${userId}`,
+      userId,
+      expiresAt: future(),
+      createdAt: past(),
+      updatedAt: past(),
+      ipAddress: '127.0.0.1',
+      userAgent: 'playwright',
+    },
+    user: {
+      id: userId,
+      email,
+      name,
+      emailVerified: true,
+      image: null,
+      createdAt: past(),
+      updatedAt: past(),
+    },
+  }
+}
+
+export const FAKE_SESSION = fakeSession()
+
+/**
+ * The IndexedDB database the editor uses for the default stub account. The
+ * suite reads it directly in a few places; it is derived the same way the app
+ * derives it (`cvbuilder.cv.u.<user id>`).
+ */
+export const STUB_DATABASE = `cvbuilder.cv.u.${FAKE_SESSION.user.id}`
 
 export interface AuthCapabilitiesStub {
   providers: { google: boolean; github: boolean; linkedin: boolean }
@@ -54,8 +79,11 @@ async function json(target: RouteTarget, url: string, body: unknown) {
 }
 
 /** A signed-in session, so the editor route renders the workspace. */
-export async function stubSignedInSession(target: RouteTarget) {
-  await json(target, '**/api/auth/get-session*', FAKE_SESSION)
+export async function stubSignedInSession(
+  target: RouteTarget,
+  session: ReturnType<typeof fakeSession> = FAKE_SESSION,
+) {
+  await json(target, '**/api/auth/get-session*', session)
 }
 
 /** Explicitly signed out, so the wall is the only thing that can render. */

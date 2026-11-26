@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises'
 import { expect, test, type Page } from '@playwright/test'
 import { attachConsoleGuard } from '../support/console-guard'
-import { stubSignedInSession } from '../support/session'
+import { STUB_DATABASE, stubSignedInSession } from '../support/session'
 import {
   makeLargeResumeJson,
   makeOversizeResumeJson,
@@ -29,13 +29,13 @@ interface StoreSnapshot {
 }
 
 async function readStore(page: Page): Promise<StoreSnapshot> {
-  return page.evaluate(async () => {
+  return page.evaluate(async (databaseName) => {
     const nameInput = document.querySelector<HTMLInputElement>('#personal-name')
     const stored = await new Promise<{
       versions?: { id: string; name: string }[]
       activeVersionId?: string
     } | null>((resolve) => {
-      const open = indexedDB.open('cvbuilder.cv')
+      const open = indexedDB.open(databaseName)
       open.onerror = () => resolve(null)
       open.onsuccess = () => {
         const database = open.result
@@ -65,7 +65,7 @@ async function readStore(page: Page): Promise<StoreSnapshot> {
       ids: versions.map((version) => version.id),
       names: versions.map((version) => version.name),
     }
-  })
+  }, STUB_DATABASE)
 }
 
 /** Two frames in a row: how long the main thread took to paint again. */
