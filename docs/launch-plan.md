@@ -11,13 +11,13 @@
 | 決策             | 建議                                                                                                    |
 | ---------------- | ------------------------------------------------------------------------------------------------------- |
 | 定位             | 「不上傳 CV 的隱私優先履歷工具」：本地優先、離線可用、無 AI 改寫、ATS 可驗證                            |
-| 登入             | **可選帳號**。首次進入預設「不用帳號，直接開始」；登入只為了備份／跨裝置／分享連結                      |
-| 身分驗證         | **Better Auth + Cloudflare Workers + D1**（已選定；OAuth + Email magic link）                           |
+| 登入             | **需要 Google 登入才能開編輯器**（2026-11-26 定案）。公開、全免費、不做邀請制；CV 內容仍只留在瀏覽器，登入只為帳號與可選的加密備份                      |
+| 身分驗證         | **Better Auth + Cloudflare Workers + D1**（已選定；OAuth，目前只開 Google；magic link 不採用）          |
 | 同步             | 端對端加密（E2EE）密文 blob，伺服器看不到 CV 內容；不開同步就完全留在本機                               |
-| 部署             | **Cloudflare Pages**（靜態、無限流量、可商業使用、500 builds/月）＋ Cloudflare Workers/D1/R2 做可選後端 |
-| 網域             | Cloudflare Registrar 或 Porkbun，`.com` 約 US$10–12/年                                                  |
+| 部署             | **單一 Cloudflare Worker ＋ Workers static assets**（`dist` 同版部署，`run_worker_first = ["/api/*"]`）＋ D1 |
+| 網域             | **`localcvbuilder.com`**（2026-11-25 已上線；apex＋www 由 Worker `custom_domain` 建 DNS／憑證）           |
 | 總成本           | 上線期 **US$0/月 + 網域年費**；有流量後才開始付費                                                       |
-| 最關鍵的產品缺口 | 目前 PDF 是**點陣圖**，ATS 無法讀取；這是商業化的第一阻礙，不是登入                                     |
+| 最關鍵的產品缺口 | 已從「PDF 是點陣圖」改為**實機 Safari 列印目視**與 **Cloudflare RUM 造成的 CSP console 噪音**（前者業主暫緩，後者待 dashboard 關閉） |
 | 最關鍵的資料風險 | 全部資料塞在單一 `localStorage` key；Safari 可能 7 天清掉、5MB 配額、XSS 可整包偷走                     |
 | 最關鍵的品牌問題 | 名稱已統一為 **cv-builder**；舊 `Dossier` 儲存 key 與資料庫會自動遷移                                   |
 
@@ -181,7 +181,7 @@ Resend: magic link / 通知
 6. **錯誤監控與隱私 analytics**：beta 決議不接 Sentry（2026-11-25），用 Worker 端聚合計數；Cloudflare Web Analytics 未啟用，啟用前要寫進 Privacy。
 7. **安全性標頭／CSP、匯入大小限制、JSON schema 驗證**。
 8. **Playwright smoke test + CI**。
-9. **i18n 架構**（5 語系：en／ja／ko／zh-TW／zh-CN，預設英文；日期與 CV 慣例依 locale）。**2026-11-26 已合併（`54e2dc4`），尚未部署**；字典維持內嵌（landing 首屏 gzip 176.2 kB），上線後再把非英文字典拆成 `import()` chunk。
+9. **i18n 架構**（5 語系：en／ja／ko／zh-TW／zh-CN，預設英文；日期與 CV 慣例依 locale）。**2026-11-26 已上線**：PR #2 `54e2dc4` 合併、文案修正 `1cab306` 合併、Worker `605903fb` 部署；5 份字典各 781 key、內嵌（landing 首屏 gzip 176.2 kB），M2 再把非英文字典拆成 `import()` chunk。
 10. **效能**：初始 JS 目標 <250KB（gzip），pdfjs/mammoth 延遲載入。
 
 ### 4.2 P1：差異化與成長
@@ -463,7 +463,7 @@ object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'
 
 1. **品牌**：cv-builder；移除 Dossier。
 2. **登入策略**：Better Auth + Cloudflare Workers + D1。
-3. **登入與本機編輯的關係**（2026-11-25 修正、2026-11-26 定案）：**公開版維持登入牆**——公開對外、全免費，但 `/app`、`/editor` 要 **Google 登入**才能開；不開 allowlist／邀請制。CV 內容仍只留在瀏覽器，登入只用於身分與可選的 E2EE 備份；離線時以「伺服器上次確認過的登入」放行（`cvbuilder.session-hint.v1`）。原「免登入可編輯」的敘述已失效，**landing 與 gate 文案必須與此一致**；`fix/public-copy` 修好前不部署。
+3. **登入與本機編輯的關係**（2026-11-25 修正、2026-11-26 定案並上線）：**公開版維持登入牆**——公開對外、全免費，但 `/app`、`/editor` 要 **Google 登入**才能開；不開 allowlist／邀請制。CV 內容仍只留在瀏覽器，登入只用於身分與可選的 E2EE 備份；離線時以「伺服器上次確認過的登入」放行（`cvbuilder.session-hint.v1`）。landing 與 gate 文案已由 `fix/public-copy` 改成事實句並隨 `1cab306` 部署，正式站不再有「不用帳號／受邀 beta」；法律頁本文的 public beta／付費敘述仍待法務審。
 4. **聯絡 email**：`hello@localcvbuilder.com`（客服）、`security@localcvbuilder.com`（安全）；營運主體 LocalCVBuilder（香港獨資）。
 5. **雲端備份**：接受，但只存 E2EE 密文。
 6. **正式網域**：`localcvbuilder.com`（2026-11-25 上線；apex 為 canonical，www 301）。
@@ -503,7 +503,7 @@ object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'
 ### Sprint 2 落地狀態（2026-11-21）
 
 - **Better Auth + Cloudflare Worker + D1**：Google / GitHub / LinkedIn OAuth、Email magic link、session、rate limit。
-- **登入介面**：`/login`，可選帳號、Continue locally、provider capabilities、錯誤／載入／已登入狀態、刪除帳號。
+- **登入介面**：`/login`，可選帳號、Continue locally、provider capabilities、錯誤／載入／已登入狀態、刪除帳號。（2026-11-26 更新：已改為**必須 Google 登入**才能開編輯器、magic link 關閉，見 §9；此列保留為 11-21 當時狀態。）
 - **加密備份**：PBKDF2-SHA-256（310k）+ AES-GCM；D1 只存 ciphertext / iv / salt；可建立、覆蓋、還原、刪除。
 - **Session UI**：TopBar 顯示 account chip；未登入時顯示 Sign in。
 - **品牌**：全專案移除 Dossier，舊 IndexedDB / localStorage 自動遷移。
