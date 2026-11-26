@@ -87,7 +87,7 @@ export const ko: Dict = {
     '대부분의 이력서 도구는 템플릿을 보여주기 전에 경력 이력을 업로드하라고 합니다. cv-builder는 문서가 이미 기기에 있는 상태에서 시작합니다.',
   'landing.feature.local.title': '기본이 로컬',
   'landing.feature.local.body':
-    'CV는 이 브라우저의 IndexedDB에 저장되며, 문서 업로드도, 내보내기 전 계정 장벽도 없습니다. 암호화 백업은 선택 사항이고 암호문만 저장합니다.',
+    '이력서는 이 브라우저의 IndexedDB에 저장됩니다. 초안은 여기서 로그인한 계정별로 나뉘고, 기본적으로 아무것도 업로드되지 않으며, 암호화 백업은 선택 사항으로 암호문만 저장합니다.',
   'landing.feature.ats.title': 'ATS를 고려한 출력',
   'landing.feature.ats.body':
     '단일 단 템플릿, 선택 가능한 PDF 텍스트, 실제 제목, 절제된 자간. 이력서 파서를 견디도록 설계했습니다.',
@@ -273,7 +273,7 @@ export const ko: Dict = {
     'cv-builder가 하는 일은 홈페이지에서 설명합니다. 로그인하면 여기서 편집기가 열립니다.',
   'login.deleteAccount': '계정 삭제',
   'login.deleteConfirm':
-    'cv-builder 계정을 삭제할까요? 로그인 정보와 암호화 백업이 삭제됩니다. 이 브라우저의 CV는 건드리지 않습니다.',
+    'cv-builder 계정을 삭제할까요? 로그인 정보, 암호화 백업, 이 브라우저가 해당 계정용으로 저장한 초안이 삭제됩니다. 되돌릴 수 없습니다.',
   'login.deleteFailed': '계정을 삭제하지 못했습니다.',
   'login.deleteFailedLong': '계정을 삭제하지 못했습니다. 다시 시도하거나 지원팀에 문의하세요.',
   'login.providerError': '{provider} 로그인을 시작하지 못했습니다. 잠시 후 다시 시도하세요.',
@@ -287,15 +287,29 @@ export const ko: Dict = {
   'login.asideLocal': '로컬 작업 사본',
   'login.asideLocalSub': 'IndexedDB · 업로드 없음',
   'login.asideAccount': '내 계정',
-  'login.asideAccountSub': 'E2EE 백업 · 기기 간 · 공유 링크',
-  'login.asideList1': 'CV는 이 브라우저에 남고 우리 서버에 저장되지 않습니다.',
+  'login.asideAccountSub': 'E2EE 백업 · 수동 복원 · 자동 동기화 없음',
+  'login.asideList1':
+    'CV는 이 기기에 남습니다. 암호화 백업을 켠 경우에만 서버가 읽을 수 없는 암호문을 보관합니다.',
   'login.asideList2': '기억할 비밀번호가 없습니다. 저장하거나 유출할 것도 없습니다.',
-  'login.asideList3': '계정을 삭제해도 로컬 CV는 삭제되지 않습니다.',
+  'login.asideList3':
+    '계정을 삭제하면 이 기기에 저장된 해당 계정의 초안도 함께 삭제됩니다. 다른 계정에는 영향을 주지 않습니다.',
   'login.legalPrefix': '계속하면',
   'login.legalTerms': '이용약관',
   'login.legalAnd': '및',
   'login.legalPrivacy': '개인정보 처리방침',
   'login.legalSuffix': '에 동의하는 것으로 간주됩니다.',
+  'login.signOutRemove': '이 기기에서 내 이력서도 삭제',
+  'login.signOutRemoveHint':
+    '이 브라우저가 {email} 계정에 저장한 초안을 삭제합니다. 암호화된 클라우드 백업과 다른 계정에는 영향을 주지 않습니다.',
+  'login.signOutRemoveConfirmTitle': '이 기기에서 이력서를 삭제할까요?',
+  'login.signOutRemoveConfirmBody':
+    '이 브라우저에 {email} 계정으로 저장된 초안을 삭제합니다. 되돌릴 수 없고 저희도 복원할 수 없습니다(서버에 사본이 없습니다). 암호화 클라우드 백업은 서버에 남습니다.',
+  'login.signOutRemoveConfirm': '삭제하고 로그아웃',
+  'login.signOutRemoveFailed':
+    '로그아웃했지만 초안을 삭제하지 못했습니다. 브라우저 설정에서 이 사이트의 데이터를 지우세요.',
+
+  'login.deleteLocalRemoveFailed':
+    '계정은 삭제되었지만 이 브라우저에 저장된 해당 계정의 초안을 삭제하지 못했습니다. 삭제하려면 브라우저 설정에서 이 사이트의 데이터를 지우세요.',
 
   'auth.accessDenied': '로그인이 취소되었습니다. 준비되면 언제든 다시 시도할 수 있습니다.',
   'auth.stateMismatch':
@@ -327,6 +341,9 @@ export const ko: Dict = {
   'gate.localBody':
     '여기서 작성한 CV는 이 브라우저의 로컬 저장소에 보관됩니다. 계정은 편집기로 들어가는 문일 뿐 문서를 옮기지 않습니다.',
   'gate.readPrivacy': '개인정보 처리방침 읽기',
+  'gate.storageBlockedTitle': '이 브라우저는 로그인 상태를 기억할 수 없습니다.',
+  'gate.storageBlockedBody':
+    '편집기는 이 브라우저에서 연 계정을 저장해야 하는데, 브라우저가 그 저장을 막고 있습니다(시크릿 모드나 사이트 데이터 차단이 원인일 수 있습니다). 이 사이트의 사이트 데이터를 허용한 뒤 새로고침하세요.',
   'gate.asideLabel': '편집기에 로그인이 필요한 이유',
   'gate.asideEyebrow': '개인정보 01',
   'gate.asideTitle': '로그인은 편집기를 열 뿐, 당신의 파일을 열지 않습니다.',
@@ -851,6 +868,34 @@ export const ko: Dict = {
   'backup.deleted': '암호화 클라우드 백업을 삭제했습니다.',
   'backup.errDelete': '백업을 삭제하지 못했습니다.',
 
+  // --- 로그인 전 초안 -----------------------------------------------------
+  'guest.title': '로그인 전에 만든 초안',
+  'guest.body':
+    '이 브라우저에는 로그아웃 상태 작업 공간의 초안이 남아 있습니다. 어떻게 할지 선택하세요. 자동으로 합쳐지지 않습니다.',
+  'guest.countOne': '{count}개의 초안',
+  'guest.countOther': '{count}개의 초안',
+  'guest.bringTitle': '{email} 계정으로 옮기기',
+  'guest.bringBody':
+    '이 브라우저의 계정에서 열리고 로그아웃 상태 작업 공간에서는 삭제됩니다. 이 브라우저의 다른 계정에는 보이지 않습니다.',
+  'guest.exportTitle': '사본을 저장한 뒤 삭제',
+  'guest.exportBody':
+    '각 초안을 JSON 파일로 내려받은 뒤 확인하고 나서 이 브라우저에서 삭제합니다. 파일은 어느 계정에서든 다시 가져올 수 있습니다.',
+  'guest.exportConfirmTitle': '파일을 저장했나요?',
+  'guest.exportConfirmBody':
+    '내려받기가 {count}건 시작되었습니다. 아래에서 확인하기 전에는 이 브라우저에서 아무것도 삭제되지 않습니다.',
+  'guest.exportConfirm': '저장했습니다 — 브라우저에서 삭제',
+  'guest.exportConfirmBack': '뒤로',
+  'guest.removeFailed':
+    '파일은 저장되었지만 이 브라우저에서 초안을 삭제하지 못했습니다. 초안은 그대로 남아 있습니다. 삭제하려면 브라우저 설정에서 이 사이트의 데이터를 지우세요.',
+  'guest.moveFailed':
+    '초안을 옮기지 못해 아무것도 바뀌지 않았고, 초안은 이 브라우저에 그대로 있습니다. 다시 시도하거나 사본을 내려받으세요.',
+  'guest.exportFailed':
+    '내려받기가 끝나지 않아 초안을 이 브라우저에 남겼습니다. 이 사이트의 다운로드를 허용한 뒤 다시 시도하세요.',
+
+  'storage.unavailableTitle': '로컬 초안을 열 수 없습니다.',
+  'storage.unavailableBody':
+    '초안은 이 브라우저에 그대로 있습니다. 사이트 데이터를 지우지 마세요. 새로고침해서 다시 시도하세요. 반복되면 이 사이트의 다른 탭을 닫고 시크릿 모드가 저장을 막고 있지 않은지 확인하세요.',
+  'storage.unavailableRetry': '새로고침해서 다시 시도',
   'storage.title': 'CV는 이 브라우저에만 저장됩니다.',
   'storage.body':
     '사이트 데이터 삭제, 시크릿 모드, 기기 변경 시에는 이어지지 않습니다. 휴대 가능한 사본으로 JSON 백업을 내보내세요.',

@@ -1,19 +1,15 @@
-import { readFile } from 'node:fs/promises'
 import { expect, test, type Page } from '@playwright/test'
 import { attachConsoleGuard } from '../support/console-guard'
-import { stubSignedInSession } from '../support/session'
+import { fakeSession, stubSignedInSession, stubSignedOutSession } from '../support/session'
 
 /**
- * M1 ⑤ — `saveSnapshot()` is async, so every caller has to treat it as one.
+ * A browser where IndexedDB refuses to open (locked-down private window, quota
+ * pressure, a profile policy).
  *
- * The interesting failure is not a rejected promise in a button handler; it is
- * a browser where IndexedDB refuses to open (locked-down private window, quota
- * pressure, a profile policy). In that state the editor must:
- *   - tell the person the draft is not being saved (`saveState === "error"`,
- *     shown by the top-bar save badge and by the explicit save toast),
- *   - stay fully usable: editing still updates the preview, and a JSON export
- *     still produces the edited document,
- *   - never leak an unhandled rejection or an uncaught error to the window.
+ * Since T1 the answer is a blocking screen, not a usable-but-unsaved editor.
+ * The workspace is per account, so an unreadable database may still hold
+ * drafts; hydrating the sample document and autosaving would overwrite them.
+ * The screen has to say that the drafts are still there and offer a reload.
  *
  * The block is applied at document start by rewriting `IDBFactory.prototype.open`
  * so it throws, which lands in the same `catch` in `src/lib/storage.ts` as a
@@ -22,152 +18,210 @@ import { stubSignedInSession } from '../support/session'
 
 async function blockIndexedDb(page: Page) {
   await page.addInitScript(() => {
+    // A browser that refuses IndexedDB refuses the factory, not just `open`:
+    // `databases()` has to fail too, or the read short-circuits to "no such
+    // database" and the app would seed over storage it cannot see.
+    IDBFactory.prototype.databases = function blockedList() {
+      return Promise.reject(new DOMException('IndexedDB is blocked', 'InvalidStateError'))
+    } as IDBFactory['databases']
     IDBFactory.prototype.open = function blocked() {
       throw new DOMException('IndexedDB is blocked', 'InvalidStateError')
     }
   })
 }
 
-const SAVE_BADGE = '.save-state.hide-md'
+const SCREEN = '[data-testid="storage-unavailable"]'
 
-test('storage failure: the save badge turns to error and stays on error', async ({ page }) => {
+test('blocked storage: the editor never mounts and the screen explains why', async ({ page }) => {
   test.setTimeout(120_000)
   const guard = await attachConsoleGuard(page)
   await blockIndexedDb(page)
   await stubSignedInSession(page)
 
   await page.goto('/app', { waitUntil: 'domcontentloaded' })
-  await expect(page.locator('[aria-label="Resume preview"]')).toBeVisible()
 
-  const badge = page.locator(SAVE_BADGE)
-  await expect(badge).toHaveAttribute('data-state', 'error', { timeout: 20_000 })
-  await expect(badge).toContainText(/Could not save/i)
+  const screen = page.locator(SCREEN)
+  await expect(screen).toBeVisible({ timeout: 30_000 })
+  await expect(screen).toContainText(/could not be opened/i)
+  // The promise that matters: nothing was replaced by the sample document.
+  await expect(screen).toContainText(/still in this browser/i)
 
-  // Editing schedules the autosave again; it must fail visibly, not silently.
-  await page.locator('#personal-name').fill('No Storage Candidate')
-  await page.waitForTimeout(1200)
-  await expect(badge).toHaveAttribute('data-state', 'error')
+  // The editor's own store must not have started: no name field, no preview.
+  await expect(page.locator('#personal-name')).toHaveCount(0)
+  await expect(page.locator('[aria-label="Resume preview"]')).toHaveCount(0)
+  await expect(page.getByRole('button', { name: /Reload and try again/i })).toBeVisible()
 
-  // The unload path (`pagehide`) is fire-and-forget: dispatch it directly so a
-  // missing failure branch would show up as an unhandled rejection below.
-  await page.evaluate(() => {
-    window.dispatchEvent(new Event('pagehide'))
-  })
-  await page.waitForTimeout(600)
-
-  await guard.assertClean('save failure badge')
+  await guard.assertClean('blocked storage')
 })
 
-test('storage failure: the editor stays usable and an explicit save explains why', async ({
-  page,
-}, testInfo) => {
+test('blocked storage: the screen fits a 360px window', async ({ page }) => {
   test.setTimeout(120_000)
   const guard = await attachConsoleGuard(page)
+  await page.setViewportSize({ width: 360, height: 720 })
   await blockIndexedDb(page)
   await stubSignedInSession(page)
 
   await page.goto('/app', { waitUntil: 'domcontentloaded' })
-  await expect(page.locator('[aria-label="Resume preview"]')).toBeVisible()
+  await expect(page.locator(SCREEN)).toBeVisible({ timeout: 30_000 })
 
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - window.innerWidth,
+  )
+  expect(overflow, 'the blocked-storage screen scrolls sideways').toBeLessThanOrEqual(1)
+
+  await guard.assertClean('blocked storage at 360px')
+})
+
+/** A database that opens and reads, where every write throws (quota full). */
+async function failWrites(page: Page) {
+  await page.addInitScript(() => {
+    IDBObjectStore.prototype.put = function blockedPut() {
+      throw new DOMException('Quota exceeded', 'QuotaExceededError')
+    }
+  })
+}
+
+/** A real-shaped workspace in a named database; used to prove nothing was
+ *  overwritten or removed when a later read fails. */
+async function seedWorkspace(page: Page, databaseName: string, draftId: string, fullName: string) {
+  await page.evaluate(
+    async ({ databaseName, draftId, fullName }) => {
+      const payload = {
+        version: 1,
+        activeVersionId: draftId,
+        versions: [
+          {
+            id: draftId,
+            name: 'Seeded Draft',
+            updatedAt: 1,
+            data: { personal: { fullName }, sections: [] },
+            theme: {},
+          },
+        ],
+      }
+      await new Promise<void>((resolve, reject) => {
+        const request = indexedDB.open(databaseName, 1)
+        request.onupgradeneeded = () => {
+          if (!request.result.objectStoreNames.contains('state')) {
+            request.result.createObjectStore('state')
+          }
+        }
+        request.onsuccess = () => {
+          const database = request.result
+          const transaction = database.transaction('state', 'readwrite')
+          transaction.objectStore('state').put(payload, 'active')
+          transaction.oncomplete = () => {
+            database.close()
+            resolve()
+          }
+          transaction.onerror = () => {
+            database.close()
+            reject(transaction.error)
+          }
+        }
+        request.onerror = () => reject(request.error)
+      })
+    },
+    { databaseName, draftId, fullName },
+  )
+}
+
+async function readActiveName(page: Page, databaseName: string): Promise<string | null> {
+  return page.evaluate(async (name) => {
+    const database = await new Promise<IDBDatabase>((resolve, reject) => {
+      const request = indexedDB.open(name, 1)
+      request.onsuccess = () => resolve(request.result)
+      request.onerror = () => reject(request.error)
+    })
+    try {
+      return await new Promise<string | null>((resolve, reject) => {
+        const get = database.transaction('state', 'readonly').objectStore('state').get('active')
+        get.onsuccess = () => {
+          const state = get.result as { versions?: { data?: { personal?: { fullName?: string } } }[] }
+          resolve(state?.versions?.[0]?.data?.personal?.fullName ?? null)
+        }
+        get.onerror = () => reject(get.error)
+      })
+    } finally {
+      database.close()
+    }
+  }, databaseName)
+}
+
+test('a database that opens but refuses writes shows Not saved', async ({ page }) => {
+  test.setTimeout(120_000)
+  const guard = await attachConsoleGuard(page)
+  await failWrites(page)
+  await stubSignedInSession(page)
+
+  await page.goto('/app', { waitUntil: 'domcontentloaded' })
+  await expect(page.locator('[aria-label="Resume preview"]')).toBeVisible({ timeout: 60_000 })
   const dismiss = page.getByRole('button', { name: 'Dismiss local storage notice' })
   if (await dismiss.isVisible().catch(() => false)) await dismiss.click()
 
-  // 1. Editing still works end to end.
-  const nameInput = page.locator('#personal-name')
-  await nameInput.fill('Offline Storage Candidate')
-  await expect(nameInput).toHaveValue('Offline Storage Candidate')
-  await expect(
-    page.locator('[aria-label="Resume preview"]').getByText('Offline Storage Candidate').first(),
-  ).toBeVisible()
+  await page.locator('#personal-name').fill('Unsaveable Candidate')
 
-  // 2. Explicit save (`⌘S` / the toolbar button) reports the failure.
-  await page.getByRole('button', { name: 'Save draft now', exact: true }).first().click()
-  await expect(
-    page.getByText(/Draft could not be saved — browser storage may be full\./),
-  ).toBeVisible()
+  // The documented surface for a failed write is the top bar badge
+  // (design §1.4): 450 ms debounce, then the commit attempt.
+  const badge = page.locator('.save-state[data-state="error"]').first()
+  await expect(badge).toBeVisible({ timeout: 30_000 })
+  await expect(badge).toContainText(/Could not save|Not saved/i)
 
-  // 3. Export still produces the edited document — the escape hatch must work
-  //    precisely when local storage does not.
-  const downloadPromise = page.waitForEvent('download')
-  await page.locator('.version-btn').click()
-  await page.getByRole('button', { name: 'Export JSON', exact: true }).click()
-  const download = await downloadPromise
-  expect(await download.failure()).toBeNull()
-
-  const target = testInfo.outputPath('no-storage-export.json')
-  await download.saveAs(target)
-  const exported = JSON.parse(await readFile(target, 'utf8')) as {
-    personal?: { fullName?: string }
-    sections?: unknown[]
-  }
-  expect(exported.personal?.fullName).toBe('Offline Storage Candidate')
-  expect(Array.isArray(exported.sections)).toBe(true)
-
-  await guard.assertClean('save failure export')
+  await guard.assertClean('failed write')
 })
 
-/**
- * The save badge is `.save-state.hide-md`, so below 1024px a phone used to show
- * nothing at all while IndexedDB refused every write — a silent data loss. This
- * test is the phone-sized version of the first one: the failure must be visible
- * (a real box, not just a node in the DOM) and must not push the layout wider
- * than the screen.
- */
-test('storage failure: the error is visible at 360px and does not overflow', async ({ page }) => {
-  test.setTimeout(120_000)
+test('an unreadable account workspace refuses the move and keeps both copies', async ({ page }) => {
+  test.setTimeout(180_000)
   const guard = await attachConsoleGuard(page)
-  await page.setViewportSize({ width: 360, height: 640 })
-  await blockIndexedDb(page)
-  await stubSignedInSession(page)
-
-  await page.goto('/app', { waitUntil: 'domcontentloaded' })
-  // At 360px the mobile view starts on the editor form, not the preview.
-  await expect(page.locator('#personal-name')).toBeVisible({ timeout: 30_000 })
-
-  // The desktop badge is display:none at this width; the mobile one is the only surface.
-  const mobileBadge = page.locator('.save-state--mobile')
-  await expect(mobileBadge).toBeVisible({ timeout: 20_000 })
-  await expect(mobileBadge).toHaveAttribute('data-state', 'error')
-  await expect(mobileBadge).toContainText('Not saved')
-  await expect(page.locator('.save-state.hide-md')).toBeHidden()
-
-  // Tapping it retries and explains the failure in a toast.
-  await mobileBadge.click()
-  await expect(
-    page.getByText(/Draft could not be saved — browser storage may be full\./),
-  ).toBeVisible()
-
-  const overflow = await page.evaluate(() => ({
-    scrollWidth: document.documentElement.scrollWidth,
-    innerWidth: window.innerWidth,
-  }))
-  expect(
-    overflow.scrollWidth,
-    `手機版橫向溢出：${overflow.scrollWidth} > ${overflow.innerWidth}`,
-  ).toBeLessThanOrEqual(overflow.innerWidth + 1)
-
-  await guard.assertClean('mobile save failure')
-})
-
-/**
- * The two tests above only mean something if the guard would actually catch a
- * promise nobody handled. This one leaks one on purpose and checks the
- * collector noticed — the same idea as the intentional inline script in the
- * CSP suite.
- */
-test('self-check: the console guard reports a leaked rejection', async ({ page }) => {
-  await attachConsoleGuard(page)
-  await page.goto('/', { waitUntil: 'domcontentloaded' })
-
-  await page.evaluate(() => {
-    // A string reason, not an Error: WebKit's `stack` for an Error created
-    // inside `evaluate` carries no message, so it could not be identified.
-    void Promise.reject('guard-self-check-marker')
+  const account = fakeSession({
+    userId: 'acct-unreadable',
+    email: 'unreadable@localcvbuilder.test',
   })
-  await page.waitForTimeout(300)
 
-  const collected = await page.evaluate(
-    () => (window as unknown as { __qaRejections?: string[] }).__qaRejections ?? [],
+  await stubSignedOutSession(page)
+  await page.goto('/', { waitUntil: 'domcontentloaded' })
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible({ timeout: 30_000 })
+  await seedWorkspace(page, 'cvbuilder.cv.guest', 'ver_guest', 'Guest Candidate')
+  await seedWorkspace(page, 'cvbuilder.cv.u.acct-unreadable', 'ver_kept', 'Account Draft')
+
+  // From the next document on, this one account database exists but cannot be
+  // opened. A flag keeps the block off while the test reads it back later.
+  await page.evaluate(() => localStorage.setItem('__qaBlockUnreadable', '1'))
+  await page.addInitScript(() => {
+    const original = IDBFactory.prototype.open
+    IDBFactory.prototype.open = function (name: string, version?: number) {
+      if (
+        localStorage.getItem('__qaBlockUnreadable') === '1' &&
+        String(name) === 'cvbuilder.cv.u.acct-unreadable'
+      ) {
+        throw new DOMException('Account workspace is blocked', 'InvalidStateError')
+      }
+      return original.call(this, name, version)
+    }
+  })
+
+  await page.unroute('**/api/auth/get-session*')
+  await stubSignedInSession(page, account)
+  await page.goto('/app', { waitUntil: 'domcontentloaded' })
+
+  const dialog = page.getByRole('dialog')
+  await expect(dialog).toBeVisible({ timeout: 60_000 })
+  await page.getByRole('button', { name: /Move them into/i }).click()
+
+  // F4: an unreadable target is not an empty target.
+  await expect(dialog.getByRole('alert')).toContainText(/could not be moved/i)
+
+  const names = await page.evaluate(async () =>
+    (await indexedDB.databases()).map((database) => database.name ?? ''),
   )
-  expect(collected.join('\n')).toContain('guard-self-check-marker')
+  expect(names).toContain('cvbuilder.cv.guest')
+  expect(names).toContain('cvbuilder.cv.u.acct-unreadable')
+
+  // Read the account copy back once the block is lifted: it still holds only
+  // its own draft, not a guest payload written over it.
+  await page.evaluate(() => localStorage.removeItem('__qaBlockUnreadable'))
+  expect(await readActiveName(page, 'cvbuilder.cv.u.acct-unreadable')).toBe('Account Draft')
+  expect(await readActiveName(page, 'cvbuilder.cv.guest')).toBe('Guest Candidate')
+
+  await guard.assertClean('unreadable account workspace')
 })

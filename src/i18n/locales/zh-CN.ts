@@ -87,7 +87,7 @@ export const zhCN: Dict = {
     '大多数简历工具要你先上传职业经历，才让你看模板。cv-builder 从“文件已经在你的设备上”开始。',
   'landing.feature.local.title': '默认留在本地',
   'landing.feature.local.body':
-    '简历存在这个浏览器的 IndexedDB，无需上传文件，也不会在你导出前设一道账户墙。加密备份是可选项，而且只存密文。',
+    '简历存在这个浏览器的 IndexedDB。草稿按在此登录的账户分开，默认不上传任何内容；加密备份是选填的，只存密文。',
   'landing.feature.ats.title': '顾及 ATS 的输出',
   'landing.feature.ats.body':
     '单栏模板、可选择的 PDF 文字、真正的标题和克制的字距，设计成能通过简历解析器。',
@@ -269,7 +269,7 @@ export const zhCN: Dict = {
     '首页说明了 cv-builder 的作用。登录后编辑器会在这里打开。',
   'login.deleteAccount': '删除账户',
   'login.deleteConfirm':
-    '删除你的 cv-builder 账户？这会移除登录身份和任何加密备份。这个浏览器内的简历不受影响。',
+    '删除你的 cv-builder 账户？这会移除登录身份、任何加密备份，以及这个浏览器为该账户保存的草稿。无法恢复。',
   'login.deleteFailed': '无法删除账户。',
   'login.deleteFailedLong': '无法删除账户。请重试或联系支持。',
   'login.providerError': '无法开始 {provider} 登录。请稍后再试。',
@@ -282,15 +282,28 @@ export const zhCN: Dict = {
   'login.asideLocal': '本地工作副本',
   'login.asideLocalSub': 'IndexedDB · 不上传',
   'login.asideAccount': '你的账户',
-  'login.asideAccountSub': '端到端加密备份 · 跨设备 · 分享链接',
-  'login.asideList1': '简历留在这个浏览器，永远不在我们的服务器。',
+  'login.asideAccountSub': '端到端加密备份 · 手动还原 · 不会自动同步',
+  'login.asideList1': '简历只留在这台设备；除非你开启加密备份，那时服务器只保存它读不到的密文。',
   'login.asideList2': '无需记住密码，也没有东西可存储或泄露。',
-  'login.asideList3': '删除账户永远不会删除本地简历。',
+  'login.asideList3':
+    '删除账户会一并删除这台设备为该账户保存的草稿；其他账户不受影响。',
   'login.legalPrefix': '继续即表示你同意',
   'login.legalTerms': '服务条款',
   'login.legalAnd': '和',
   'login.legalPrivacy': '隐私政策',
   'login.legalSuffix': '。',
+  'login.signOutRemove': '同时从这台设备移除我的简历',
+  'login.signOutRemoveHint':
+    '会删除这个浏览器为 {email} 保存的草稿。加密云端备份与其他账户不受影响。',
+  'login.signOutRemoveConfirmTitle': '要从这台设备移除你的简历吗？',
+  'login.signOutRemoveConfirmBody':
+    '这个浏览器为 {email} 保存的草稿会被删除。无法恢复，我们也无法还原 — 服务器从来没有副本。加密云端备份仍留在服务器。',
+  'login.signOutRemoveConfirm': '移除并退出登录',
+  'login.signOutRemoveFailed':
+    '已退出登录，但无法移除草稿。请在浏览器设置中清除这个网站的数据。',
+
+  'login.deleteLocalRemoveFailed':
+    '服务器账户已删除，但这台设备的草稿未能移除。请到浏览器设置清除这个网站的数据。',
 
   'auth.accessDenied': '登录已取消。你随时可以再试。',
   'auth.stateMismatch': '这次登录已过期，或在另一个标签页打开过。请从此页重新开始。',
@@ -319,6 +332,9 @@ export const zhCN: Dict = {
   'gate.localBody':
     '你在这里撰写的简历存在这个浏览器的本地存储。账户只是编辑器的门，不会带着文件走。',
   'gate.readPrivacy': '阅读隐私政策',
+  'gate.storageBlockedTitle': '这个浏览器无法记住你的登录状态。',
+  'gate.storageBlockedBody':
+    '编辑器需要记住这个浏览器打开的是哪个账户，但浏览器正在阻止这项存储 — 无痕模式或屏蔽网站数据都可能造成。请允许这个网站的网站数据，然后重新加载。',
   'gate.asideLabel': '为何编辑器需要登录',
   'gate.asideEyebrow': '隐私 01',
   'gate.asideTitle': '登录打开的是编辑器，不是你的文件。',
@@ -836,6 +852,33 @@ export const zhCN: Dict = {
   'backup.deleted': '已删除加密云端备份。',
   'backup.errDelete': '无法删除备份。',
 
+  // --- 登录前的草稿 -------------------------------------------------------
+  'guest.title': '登录前创建的草稿',
+  'guest.body': '这个浏览器还留着登出状态工作区的草稿。请选择怎么处理，不会自动合并。',
+  'guest.countOne': '{count} 份草稿',
+  'guest.countOther': '{count} 份草稿',
+  'guest.bringTitle': '移入 {email}',
+  'guest.bringBody':
+    '草稿会在你的账户中打开，并从登出状态的工作区移除。同一浏览器的其他账户不会看到。',
+  'guest.exportTitle': '先存一份，再移除',
+  'guest.exportBody':
+    '把每份草稿下载成 JSON 文件，确认后才从这个浏览器删除。之后在任何账户都能重新导入。',
+  'guest.exportConfirmTitle': '文件存好了吗？',
+  'guest.exportConfirmBody':
+    '已开始下载 {count} 个文件。在你于下方确认前，这个浏览器不会删除任何内容。',
+  'guest.exportConfirm': '已存好，从浏览器移除',
+  'guest.exportConfirmBack': '返回',
+  'guest.removeFailed':
+    '文件已存好，但无法从这个浏览器移除草稿。草稿还在；请到浏览器设置清除这个网站的数据。',
+  'guest.moveFailed':
+    '草稿搬不过去，所以没有任何变更，仍留在这个浏览器。请再试一次，或改为下载一份。',
+  'guest.exportFailed':
+    '下载没有完成，草稿已留在这个浏览器。请允许这个网站下载，再试一次。',
+
+  'storage.unavailableTitle': '无法打开你的本地草稿。',
+  'storage.unavailableBody':
+    '草稿还在这个浏览器，请不要清除网站数据。重新加载再试 — 若一直如此，请关闭这个网站的其他标签页，并确认无痕模式没有阻止存储。',
+  'storage.unavailableRetry': '重新加载再试',
   'storage.title': '你的简历只存储在这个浏览器。',
   'storage.body':
     '清除网站数据、使用无痕模式或更换设备都不会带过去。请导出 JSON 备份以保留可携带副本。',

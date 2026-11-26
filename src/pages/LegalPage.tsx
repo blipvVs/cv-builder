@@ -33,11 +33,15 @@ function Privacy() {
       <h2>1. The short version</h2>
       <ul>
         <li>
-          Your CV, photos, drafts and theme stay in your browser (IndexedDB)
-          unless you create an encrypted backup.
+          Your CVs, photos, drafts and theme stay in this browser’s storage,
+          separated by the account signed in there, unless you upload an
+          encrypted backup.
         </li>
         <li>Importing a PDF, DOCX, TXT or JSON file happens on your device.</li>
-        <li>You do not need an account to edit or export a CV.</li>
+        <li>
+          A free sign-in is needed to open the editor; the CV is still written,
+          stored and exported in this browser.
+        </li>
         <li>We do not sell personal data or use advertising cookies.</li>
         <li>
           Clearing site data deletes the local working copy. Export a backup
@@ -70,9 +74,10 @@ function Privacy() {
 
       <h2>4. Accounts and encrypted backup</h2>
       <p>
-        Signing in is optional. If you create an account, Better Auth stores an
-        email address or OAuth subject identifier, a session record and — only
-        if you explicitly create one — an encrypted backup of your document. The
+        A free account is needed to open the editor. When you sign in, Better
+        Auth stores an email address or OAuth subject identifier, a session
+        record and — only if you explicitly create one — an encrypted backup of
+        your document. The
         encryption key is derived from a passphrase in your browser. We receive
         the ciphertext, IV and salt, but not the passphrase or the plaintext;
         without the passphrase, the backup cannot be read by us, and there is no
@@ -80,8 +85,8 @@ function Privacy() {
       </p>
       <p>
         Deleting your account removes the identity, sessions and encrypted
-        backup. It does not delete the local CV in your browser, because we
-        never had a copy of it.
+        backup, and also the drafts this browser stored for that account. Drafts
+        belonging to other accounts in the same browser are not affected.
       </p>
 
       <h2>5. Cookies</h2>
@@ -190,8 +195,9 @@ function Terms() {
       <p>
         You retain all rights to the CV content you create. You are responsible
         for its accuracy and for having the right to use any text, image or link
-        you include. We claim no licence to your CV because we do not receive
-        it.
+        you include. We claim no licence to your CV. If you upload an encrypted
+        backup, we store and transmit it only to return it to you; we cannot
+        read it.
       </p>
 
       <h2>4. Acceptable use</h2>

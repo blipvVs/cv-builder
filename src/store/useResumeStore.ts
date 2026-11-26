@@ -17,11 +17,13 @@ import type {
 } from '@/types/resume'
 import { safePhotoDataUrl, uid } from '@/lib/utils'
 import {
+  getBootScope,
   getPreloadedState,
   persistState,
   requestPersistentStorage,
   type StoredState,
 } from '@/lib/storage'
+import { sameScope } from '@/lib/storageScope'
 import { useUiStore } from '@/store/useUiStore'
 
 interface ImportResumeOptions {
@@ -138,6 +140,14 @@ function hydrate(): { versions: ResumeVersion[]; activeVersionId: string; data: 
 }
 
 const initial = hydrate()
+
+/**
+ * The workspace this store was hydrated from. `persistState` always writes to
+ * the database chosen at boot, so if these ever disagree the only explanation
+ * is an in-page account switch — which must not exist. Refuse to write rather
+ * than risk copying one person's document into another's workspace.
+ */
+const hydratedScope = getBootScope()
 
 export const useResumeStore = create<ResumeState>()(
   temporal(
@@ -659,6 +669,19 @@ export function redo() {
 
 /** Persist the live document into its saved version and write IndexedDB. */
 export async function saveSnapshot(): Promise<boolean> {
+  // Before the editor mounts there is no document anyone is editing: the store
+  // only holds the preloaded shapes. Writing here is how a gate reload or a
+  // sign-out used to recreate a workspace it had just removed, so refuse it.
+  if (!editorMounted) return false
+
+  if (!sameScope(getBootScope(), hydratedScope)) {
+    console.warn(
+      'Refusing to save: the open workspace no longer matches the account this page booted for.',
+    )
+    useUiStore.getState().setSaveState('error')
+    return false
+  }
+
   const state = useResumeStore.getState()
   const versions = state.versions.map((version) =>
     version.id === state.activeVersionId
@@ -699,6 +722,27 @@ export function saveSnapshotQuietly(): void {
 let saveTimer: ReturnType<typeof setTimeout> | undefined
 let commitTimer: ReturnType<typeof setTimeout> | undefined
 
+/**
+ * Set once the editor actually renders. Until then the store is only the
+ * preloaded snapshot: no document is open, so nothing may be written — and the
+ * leave-page save must not exist at all, or a gate reload would write the
+ * hydrated shapes into a workspace nobody opened.
+ */
+let editorMounted = false
+
+export function markEditorMounted(): void {
+  if (editorMounted) return
+  editorMounted = true
+  if (typeof window === 'undefined') return
+  // pagehide/beforeunload cannot await IndexedDB; the write may not finish, but
+  // an unhandled rejection during unload is worse than a lost last keystroke.
+  const persistOnExit = () => {
+    saveSnapshotQuietly()
+  }
+  window.addEventListener('pagehide', persistOnExit)
+  window.addEventListener('beforeunload', persistOnExit)
+}
+
 function scheduleSave() {
   useUiStore.getState().setSaveState('dirty')
   clearTimeout(saveTimer)
@@ -721,13 +765,3 @@ useResumeStore.subscribe((state, previous) => {
     scheduleSave()
   }
 })
-
-if (typeof window !== 'undefined') {
-  // pagehide/beforeunload cannot await IndexedDB; the write may not finish, but
-  // an unhandled rejection during unload is worse than a lost last keystroke.
-  const persistOnExit = () => {
-    saveSnapshotQuietly()
-  }
-  window.addEventListener('pagehide', persistOnExit)
-  window.addEventListener('beforeunload', persistOnExit)
-}

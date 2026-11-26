@@ -87,7 +87,7 @@ export const zhTW: Dict = {
     '大多數履歷工具要你先上傳職涯經歷，才讓你看範本。cv-builder 從「文件已經在你的裝置上」開始。',
   'landing.feature.local.title': '預設留在本地',
   'landing.feature.local.body':
-    '履歷存在這個瀏覽器的 IndexedDB，不需上傳文件，也不會在你匯出前擋一道帳戶牆。加密備份是選項，而且只存密文。',
+    '履歷存在這個瀏覽器的 IndexedDB。草稿按在此登入的帳戶分開，預設不上傳任何內容；加密備份是選填的，只存密文。',
   'landing.feature.ats.title': '顧及 ATS 的輸出',
   'landing.feature.ats.body':
     '單欄範本、可選取的 PDF 文字、真正的標題與克制的字距，設計成能通過履歷解析器。',
@@ -269,7 +269,7 @@ export const zhTW: Dict = {
     '首頁說明了 cv-builder 的作用。登入後編輯器會在此開啟。',
   'login.deleteAccount': '刪除帳戶',
   'login.deleteConfirm':
-    '刪除你的 cv-builder 帳戶？這會移除登入身分與任何加密備份。這個瀏覽器內的履歷不會受影響。',
+    '刪除你的 cv-builder 帳戶？這會移除登入身分、任何加密備份，以及這個瀏覽器為該帳戶儲存的草稿。無法復原。',
   'login.deleteFailed': '無法刪除帳戶。',
   'login.deleteFailedLong': '無法刪除帳戶。請再試一次或聯絡支援。',
   'login.providerError': '無法開始 {provider} 登入。請稍後再試。',
@@ -282,15 +282,28 @@ export const zhTW: Dict = {
   'login.asideLocal': '本地工作副本',
   'login.asideLocalSub': 'IndexedDB · 不上傳',
   'login.asideAccount': '你的帳戶',
-  'login.asideAccountSub': '端對端加密備份 · 跨裝置 · 分享連結',
-  'login.asideList1': '履歷留在這個瀏覽器，永遠不在我們的伺服器。',
+  'login.asideAccountSub': '端對端加密備份 · 手動還原 · 不會自動同步',
+  'login.asideList1': '履歷只留在這台裝置；除非你開啟加密備份，那時伺服器只存它讀不到的密文。',
   'login.asideList2': '毋須記住密碼，也沒有東西可儲存或洩漏。',
-  'login.asideList3': '刪除帳戶永遠不會刪除本地履歷。',
+  'login.asideList3':
+    '刪除帳戶會一併刪掉這台裝置為該帳戶存的草稿；其他帳戶不受影響。',
   'login.legalPrefix': '繼續即表示你同意',
   'login.legalTerms': '服務條款',
   'login.legalAnd': '與',
   'login.legalPrivacy': '隱私政策',
   'login.legalSuffix': '。',
+  'login.signOutRemove': '同時從此裝置移除我的履歷',
+  'login.signOutRemoveHint':
+    '會刪除這個瀏覽器為 {email} 儲存的草稿。加密雲端備份與其他帳戶不受影響。',
+  'login.signOutRemoveConfirmTitle': '要從此裝置移除你的履歷嗎？',
+  'login.signOutRemoveConfirmBody':
+    '這個瀏覽器為 {email} 儲存的草稿會被刪除。無法復原，我們也無法還原 — 伺服器從來沒有副本。加密雲端備份仍留在伺服器。',
+  'login.signOutRemoveConfirm': '移除並登出',
+  'login.signOutRemoveFailed':
+    '已登出，但無法移除草稿。請在瀏覽器設定中清除這個網站的資料。',
+
+  'login.deleteLocalRemoveFailed':
+    '伺服器帳號已刪除，但這台裝置的草稿未能移除。請到瀏覽器設定清除這個網站的資料。',
 
   'auth.accessDenied': '登入已取消。你隨時可以再試。',
   'auth.stateMismatch': '這次登入已逾時，或在另一個分頁開啟過。請從此頁重新開始。',
@@ -319,6 +332,9 @@ export const zhTW: Dict = {
   'gate.localBody':
     '你在這裡撰寫的履歷存在這個瀏覽器的本地儲存。帳戶只是編輯器的門，不會帶著文件走。',
   'gate.readPrivacy': '閱讀隱私政策',
+  'gate.storageBlockedTitle': '這個瀏覽器無法記住你的登入狀態。',
+  'gate.storageBlockedBody':
+    '編輯器需要記住這個瀏覽器開啟的是哪個帳戶，但瀏覽器正阻止這項儲存 — 私密瀏覽或封鎖網站資料都可能造成。請允許這個網站的網站資料，然後重新載入。',
   'gate.asideLabel': '為何編輯器需要登入',
   'gate.asideEyebrow': '私隱 01',
   'gate.asideTitle': '登入開啟的是編輯器，不是你的檔案。',
@@ -839,6 +855,33 @@ export const zhTW: Dict = {
   'backup.deleted': '已刪除加密雲端備份。',
   'backup.errDelete': '無法刪除備份。',
 
+  // --- 登入前的草稿 -------------------------------------------------------
+  'guest.title': '登入前建立的草稿',
+  'guest.body': '這個瀏覽器還留著登出狀態工作區的草稿。請選擇怎麼處理，不會自動合併。',
+  'guest.countOne': '{count} 份草稿',
+  'guest.countOther': '{count} 份草稿',
+  'guest.bringTitle': '移進 {email}',
+  'guest.bringBody':
+    '草稿會在你的帳戶中開啟，並從登出狀態的工作區移除。同一瀏覽器的其他帳戶不會看到。',
+  'guest.exportTitle': '先存一份，再移除',
+  'guest.exportBody':
+    '把每份草稿下載成 JSON 檔，確認後才從這個瀏覽器刪除。之後在任何帳戶都能重新匯入。',
+  'guest.exportConfirmTitle': '檔案存好了嗎？',
+  'guest.exportConfirmBody':
+    '已開始下載 {count} 個檔案。在你於下方確認前，這個瀏覽器不會刪除任何東西。',
+  'guest.exportConfirm': '已存好，從瀏覽器移除',
+  'guest.exportConfirmBack': '返回',
+  'guest.removeFailed':
+    '檔案已存好，但無法從這個瀏覽器移除草稿。草稿還在；請到瀏覽器設定清除這個網站的資料。',
+  'guest.moveFailed':
+    '草稿搬不過去，所以沒有任何變更，仍留在這個瀏覽器。請再試一次，或改為下載一份。',
+  'guest.exportFailed':
+    '下載沒有完成，草稿已留在這個瀏覽器。請允許這個網站下載，再試一次。',
+
+  'storage.unavailableTitle': '無法開啟你的本機草稿。',
+  'storage.unavailableBody':
+    '草稿還在這個瀏覽器，請不要清除網站資料。重新載入再試 — 若一直如此，請關閉這個網站的其他分頁，並確認私密瀏覽沒有阻止儲存。',
+  'storage.unavailableRetry': '重新載入再試',
   'storage.title': '你的履歷只儲存在這個瀏覽器。',
   'storage.body':
     '清除網站資料、使用私密瀏覽或更換裝置都不會帶過去。請匯出 JSON 備份以保留可攜副本。',

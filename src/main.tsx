@@ -30,18 +30,92 @@ import '@fontsource-variable/noto-sans-tc'
 // to a sans face.
 import '@fontsource-variable/noto-serif-tc'
 import '@/index.css'
-import { bootstrapStorage } from '@/lib/storage'
+import { parseSessionHint, SESSION_HINT_KEY } from '@/lib/accessGate'
+import { bootstrapStorage, type BootResult } from '@/lib/storage'
+import { markSchemaCurrent, resolveBootScope, type StorageScope } from '@/lib/storageScope'
+
+function readRawSessionHint(): string | null {
+  try {
+    return window.localStorage.getItem(SESSION_HINT_KEY)
+  } catch {
+    return null
+  }
+}
+
+/**
+ * A blocked IndexedDB must never fall back to the sample document: the
+ * workspace may already hold drafts we simply cannot see, and the first
+ * autosave would overwrite them with the sample. Show a blocking screen
+ * instead — the store module is not imported, so nothing can write.
+ */
+async function renderStorageUnavailable(): Promise<void> {
+  const container = document.getElementById('root')
+  if (!container) return
+
+  // Loaded only on this error path: the boot chunk stays free of the five
+  // dictionaries for everyone whose storage works.
+  const { getLocale, translate } = await import('@/i18n/core')
+  const t = (key: 'storage.unavailableTitle' | 'storage.unavailableBody' | 'storage.unavailableRetry') =>
+    translate(getLocale(), key)
+
+  container.textContent = ''
+  const page = document.createElement('div')
+  page.className = 'auth-page'
+  page.setAttribute('data-testid', 'storage-unavailable')
+
+  const main = document.createElement('main')
+  main.className = 'auth-main'
+  const panel = document.createElement('section')
+  panel.className = 'auth-panel'
+  panel.setAttribute('role', 'alert')
+
+  const title = document.createElement('h1')
+  title.textContent = t('storage.unavailableTitle')
+  const body = document.createElement('p')
+  body.className = 'auth-lead'
+  body.textContent = t('storage.unavailableBody')
+
+  const retry = document.createElement('button')
+  retry.type = 'button'
+  retry.className = 'site-btn site-btn--primary'
+  retry.textContent = t('storage.unavailableRetry')
+  retry.addEventListener('click', () => window.location.reload())
+
+  panel.append(title, body, retry)
+  main.append(panel)
+  page.append(main)
+  container.append(page)
+}
+
+/** The workspace this boot belongs to. Chosen from the session hint only; the
+ *  server's answer can arrive after the store has hydrated, and switching a
+ *  loaded store to another database is exactly what must not happen. */
+function bootScope(): StorageScope {
+  return resolveBootScope(parseSessionHint(readRawSessionHint())).scope
+}
 
 /**
  * The store module hydrates synchronously from a preloaded snapshot, so the
  * IndexedDB read must finish before the editor chunk is imported.
  */
 async function start() {
+  const scope = bootScope()
+  let boot: BootResult
   try {
-    await bootstrapStorage()
+    boot = await bootstrapStorage(scope)
   } catch (error) {
-    console.warn('Local storage bootstrap failed; starting with a fresh session.', error)
+    console.warn('Local storage bootstrap failed; refusing to start on a blank workspace.', error)
+    boot = { status: 'unavailable', scope }
   }
+
+  if (boot.status === 'unavailable') {
+    await renderStorageUnavailable()
+    return
+  }
+
+  // A legacy source that could not be copied must be retried on the next load,
+  // so the marker only moves forward once the target database is trustworthy.
+  if (boot.backend !== 'legacy') markSchemaCurrent()
 
   try {
     const { Root } = await import('@/Root')
