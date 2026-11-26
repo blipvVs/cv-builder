@@ -33,6 +33,12 @@
 - 在 Cloudflare dashboard 關閉 Web Analytics 自動注入
 - 第二個可登入的測試帳號（T4 真跨帳號驗證用；local test session 已完成，正式站仍需兩個真帳號）
 
+## 上線前最後一關（2026-11-26 16:20）
+- 測試上線在 `acdf83a` 獨立重跑：typecheck／typecheck:worker／build 全綠、`npm test` **369 passed / 3 skipped / 0 failed**（4299／4298）、`npm run test:d1` **21 PASS**、`npm audit --omit=dev` 0、dist 無 secret；全新 local D1 0001＋0002 兩次 apply（第二次 No migrations to apply）；`wrangler dev` 16 項 API 行為全 PASS（401、列表無密文、第 11 份 409、1,200,001 字元 413、A 讀 B 404、舊端點可用、20 MB body 76ms 內 413）。
+- 證據：`qa/t4-verify-acdf83a.md`。部署與回滾步驟（可直接照做）：`.handoff/t4-deploy-runbook.md`。
+- CI Run #39（`acdf83a`）：quality 1m7s 綠、chromium 186 passed；**webkit 當時仍在跑** → 全綠前不放行。
+- 未跑任何 `--remote` 操作、未部署。仍缺：第二個 Google 帳號、`sw.js` cache v2、法務生效日、關閉 Web Analytics 注入。
+
 ## 下一步
 1. **T4 已合併、待部署**：master 含 `0002` schema＋新 API。**不可在部署前再改 `worker/index.ts`**（下一個任務先 rebase）。正式上線需業主核准：`wrangler d1 export --remote` → 記 Worker version → `wrangler d1 migrations apply --remote` → `wrangler deploy` → 兩個真帳號 A/B。回滾步驟在 `.handoff/t4-review.md` §5。
 2. **T4 上線清單**：`--local` 已驗（全新 state）；`--remote` 未跑。部署後記 `.handoff/t4-verify.md`。本地/正式都不要把 `previous` 或明文送上伺服器。
@@ -40,3 +46,9 @@
 4. **仍等 Chief 明示**：正式部署、`wrangler d1 migrations apply --remote`。T4 只跑了 `--local`。
 5. **T1 上線清單**（部署時一起做）：`public/sw.js` 的 cache 升 `cvbuilder-shell-v2` 並在 activate 刪 v1（設計 R2③，本輪刻意未動）；法務生效日由業主決定。
 6. **後續（非 T4 阻擋）**：T2 文案 low 7 條；T2 review §3.5 雲端還原來源標籤；`cv_document_usage` 計數表（若上傳量變大）；`cv_backups` 正式清理用 `0003`（D10）；遷移前的舊 label 可能含草稿名（T4 審查 §4，是否清理由業主決定）。
+
+## 2026-11-26 16:30 更新（CI 綠、SW v2 已併）
+- CI Run #39（`acdf83a`）已全綠：quality 1m7s、chromium 3m22s（186 passed）、webkit 12m55s，總 14m10s。webkit 之前是 runner 排隊，不是測試失敗。
+- `feat/sw-cache-v2` 已審併入 master（merge `fa14944`）：快取升 `cvbuilder-shell-v2`、activate 以白名單刪所有舊快取、`/sw.js` 不經 SW、不強制 reload。unit 9 項＋offline e2e 20 passed。
+- 部署前注意：`sw.js` 由 `public/` 原樣複製，部署前必須重新 `npm run build`；部署後第一個新 commit 的 CI 也要綠才動正式站。
+- 唯一仍擋上線：業主的正式 D1 migration／deploy 核准，與第二個真 Google 帳號（部署後 A/B）。
