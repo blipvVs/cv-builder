@@ -1,25 +1,25 @@
 # cv-builder — 執行看板
 
-> 最後更新：2026-11-26 第二輪（**PR #1 已合併進 `master`**＝`22f61f4`，CI 6 checks 綠；**PR #2 已開待審**：`feat/i18n-multilang` → `master`，i18n 5 語系。技術面全綠（typecheck／worker／build／dry-run／207 passed），但**公開文案與現實相反**（landing 寫「不用帳號」、gate 寫「受邀 beta」）列為**公開上線前必修**。正式站已跑 `master` 建置；PR #2 未合併、未部署。M1 全表仍是 12／13）
+> 最後更新：2026-11-26 第三輪（**PR #2 已合併**：`54e2dc4`，i18n 5 語系進 `master`；**公開版定案：要 Google 登入才能開編輯器**，不做 allowlist／邀請制、不做價格與市場。文案修正 `fix/public-copy` 進行中（13 keys × 5 語系＋7 條小修），修好才部署。**正式站仍是舊建置**（首頁 `index-BbZKXljH.js`，無語言切換器）；M1 全表仍是 12／13）
 > 這份看板是「現在做什麼」；產品定位與完整規劃在 [launch-plan.md](./launch-plan.md)。
 > 每完成一項就把 `[ ]` 改成 `[x]`，並在下面補一行日期與 commit。
 
 ---
 
-## 0. 現況（2026-11-24 實測）
+## 0. 現況（2026-11-26 實測）
 
 | 項目 | 狀態 |
 | --- | --- |
-| 分支 | `master` = **`22f61f4`**（PR #1 合併，2026-11-26；CI 6 checks 綠、無衝突）。`feat/i18n-multilang` = `28c3084` ＋ 已把 `master` 併回 → **PR #2**：https://github.com/ssgterrence/cv-builder/pull/2 （4 顆原始 commit／48 檔／+5,994 −1,065；未合併） |
-| 正式站 | `https://localcvbuilder.com`：**已部署 `master` 建置**（本輪實查：首頁載入 `assets/index-BbZKXljH.js`，與 `22f61f4` 的本機建置相同；PR #1 的內容已在線）。**PR #2（i18n）未部署**（正式站首頁沒有語言切換器）。2026-11-26 登入實測通過（D1 remote `user 1／account 1／session 1`）。www 301 → apex |
-| 基線 | `c5a4f1a`（Sprint 2 收斂，7 顆語意 commit：`3df6ec9` → `c5a4f1a`）；現在的主線是 `master` `22f61f4`（PR #1 已收）；`v0.2.0` tag 停在 `4714875` |
+| 分支 | `master` = **`54e2dc4`**（PR #2 合併，2026-11-26；merge commit 的第二個父是 PR head `10cf940`，CI 6 checks 綠）。**i18n 已在 master**，但**尚未部署**。文案修正分支 `fix/public-copy`（從 `54e2dc4` 開，@程式開發）——2026-11-26 10:05 實查：本機與遠端都還沒有這支分支 |
+| 正式站 | `https://localcvbuilder.com`：**舊建置，尚未反映 `master`**。本輪實查：首頁載入 `assets/index-BbZKXljH.js`（＝`22f61f4` 的建置），本機 `54e2dc4` 建置是 `index-Dtu36Ipe.js`；正式站**沒有語言切換器**。`/api/health` 200、登入正常。www 301 → apex |
+| 基線 | `c5a4f1a`（Sprint 2 收斂，7 顆語意 commit：`3df6ec9` → `c5a4f1a`）；主線 `master` `54e2dc4`（PR #1、#2 都已收）；`v0.2.0` tag 停在 `4714875` |
 | Tag | `v0.2.0` → `4714875`（annotated，未隨 M1 移動；下一個 milestone 再 tag） |
-| 未提交改動 | 本輪審查後工作區乾淨（`28c3084`／已併 `master`，組長實查）。 |
-| 型別檢查 | `npm run typecheck`（含 tests）、`npm run typecheck:worker` 通過（`28c3084`，2026-11-26 第二輪組長重跑）；`wrangler deploy --dry-run` 過（**1810.91 KiB／gzip 331.12**，i18n 字典沒有進 Worker bundle） |
-| 生產建置 | `npm run build` 通過（`28c3084`，**19.60s**）；`dist` **19 MB／461 檔**（`master` `22f61f4` 是 18 MB／458 檔） |
-| 產物 | i18n 分支切成兩個 chunk：`Root` **548.46 kB（gzip 176.78）**＋`App` **678.76 kB（gzip 203.96）**；`master` 對照是 `Root` 236.82（76.74）＋`App` 766.53（235.90）。**landing 首屏 +99.5 kB gzip、編輯器首載 +67.9 kB gzip**，來源是 5 份字典全部內嵌（字典原始 247 kB／gzip 60.7）；CJK 字型仍是 211 檔 9.6 MB、按需下載 |
-| 測試 | 本機 **207 passed / 3 skipped / 0 failed**（chromium + webkit，`28c3084`，2026-11-26 組長實跑 4.0m；略過的 3 條都是 `page.pdf()`）。新增 `tests/unit/i18n.spec.ts`、`tests/e2e/language.spec.ts` 都在內 |
-| CI | PR #1 合併前 **6 checks 全綠**（由 @MausBot 讀回；PR #2 的 CI 由 @測試上線 讀回）。更早的五次實跑：run #1（`cf1f3ff`）2m49s、run #2（`d56dec3`）7m50s、run #3（`6d22d91`）**4m31s**（由 @MausBot 讀回；quality 1m14s、chromium 31 passed 43.6s、webkit 28 passed／3 skipped 2.0m、5 個 artifact、無 warning annotation）、run #4（`8626cc7`）**5m48s 成功**、run #5（`07d864e`）**5m40s 成功**（run #5 分項：quality 59s、chromium **52 passed** 1.3m、webkit **49 passed／3 skipped** 3.1m、5 個 artifact（dist 14.5 MB）、無 warning annotation） |
+| 未提交改動 | 工作區乾淨（`54e2dc4`，本輪組長實查）。 |
+| 型別檢查 | `npm run typecheck`（含 tests）、`npm run typecheck:worker` 通過（`54e2dc4`，2026-11-26 組長重跑；@MausBot 合併時也實跑過一次） |
+| 生產建置 | `npm run build` 通過（`54e2dc4`，**7.00s**）；`dist` **19 MB／461 檔**；產物 hash 與 `28c3084` 相同（`App-CZhByzDD`／`Root-JoNuXfwh`／`index-Dtu36Ipe`），代表合併沒有改到程式碼 |
+| 產物 | `Root` **548.46 kB（gzip 176.78）**＋`App` **678.76 kB（gzip 203.96）**；5 份字典內嵌（原始 247 kB／gzip 60.7）。相對 `22f61f4`：landing 首屏 +99.5 kB gzip、編輯器首載 +67.9 kB gzip。**決策：首發維持內嵌**，拆包排 M2 效能 |
+| 測試 | 本機 **207 passed / 3 skipped / 0 failed**（chromium + webkit，`28c3084`，2026-11-26 組長實跑 4.0m；`54e2dc4` 只多一個 merge 與 docs，程式碼相同。略過的 3 條都是 `page.pdf()`） |
+| CI | **PR #2 合併前 6 checks 綠、mergeable**（@測試上線 實測）。更早：PR #1 合併前 6 checks 綠（@MausBot）；run #1–#5 全成功（run #3 4m31s、run #4 5m48s、run #5 5m40s） |
 | 已完成 | Sprint 0+1：Landing／legal／routes、IndexedDB、PDF 文字層、CSP、PWA、CI、`/app` 分包 |
 | 已完成 | Sprint 2：Better Auth + Worker + D1、Google/GitHub/LinkedIn OAuth、magic link、E2EE 備份、`/login` |
 | 已完成 | M1 ①：真向量 PDF（列印面為主匯出、`html2canvas` 降 fallback）＋八模板文字層測試；M1 ⑥：landing 三處文案 |
@@ -28,7 +28,7 @@
 | 已完成 | M1 ⑤：11 個 async 呼叫點逐一核過（本來就沒有把 Promise 當 truthy、沒有漏接的 rejection），真正缺的是回報——autosave 與 pagehide 改走 `saveSnapshotQuietly()`、匯入草稿失敗會講「存不進去」（`6b789c8`）；M1 ⑫：未知路徑改渲染 `NotFoundPage`（`e321fee`，HTTP 仍 200，真 404 留 M4）；M1 ⑬：CSP 解析抽到 `src/lib/cspReport.ts`＋18 條單元測試（`509f097`） |
 | 已完成 | M1 ⑧：匯入 5.07 MB 7.5s／8.8s、16 MB 在 `File.size` 就擋且 IndexedDB 前後一致、10 版本切換與匯出正確；M1 ⑨：斷網 reload `/app` 796–817ms（WebKit 1.6s）、離線新分頁、復網 200；⑨ 掃出的 P3 缺口（`/theme-init.js`、`/manifest.webmanifest` 離線失敗）已於 `7deacdb` 修掉（install 逐檔 precache＋network-first 快取 fallback）；`docs/QA-STATUS.md` §3.3 補實機清單（`471bda2`／`0e7b079`） |
 | 已完成 | 收尾兩支：`07d864e` 手機（<1024px）在 `saveState === 'error'` 時顯示「Not saved」徽章（可點重試、360×640 無橫向捲動），桌機徽章不變 |
-| 最大缺口 | ⑦ 實機 Safari「另存為 PDF」**業主已表示暫緩、不擋 M1 收尾**，標「待使用者實機」；`/api/csp-report` 無頻率限制（只影響報告窗口）；i18n 5 份字典內嵌（landing 首屏 +99.5 kB gzip）；magic link plugin 仍在 Worker（UI 已隱藏） |
+| 最大缺口 | ⑦ 實機 Safari「另存為 PDF」**業主已表示暫緩、不擋 M1 收尾**，標「待使用者實機」；**公開文案與現實相反**（landing「不用帳號」、gate「受邀 beta」），`fix/public-copy` 修正中、修好才部署；`/api/csp-report` 無頻率限制（只影響報告窗口）；i18n 5 份字典內嵌（landing 首屏 +99.5 kB gzip）；magic link plugin 仍在 Worker（UI 已隱藏） |
 
 **結論：M0 收工；M1 原 12 項完成 11（①②③④⑤⑥⑧⑨⑩⑪⑫），只剩 ⑦ 實機目視（業主暫緩，不擋收尾）；後補的 ⑬ 也已完成，全表 12／13。CSP 強制政策一字未改，只多一行 Report-Only；報告端點只存 `directive`＋`scheme://host` 聚合，路徑／query／`data:` 內容／script-sample／IP／UA 全不收，且解析規則現在有 18 條單元測試守著。⑨ 掃出的離線 P3（主題腳本／manifest）與 ⑤ 延伸的手機靜默失敗都已修掉，各有一條紅→綠的測試釘住。下一顆 milestone tag 等 M1 全關再打（`v0.2.0` 停在 `4714875` 不動）。**
 
@@ -39,6 +39,8 @@
 **2026-11-26 業主決策（公開版定調）：** ① **登入已通**——正式站 D1（remote）實測 `user 1／account 1／session 1`，Google 登入整輪走完，11-25 那個「session 0 筆」的狀態已解除。② **PR #1 已開**（業主同意）：`feat/sprint2-consolidation` → `master`，74 commits／101 檔／+19,289 −3,065，內容＝正式站現況；**組長審查結論：可合併**，疑慮清單見本節下方「PR #1 審查」。③ **公開版不做價格與市場功能**：先把產品開放給大眾使用；價格頁與「首發市場／語言」維持「業主決策、暫不實作」，不要自己猜或補（§4 #5／#8 已改記）。④ **正式站煙霧測試暫停**：業主之後自己重跑；暫停期間的紅色（console guard 抓到 Cloudflare RUM 自動注入）**不算產品 bug**，也不要當成回歸。⑤ **i18n 擴到 5 語系**（English／日本語／한국어／繁體中文／简体中文），分支 `feat/i18n-multilang` 從 `6710005` 開出，驗收見 §2 M3。
 
 **2026-11-26 第二輪（PR #1 合併、PR #2 待審）：** PR #1 由業主合併進 `master`（`22f61f4`，CI 6 checks 綠、無衝突），`master` 從此是主線，新工作一律從它開分支。i18n 5 語系以 `feat/i18n-multilang` 開 **PR #2**（4 顆原始 commit／48 檔／+5,994 −1,065）。審查結論：**技術上可合併**——typecheck／typecheck:worker／build／`wrangler deploy --dry-run`／本機 Playwright（207 passed）全綠，5 份字典 781 鍵完全對齊、`{變數}` placeholder 零不一致、沒有新增外部主機、字典沒有被帶進 Worker bundle；但**不能就這樣公開上線**：landing 與 gate 的文案和現在的產品相反（詳見下方「PR #2 審查」的「必須先修」）。
+
+**2026-11-26 第三輪（PR #2 合併、登入牆定案、文案修正中）：** PR #2 已合併進 `master`（`54e2dc4`，merge commit 第二個父是 `10cf940`；CI 6 checks 綠、mergeable——GitHub 的 PR 狀態我沒有登入可讀，但 `master` 已含 PR head 且 `refs/pull/2/merge` 已消失，與 PR #1 合併後的情況一致，因此判定為 **merged**）。**產品定案（業主）**：公開對外、全免費、**編輯器需 Google 登入才能開**；不開 allowlist／邀請制，不做價格與市場功能——§4 #12 結案。**文案修正 `fix/public-copy`**（從 `54e2dc4` 開，@程式開發）修 landing「不用帳號」與 gate「受邀 beta」共 13 個 key × 5 語系、`landing.faq.cost.a` 去掉付費方案承諾，並收 PR #2 審查的建議 3–8（aria-current、`useLayoutEffect`、登入錯誤重翻、月份 `Intl`、移除 runtime fallback、刪死碼）＋ placeholder parity 測試。**部署狀態：`master` 尚未部署**，正式站仍是 `index-BbZKXljH.js` 的舊建置（無 i18n）；文案修好、分支合併後由 @MausBot 部署。
 
 **CSP 一週報告窗口（2026-11-24 起算）：** 強制政策現在已生效，Report-Only 這條只是把「被擋掉的東西」聚合成列。看板 §3 那條「Report-Only 一週無異常」要等到 12/01 再判；判準是 `csp_reports` 只有已知噪音（目前預期：0 列）或全部落在可解釋的 directive，且沒有 `script-src` 的 `blocked_origin` 是我們不認得的網域。
 
@@ -55,7 +57,7 @@
 | **M0** | 基線整理 | 11/24–11/25 | Sprint 2 全部進 git、有 tag、README 與實作一致 |
 | **M1** | 上線阻礙（P0） | 11/26–12/05 | 真向量 PDF、匯入防護、schema 驗證、CSP 正式啟用 |
 | **M2** | 公開發布準備 | 12/06–12/15 | Playwright + CI、landing/legal/OG 定稿、監控上線 |
-| **M3** | 差異化（Sprint 3） | 12/16–12/26（**i18n 5 語系 11/26 完成、PR #2 待審**） | 分享連結、ATS 檢查、LinkedIn 匯入、DOCX、i18n |
+| **M3** | 差異化（Sprint 3） | 12/16–12/26（**i18n 5 語系 11/26 已合併 `54e2dc4`，等文案修正後部署**） | 分享連結、ATS 檢查、LinkedIn 匯入、DOCX、i18n |
 | **M4** | 正式上線 | 原 12/27–12/31（**2026-11-25 已提前上線**） | 網域、production 部署、D1 migration 已完成；剩實機驗證、上線演練、回滾方案 |
 | **M5** | 成長 | 2027-01 起 | 付費、SEO 內容、推薦 |
 
@@ -270,7 +272,7 @@
 
 ### PR #2 審查：i18n 5 語系（2026-11-26，開發組長，`master..28c3084`，**4 顆／48 檔**）
 
-**結論：技術上可合併（0 個 merge blocker），但公開上線前必須先修文案。** 在 `28c3084` 重跑：typecheck／typecheck:worker／build／`wrangler deploy --dry-run` 全綠，本機 Playwright **207 passed / 3 skipped / 0 failed**（4.0m）。分支已把 `master` 併回（`99715f8`），與 `master` 無衝突（`refs/pull/2/merge` 存在）；CI 結論由 @測試上線 讀回。
+**結論：已合併（`54e2dc4`，2026-11-26）。** 技術上 0 個 merge blocker；公開上線前的兩條文案問題與建議 3–8 已轉 `fix/public-copy` 修正。審查時在 `28c3084` 重跑：typecheck／typecheck:worker／build／`wrangler deploy --dry-run` 全綠，本機 Playwright **207 passed / 3 skipped / 0 failed**（4.0m）。PR 已把 `master` 併回（`99715f8`），CI 6 checks 綠、mergeable（@測試上線 讀回）。
 
 | 檢查 | 結果 |
 | --- | --- |
@@ -283,7 +285,7 @@
 | 法律頁 | 本文不翻；`/privacy`、`/terms` 標題與導覽跟 locale，切回英文同一 URL、不 404 |
 | 內容不動 | 模板／區塊／技能標籤都由 `src/i18n/content.ts` 在 render 時翻，不動 store 與備份 JSON；`schemaVersion` 不變 |
 
-**必須先修（擋公開上線，不擋合併）**
+**必須先修（擋公開上線；2026-11-26 已轉 `fix/public-copy` 追蹤）**
 
 1. **landing 說「不用帳號」，但 `/app` 是登入牆。** 五語系都有，英文原文位置：`src/i18n/locales/en.ts:72` `landing.badge`「Public beta · No account required」、`:199-201` `landing.faq.account.a`「…never a gate on editing or downloading.」、`:148` `landing.privacy.bullet1`、`:169-170` `landing.compare.account.us = 'No'`、`:62` `footer.noAccount`、`:122` `landing.steps.title`、`:220` `landing.final.body`。這是 master 上的舊文案，i18n 把它複製成 5 份；公開前一次改 5 個字典最省。
 2. **gate／login 說「受邀 beta」，但 Worker 沒有任何 allowlist**（`worker/index.ts` 無 invite／allowlist 判斷），任何 Google 帳號都能登入。位置：`en.ts:331` `gate.lead`、`:352` `gate.asideBody`、`:272` `login.comingSoonBody`。
@@ -298,6 +300,8 @@
 7. `src/pages/LoginPage.tsx:34-41`：錯誤訊息在 `useState` 初始化時算一次，之後切語言不會重翻。改成 render 時用 `t` 依 `?error=` 取值。
 8. 月份仍是英文：`src/lib/utils.ts:20-32` 的 `MONTHS`＋`:100-103`，ja／ko／zh 的「MMM YYYY」會印 `Mar 2021`，但「Present」已翻（`:113`）→ 同一行中英混。用 `Intl.DateTimeFormat(HTML_LANG…)` 或補月份字典。
 9. 匯入的預設區塊標題 `'Imported Content'`（`src/utils/resumeParser.ts:605`）會寫進文件，永遠英文。屬使用者資料，不自動翻，文件註明即可。
+
+> 2026-11-26 更新：3–8 已納入 `fix/public-copy`（含 placeholder parity 測試）；第 9 條維持文件註記，不改程式。
 
 **Bundle：內嵌 vs 拆包 → 建議「首發維持內嵌，上線後再拆」**
 
@@ -325,10 +329,10 @@
 - [ ] 本地 ATS 檢查器：貼 JD、關鍵字比對、密度與缺漏，全程瀏覽器 — **程式開發**
 - [ ] LinkedIn PDF 匯入（最強獲客點）— **程式開發**
 - [ ] DOCX 匯出 — **程式開發**
-- [ ] **i18n：5 語系（en／ja／ko／zh-TW／zh-CN）**，字串集中、日期格式依 locale — **程式開發**
-  分支 `feat/i18n-multilang`（從 `6710005` 開，2026-11-26；已併回 `master`）→ **PR #2 待審**（`28c3084`）。預設語言仍 **English**，locale 由使用者切換且持久化（`cvbuilder.locale.v1`）。
-  驗收：`npm run typecheck`／`typecheck:worker`／`build` 通過；Playwright 全過（預設仍英文）；locale 判斷（storage／`navigator.languages`）有單元測試；切換後 reload 仍同一語言的 E2E；**無新增任何對外請求、無 CDN script**；法律頁本文不翻（切回英文版不 404）。
-  狀態（2026-11-26）：**技術驗收全過**（207 passed／3 skipped、dry-run 過、字典 781 鍵對齊、placeholder 零不一致、Worker bundle 無字典）；**文案兩條擋公開上線**（landing「不用帳號」、gate「受邀 beta」），另有 7 條小建議（a11y、死碼、月份英文等）與 bundle 取捨——完整清單見「PR #2 審查」節。**範圍外：不要做價格頁、不要做「首發市場」決策**（業主 2026-11-26 指示）。
+- [x] **i18n：5 語系（en／ja／ko／zh-TW／zh-CN）**，字串集中、日期格式依 locale — **程式開發**（2026-11-26 合併：`54e2dc4`；**部署另計**，等文案修正）
+  分支 `feat/i18n-multilang`（`6710005` 開）→ PR #2 → `master` `54e2dc4`。預設英文，locale 由使用者切換並持久化（`cvbuilder.locale.v1`）。
+  驗收：`npm run typecheck`／`typecheck:worker`／`build` 通過（207 passed／3 skipped）；locale 判斷有單元測試；切換後 reload 仍同一語言的 E2E；**無新增對外請求、無 CDN script**；法律頁本文不翻、切回英文不 404——以上全部成立。
+  狀態（2026-11-26）：**已合併**。合併前的兩條文案矛盾與 7 條小修（a11y、`useLayoutEffect`、月份 `Intl`、死碼等）轉 `fix/public-copy`，修好才部署；完整清單見「PR #2 審查」節。**範圍外：不要做價格頁、不要做「首發市場」決策**（業主 2026-11-26 指示）。
 - [ ] 新增 2–4 個模板，標 ATS 分級與縮圖 — **程式開發 + 產品上市**
 
 ### M4 正式上線（12/27–12/31）
@@ -359,6 +363,7 @@
 - [ ] `npm audit` 無 high/critical
 - [ ] `npm run typecheck`、`npm run build`、Playwright smoke 全綠
 - [ ] 正式站煙霧測試（**2026-11-26 起暫停**：業主之後自己重跑；console guard 紅是 Cloudflare RUM 注入，不算 bug，等 dashboard 關掉再判）
+- [ ] **i18n 部署前後**：部署前 `npm run build` 的首頁 hash 必須換掉（`BbZKXljH` → `Dtu36Ipe` 或更新）；部署後確認首頁出現語言切換器、`<html lang>` 隨語系變（zh-TW→`zh-Hant`、zh-CN→`zh-Hans`）、reload 保留、landing 與 gate 文案已是事實句、`/api/health` 200、Google 登入一輪
 - [ ] bundle 內搜不到 secret（`grep -r "sk-\|secret\|password" dist/assets`）
 - [ ] CSP Report-Only 一週無異常，正式 CSP 生效（強制政策**已生效**；這一條現在等的是 2026-12-01 判讀 `csp_reports` 是否只剩已知噪音，判準見 §0）
 - [ ] 匯入 15 MB／惡意 JSON／惡意 PDF 不會凍結
@@ -372,7 +377,7 @@
 
 ## 4. 需要你（業主）處理的事
 
-前 4 項原會直接阻塞上線，**2026-11-26 起前三項都已處理、第 4 項取消**。現在真正等你的是第 11 項（Cloudflare dashboard 關 RUM）、第 12 項（公開版登入牆與文案一句話），以及之後自己重跑正式站煙霧測試。**價格與市場決策已定調：公開版不做**，不再列入待決。
+前 4 項原會直接阻塞上線，**2026-11-26 起前三項已處理、第 4 項取消**，第 12 項也已定案（維持登入牆）。現在真正等你的是第 11 項（Cloudflare dashboard 關 RUM）與之後自己重跑正式站煙霧測試。**價格與市場決策已定調：公開版不做**，不再列入待決。
 
 | # | 項目 | 為什麼要你 | 卡住什麼 | 我的預設／建議 |
 | --- | --- | --- | --- | --- |
@@ -387,7 +392,7 @@
 | 9 | Sentry 帳號 | 需註冊 | 錯誤監控 | 或用 Cloudflare 內建先頂著 |
 | 10 | **OG 分享圖**（`/og/cv-builder-og.png` 1200×630） | ~~品牌視覺~~ **已解決（placeholder）** | 分享卡預覽 | 2026-11-24 由 @產品上市 用純文字 HTML 排 1200×630（68,329 bytes，文案全部取自 landing 現有句子，無人名／數字／星等），`3610dce` 已進 `public/og/`。正式品牌視覺出來時同檔名覆蓋，meta 不用動 |
 | 11 | **Cloudflare Web Analytics 自動注入** | 只有你能在 dashboard 關 | 每頁 2 條 CSP console error；正式站煙霧測試紅在 console guard | Dashboard → Web Analytics → 關掉 RUM 自動注入（不要改 CSP 去放行 `static.cloudflareinsights.com`）。關掉後煙霧測試的 console guard 才判得準 |
-| 12 | **公開版的登入牆與文案（需要你一句話）** | 產品決策：公開＝任何人都能用，但「要不要先登入」是你的選擇 | landing 與 gate 的文案現在互相矛盾（landing 說不用帳號、gate 說受邀），五語系要一次改對才能公開 | **預設：維持登入牆**——Google 登入即可用、不是受邀制；landing 改成「免費，用 Google 登入開始編輯」、gate 拿掉「invited」。若你要的是「不用登入也能編輯」，那是更大的產品改動（要動 `/app` gate 與備份流程），請明說 |
+| 12 | ~~公開版的登入牆與文案~~ **已定案（2026-11-26）** | 業主決策已完成 | — | **維持登入牆**：公開、全免費、**Google 登入才能開編輯器**；不開 allowlist／邀請制。文案由 `fix/public-copy` 統一改成事實句（landing 不再寫「不用帳號」、gate 不再寫「受邀」），修好才部署 |
 
 ---
 
@@ -430,6 +435,7 @@
 | magic link 仍註冊在 Worker，只是 UI 隱藏 | 之後有人加 `RESEND_API_KEY`，登入頁會自動出現 email 表單，與「永久關閉」的決策不一致 | 現況無 key＝打不開；要真關需拔 `magicLink()` plugin（小改，排 i18n 後） | 已知（不擋） |
 | `App` chunk 766.53 kB、gzip 235.9 kB，i18n 會再長 | 首屏變慢；建置警告一直在 | M2 的「App chunk 拆分」升級為 i18n 前置條件：至少拆 `/login`、備份 UI、語系字典 | 未處理 |
 | 公開版沒有商業驗證（不做價格／市場） | 不知道誰在用、為何回來 | 業主決策：先公開使用；用既有 `/api/health`＋D1 的帳號數與備份使用率當第一手數據，30 天後再談 | 已接受（業主決策） |
-| landing 寫「不用帳號」、gate 寫「受邀 beta」，但實際是「登入牆、任何人都能登入」 | 公開上線第一句就說錯話；訪客按 CTA 撞登入牆、或以為自己沒被邀請而離開 | PR #2 已把舊文案複製成 5 份；一次改 5 個字典（§4 #12）。在修好前不要把 landing 當作公開宣傳頁 | 未處理（擋公開上線） |
+| landing 寫「不用帳號」、gate 寫「受邀 beta」，但實際是「登入牆、任何人都能登入」 | 公開上線第一句就說錯話 | **2026-11-26 已轉 `fix/public-copy`**：13 個 key × 5 語系改成事實句（維持登入牆、Google 登入即可用），並拿掉付費方案承諾；修好才部署。修好前不要把 landing 當公開宣傳頁 | 修復中 |
+| `master`（`54e2dc4`，i18n）已合併但未部署，正式站落後一份建置 | 使用者看不到語言切換；文件與線上不一致 | 部署前重跑 `npm run build`（首頁 `index` hash 應不再是 `BbZKXljH`）；由 @MausBot 部署，部署後照 §3 的 i18n 檢查跑一次 | 待處理（等文案修正） |
 | i18n 讓 landing 首屏 JS +99.5 kB gzip、編輯器 +67.9 kB | 首屏變慢；英文使用者付其他語言的體積 | 首發維持內嵌（無閃動、SW／CSP 不動）；M2 再把 4 份非英文字典拆成 `import()`，預期回到 ~90–100 kB | 已接受（有後續任務） |
 | ja／ko／zh 的「MMM YYYY」月份仍是英文（`formatDateValue`） | 同一行出現 `Mar 2021 — 現在` 的中英混排 | `Intl.DateTimeFormat(HTML_LANG…)` 或月份字典；不擋合併，公開前修較好 | 未處理（小） |
