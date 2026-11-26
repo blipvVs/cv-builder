@@ -801,6 +801,10 @@ export const zhCN: Dict = {
   'versions.uploadFile': '导入文件',
   'versions.sample': '示例',
   'versions.newBlank': '新空白',
+  'versions.chooseTemplate': '先选一个版型',
+  'versions.chooseTemplateLead':
+    '每份空白简历都从八个模板之一开始。选好后就能直接在纸面上打字。',
+  'versions.useTemplate': '使用这个模板',
   'versions.versionName': '版本名称',
   'versions.saveName': '保存名称',
   'versions.cancelRename': '取消重命名',

@@ -820,6 +820,10 @@ export const ja: Dict = {
   'versions.uploadFile': 'ファイルを読み込む',
   'versions.sample': 'サンプル',
   'versions.newBlank': '新しい白紙',
+  'versions.chooseTemplate': 'レイアウトを選ぶ',
+  'versions.chooseTemplateLead':
+    '空白の履歴書は 8 つのレイアウトのどれかから始まります。選ぶとそのまま紙面に入力できます。',
+  'versions.useTemplate': 'このレイアウトを使う',
   'versions.versionName': 'バージョン名',
   'versions.saveName': '名前を保存',
   'versions.cancelRename': '名前の変更を中止',

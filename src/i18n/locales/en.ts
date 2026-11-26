@@ -856,6 +856,10 @@ export const en = {
   'versions.uploadFile': 'Upload file',
   'versions.sample': 'Sample',
   'versions.newBlank': 'New blank',
+  'versions.chooseTemplate': 'Choose a starting layout',
+  'versions.chooseTemplateLead':
+    'Every blank resume starts from one of the eight layouts. Pick one, then type straight into the page.',
+  'versions.useTemplate': 'Use this template',
   'versions.versionName': 'Version name',
   'versions.saveName': 'Save name',
   'versions.cancelRename': 'Cancel rename',

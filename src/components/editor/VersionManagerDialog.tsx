@@ -12,6 +12,7 @@ import {
   X,
 } from "lucide-react";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { TemplatePickerDialog } from "@/components/editor/TemplatePickerDialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/field";
 import { saveSnapshot, useResumeStore } from "@/store/useResumeStore";
@@ -26,7 +27,7 @@ import {
   versionCapacity,
 } from "@/lib/versionLimits";
 import { toast } from "@/components/ui/toast";
-import type { ImportSource, ResumeVersion } from "@/types/resume";
+import type { ImportSource, ResumeVersion, TemplateId } from "@/types/resume";
 import { useT } from "@/i18n";
 
 const SOURCE_LABELS: Record<ImportSource, string> = {
@@ -60,6 +61,7 @@ export function VersionManagerDialog({
 
   const [editingId, setEditingId] = useState<string | null>(null);
   const [draft, setDraft] = useState("");
+  const [templateOpen, setTemplateOpen] = useState(false);
   const [confirmId, setConfirmId] = useState<string | null>(null);
   const [restoreId, setRestoreId] = useState<string | null>(null);
   const [storageUsage, setStorageUsage] = useState<{
@@ -95,12 +97,29 @@ export function VersionManagerDialog({
     return t("versions.sourceCreated");
   };
 
-  const addLocalDraft = (kind: "blank" | "sample") => {
+  const addLocalDraft = (kind: "sample") => {
     if (!createVersion(kind)) {
       toast(t("versions.addBlocked", { limit: VERSION_SOFT_CAP }), "danger");
       return;
     }
-    toast(kind === "blank" ? t("import.blankAdded") : t("import.sampleAdded"));
+    toast(t("import.sampleAdded"));
+  };
+
+  const startBlank = () => {
+    if (addBlocked) {
+      toast(t("versions.addBlocked", { limit: VERSION_SOFT_CAP }), "danger");
+      return;
+    }
+    setTemplateOpen(true);
+  };
+
+  const createBlank = (template: TemplateId) => {
+    setTemplateOpen(false);
+    if (!createVersion("blank", { template })) {
+      toast(t("versions.addBlocked", { limit: VERSION_SOFT_CAP }), "danger");
+      return;
+    }
+    toast(t("import.blankAdded"));
   };
 
   // Freshness is evaluated on every render, so a copy that passed 30 days
@@ -198,7 +217,7 @@ export function VersionManagerDialog({
                 size="sm"
                 disabled={addBlocked}
                 title={addBlocked ? t("versions.limitBody") : undefined}
-                onClick={() => addLocalDraft("blank")}
+                onClick={startBlank}
               >
                 <FilePlus2 size={13} aria-hidden="true" />
                 {t("versions.newBlank")}
@@ -490,6 +509,12 @@ export function VersionManagerDialog({
           </p>
         </DialogContent>
       </Dialog>
+
+      <TemplatePickerDialog
+        open={templateOpen}
+        onOpenChange={setTemplateOpen}
+        onPick={createBlank}
+      />
     </Dialog>
   );
 }

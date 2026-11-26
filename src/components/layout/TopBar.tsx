@@ -37,6 +37,7 @@ import { triggerVectorPdf } from "@/components/preview/PreviewPane";
 import { useOptionalSession } from "@/hooks/useOptionalSession";
 import { useT } from "@/i18n";
 import { APP_VERSION_LABEL } from "@/lib/version";
+import { VERSION_SOFT_CAP } from "@/lib/versionLimits";
 import { LanguageSwitcher } from "@/components/i18n/LanguageSwitcher";
 
 function SaveState() {
@@ -118,6 +119,7 @@ export function TopBar({
         state.versions.find((version) => version.id === state.activeVersionId)
           ?.name,
     ) ?? t("topbar.untitled");
+  const versionCount = useResumeStore((state) => state.versions.length);
   const canUndo = useStore(
     useResumeStore.temporal,
     (state) => state.pastStates.length > 0,
@@ -171,6 +173,10 @@ export function TopBar({
       <div className="ml-auto flex items-center gap-1">
         <span className="chip hide-md" data-testid="app-version" title={t("topbar.versionTitle")}>
           {APP_VERSION_LABEL}
+        </span>
+        <span className="chip hide-md tabular" data-testid="draft-count">
+          {versionCount} / {VERSION_SOFT_CAP}
+        </span>
         </span>
         <span
           className="chip hide-md"
