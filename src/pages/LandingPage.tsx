@@ -13,6 +13,7 @@ import {
   Wand2,
   WifiOff,
 } from 'lucide-react'
+import { ResumeShowcase } from '@/components/marketing/ResumeShowcase'
 import { SiteLayout } from '@/components/marketing/SiteShell'
 import { applyPageMeta } from '@/lib/pageMeta'
 import { TEMPLATES } from '@/lib/constants'
@@ -51,72 +52,6 @@ const STEPS: Array<{ id: string; icon: typeof HardDrive }> = [
   { id: 'shape', icon: LayoutTemplate },
   { id: 'export', icon: FileDown },
 ]
-
-function ResumeMock() {
-  const t = useT()
-  return (
-    <div className="landing-paper-wrap">
-      <div className="landing-paper" aria-hidden="true">
-        <span className="landing-paper__sample">{t('landing.mock.sample')}</span>
-        <div className="landing-paper__top">
-          <span>Curriculum Vitae</span>
-          <span>2026</span>
-        </div>
-        <div className="landing-paper__name">Alex Morgan</div>
-        <div className="landing-paper__headline">Product Engineer · Platform &amp; Developer Tools</div>
-        <div className="landing-paper__contact">
-          <span>alex@example.com</span>
-          <span>Berlin, DE</span>
-          <span>github.com/alexm</span>
-        </div>
-        <div className="landing-paper__rule" />
-        <div className="landing-paper__section">
-          <div className="landing-paper__label">Experience</div>
-          <div className="landing-paper__entry">
-            <div className="landing-paper__row">
-              <strong>Staff Engineer</strong>
-              <span>2022 — Present</span>
-            </div>
-            <div className="landing-paper__meta">Northwind Systems · Berlin</div>
-            <p>Led the migration of a 40-service platform to a typed event bus, cutting p95 latency by 38%.</p>
-            <p>Built the internal design-system pipeline used by 12 product teams.</p>
-          </div>
-          <div className="landing-paper__entry">
-            <div className="landing-paper__row">
-              <strong>Senior Frontend Engineer</strong>
-              <span>2019 — 2022</span>
-            </div>
-            <div className="landing-paper__meta">Kite &amp; Co · Remote</div>
-            <p>Shipped a local-first editor used by 80k monthly writers; reduced bundle size by 54%.</p>
-          </div>
-        </div>
-        <div className="landing-paper__section">
-          <div className="landing-paper__label">Skills</div>
-          <div className="landing-paper__pills">
-            <span>TypeScript</span>
-            <span>React</span>
-            <span>Node</span>
-            <span>Postgres</span>
-            <span>Design systems</span>
-          </div>
-        </div>
-        <div className="landing-paper__section">
-          <div className="landing-paper__label">Education</div>
-          <div className="landing-paper__row">
-            <strong>BSc Computer Science</strong>
-            <span>2015 — 2019</span>
-          </div>
-          <div className="landing-paper__meta">University of Edinburgh</div>
-        </div>
-      </div>
-      <div className="landing-paper__badge">
-        <LockKeyhole size={13} aria-hidden="true" />
-        {t('landing.mock.badge')}
-      </div>
-      <p className="landing-paper__caption">{t('landing.mock.caption')}</p>
-    </div>
-  )
-}
 
 function TemplatePreview({ id }: { id: string }) {
   return (
@@ -188,7 +123,7 @@ export function LandingPage() {
               </li>
             </ul>
           </div>
-          <ResumeMock />
+          <ResumeShowcase />
         </div>
       </section>
 

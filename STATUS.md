@@ -7,6 +7,7 @@
 - 正式站：https://localcvbuilder.com（Cloudflare Worker）
 - 技術棧：Vite + React + TS、Worker、D1（cv-builder-auth）
 - 待處理：Cloudflare Web Analytics RUM / Bot Fight 造成每頁 CSP console error（需在 dashboard 關閉）
+- **2026-11-26 landing 四版型已上線**：Worker version `ffc272ee-73e5-4d9a-80f4-671e05ea5541`、回滾點 `605903fb-8be1-4ce7-ab0b-71ad78d7fd04`、首頁 `assets/index-BAeKqZZ0.js`。正式站＝`8668012` 的建置（原 i18n ＋ 新首頁），**不含 T1–T4**；`master` 上那批待核准的 commit 要上線前先跑 `wrangler d1 migrations apply --remote`（`0002` 尚未套用）。
 
 ## 進行中
 - 2026-11-26：多 CV × 帳號綁定（T1 本機分區 → T3 覆蓋快照 → T2 多份 UX → T4 雲端多份）。總計畫 `.handoff/plan-multi-cv.md`。
