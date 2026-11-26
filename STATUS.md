@@ -21,6 +21,7 @@
   細節、偏離設計（7 項）、舊資料相容、回滾 → `.handoff/t3-import-snapshot.md`。**未部署、未跑正式 D1 migration。**
 - **T2 完成 2026-11-26**（分支 `feat/t2-multi-cv-ui`，基底 master `03362db`，6 顆 commit，head `1999775`）：25 份提示／30 份擋新增（不擋覆蓋）、版本視窗份數＋origin 級用量列、同名上傳三選一（保留兩份 `(2)`／`(3)`）、版本列來源標籤、landing 五語系改「最多 30 份」。unit 14 條、e2e 2 條 × 兩引擎；`npm test` **329 passed / 3 skipped / 0 failed**。
   細節、偏離設計（7 項）、測不到（真機 Safari estimate、25 份畫面只有 unit、雲端還原可超過 30）→ `.handoff/t2-multi-cv-ui.md`。**未 merge、未 push、未部署。**
+- **T2 文案 QA 完成 2026-11-26** → `.handoff/copy-review-t2.md`（4 high／7 medium／7 low；覆核上輪 8 個 key 為 7 PASS、`guest.moveFailed` 要改；新增 4 key／改寫 16 key 的五語系建議句；`src/` 未動、分支未動）。high 4 條全是字串／4 個新 key，建議與 medium 收在同一顆 i18n commit；H1 的「31 of 30」與 `t2-review.md` §3.1／§3.2 的 T4 收斂點是同一件事。**master 仍 `03362db`，此分支尚未實際合併。**
 - 一任務一 thread；正式部署與正式 D1 migration 待 Chief 核准。
 
 ## 待使用者
