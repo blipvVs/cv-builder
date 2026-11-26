@@ -161,7 +161,7 @@ export function ImportDialog({
       const theme =
         parsed.source === "json"
           ? parsed.theme
-          : { ...currentTheme, pageLimit: 1 as const };
+          : { ...currentTheme, pageLimit: 3 as const };
       const id = saveImportDraft(parsed.data, theme, targetName, {
         sourceFileName: file.name,
         sourceType: parsed.source,
@@ -272,7 +272,7 @@ export function ImportDialog({
       result.data,
       result.source === "json"
         ? result.theme
-        : { ...currentTheme, pageLimit: 1 as const },
+        : { ...currentTheme, pageLimit: 3 as const },
       targetName,
       {
         sourceFileName: fileName,

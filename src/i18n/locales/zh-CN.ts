@@ -649,9 +649,8 @@ export const zhCN: Dict = {
   'design.pageMargins': '页面页边距',
   'design.sectionSpacing': '章节间距',
   'design.pageBudget': '页数预算',
-  'design.onePage': '目标 1 页',
-  'design.budgetNote':
-    '简历超过一页时，cv-builder 会警告并标出超出部分。用“填满页面”把所有文字和间距放大或缩小以填满页面，或直接下载 PDF，它会包含所有页面。',
+  'design.onePage': '最多 3 页',
+  'design.budgetNote': '简历超过三页时 cv-builder 会提示并标出溢出范围。用“填满页面”调整文字与间距，或直接打印／另存 PDF——每一页都会输出，条目不会被切一半。',
   'design.fillPage': '填满页面 — 自动调整所有文字',
   'design.dates': '日期',
   'design.dateFormat': '日期格式',

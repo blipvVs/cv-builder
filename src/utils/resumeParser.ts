@@ -1053,7 +1053,7 @@ export function normalizeTheme(input: unknown): ThemeConfig {
     pageSize: (record.pageSize === 'Letter' ? 'Letter' : 'A4') as PageSize,
     margin: (['compact', 'normal', 'generous'].includes(record.margin as string) ? record.margin : 'normal') as MarginSize,
     sectionSpacing: clamp(Number(record.sectionSpacing) || 1, 0.5, 1.6),
-    pageLimit: 1,
+    pageLimit: 3,
     dateFormat: (['MM/YYYY', 'MMM YYYY', 'YYYY'].includes(record.dateFormat as string) ? record.dateFormat : 'MMM YYYY') as DateFormat,
     showIcons: record.showIcons !== false,
   }

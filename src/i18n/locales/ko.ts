@@ -660,9 +660,8 @@ export const ko: Dict = {
   'design.pageMargins': '페이지 여백',
   'design.sectionSpacing': '섹션 간격',
   'design.pageBudget': '페이지 예산',
-  'design.onePage': '1페이지 목표',
-  'design.budgetNote':
-    'CV가 한 페이지를 넘으면 cv-builder가 경고하고 넘친 부분을 표시합니다. “페이지 채우기”로 글자와 간격을 함께 키우거나 줄여 페이지를 채우거나, PDF를 내려받으면 모든 페이지가 포함됩니다.',
+  'design.onePage': '최대 3페이지',
+  'design.budgetNote': '이력서가 3페이지를 넘으면 cv-builder가 알려 주고 넘친 부분을 표시합니다. ‘페이지 채우기’로 글자와 간격을 조정하거나 인쇄／PDF 저장하세요. 모든 페이지가 출력되며 항목이 중간에 잘리지 않습니다.',
   'design.fillPage': '페이지 채우기 — 모든 텍스트 자동 조정',
   'design.dates': '날짜',
   'design.dateFormat': '날짜 형식',

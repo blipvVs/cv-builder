@@ -663,9 +663,8 @@ export const ja: Dict = {
   'design.pageMargins': 'ページ余白',
   'design.sectionSpacing': 'セクション間隔',
   'design.pageBudget': 'ページ予算',
-  'design.onePage': '1ページ目標',
-  'design.budgetNote':
-    'CVが1ページを超えると cv-builder が警告し、あふれ部分を示します。「ページを埋める」で文字と余白をまとめて拡大・縮小してページを埋めるか、PDFをダウンロードすれば全ページが含まれます。',
+  'design.onePage': '最大 3 ページ',
+  'design.budgetNote': '履歴書が 3 ページを超えると cv-builder が警告し、はみ出し部分を示します。「ページを埋める」で文字と余白を調整するか、印刷／PDF 保存してください。すべてのページが出力され、項目が途中で切れることはありません。',
   'design.fillPage': 'ページを埋める — 全テキストを自動調整',
   'design.dates': '日付',
   'design.dateFormat': '日付形式',

@@ -232,12 +232,12 @@ test.describe('print surface and entry point', () => {
     await guard.assertClean('PDF 按鈕列印 wiring')
   })
 
-  test('匯出選單寫出列印設定', async ({ page }) => {
+  test('匯出只剩一個「列印／另存 PDF」動作', async ({ page }) => {
     await openEditor(page)
-    await page.getByRole('button', { name: 'PDF export options' }).click()
-    await expect(page.getByText(/Print settings: A4 · Margins None · Headers off/)).toBeVisible()
-    await expect(
-      page.getByRole('menuitem', { name: /Download image PDF \(fallback\)/ }),
-    ).toBeVisible()
+    // v0.3 #9: the split menu and the raster fallback are gone; one button
+    // opens the browser print dialog and nothing else claims to export.
+    await expect(page.getByRole('button', { name: 'PDF', exact: true })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'PDF export options' })).toHaveCount(0)
+    await expect(page.getByRole('menuitem', { name: /Download image PDF/ })).toHaveCount(0)
   })
 })

@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { createPortal } from 'react-dom'
 import { Check, Maximize2, Minus, Pencil, Plus, Printer, ShieldCheck, TriangleAlert, Wand2 } from 'lucide-react'
 import { DocumentRenderer } from '@/components/templates/DocumentRenderer'
 import { InlineEditProvider } from '@/components/preview/inlineEditing'
@@ -9,7 +8,8 @@ import { useResumeStore } from '@/store/useResumeStore'
 import { useUiStore } from '@/store/useUiStore'
 import { PAGE_DIMENSIONS, PAGE_LIMIT, TEMPLATES } from '@/lib/constants'
 import { clamp, pageHeightPx, pageWidthPx, safeFilename } from '@/lib/utils'
-import { downloadResumePdf, printResumePdf } from '@/lib/pdfExport'
+import { estimatePageCount } from '@/lib/pagination'
+import { printResumePdf } from '@/lib/pdfExport'
 import { Dropdown, DropdownContent, DropdownItem, DropdownTrigger } from '@/components/ui/dropdown'
 import { Button } from '@/components/ui/button'
 import { toast } from '@/components/ui/toast'
@@ -36,8 +36,8 @@ export function PreviewPane() {
 
   const stageRef = useRef<HTMLDivElement>(null)
   const contentRef = useRef<HTMLDivElement>(null)
-  const exportRef = useRef<HTMLDivElement>(null)
   const [contentHeight, setContentHeight] = useState(0)
+  const [measuredPages, setMeasuredPages] = useState(1)
   const [fitting, setFitting] = useState(false)
   const fitAttempts = useRef(0)
 
@@ -45,7 +45,7 @@ export function PreviewPane() {
   const pageHeight = pageHeightPx(theme.pageSize)
   const pageWidth = pageWidthPx(theme.pageSize)
   const pageLimit = PAGE_LIMIT
-  const pages = Math.max(1, Math.ceil((contentHeight - 2) / pageHeight))
+  const pages = contentHeight === 0 ? 1 : measuredPages
   const overLimit = pageLimit > 0 && pages > pageLimit
   const overflowPx = pageLimit > 0 ? Math.max(0, contentHeight - pageHeight * pageLimit) : 0
   const overflowMm = Math.ceil(overflowPx / PX_PER_MM)
@@ -65,15 +65,41 @@ export function PreviewPane() {
     style.textContent = `@page { size: ${theme.pageSize}; margin: 0; }`
   }, [theme.pageSize])
 
+  const measureContent = useCallback(() => {
+    const node = contentRef.current
+    if (!node) return
+    setContentHeight(node.offsetHeight)
+
+    // Match the print engine's block-aware pagination: an entry that cannot be
+    // split is pushed whole, which is where "1/1 on screen, 2 in the PDF" came
+    // from. `zoom` scales the measured rects, so divide it back out.
+    const scale = useUiStore.getState().zoom || 1
+    const base = node.getBoundingClientRect().top
+    const blocks = Array.from(
+      node.querySelectorAll<HTMLElement>('.doc-item, .doc-tl-item'),
+    )
+      .filter((element) => !element.querySelector('.doc-item, .doc-tl-item'))
+      .map((element) => {
+        const rect = element.getBoundingClientRect()
+        return { top: (rect.top - base) / scale, height: rect.height / scale }
+      })
+    setMeasuredPages(estimatePageCount(blocks, node.offsetHeight, pageHeight))
+  }, [pageHeight])
+
   useEffect(() => {
     const node = contentRef.current
     if (!node) return
-    const measure = () => setContentHeight(node.offsetHeight)
-    measure()
-    const observer = new ResizeObserver(measure)
+    measureContent()
+    const observer = new ResizeObserver(() => measureContent())
     observer.observe(node)
     return () => observer.disconnect()
-  }, [])
+  }, [measureContent])
+
+  // Zoom changes the measured rectangles but not the document's layout height.
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => measureContent())
+    return () => cancelAnimationFrame(frame)
+  }, [zoom, measureContent])
 
   const fit = useCallback(() => {
     const stage = stageRef.current
@@ -227,32 +253,6 @@ export function PreviewPane() {
     return () => window.clearTimeout(timer)
   }, [editorWidth, fit])
 
-  const downloadingRef = useRef(false)
-
-  const downloadPdf = useCallback(async () => {
-    if (downloadingRef.current) return
-    const sheet = exportRef.current?.querySelector<HTMLElement>('.page-sheet')
-    if (!sheet) {
-      toast(t('preview.pdfNotReady'), 'danger')
-      return
-    }
-    downloadingRef.current = true
-    toast(t('preview.preparing'), 'info')
-    try {
-      const result = await downloadResumePdf(sheet, theme.pageSize, safeFilename(data.personal.fullName))
-      if (result.replacedRuns > 0) {
-        toast(t('preview.pdfFallback'), 'info')
-      } else {
-        toast(t('preview.pdfOk'))
-      }
-    } catch (error) {
-      console.error('PDF export failed', error)
-      toast(t('preview.pdfFailed'), 'danger')
-    } finally {
-      downloadingRef.current = false
-    }
-  }, [data.personal.fullName, theme.pageSize, t])
-
   const printPdf = useCallback(async () => {
     try {
       toast(t('preview.printHint', { size: theme.pageSize }), 'info')
@@ -267,14 +267,6 @@ export function PreviewPane() {
       )
     }
   }, [data.personal.fullName, theme.pageSize, t])
-
-  useEffect(() => {
-    const handler = () => {
-      void downloadPdf()
-    }
-    window.addEventListener('cvbuilder:download-pdf', handler)
-    return () => window.removeEventListener('cvbuilder:download-pdf', handler)
-  }, [downloadPdf])
 
   useEffect(() => {
     const handler = () => {
@@ -443,82 +435,61 @@ export function PreviewPane() {
 
         <div className="stage-scroll scroll-area" ref={stageRef}>
           <div className="stage-inner">
+            {/* True pagination: one sheet per page. Every sheet holds the same
+                document, shifted up by its page offset and clipped to the page
+                height, so the count is the real page count instead of a marker
+                drawn over one long sheet. */}
             <div
-              className="page-sheet"
+              className="stage-pages"
               style={{
-                ['--page-width' as string]: `${dimensions.width}mm`,
+                ['--page-width' as string]: `${(dimensions.width - 0.12).toFixed(2)}mm`,
                 ['--page-height' as string]: `${dimensions.height}mm`,
                 zoom,
               }}
             >
-              <div ref={contentRef}>
-                <InlineEditProvider enabled={inlineEdit}>
-                  <DocumentRenderer data={data} theme={theme} />
-                </InlineEditProvider>
-              </div>
-              {overLimit ? (
+              {Array.from({ length: pages }).map((_, index) => (
                 <div
-                  className="page-overflow"
-                  style={{
-                    top: `${pageHeight * pageLimit}px`,
-                    height: `${Math.max(0, contentHeight - pageHeight * pageLimit)}px`,
-                  }}
-                  aria-hidden="true"
-                >
-                  <span>{t('preview.outside', { limit: pageLimit })}</span>
-                </div>
-              ) : null}
-              {Array.from({ length: Math.max(0, pages - 1) }).map((_, index) => (
-                <div
+                  className="page-sheet page-sheet--window"
                   key={index}
-                  className="page-break"
-                  data-over={pageLimit > 0 && index + 2 > pageLimit}
-                  style={{ top: `${(index + 1) * pageHeight}px` }}
-                  aria-hidden="true"
+                  data-page={index + 1}
+                  style={{
+                    ['--page-width' as string]: `${(dimensions.width - 0.12).toFixed(2)}mm`,
+                    ['--page-height' as string]: `${pageHeight}px`,
+                    height: `${pageHeight}px`,
+                    overflow: 'hidden',
+                  }}
                 >
-                  <span>{t('preview.pageBreak', { number: index + 2 })}</span>
-                </div>
-              ))}
-              <div className="page-gutter" aria-hidden="true">
-                {Array.from({ length: pages }).map((_, index) => (
+                  <div
+                    ref={index === 0 ? contentRef : undefined}
+                    className="stage-pages__flow"
+                    style={{ transform: `translateY(-${index * pageHeight}px)` }}
+                  >
+                    <InlineEditProvider enabled={inlineEdit}>
+                      <DocumentRenderer data={data} theme={theme} />
+                    </InlineEditProvider>
+                  </div>
+                  {overLimit && index + 1 > pageLimit ? (
+                    <div className="page-overflow page-overflow--sheet" aria-hidden="true">
+                      <span>{t('preview.outside', { limit: pageLimit })}</span>
+                    </div>
+                  ) : null}
                   <span
-                    key={index}
-                    className="page-chip"
+                    className="page-chip page-chip--sheet"
                     data-over={pageLimit > 0 && index + 1 > pageLimit}
-                    style={{ top: `${index * pageHeight + pageHeight / 2}px` }}
+                    aria-hidden="true"
                   >
                     {index + 1}
                   </span>
-                ))}
-              </div>
+                </div>
+              ))}
             </div>
           </div>
         </div>
       </div>
 
-      {createPortal(
-        <div className="pdf-export-root" ref={exportRef} aria-hidden="true" inert>
-          <div
-            className="page-sheet"
-            style={{
-              ['--page-width' as string]: `${dimensions.width}mm`,
-              ['--page-height' as string]: `${dimensions.height}mm`,
-            }}
-          >
-            <DocumentRenderer data={data} theme={theme} />
-          </div>
-        </div>,
-        document.body,
-      )}
-
       <PrintDocument data={data} theme={theme} />
     </>
   )
-}
-
-/** Trigger the direct PDF download from anywhere in the app. */
-export function triggerPdfDownload() {
-  window.dispatchEvent(new Event('cvbuilder:download-pdf'))
 }
 
 /** Open the browser print dialog for a vector PDF. */

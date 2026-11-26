@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { useStore } from "zustand";
 import {
   ChevronDown,
-  Download,
   FileText,
   FileUp,
   HardDrive,
@@ -34,7 +33,7 @@ import {
 } from "@/components/ui/dropdown";
 import { relativeTime } from "@/lib/utils";
 import { toast } from "@/components/ui/toast";
-import { triggerPdfDownload, triggerVectorPdf } from "@/components/preview/PreviewPane";
+import { triggerVectorPdf } from "@/components/preview/PreviewPane";
 import { useOptionalSession } from "@/hooks/useOptionalSession";
 import { useT } from "@/i18n";
 import { LanguageSwitcher } from "@/components/i18n/LanguageSwitcher";
@@ -127,7 +126,6 @@ export function TopBar({
     (state) => state.futureStates.length > 0,
   );
   const theme = useUiStore((state) => state.theme);
-  const pageSize = useResumeStore((state) => state.theme.pageSize);
   const toggleTheme = useUiStore((state) => state.toggleTheme);
   const designOpen = useUiStore((state) => state.designOpen);
   const setDesignOpen = useUiStore((state) => state.setDesignOpen);
@@ -387,45 +385,15 @@ export function TopBar({
           </DropdownContent>
         </Dropdown>
 
-        <div className="pdf-split">
-          <Button
-            variant="primary"
-            size="sm"
-            onClick={triggerVectorPdf}
-            title={t("topbar.printHint")}
-          >
-            <Printer size={14} aria-hidden="true" />
-            <span className="pdf-label">{t("topbar.pdf")}</span>
-          </Button>
-          <Dropdown>
-            <DropdownTrigger asChild>
-              <button
-                type="button"
-                className="icon-btn pdf-split__more"
-                aria-label={t("topbar.pdfOptions")}
-                title={t("topbar.pdfOptions")}
-              >
-                <ChevronDown size={14} aria-hidden="true" />
-              </button>
-            </DropdownTrigger>
-            <DropdownContent align="end">
-              {/* The print dialog keeps its own defaults (Letter, headers with
-                  the page URL and date). Nothing in CSS can override them, so
-                  the settings have to be said out loud, next to the button. */}
-              <div className="menu__label">
-                {t("topbar.printSettings", { size: pageSize })}
-              </div>
-              <DropdownItem className="menu__item" onSelect={triggerVectorPdf}>
-                <Printer size={13} aria-hidden="true" />
-                {t("topbar.printVector")}
-              </DropdownItem>
-              <DropdownItem className="menu__item" onSelect={triggerPdfDownload}>
-                <Download size={13} aria-hidden="true" />
-                {t("topbar.downloadImage")}
-              </DropdownItem>
-            </DropdownContent>
-          </Dropdown>
-        </div>
+        <Button
+          variant="primary"
+          size="sm"
+          onClick={triggerVectorPdf}
+          title={t("topbar.printHint")}
+        >
+          <Printer size={14} aria-hidden="true" />
+          <span className="pdf-label">{t("topbar.pdf")}</span>
+        </Button>
       </div>
     </header>
   );

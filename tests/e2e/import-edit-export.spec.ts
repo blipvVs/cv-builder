@@ -76,7 +76,7 @@ const FIXTURE = {
   ],
 }
 
-test('e2e: 匯入 JSON → 改姓名 → 匯出 PDF（非 0 byte）', async ({ page }, testInfo) => {
+test('e2e: 匯入 JSON → 改姓名 → 列印成 PDF（非 0 byte）', async ({ page }, testInfo) => {
   test.setTimeout(180_000)
   const guard = await attachConsoleGuard(page)
 
@@ -118,27 +118,14 @@ test('e2e: 匯入 JSON → 改姓名 → 匯出 PDF（非 0 byte）', async ({ p
     page.locator('[aria-label="Resume preview"]').getByText('QA Candidate Edited').first(),
   ).toBeVisible()
 
-  // 4. 匯出 PDF：真的等到 download 事件，不接受「toast 說成功」
-  //    主匯出是向量列印（需要對話框，測不了下載）；這裡驗 raster fallback。
-  const downloadPromise = page.waitForEvent('download', { timeout: 120_000 })
-  await page.getByRole('button', { name: 'PDF export options' }).click()
-  await page.getByRole('menuitem', { name: /Download image PDF \(fallback\)/ }).click()
-  const download = await downloadPromise
-
-  expect(await download.failure(), '瀏覽器回報下載失敗').toBeNull()
-  expect(download.suggestedFilename()).toMatch(
-    /^QA_Candidate_Edited_Resume_\d{4}-\d{2}-\d{2}\.pdf$/,
-  )
-
+  // 4. 匯出只剩列印管線：用 Chromium 的 page.pdf() 直接讀列印檢視，
+  //    不接受「toast 說成功」。列印對話框本身由 pdf-vector.spec.ts 的
+  //    window.print wiring 斷言守住。
   const filePath = testInfo.outputPath('export.pdf')
-  await download.saveAs(filePath)
-
-  const info = await stat(filePath)
-  expect(info.size, 'PDF 是 0 byte').toBeGreaterThan(1_000)
-
-  // 檔頭必須是 %PDF-，避免 jsPDF 存出錯誤內容。
+  await page.pdf({ path: filePath, printBackground: true, preferCSSPageSize: true })
+  expect((await stat(filePath)).size, 'PDF 是 0 byte').toBeGreaterThan(1_000)
   const head = await readFile(filePath)
   expect(head.subarray(0, 5).toString('latin1')).toBe('%PDF-')
 
-  await guard.assertClean('e2e 匯入→改欄位→匯出')
+  await guard.assertClean('e2e 匯入→改欄位→列印')
 })

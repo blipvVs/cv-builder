@@ -2,6 +2,7 @@ import type {
   DateFormat,
   FontOption,
   MarginSize,
+  PageLimit,
   PageSize,
   SectionType,
   TemplateDefinition,
@@ -139,7 +140,7 @@ export const PAGE_DIMENSIONS: Record<PageSize, { width: number; height: number; 
 
 export const DATE_FORMATS: DateFormat[] = ['MM/YYYY', 'MMM YYYY', 'YYYY']
 
-export const PAGE_LIMIT = 1 as const
+export const PAGE_LIMIT: PageLimit = 3
 
 export const SECTION_DENSITIES = [
   { value: 0.72, label: 'Tight' },
@@ -159,7 +160,7 @@ export const DEFAULT_THEME: ThemeConfig = {
   sectionSpacing: 1,
   headingFontFamily: '',
   headingScale: 1,
-  pageLimit: 1,
+  pageLimit: 3,
   dateFormat: 'MMM YYYY',
   showIcons: true,
 }

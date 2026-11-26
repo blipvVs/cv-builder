@@ -649,9 +649,8 @@ export const zhTW: Dict = {
   'design.pageMargins': '頁面邊界',
   'design.sectionSpacing': '章節間距',
   'design.pageBudget': '頁數預算',
-  'design.onePage': '目標 1 頁',
-  'design.budgetNote':
-    '履歷超過一頁時，cv-builder 會警告並標出超出部分。用「填滿頁面」把所有文字與間距放大或縮小以填滿頁面，或直接下載 PDF，它會包含所有頁面。',
+  'design.onePage': '最多 3 頁',
+  'design.budgetNote': '履歷超過三頁時 cv-builder 會提示並標出溢出範圍。用「填滿頁面」調整文字與間距，或直接列印／另存 PDF——每一頁都會輸出，條目不會被切一半。',
   'design.fillPage': '填滿頁面 — 自動調整所有文字',
   'design.dates': '日期',
   'design.dateFormat': '日期格式',
