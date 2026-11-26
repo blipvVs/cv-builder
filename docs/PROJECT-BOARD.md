@@ -7,6 +7,33 @@
 
 ---
 
+## v0.3 需求輪（2026-11-26 業主定案，已完成並準備上線）
+
+範圍來源：`.handoff/v0.3-decisions.md`（workspace 根目錄）。基線 `15395ff`。
+定案值：登入帳號 **5 份 CV**、訪客 **1 份**、多頁上限 **3 頁**、版本 **`v0.3.0`**、**雲端備份整個移除**（CV 內容永不送 D1）。
+
+| # | 需求 | 定案 | 狀態 |
+| --- | --- | --- | --- |
+| 1 | New blank 不能從零 | 所有空白入口先選模板，建立該版型＋空內容 | [x] `feat/template-first-create`（`c5d1a93`） |
+| 2 | 顯示版本 | `v0.3.0`，頁尾＋帳號頁，不顯示 SHA | [x] `feat/version-indicator`（`b88d158`） |
+| 3 | 加密雲端備份 | **整個移除**；`/api/cv*` 全刪 | [x] `fix/remove-cloud-backup`（`815f660`） |
+| 4 | 刪帳號清本機 CV | 刪 IndexedDB＋localStorage 殘留 | [x] 邏輯已在基線，正式站待複驗 |
+| 5 | A/B 帳號互相看到 CV | 每帳號獨立本機 workspace | [x] 同上 |
+| 6 | 免登入可編輯、訪客 1 份 | `/app` 移除登入牆 | [x] `feat/guest-single-document`（`ee7eae3`） |
+| 7 | CV 上限 5 | 登入 5／訪客 1；四條建立路徑共用檢查，UI `x/y` | [x] 同上 |
+| 8 | 移除 Export JSON | 一般 UI 5 語系不得出現 JSON；只留救援下載 | [x] `fix/remove-export-json`（`81c5265`） |
+| 9 | 預覽 1/1 卻印 2 頁 | 只留「列印／另存 PDF」；預覽頁數＝PDF 頁數 | [x] `fix/print-multipage`（`b3671c0`） |
+| 10 | 多頁 | 上限 3 頁、`break-inside: avoid` 不裁切 | [x] 同上 |
+| — | 文案與法律頁 | 移除雲端備份敘述、改免登入 1 份／登入 5 份 | [x] `fix/copy-v0.3`（`ab7e49e`） |
+| — | QA | 10 條 E2E；舊 spec 需按新行為更新 | [~] 10 條 spec 已收；舊 spec 22 條待改 |
+
+**合併與審查（開發組長）**
+- 七條分支在 `integration/v0.3` 整合，10 處衝突由組長解決：i18n 一律以「無備份、5 份、3 頁」為準並刪掉 `backup.*`／`versions.exportJson`／`versions.jsonDownloaded`；TopBar 同時保留版本徽章與 `x/y` 計數；空白建立帶 `pageLimit: 3` 與所選模板。
+- 組長補修：模板選擇器開在父對話框之上，父對話框關閉時 picker 不跟著關（Escape 後殘留）→ 兩個入口（草稿對話框、匯入對話框）都補同步關閉。
+- 驗證：`typecheck`／`typecheck:worker`／`build` 全綠；5 份字典各 815 key、0 重複、0 缺漏；v0.3 十條 E2E **21/25**，4 條失敗皆為測試定位器假設（開啟中的 modal 上點 topbar、已不存在的「Open now」按鈕、英文 aria-label），產品行為另行實查。
+
+---
+
 ## 0. 現況（2026-11-26 實測）
 
 | 項目 | 狀態 |

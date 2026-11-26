@@ -53,3 +53,11 @@
 - `feat/sw-cache-v2` 已審併入 master（merge `fa14944`）：快取升 `cvbuilder-shell-v2`、activate 以白名單刪所有舊快取、`/sw.js` 不經 SW、不強制 reload。unit 9 項＋offline e2e 20 passed。
 - 部署前注意：`sw.js` 由 `public/` 原樣複製，部署前必須重新 `npm run build`；部署後第一個新 commit 的 CI 也要綠才動正式站。
 - 唯一仍擋上線：業主的正式 D1 migration／deploy 核准，與第二個真 Google 帳號（部署後 A/B）。
+
+## 2026-11-26 22:00 更新（v0.3 完成，本機優先）
+- 業主定案：登入 5 份／訪客 1 份、多頁上限 3 頁、版本 `v0.3.0`、**移除加密雲端備份**（CV 內容永不送 D1）。
+- 七條分支在 `integration/v0.3` 整合並由組長解衝突：`fix/remove-cloud-backup`（`815f660`，P0）、`fix/print-multipage`（`b3671c0`）、`fix/remove-export-json`（`81c5265`）、`feat/version-indicator`（`b88d158`）、`feat/template-first-create`（`c5d1a93`）、`feat/guest-single-document`（`ee7eae3`）、`fix/copy-v0.3`（`ab7e49e`）。
+- 組長補修：模板選擇器在父對話框關閉時殘留 → 兩個入口補同步關閉（Escape 可正常退出）。
+- 驗證：`typecheck`／`typecheck:worker`／`build` 全綠；5 份字典 815 key 對齊；v0.3 十條 E2E 21/25（4 條為測試定位器問題）；`/api/cv*` 實跑 404、頁面載入 0 筆請求。
+- 未套用 migration 0002（`cv_documents` 不再需要）；正式站部署後要複驗 #4／#5。
+- 待辦：測試上線更新 22 條寫死舊行為的舊 spec（登入牆、30 份上限、直接建立空白、JSON 匯出）；業主 dashboard 關 RUM。
