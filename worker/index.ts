@@ -4,9 +4,11 @@ import { APIError } from 'better-auth/api'
 import { magicLink } from 'better-auth/plugins'
 import { getMigrations } from 'better-auth/db/migration'
 import {
+  MAX_BACKUP_REQUEST_BYTES,
   checkBackupPayload,
   checkDocumentQuota,
   documentLimitMessage,
+  requestTooLargeMessage,
 } from '../src/lib/backupLimits'
 import {
   CV_DOCUMENT_LIMITS,
@@ -20,14 +22,17 @@ import {
   SQL_LEGACY_BACKUP_DATA,
   SQL_LEGACY_DOCUMENT,
   SQL_LEGACY_DOCUMENT_DATA,
+  SQL_LEGACY_NEEDS_SYNC,
   SQL_LIST_DOCUMENTS,
   SQL_UPSERT_DOCUMENT_IF_WITHIN_LIMITS,
+  SQL_UPSERT_LEGACY_DOCUMENT,
   cvErrorBody,
   normalizeDocumentName,
   parseCvRoute,
   type CvErrorCode,
   type LegacyMigrationState,
 } from '../src/lib/cvDocuments'
+import { readJsonWithinLimit } from '../src/lib/requestBody'
 import {
   CSP_REPORT_LIMIT_BYTES,
   parseCspReport,
@@ -459,11 +464,8 @@ async function existingDocumentSize(userId: string, id: string): Promise<number 
  * failure cannot duplicate the copy.
  */
 async function migrateLegacyBackup(userId: string): Promise<LegacyMigrationState> {
-  const legacy = await env.DB.prepare(
-    'SELECT ciphertext, iv, salt, version, name, updated_at FROM cv_backups ' +
-      'WHERE user_id = ? AND migrated_at IS NULL',
-  )
-    .bind(userId)
+  const legacy = await env.DB.prepare(SQL_LEGACY_NEEDS_SYNC)
+    .bind(userId, LEGACY_DOCUMENT_ID)
     .first<LegacyBackupDataRow>()
   if (!legacy) return 'not-needed'
 
@@ -473,12 +475,7 @@ async function migrateLegacyBackup(userId: string): Promise<LegacyMigrationState
     // neither does. A missed optimistic lock update leaves the row unmarked,
     // which the next request simply retries.
     await env.DB.batch([
-      env.DB.prepare(
-        `INSERT INTO cv_documents
-           (user_id, id, ciphertext, iv, salt, name, version, created_at, updated_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-         ON CONFLICT(user_id, id) DO NOTHING`,
-      ).bind(
+      env.DB.prepare(SQL_UPSERT_LEGACY_DOCUMENT).bind(
         userId,
         LEGACY_DOCUMENT_ID,
         legacy.ciphertext,
@@ -794,16 +791,20 @@ export default {
         }
 
         if (method === 'PUT') {
-          let body: {
+          const read = await readJsonWithinLimit(request, MAX_BACKUP_REQUEST_BYTES)
+          if (!read.ok) {
+            return read.reason === 'too_large'
+              ? withCors(
+                  json(cvErrorBody('document_too_large', requestTooLargeMessage()), 413),
+                  request,
+                )
+              : withCors(json(cvErrorBody('invalid_payload', 'Invalid JSON.'), 400), request)
+          }
+          const body = read.value as {
             ciphertext?: unknown
             iv?: unknown
             salt?: unknown
             name?: unknown
-          }
-          try {
-            body = (await request.json()) as typeof body
-          } catch {
-            return withCors(json(cvErrorBody('invalid_payload', 'Invalid JSON.'), 400), request)
           }
 
           // Shared with the browser, which measures before uploading: 413 means
@@ -939,16 +940,20 @@ export default {
 
       // route.kind === 'document'
       if (method === 'PUT') {
-        let body: {
+        const read = await readJsonWithinLimit(request, MAX_BACKUP_REQUEST_BYTES)
+        if (!read.ok) {
+          return read.reason === 'too_large'
+            ? withCors(
+                json(cvErrorBody('document_too_large', requestTooLargeMessage()), 413),
+                request,
+              )
+            : withCors(json(cvErrorBody('invalid_payload', 'Invalid JSON.'), 400), request)
+        }
+        const body = read.value as {
           ciphertext?: unknown
           iv?: unknown
           salt?: unknown
           name?: unknown
-        }
-        try {
-          body = (await request.json()) as typeof body
-        } catch {
-          return withCors(json(cvErrorBody('invalid_payload', 'Invalid JSON.'), 400), request)
         }
 
         const payload = checkBackupPayload(body)

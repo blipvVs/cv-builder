@@ -203,5 +203,44 @@ export const CV_DOCUMENT_LIMITS = {
 export const SQL_LEGACY_BACKUP =
   'SELECT name, version, updated_at FROM cv_backups WHERE user_id = ?'
 
+/**
+ * Rows the lazy migration still has to copy: ones never migrated, plus ones the
+ * old Worker wrote *after* a rollout — during a rollback, `cv_backups` moves
+ * ahead and `cv_documents` would otherwise keep shadowing the newer copy.
+ *
+ * The sentinel matters: when `cv_documents` has no `legacy` row for this user,
+ * comparing against a huge number keeps the row out of the result, so a copy
+ * somebody deleted cannot come back through this path.
+ *
+ * Placeholders: 1 user_id, 2 document id (`legacy`).
+ */
+export const SQL_LEGACY_NEEDS_SYNC =
+  'SELECT b.ciphertext, b.iv, b.salt, b.version, b.name, b.updated_at ' +
+  'FROM cv_backups b WHERE b.user_id = ? ' +
+  'AND (b.migrated_at IS NULL OR b.updated_at > COALESCE(' +
+  '(SELECT d.updated_at FROM cv_documents d WHERE d.user_id = b.user_id AND d.id = ?), ' +
+  '9223372036854775807))'
+
+/**
+ * One copy of the old row into `cv_documents`, safe to run twice.
+ *
+ * `DO NOTHING` on the first migration is what makes the migration idempotent;
+ * `DO UPDATE ... WHERE` only fires when the old row is genuinely newer than the
+ * stored copy, which is the rollback case above. `created_at` is never touched
+ * on an update, so the list keeps the date the copy first appeared.
+ *
+ * Placeholders: 1 user_id, 2 id, 3 ciphertext, 4 iv, 5 salt, 6 name, 7 version,
+ * 8 created_at, 9 updated_at.
+ */
+export const SQL_UPSERT_LEGACY_DOCUMENT =
+  'INSERT INTO cv_documents ' +
+  '(user_id, id, ciphertext, iv, salt, name, version, created_at, updated_at) ' +
+  'SELECT ?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9 ' +
+  'ON CONFLICT(user_id, id) DO UPDATE SET ' +
+  'ciphertext = excluded.ciphertext, iv = excluded.iv, salt = excluded.salt, ' +
+  'name = COALESCE(excluded.name, cv_documents.name), ' +
+  'version = excluded.version, updated_at = excluded.updated_at ' +
+  'WHERE excluded.updated_at > cv_documents.updated_at'
+
 export const SQL_LEGACY_BACKUP_DATA =
   'SELECT ciphertext, iv, salt, version, name, updated_at FROM cv_backups WHERE user_id = ?'

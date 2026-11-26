@@ -32,6 +32,27 @@ export const MAX_TOTAL_CIPHERTEXT_LENGTH = 8_000_000
 /** Longest label stored with a copy. The label is not encrypted. */
 export const MAX_DOCUMENT_NAME_LENGTH = 120
 
+/**
+ * Ceiling for the whole request body, checked before it is read or parsed.
+ *
+ * The largest valid payload is one 1.2 MB ciphertext plus a 64-byte IV, a
+ * 128-byte salt, a 120-character label and a little JSON syntax; 64 KB of slack
+ * covers escaping and a client that pads with whitespace. Anything above this
+ * cannot become a storable copy, so the Worker rejects it from `Content-Length`
+ * alone and never buffers it — `JSON.parse` of a 100 MB body would otherwise
+ * cost more than the instance has.
+ */
+export const MAX_BACKUP_REQUEST_BYTES = MAX_BACKUP_CIPHERTEXT_LENGTH + 64_000
+
+/** Shown when the request body itself is over the ceiling. */
+export function requestTooLargeMessage(): string {
+  return (
+    'This upload is over the 1.2 MB cloud backup limit. ' +
+    'Remove or shrink the photo (480 px is plenty) and try again, or download a local JSON backup, ' +
+    'which has no size limit.'
+  )
+}
+
 export type BackupPayloadRejection =
   | { ok: false; status: 400; error: string }
   | { ok: false; status: 413; error: string }

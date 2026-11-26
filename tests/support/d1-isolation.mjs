@@ -206,6 +206,51 @@ async function main() {
   ).results[0]
   expectEqual('B has no legacy row', bLegacy.count, 0)
 
+  /* ---- rollback window: cv_backups ahead of cv_documents ---------------- */
+
+  const syncRow = () => d1(render(sql.SQL_LEGACY_NEEDS_SYNC, ['user-a', 'legacy'])).results
+  const upsertLegacy = (ciphertext, updatedAt) =>
+    d1(
+      render(sql.SQL_UPSERT_LEGACY_DOCUMENT, [
+        'user-a',
+        'legacy',
+        ciphertext,
+        'aXY=',
+        'c2FsdA==',
+        'Old single backup',
+        4,
+        updatedAt,
+        updatedAt,
+      ]),
+    )
+
+  // Equal timestamps: the already-migrated row is not offered again.
+  d1("UPDATE cv_backups SET migrated_at = 100 WHERE user_id='user-a'")
+  expectEqual('migrated row is not re-offered', syncRow().length, 0)
+
+  // An old Worker saved during a rollback: cv_backups is newer.
+  d1(
+    "UPDATE cv_backups SET ciphertext = 'NEWER', updated_at = 200 WHERE user_id='user-a'",
+  )
+  expectEqual('a newer old-table row is offered for sync', syncRow().length, 1)
+  upsertLegacy('NEWER', 200)
+  const synced = d1(
+    "SELECT ciphertext, created_at FROM cv_documents WHERE user_id='user-a' AND id='legacy'",
+  ).results[0]
+  expectEqual('sync copies the newer ciphertext', synced.ciphertext, 'NEWER')
+  expectEqual('sync keeps the original created_at', synced.created_at, 5)
+  expectEqual('row count is still one', d1(
+    "SELECT COUNT(*) AS count FROM cv_documents WHERE user_id='user-a' AND id='legacy'",
+  ).results[0].count, 1)
+
+  // The new copy is newer again: nothing to do.
+  d1("UPDATE cv_backups SET migrated_at = 300 WHERE user_id='user-a'")
+  expectEqual('synced row is not offered again', syncRow().length, 0)
+
+  // A deleted legacy copy must not come back from a leftover old-table row.
+  d1("DELETE FROM cv_documents WHERE user_id='user-a' AND id='legacy'")
+  expectEqual('a missing legacy row is never resurrected', syncRow().length, 0)
+
   if (failures) {
     console.error(`\n${failures} check(s) failed`)
     process.exit(1)
