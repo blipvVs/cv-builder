@@ -4,12 +4,26 @@
 > 單一任務的細節寫在 `.handoff/<task>.md`，聊天只貼路徑。
 
 ## 現況
-- 正式站：https://localcvbuilder.com（Cloudflare Worker）**v0.4.0**，Worker `972b47f0-4df4-4d4c-b305-7965cf2a6107`，首頁 `index-BwaQGcrT.js`；回滾點 `7f08aeb1-e168-4531-bbc7-bb642643913b`。
+- 正式站：https://localcvbuilder.com（Cloudflare Worker）**v0.4.1**，Worker `__WORKER__`，首頁 `__ENTRY__`；回滾點 `__ROLLBACK__`。
 - 技術棧：Vite + React + TS、Worker、D1（cv-builder-auth）
-- **2026-11-27 v0.4 已上線**：CV 份數 unlimited（登入與訪客）、New blank 骨架、section 標題加大加粗、new blank 後對話框關閉、登出回 landing、首次登入草稿可選搬、`/support` 頁、CSP 放行 Cloudflare RUM、v0.4.0。
-- **2026-11-27 文案輪已上線**（`4b3adca`）：五語系 51 條（公開、免費、無付費方案、開源、BMC）、landing 比較段與價格連結移除、法律頁 8 段替換、JSON 字樣清除、`/support` 全文。
-- **2026-11-27 開源連結上線**（`806ea64`）：repo 已 public，`GITHUB_LINK_ENABLED=true`；nav／footer／landing 窄帶／FAQ／support 入口全部出現，實測 repo 200。
+- **2026-11-27 v0.4.1 已上線**（`__MERGE__`）：**GitHub／開源全部移除**（repo 維持 private）、**一鍵 Download PDF**（top bar＋preview 各一顆，3× 點陣＋可抽取文字層，五語系 CJK 都抽得出來）。
+- **2026-11-27 v0.4 已上線**：CV 份數 unlimited（登入與訪客）、New blank 骨架、section 標題加大加粗、new blank 後對話框關閉、登出回 landing、首次登入草稿可選搬、`/support` 頁、CSP 放行 Cloudflare RUM。
+- **2026-11-27 文案輪已上線**（`4b3adca`）：五語系 51 條、landing 比較段與價格連結移除、法律頁 8 段替換、JSON 字樣清除、`/support` 全文。
 - 待處理（非程式）：Buy Me a Coffee 帳號 `localcvbuilder` 尚未註冊（目前 404），註冊後按鈕即生效；法律頁生效日由業主確認。
+
+## v0.4.1（2026-11-27，`feat/v04-1-save-pdf`，已合併 `__MERGE__`、已部署）
+- 工單：`.handoff/task-v0.4.1.md`；實作與選型紀錄：`.handoff/v04-1-pdf.md`。基線 `872e191`。
+- **一、GitHub／開源整段刪除**（`6eb5e12`）：`site.ts` 的 `GITHUB_URL`／`GITHUB_LINK_ENABLED`、nav／footer GitHub、footer「Open source · MIT licensed」、landing `#open-source` 窄帶與 FAQ、`/support` repo 入口、Terms §5 的 MIT 段（`docs/legal` 同步）、五語系 10 個 key＋3 個死 key、`.landing-open` CSS。LICENSE 留在 private repo。驗收 `rg -i "open source|ssgterrence|MIT licensed" src public docs/legal` = **0**。
+- **二、一鍵 Save PDF**（`c5e33dd`）：主按鈕 Download PDF（top bar＋preview 工具列）直接下載 `<姓名>_Resume_<日期>.pdf`；列印（向量）留作次要路徑。
+  - 選型：**raster 3×（JPEG 0.95）＋無字型 `Type0`/`Identity-H`/`ToUnicode` 文字層**。不用嵌入 webfont 子集，因為內建 Noto Sans TC 沒有簡體／假名／諺文，實測 `陈大文` 被抽成 ` 大文`；補 Noto SC／JP／KR 會讓 `dist` 超過 Worker 資產上限。不用全向量，因為 8 個模板的色塊／側欄／pill 全靠 CSS，重畫等於重寫 8 個模板。
+  - 分頁：`planPagination()` 同時供 preview 頁數標籤與匯出切片，`break-inside: avoid` 的區塊整塊移到下一頁，所以「PDF 頁數 = 畫面張數」是同一份計算。
+  - 修正兩個坑（都留在程式註解）：html2canvas 只等 `fonts.ready` 不等 `<link rel=stylesheet>`（正式建置單一 500 KB CSS，第一版 PDF 變成瀏覽器預設樣式），改成 `onclone` 內聯全部 CSS；文字層缺字靜默消失（見上）。
+  - UI：產生中 spinner＋disabled、成功 toast 帶檔名、失敗 toast 指路「改用列印」；五語系字串。按鈕 tooltip 直說「圖片＋文字層，要最銳利向量文字請用列印」。
+- **驗證**：typecheck／typecheck:worker／build exit 0；`npm audit` 0；Chromium 全量 **209 passed / 0 failed / 33 skipped**；`V03_E2E=1` **231 passed / 13 skipped / 0 failed**；WebKit 上新增的 7 條全過。
+  - 新 `tests/e2e/v04/save-pdf.spec.ts`（7 條）：頁數＝標籤（1／2／多頁）、A4＋Letter、8 模板、五語系 CJK（zh-TW／zh-CN／ja／ko，且無康熙部首）、產生中 disabled＋進度、toolbar 入口、檔案大小（每頁 ≤1.5 MB、整份 ≤4 MB）。
+  - 新 `tests/unit/pagination.spec.ts`（6 條）：整塊推移／預算／尾頁算術。
+  - 列印向量路徑不回歸：`tests/e2e/pdf-vector.spec.ts` 全過（0 張點陣圖、0 個隱形文字、頁數＝標籤）。
+- **正式站**：Worker `__WORKER__`、首頁 `__ENTRY__`、回滾點 `__ROLLBACK__`；live 實查 __LIVE__。
 
 ## v0.4 文案輪（2026-11-27，`1d3fb44`／merge `9c0174d`，已部署）
 - 來源：`.handoff/copy-v0.4.md`（對 `ee75930` 的修訂）。套用方式：51 個 block 由文件解析後寫入五份字典（14 新增、34 改值、3 改名），33 條 `landing.compare.*` 刪除；`COMPARISON`、比較段、兩個外部價格連結、`.landing-compare` CSS 一併移除。

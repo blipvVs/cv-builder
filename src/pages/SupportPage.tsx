@@ -2,7 +2,7 @@ import { useEffect } from 'react'
 import { ArrowLeft, Coffee, ShieldCheck } from 'lucide-react'
 import { SiteLayout } from '@/components/marketing/SiteShell'
 import { applyPageMeta } from '@/lib/pageMeta'
-import { BUYMEACOFFEE_ENABLED, BUYMEACOFFEE_URL, GITHUB_LINK_ENABLED, GITHUB_URL } from '@/lib/site'
+import { BUYMEACOFFEE_ENABLED, BUYMEACOFFEE_URL } from '@/lib/site'
 import { useT } from '@/i18n'
 
 /**
@@ -68,19 +68,6 @@ export function SupportPage() {
             <p className="mt-3 text-[12.5px] leading-relaxed text-ink-3">
               {t('support.otherWays')}
             </p>
-            {GITHUB_LINK_ENABLED ? (
-              <p className="mt-2 text-[12.5px]">
-                <a
-                  href={GITHUB_URL}
-                  className="underline underline-offset-4"
-                  target="_blank"
-                  rel="noreferrer noopener"
-                  aria-label={t('site.githubTitle')}
-                >
-                  {t('landing.open.link')}
-                </a>
-              </p>
-            ) : null}
 
             <h2>{t('support.freeTitle')}</h2>
             <p>{t('support.freeBody')}</p>

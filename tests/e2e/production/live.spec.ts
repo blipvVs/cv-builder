@@ -78,7 +78,7 @@ async function pageNumbers(page: import('@playwright/test').Page, testInfo: impo
 }
 
 test.describe('live site — v0.4', () => {
-  test('guest editor opens, shows v0.4.0, and keeps CVs without a cap', async ({ page }) => {
+  test('guest editor opens, shows v0.4.1, and keeps CVs without a cap', async ({ page }) => {
     test.setTimeout(180_000)
     const hits = recordApiCv(page)
     await page.goto('/app', { waitUntil: 'domcontentloaded' })

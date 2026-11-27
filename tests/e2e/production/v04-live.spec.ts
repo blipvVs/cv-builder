@@ -59,7 +59,9 @@ test.describe('live v0.4 — guest, blank frame, support', () => {
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Keep cv-builder free')
     const coffee = page.getByTestId('support-coffee')
     await expect(coffee).toHaveAttribute('href', 'https://www.buymeacoffee.com/localcvbuilder')
-    await expect(page.locator('a[href="https://github.com/ssgterrence/cv-builder"]').first()).toBeVisible()
+    // v0.4.1: the repository is private and the site no longer advertises it.
+    await expect(page.locator('a[href*="github.com/ssgterrence"]')).toHaveCount(0)
+    await expect(page.locator('body')).not.toContainText(/open source|MIT licensed/i)
   })
 
   test('the deployed CSP allows Cloudflare RUM and keeps unsafe-inline out of script-src', async ({
@@ -78,5 +80,38 @@ test.describe('live v0.4 — guest, blank frame, support', () => {
   test('cloud storage stays gone: /api/cv returns 404', async ({ request }) => {
     const response = await request.get('/api/cv')
     expect(response.status()).toBe(404)
+  })
+})
+
+test.describe('live v0.4.1 — the deployed build', () => {
+  test('GitHub and open source are gone from the landing, support and footer', async ({ page }) => {
+    for (const path of ['/', '/support']) {
+      await page.goto(path, { waitUntil: 'load' })
+      await expect(page.locator('a[href*="github.com/ssgterrence"]'), path).toHaveCount(0)
+      await expect(page.locator('body'), path).not.toContainText(/open source/i)
+      await expect(page.locator('body'), path).not.toContainText(/MIT licensed/i)
+    }
+    await expect(page.locator('#open-source')).toHaveCount(0)
+    await expect(page.getByText('Is the code open source?')).toHaveCount(0)
+  })
+
+  test('one click saves a PDF with extractable text, no print dialog', async ({ page }, testInfo) => {
+    await openGuestEditor(page)
+
+    const [download] = await Promise.all([
+      page.waitForEvent('download', { timeout: 60_000 }),
+      page.getByTestId('download-pdf').click(),
+    ])
+    expect(download.suggestedFilename()).toMatch(/\.pdf$/)
+    const file = testInfo.outputPath('live.pdf')
+    await download.saveAs(file)
+
+    const { inspectPdf } = await import('../../support/pdf-text')
+    const pdf = await inspectPdf(file)
+    expect(pdf.pages).toBeGreaterThanOrEqual(1)
+    expect(pdf.text.length, '文字層是空的').toBeGreaterThan(40)
+    expect(pdf.imagePaints, '沒有頁面影像').toBeGreaterThanOrEqual(pdf.pages)
+    // A4 in points.
+    expect(pdf.sizes[0].width).toBeCloseTo(595.28, 0)
   })
 })

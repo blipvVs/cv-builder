@@ -4251,40 +4251,6 @@ button:disabled {
   align-items: start;
 }
 
-/* v0.4 open-source band: one column, a hairline rule, no card shadow. It sits
-   between ATS and Privacy and must read as evidence, not as a sales block. */
-.landing-open {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 32px;
-  padding-top: 26px;
-  border-top: 1px solid var(--line);
-}
-.landing-open h2 {
-  margin: 8px 0 10px;
-  font-family: var(--font-display);
-  font-size: clamp(1.7rem, 3vw, 2.5rem);
-  line-height: 1.08;
-  letter-spacing: -0.02em;
-  font-weight: 600;
-}
-.landing-open p {
-  max-width: 620px;
-  margin: 0;
-  font-size: 14px;
-  line-height: 1.6;
-  color: var(--ink-2);
-}
-.landing-open .site-btn {
-  flex: none;
-}
-@media (max-width: 860px) {
-  .landing-open {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-}
 .landing-ats ul {
   display: grid;
   gap: 12px;
@@ -5742,6 +5708,54 @@ button:disabled {
   }
   .doc-drag-handle {
     display: none !important;
+  }
+}
+
+/* ---------- one-click PDF export surface ---------- */
+/* A temporary, unclipped copy of the paper at its real width (`savePdf.ts`).
+   It must have a real layout — html2canvas measures and paints it — but the
+   reader never sees it, so it is parked far off to the left instead of being
+   hidden with `display: none`, which would collapse it to zero size. */
+.pdf-export-surface {
+  position: fixed;
+  top: 0;
+  left: -30000px;
+  z-index: -1;
+  pointer-events: none;
+  background: #fff;
+}
+.pdf-export-surface .page-sheet {
+  border-radius: 0;
+  box-shadow: none;
+  outline: none;
+}
+
+/* The download button in the preview toolbar: the one action that writes a
+   file, so it carries the brand colour like the top bar's primary button. */
+.stage-toolbar .icon-btn--pdf {
+  background: var(--brand);
+  color: var(--on-brand);
+  box-shadow: 0 1px 1.5px rgba(0, 0, 0, 0.16);
+}
+.stage-toolbar .icon-btn--pdf:hover:not(:disabled) {
+  background: var(--brand-hover);
+}
+.stage-toolbar .icon-btn--pdf:disabled {
+  opacity: 0.6;
+}
+.icon-btn__spin,
+.btn__spin {
+  animation: pdf-spin 0.9s linear infinite;
+}
+@keyframes pdf-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .icon-btn__spin,
+  .btn__spin {
+    animation: none;
   }
 }
 

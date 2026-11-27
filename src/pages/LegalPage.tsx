@@ -229,10 +229,6 @@ function Terms() {
         respective authors. Your use of the editor does not transfer ownership
         of the software.
       </p>
-      <p>
-        The source code is published under the MIT licence. That licence covers
-        the code; it does not grant rights to the cv-builder name or logo.
-      </p>
 
       <h2>6. Third-party links</h2>
       <p>
