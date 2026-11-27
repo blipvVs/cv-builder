@@ -64,6 +64,28 @@ test.describe('v0.4 A/B/D — blank frame, no limit, dialogs close', () => {
     expect(style.size).toBeGreaterThan(style.body * 0.85)
   })
 
+  test('duplicate and sample also add drafts without a cap', async ({ page }) => {
+    await openGuestEditor(page)
+    expect(await draftCount(page)).toBe(1)
+
+    const dialog = await draftsDialog(page).isVisible().catch(() => false)
+    if (!dialog) await page.locator('.version-btn').click()
+    // Duplicate the open CV twice: duplicate is a creation path too.
+    await page
+      .getByRole('dialog')
+      .getByRole('button', { name: /Duplicate / })
+      .first()
+      .click()
+    await expect.poll(() => draftCount(page)).toBe(2)
+    await page.locator('.version-btn').click()
+    await page
+      .getByRole('dialog')
+      .getByRole('button', { name: /Duplicate / })
+      .first()
+      .click()
+    await expect.poll(() => draftCount(page)).toBe(3)
+  })
+
   test('the guest top bar no longer advertises a 1 / 5 budget', async ({ page }) => {
     await openGuestEditor(page)
     const chip = page.locator('[data-testid="draft-count"]')

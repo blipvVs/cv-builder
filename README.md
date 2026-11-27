@@ -1,4 +1,4 @@
-# cv-builder — Commercial Resume Builder & CV Editor
+# cv-builder — a local-first CV editor
 
 A private, deterministic resume editor in the spirit of Reactive Resume, FlowCV and
 OpenResume. cv-builder ships eight document templates, a live A4/Letter canvas, a rule-based

@@ -1,6 +1,6 @@
 # CSP：強制政策、Report-Only 與違規聚合
 
-最後更新：2026-11-24（M1 ③）
+最後更新：2026-11-27（v0.4，Cloudflare RUM 放行；見 §9）
 
 這一頁說明 `public/_headers` 裡那條 CSP 為什麼長這樣、Report-Only 收什麼、
 刻意不收什麼，以及一週後怎麼判斷能不能把報告模式收掉。
