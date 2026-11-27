@@ -1,6 +1,7 @@
 # cv-builder — 執行看板
 
-> 最後更新：2026-11-27 v0.4（unlimited CV、空白骨架、公開免費、/support 已合併並部署：`master` `ad3cdec`、Worker `cfdd1120`、首頁 `index-rjn6JbsJ.js`）。
+> 最後更新：2026-11-27 v0.4 文案輪（公開、免費、無付費方案、BMC、開源文案已套用並部署：`master` `9c0174d`、Worker `7f08aeb1`、首頁 `index-D212htBA.js`）。
+> v0.4 行為輪（unlimited CV、空白骨架、`/support` 首頁殼）：`master` `1d3fb44` 前身 `bc307a1`、Worker `cfdd1120`、首頁 `index-rjn6JbsJ.js`。
 > 第八輪（landing 輪播控制列改成跨語系一致的 2×2，`feat/landing-mock-polish`，**未合併、未部署**，等業主說「部署」）。
 > 第四輪（**文案修正 `fix/public-copy` 已合併（`1cab306`）並部署到正式站**：Worker `605903fb-8be1-4ce7-ab0b-71ad78d7fd04`、首頁 `index-B6qDaW0c.js`；i18n 5 語系已在 localcvbuilder.com 可用，M3 i18n 上線。仍等業主在 dashboard 關掉 Cloudflare RUM 注入（`beacon.min.js` 實查仍在）。M1 全表仍是 12／13）
 > 這份看板是「現在做什麼」；產品定位與完整規劃在 [launch-plan.md](./launch-plan.md)。
@@ -26,13 +27,22 @@
 | 10 | 首次登入可選搬草稿 | 「Not now — open my account」為預設，ESC／overlay 同義；不搬、guest 草稿保留 | [x] `f9c4681` |
 | — | 版本 | `v0.4.0`（頁尾／帳號頁） | [x] `f9c4681` |
 | — | 測試基線 | 舊 5 份／1 份斷言改 unlimited；新增 blank／quota／sign-out／support／live 測試 | [x] `e876381`＋`4dd4a4a`＋`ad3cdec` |
-| — | 文案最終版 | `.handoff/copy-v0.4.md`（landing 比較段移除、3 條改名、BMC 全文） | [ ] 待 Chief 指示套用 |
+| — | 文案最終版 | `.handoff/copy-v0.4.md`（五語系 51 條、landing 比較段與價格連結移除、BMC 全文、法律頁 8 段） | [x] `1d3fb44`／`9c0174d` |
 
 **驗證（`ad3cdec`，Chromium）**
 - `typecheck`／`typecheck:worker`／`build` exit 0；`npm audit` 0。
 - Chromium 全量 **188 passed / 0 failed / 28 skipped**；`V03_E2E=1` 十條 **27 passed / 0 failed**。
 - 正式站（Worker `cfdd1120`、首頁 `index-rjn6JbsJ.js`）：`LIVE_VERIFY=1` 11/11 passed — 免登入可建第 2、3 份；blank 四標題、無假資料、字重 800；new blank 後兩個對話框關閉；`/support` 200、BMC 連結正確、無 GitHub 連結；CSP 含兩個 RUM 來源且無 `unsafe-inline`；`/api/cv` 404。
 - 只在 local 驗、正式站未驗：真帳號登出回 `/`、登入 claim 對話框（需業主的 Google 帳號）；Cloudflare 是否實際注入 RUM（目前 HTML 未見 `beacon.min.js`）。
+
+**文案輪（2026-11-27，`1d3fb44`／merge `9c0174d`）**
+- 五語系 51 條（14 新增、34 改值、3 改名：`footer.freeToUse`／`gate.free`／`import.backupRestored`）；33 條 `landing.compare.*` 連同 `COMPARISON`、整個比較段、兩個外部價格連結與死 CSS 全部刪除。
+- landing：hero／badge／FAQ 改「免費、開源、無付費方案、受限於瀏覽器儲存空間」；新增「Open source」窄帶與開源 FAQ，**只在 `GITHUB_LINK_ENABLED=true` 時渲染**（目前 false，正式站 0 個 GitHub 連結）。
+- `/support`：BMC CTA（`buymeacoffee.com/localcvbuilder`）、tip 說明、`No paid tier`、`thanks`、`otherWays`；無 paywall／Donations／Free stays free 字樣。
+- 法律頁：Privacy 5 段、Terms 3 段替換（無 1 份／5 份、無 public beta；加 BMC 處理者、MIT 範圍、無付費方案聲明）；`docs/legal` 同步；生效日維持 26 Nov 2026（待業主確認）。
+- JSON 字樣：9 條改為「backup file」，`rg JSON src/i18n/locales` = 0。
+- 驗證（`9c0174d`）：typecheck／typecheck:worker／build 綠；Chromium **194 passed / 0 failed / 33 skipped**；`V03_E2E=1` 十條 27 passed；`rg -i "beta|pricing|paywall|landing.compare" src public` = 0。
+- 正式站（Worker **`7f08aeb1-e168-4531-bbc7-bb642643913b`**、首頁 `index-D212htBA.js`，回滾點 `cfdd1120`）：live 18/18 passed（含 copy 6 條、`/support`、CSP、`/api/cv` 404、頁數 1/1、2/2、4/3+提示）。`/support` 已進 sitemap。
 
 **開源閘門**：secret 掃描 0 筆（227 commit objects 全掃、`.env`／`.dev.vars` 從未入庫）→ `.handoff/qa-secrets-v0.4.md`；repo 仍 private（GitHub API 404），轉 public 由業主授權，轉後把 `GITHUB_LINK_ENABLED` 改 `true` 重新部署。
 

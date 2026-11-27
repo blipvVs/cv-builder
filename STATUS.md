@@ -4,10 +4,21 @@
 > 單一任務的細節寫在 `.handoff/<task>.md`，聊天只貼路徑。
 
 ## 現況
-- 正式站：https://localcvbuilder.com（Cloudflare Worker）**v0.4.0**，Worker `cfdd1120-a200-41b7-b6a7-c7fd55b8e1fc`，首頁 `index-rjn6JbsJ.js`；回滾點 `4d26c0e6-2848-4c53-b450-cb49c92185df`（v0.3.1）。
+- 正式站：https://localcvbuilder.com（Cloudflare Worker）**v0.4.0**，Worker `7f08aeb1-e168-4531-bbc7-bb642643913b`，首頁 `index-D212htBA.js`；回滾點 `cfdd1120-a200-41b7-b6a7-c7fd55b8e1fc`（v0.4 行為輪）。
 - 技術棧：Vite + React + TS、Worker、D1（cv-builder-auth）
 - **2026-11-27 v0.4 已上線**：CV 份數 unlimited（登入與訪客）、New blank 骨架、section 標題加大加粗、new blank 後對話框關閉、登出回 landing、首次登入草稿可選搬、`/support` 頁、CSP 放行 Cloudflare RUM、v0.4.0。
-- 待處理（非程式）：GitHub repo 轉 public 後把 `src/lib/site.ts` 的 `GITHUB_LINK_ENABLED` 改 `true` 再部署；Buy Me a Coffee 實際帳號 handle（現用 `localcvbuilder`）；`.handoff/copy-v0.4.md` 最終文案待 Chief 指示套用。
+- **2026-11-27 文案輪已上線**（`9c0174d`）：五語系 51 條（公開、免費、無付費方案、開源、BMC）、landing 比較段與價格連結移除、法律頁 8 段替換、JSON 字樣清除、`/support` 全文。
+- 待處理（非程式）：GitHub repo 轉 public 後把 `src/lib/site.ts` 的 `GITHUB_LINK_ENABLED` 改 `true` 再部署（Open source 窄帶與 GitHub FAQ 會同時出現）；Buy Me a Coffee 帳號 `localcvbuilder` 尚未註冊（目前 404），註冊後按鈕即生效；法律頁生效日由業主確認。
+
+## v0.4 文案輪（2026-11-27，`1d3fb44`／merge `9c0174d`，已部署）
+- 來源：`.handoff/copy-v0.4.md`（對 `ee75930` 的修訂）。套用方式：51 個 block 由文件解析後寫入五份字典（14 新增、34 改值、3 改名），33 條 `landing.compare.*` 刪除；`COMPARISON`、比較段、兩個外部價格連結、`.landing-compare` CSS 一併移除。
+- landing：badge「Free · Open source · No account needed」；hero／privacy／FAQ 用「這個瀏覽器存得下多少份就多少份」的誠實版本；FAQ 新增 funding；「Is the code open source?」與 Open source 窄帶**只在 `GITHUB_LINK_ENABLED=true`** 時渲染。
+- `/support`：h1「Keep cv-builder free」、BMC 按鈕、tip 條款、`No paid tier`、`otherWays`、`thanks`；無 paywall／Donations／Free stays free。`BUYMEACOFFEE_ENABLED=true`（業主要求先上；handle 未註冊前會 404）。
+- 法律頁：Privacy P-1／P-2a／P-3／P-4／P-5、Terms T-1／T-2／T-3 替換；`docs/legal` 同步；生效日維持 26 November 2026（待業主確認）。
+- 其他：`import.backupRestored`、9 條 JSON 字樣改「backup file」、`/support` 進 sitemap、footer 加 `footer.supportNote` 與 `footer.freeToUse`。
+- 驗證：typecheck／typecheck:worker／build exit 0；Chromium **194 passed / 0 failed / 33 skipped**；`V03_E2E=1` **27 passed**；新增 `tests/e2e/v04/copy.spec.ts`（landing／support／legal 文案閘門）。
+- 正式站（Worker `7f08aeb1`、首頁 `index-D212htBA.js`）：live **18/18 passed**；`/support` 200、`/terms` 200、`/api/cv` 404、sitemap 有 `/support`、dist 0 筆 GitHub 連結。
+- 刻意未套：BMC 的 `BUYMEACOFFEE_ENABLED=false` 建議（業主明示按鈕要上，故 `true`）；P-2b（正式站 HTML 未見 RUM beacon，用 P-2a）；法律生效日不改（待業主）。
 
 ## v0.4（2026-11-27，已合併 `ad3cdec`、已部署）
 - 計畫：`.handoff/task-v0.4.md`；設計與拆工：`.handoff/design-v0.4.md`；測試基線：`.handoff/qa-v0.4.md`；secret 掃描：`.handoff/qa-secrets-v0.4.md`。
@@ -50,10 +61,10 @@
 - 一任務一 thread；正式部署與正式 D1 migration 待 Chief 核准。
 
 ## 待使用者
-- GitHub repo 轉 public（授權後把 `src/lib/site.ts` `GITHUB_LINK_ENABLED` 改 `true` 重新部署；secret 掃描已 0 筆）
-- Buy Me a Coffee 實際帳號 handle（現用常數 `localcvbuilder`）
+- Buy Me a Coffee 帳號 `localcvbuilder` 尚未註冊（2026-11-27 仍是 404）；註冊後按鈕立即生效，或給新 handle 由我改常數
+- GitHub repo 轉 public（授權後把 `GITHUB_LINK_ENABLED` 改 `true` 重新部署；掃描已 0 筆；轉 public 後 landing 的 Open source 窄帶與 GitHub FAQ 才會出現）
+- 法律頁生效日確認（現為 26 November 2026）
 - 真 Google 帳號在正式站走一次：登出回 `/`、登入 claim 對話框
-- 最終文案 `.handoff/copy-v0.4.md` 是否本輪套用（含 landing 比較段移除）
 - 第二個可登入的測試帳號（A/B 跨帳號驗證用）
 
 ## 上線前最後一關（2026-11-26 16:20）
