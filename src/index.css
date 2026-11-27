@@ -2349,6 +2349,11 @@ button:disabled {
   .hide-md {
     display: none !important;
   }
+  /* Tablet widths (640–1024) carry both export actions: icons only, so the
+     two buttons and the header still fit without clipping. */
+  .pdf-label {
+    display: none;
+  }
   .save-state--mobile {
     display: inline-flex;
   }

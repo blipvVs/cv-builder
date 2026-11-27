@@ -91,7 +91,7 @@ test.describe('v0.4.2 — print beside download on the desktop top bar', () => {
     await expect(page.getByTestId('print-pdf')).toBeVisible()
   })
 
-  test('below 1024px only Download remains and ⋯ offers the print item', async ({ page }) => {
+  test('phones only show Download and print from the ⋯ menu', async ({ page }) => {
     await stubPrint(page)
     await openGuestEditor(page)
     await page.setViewportSize({ width: 360, height: 800 })
@@ -111,24 +111,33 @@ test.describe('v0.4.2 — print beside download on the desktop top bar', () => {
     await expect.poll(() => printCalls(page), { timeout: 15_000 }).toBe(1)
   })
 
-  test('1025px is the breakpoint: print appears, download stays intact', async ({ page }) => {
+  test('640px is the breakpoint: both export buttons appear as icons', async ({ page }) => {
     await stubPrint(page)
     await openGuestEditor(page)
 
-    await page.setViewportSize({ width: 1024, height: 900 })
+    await page.setViewportSize({ width: 639, height: 900 })
     await page.waitForTimeout(150)
     await expect(page.getByTestId('print-pdf')).toBeHidden()
     await expect(page.getByTestId('download-pdf')).toBeVisible()
 
+    for (const width of [640, 768, 1024]) {
+      await page.setViewportSize({ width, height: 900 })
+      await page.waitForTimeout(150)
+      await expect(page.getByTestId('print-pdf')).toBeVisible()
+      await expect(page.getByTestId('download-pdf')).toBeVisible()
+
+      const metrics = await topbarMetrics(page)
+      expect(metrics.scrollWidth, `header overflow at ${width}px`).toBe(
+        metrics.clientWidth,
+      )
+      expect(
+        metrics.downloadRight,
+        `download button right edge is not clipped at ${width}px`,
+      ).toBeLessThanOrEqual(metrics.viewport + 0.5)
+    }
+
     await page.setViewportSize({ width: 1025, height: 900 })
     await page.waitForTimeout(150)
     await expect(page.getByTestId('print-pdf')).toBeVisible()
-
-    const metrics = await topbarMetrics(page)
-    expect(metrics.scrollWidth, 'header overflow at 1025px').toBe(metrics.clientWidth)
-    expect(
-      metrics.downloadRight,
-      'download button right edge is not clipped at 1025px',
-    ).toBeLessThanOrEqual(metrics.viewport + 0.5)
   })
 })

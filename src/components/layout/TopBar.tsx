@@ -440,14 +440,16 @@ export function TopBar({
         <Button
           variant="secondary"
           size="sm"
-          className="hide-md"
+          className="hide-sm"
           onClick={triggerVectorPdf}
           title={t("topbar.printHint")}
           aria-label={t("topbar.printVector")}
           data-testid="print-pdf"
         >
           <Printer size={14} aria-hidden="true" />
-          <span className="hidden lg:inline">{t("topbar.print")}</span>
+          <span className="hidden min-[1025px]:inline">
+            {t("topbar.print")}
+          </span>
         </Button>
 
         <Button
