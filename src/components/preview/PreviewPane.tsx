@@ -16,9 +16,10 @@ import { InlineEditProvider } from '@/components/preview/inlineEditing'
 import { InlineFormatBar } from '@/components/preview/InlineFormatBar'
 import { PdfPreviewDialog } from '@/components/preview/PdfPreviewDialog'
 import { PrintDocument } from '@/components/preview/PrintDocument'
+import { useSheetWindow } from '@/components/preview/useSheetWindow'
 import { useResumeStore } from '@/store/useResumeStore'
 import { useUiStore } from '@/store/useUiStore'
-import { PAGE_DIMENSIONS, PREVIEW_SHEET_CAP, TEMPLATES } from '@/lib/constants'
+import { PAGE_DIMENSIONS, TEMPLATES } from '@/lib/constants'
 import { clamp, pageHeightPx, pageWidthPx, safeFilename } from '@/lib/utils'
 import { planPagination, paginationBudget } from '@/lib/pagination'
 import { printResumePdf } from '@/lib/pdfExport'
@@ -32,6 +33,49 @@ const ZOOM_STEPS = [0.5, 0.75, 0.9, 1]
 const PX_PER_MM = 96 / 25.4
 /** The product targets one page; more is allowed and always warned about. */
 const PAGE_TARGET = 1
+
+/**
+ * What the block-aware paginator makes of the document flow, plus the budget it
+ * planned against. The page label, the over-one-page warning and `fitPage` all
+ * read this one function, so "fits one page" means the same thing to the count
+ * and to the button that clears it. (They used to disagree by 1.5 px: the button
+ * stopped at +2 px while the plan needed +0.5 px, so a click that said "100 %
+ * filled" left the label on 2 pages.)
+ */
+function measureDocument(node: HTMLElement, pageHeight: number) {
+  // Match the print engine: an entry that cannot be split is pushed whole, which
+  // is where "1/1 on screen, 2 in the PDF" came from. `zoom` scales the measured
+  // rects, so divide it back out.
+  const scale = useUiStore.getState().zoom || 1
+  const base = node.getBoundingClientRect().top
+  const blocks = Array.from(node.querySelectorAll<HTMLElement>('.doc-item, .doc-tl-item'))
+    .filter((element) => !element.querySelector('.doc-item, .doc-tl-item'))
+    .map((element) => {
+      const rect = element.getBoundingClientRect()
+      return { top: (rect.top - base) / scale, height: rect.height / scale }
+    })
+  // The printed page does not hold a full page of content: the document's own
+  // vertical padding plus the slack the engine wastes at every break make the
+  // real budget smaller. Dividing by the full page height under-counted long
+  // CVs by a page, so the over-one-page warning never appeared.
+  const doc = node.firstElementChild as HTMLElement | null
+  const docStyle = doc ? window.getComputedStyle(doc) : null
+  const verticalPadding = docStyle
+    ? (Number.parseFloat(docStyle.paddingTop) || 0) +
+      (Number.parseFloat(docStyle.paddingBottom) || 0)
+    : 0
+  const budget = paginationBudget(pageHeight, verticalPadding)
+  const height = node.offsetHeight
+  // A document that fits one real page is one page, whatever the conservative
+  // budget says: this is the shape the owner reported (1 on screen, 2 printed)
+  // and it must never over-count.
+  const fitsOnePage = height <= pageHeight + 0.5
+  return {
+    height,
+    budget: fitsOnePage ? pageHeight : budget,
+    pages: fitsOnePage ? 1 : planPagination(blocks, height, pageHeight, budget).pages,
+  }
+}
 
 export function PreviewPane() {
   const t = useT()
@@ -49,6 +93,12 @@ export function PreviewPane() {
   const editorWidth = useUiStore((state) => state.editorWidth)
 
   const stageRef = useRef<HTMLDivElement>(null)
+  const [stageNode, setStageNode] = useState<HTMLDivElement | null>(null)
+  const attachStage = useCallback((node: HTMLDivElement | null) => {
+    stageRef.current = node
+    setStageNode(node)
+  }, [])
+
   const contentRef = useRef<HTMLDivElement>(null)
   const [contentHeight, setContentHeight] = useState(0)
   const [measuredPages, setMeasuredPages] = useState(1)
@@ -61,13 +111,14 @@ export function PreviewPane() {
   const pageHeight = pageHeightPx(theme.pageSize)
   const pageWidth = pageWidthPx(theme.pageSize)
   const pages = contentHeight === 0 ? 1 : measuredPages
-  // Every sheet renders a full copy of the document, so the sheet count is the
-  // one number that can take the tab down: a 5 MB import measures hundreds of
-  // pages and used to render a complete DOM per page. Everything past
-  // PREVIEW_SHEET_CAP is still paginated, counted and exported — only the
-  // visual copies are capped, and the extra pages are reported as "+N".
-  const sheetCount = Math.min(pages, PREVIEW_SHEET_CAP)
-  const hiddenPages = Math.max(0, pages - sheetCount)
+  // There is no page cap: every page gets a sheet. Each sheet copies the whole
+  // document and clips it, though, so only the sheets near the visible area carry
+  // the document (see `useSheetWindow`) — a 5 MB import measures hundreds of pages
+  // and mounting them all crashed the renderer. The boxes, numbers and the export
+  // are unaffected.
+  const sheetCount = pages
+  const [sheetFrom, sheetTo] = useSheetWindow(stageNode, sheetCount)
+  const sheetMounted = (index: number) => index === 0 || (index >= sheetFrom && index <= sheetTo)
   const overLimit = pages > PAGE_TARGET
   const budgetPerPage = pageBudget > 0 ? pageBudget : pageHeight
   const overflowPx = Math.max(0, contentHeight - budgetPerPage * PAGE_TARGET)
@@ -91,40 +142,10 @@ export function PreviewPane() {
   const measureContent = useCallback(() => {
     const node = contentRef.current
     if (!node) return
-    setContentHeight(node.offsetHeight)
-
-    // Match the print engine's block-aware pagination: an entry that cannot be
-    // split is pushed whole, which is where "1/1 on screen, 2 in the PDF" came
-    // from. `zoom` scales the measured rects, so divide it back out.
-    const scale = useUiStore.getState().zoom || 1
-    const base = node.getBoundingClientRect().top
-    const blocks = Array.from(
-      node.querySelectorAll<HTMLElement>('.doc-item, .doc-tl-item'),
-    )
-      .filter((element) => !element.querySelector('.doc-item, .doc-tl-item'))
-      .map((element) => {
-        const rect = element.getBoundingClientRect()
-        return { top: (rect.top - base) / scale, height: rect.height / scale }
-      })
-    // The printed page does not hold a full page of content: the document's own
-    // vertical padding plus the slack the engine wastes at every break make the
-    // real budget smaller. Dividing by the full page height under-counted long
-    // CVs by a page — a 30-entry CV read "3 / 3" while the PDF had 4 pages, so
-    // the over-limit warning never appeared. Measured against the padding-aware
-    // budget the count matches `page.pdf()` on every length tested (1–60 entries).
-    const doc = node.firstElementChild as HTMLElement | null
-    const docStyle = doc ? window.getComputedStyle(doc) : null
-    const verticalPadding = docStyle
-      ? (Number.parseFloat(docStyle.paddingTop) || 0) +
-        (Number.parseFloat(docStyle.paddingBottom) || 0)
-      : 0
-    const budget = paginationBudget(pageHeight, verticalPadding)
-    // A document that fits one real page is one page, whatever the conservative
-    // budget says: this is the shape the owner reported (1 on screen, 2 printed)
-    // and it must never over-count.
-    const fitsOnePage = node.offsetHeight <= pageHeight
-    setPageBudget(fitsOnePage ? pageHeight : budget)
-    setMeasuredPages(planPagination(blocks, node.offsetHeight, pageHeight, budget).pages)
+    const plan = measureDocument(node, pageHeight)
+    setContentHeight(plan.height)
+    setPageBudget(plan.budget)
+    setMeasuredPages(plan.pages)
   }, [pageHeight])
 
   useEffect(() => {
@@ -166,6 +187,9 @@ export function PreviewPane() {
     setFitting(true)
     fitAttempts.current = 0
     densityAdjusted.current = false
+    // Shrinking only: once the document was over a page, the button never grows
+    // it back, so the label cannot flip 1 → 2 under the reader's hand.
+    let shrinking = false
 
     const step = () => {
       if (useResumeStore.getState().activeVersionId !== startingVersion) {
@@ -183,16 +207,18 @@ export function PreviewPane() {
         return
       }
 
-      const current = node.offsetHeight
-      const overPage = current > pageTarget + 2
-      const under = current < pageTarget * 0.97
+      const plan = measureDocument(node, pageTarget)
+      const current = plan.height
+      const overPage = plan.pages > 1
+      if (overPage) shrinking = true
+      const under = !shrinking && current < pageTarget * 0.97
       if ((!overPage && !under) || fitAttempts.current >= 22) {
         setFitting(false)
         const fill = Math.round((current / pageTarget) * 100)
         if (overPage) {
           toast(
             t('preview.stillLong', {
-              mm: Math.ceil((current - pageTarget) / PX_PER_MM),
+              mm: Math.ceil((current - plan.budget) / PX_PER_MM),
             }),
             'danger',
           )
@@ -483,7 +509,7 @@ export function PreviewPane() {
         </div>
         ) : null}
 
-        <div className="stage-scroll scroll-area" ref={stageRef}>
+        <div className="stage-scroll scroll-area" ref={attachStage}>
           <div className="stage-inner">
             {/* True pagination: one sheet per page. Every sheet holds the same
                 document, shifted up by its page offset and clipped to the page
@@ -509,15 +535,17 @@ export function PreviewPane() {
                     overflow: 'hidden',
                   }}
                 >
-                  <div
-                    ref={index === 0 ? contentRef : undefined}
-                    className="stage-pages__flow"
-                    style={{ transform: `translateY(-${index * pageHeight}px)` }}
-                  >
-                    <InlineEditProvider enabled={inlineEdit}>
-                      <DocumentRenderer data={data} theme={theme} />
-                    </InlineEditProvider>
-                  </div>
+                  {sheetMounted(index) ? (
+                    <div
+                      ref={index === 0 ? contentRef : undefined}
+                      className="stage-pages__flow"
+                      style={{ transform: `translateY(-${index * pageHeight}px)` }}
+                    >
+                      <InlineEditProvider enabled={inlineEdit}>
+                        <DocumentRenderer data={data} theme={theme} />
+                      </InlineEditProvider>
+                    </div>
+                  ) : null}
                   <span
                     className="page-chip page-chip--sheet"
                     aria-hidden="true"
@@ -526,11 +554,6 @@ export function PreviewPane() {
                   </span>
                 </div>
               ))}
-              {hiddenPages > 0 ? (
-                <p className="pdf-preview__more tabular">
-                  {t('preview.moreSheets', { count: hiddenPages })}
-                </p>
-              ) : null}
             </div>
           </div>
         </div>

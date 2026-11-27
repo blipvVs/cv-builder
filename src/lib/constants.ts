@@ -148,14 +148,6 @@ export const DATE_FORMATS: DateFormat[] = ['MM/YYYY', 'MMM YYYY', 'YYYY']
  */
 export const PAGE_LIMIT: PageLimit = 1
 
-/**
- * How many page sheets the preview draws. One sheet is a complete copy of the
- * document DOM, so an extreme import (hundreds of pages) would lock the tab.
- * Everything past this is still paginated, counted and exported; only the
- * visual copies are capped, and the extra pages are reported as "+N".
- */
-export const PREVIEW_SHEET_CAP = 30
-
 export const SECTION_DENSITIES = [
   { value: 0.72, label: 'Tight' },
   { value: 1, label: 'Normal' },

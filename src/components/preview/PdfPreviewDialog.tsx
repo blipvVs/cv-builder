@@ -4,7 +4,7 @@ import { Dialog, DialogContent } from '@/components/ui/dialog'
 import { Button } from '@/components/ui/button'
 import { toast } from '@/components/ui/toast'
 import { DocumentRenderer } from '@/components/templates/DocumentRenderer'
-import { PREVIEW_SHEET_CAP } from '@/lib/constants'
+import { useSheetWindow } from '@/components/preview/useSheetWindow'
 import { printResumePdf } from '@/lib/pdfExport'
 import { prepareResumePdf, type PreparedPdf } from '@/lib/savePdf'
 import { cn } from '@/lib/utils'
@@ -118,8 +118,12 @@ export function PdfPreviewDialog({
   }, [bodyNode])
 
   const scale = availableWidth > 0 ? Math.min(1, (availableWidth - 4) / pageWidth) : 0
-  const sheetCount = Math.min(pages, PREVIEW_SHEET_CAP)
-  const hiddenPages = Math.max(0, pages - sheetCount)
+  // No cap: every page is listed. The document inside a sheet is expensive, so
+  // only the sheets near the visible area carry it (see `useSheetWindow`); the
+  // rest are blank sheets of the right size, and the file always holds every page.
+  const sheetCount = pages
+  const [sheetFrom, sheetTo] = useSheetWindow(bodyNode, open ? sheetCount : 0)
+  const sheetMounted = (index: number) => index >= sheetFrom && index <= sheetTo
 
   const printNow = useCallback(async () => {
     // The print stylesheet hides #root but not the Radix portal, so close the
@@ -222,12 +226,14 @@ export function PdfPreviewDialog({
                         transformOrigin: 'top left',
                       }}
                     >
-                      <div
-                        className="stage-pages__flow"
-                        style={{ transform: `translateY(-${index * pageHeight}px)` }}
-                      >
-                        <DocumentRenderer data={data} theme={theme} />
-                      </div>
+                      {sheetMounted(index) ? (
+                        <div
+                          className="stage-pages__flow"
+                          style={{ transform: `translateY(-${index * pageHeight}px)` }}
+                        >
+                          <DocumentRenderer data={data} theme={theme} />
+                        </div>
+                      ) : null}
                     </div>
                   </div>
                   <span className="pdf-preview__index tabular">
@@ -235,11 +241,6 @@ export function PdfPreviewDialog({
                   </span>
                 </div>
               ))}
-              {hiddenPages > 0 ? (
-                <p className="pdf-preview__more tabular">
-                  {t('preview.moreSheets', { count: hiddenPages })}
-                </p>
-              ) : null}
             </div>
           ) : null}
         </div>
