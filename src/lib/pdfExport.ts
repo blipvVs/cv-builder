@@ -312,10 +312,10 @@ function saveBlob(bytes: Uint8Array, filename: string) {
  * Save the paper as a PDF in one click.
  *
  * `surface` must be a laid-out, unclipped copy of the document at its real page
- * width (see `PdfExportSurface`): pagination can then be a rigid slice of the
- * flow, which is exactly what the preview sheets show — page 1 is rows
- * 0…h, page 2 is h…2h — so the PDF page count matches the sheet count on
- * screen instead of a second, block-aware estimate.
+ * width — `savePdf.ts` clones the print surface for exactly that reason. From
+ * it this measures the same unbreakable blocks the preview measures, asks
+ * `planPagination` for the pages, and paints one raster + one text stream per
+ * page, so the file's page count is the sheet count on screen.
  */
 export async function downloadResumePdf(
   surface: HTMLElement,

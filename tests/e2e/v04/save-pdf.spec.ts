@@ -82,6 +82,9 @@ test.describe('v0.4.1 — Download PDF', () => {
 
     const pdf = await inspectPdf(file)
     expect(pdf.pages, `PDF ${pdf.pages} 頁，畫面顯示 ${uiPages} 頁`).toBe(uiPages)
+    // Default paper is A4: 210 × 297 mm = 595.28 × 841.89 pt.
+    expect(pdf.sizes[0].width).toBeCloseTo(595.28, 0)
+    expect(pdf.sizes[0].height).toBeCloseTo(841.89, 0)
     expect(pdf.text.toLowerCase(), '文字層抽不到姓名').toContain(SEED_NAME.toLowerCase())
     expect(pdf.text.toLowerCase(), '文字層抽不到職稱').toContain(SEED_HEADLINE.toLowerCase())
     expect(pdf.text.toLowerCase(), '文字層抽不到第一段經歷').toContain(SEED_COMPANY.toLowerCase())
@@ -112,6 +115,9 @@ test.describe('v0.4.1 — Download PDF', () => {
     const pdf = await inspectPdf(file)
     expect(pdf.pages).toBe(uiPages)
     expect(pdf.text.toLowerCase()).toContain(SEED_NAME.toLowerCase())
+    // Letter is 8.5 × 11 in = 612 × 792 pt; A4 would be 595.28 × 841.89.
+    expect(pdf.sizes[0].width).toBeCloseTo(612, 0)
+    expect(pdf.sizes[0].height).toBeCloseTo(792, 0)
   })
 
   test('八個模板都能下載並抽出文字', async ({ page }, testInfo) => {

@@ -17,6 +17,7 @@ interface TextItem {
 interface PdfPage {
   getTextContent(): Promise<{ items: TextItem[] }>
   getOperatorList(): Promise<{ fnArray: number[]; argsArray: unknown[][] }>
+  getViewport(options: { scale: number }): { width: number; height: number }
 }
 
 interface PdfDocument {
@@ -41,6 +42,8 @@ export interface PdfInspection {
   invisibleTextOps: number
   /** Visible glyph runs. Zero here means no selectable text at all. */
   textShowOps: number
+  /** Page box in points (1 pt = 1/72 in), for asserting A4 vs Letter. */
+  sizes: Array<{ width: number; height: number }>
 }
 
 export async function inspectPdf(path: string): Promise<PdfInspection> {
@@ -69,12 +72,15 @@ export async function inspectPdf(path: string): Promise<PdfInspection> {
   const { setTextRenderingMode, showText, showSpacedText } = pdfjs.OPS
 
   const perPage: string[] = []
+  const sizes: Array<{ width: number; height: number }> = []
   let imagePaints = 0
   let invisibleTextOps = 0
   let textShowOps = 0
 
   for (let pageNumber = 1; pageNumber <= doc.numPages; pageNumber += 1) {
     const page = await doc.getPage(pageNumber)
+    const viewport = page.getViewport({ scale: 1 })
+    sizes.push({ width: viewport.width, height: viewport.height })
     const content = await page.getTextContent()
     const parts: string[] = []
     for (const item of content.items) {
@@ -102,5 +108,6 @@ export async function inspectPdf(path: string): Promise<PdfInspection> {
     imagePaints,
     invisibleTextOps,
     textShowOps,
+    sizes,
   }
 }

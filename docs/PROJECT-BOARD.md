@@ -1,13 +1,32 @@
 # cv-builder — 執行看板
 
-> 最後更新：2026-11-27 開源連結上線（`master` `806ea64`、Worker `972b47f0`、首頁 `index-BwaQGcrT.js`；GitHub 連結／Open source 窄帶／FAQ／support repo 入口全部出現）。
-> v0.4 文案輪：`master` `4b3adca`、Worker `7f08aeb1`、首頁 `index-D212htBA.js`。
+> 最後更新：2026-11-27 v0.4.1（移除 GitHub／開源、一鍵 Save PDF）。
+> 前情：v0.4 文案輪（`4b3adca`、Worker `7f08aeb1`）、開源連結輪（`806ea64`、Worker `972b47f0`）→ **v0.4.1 已把開源連結整段刪除**。
 > 第八輪（landing 輪播控制列改成跨語系一致的 2×2，`feat/landing-mock-polish`，**未合併、未部署**，等業主說「部署」）。
-> 第四輪（**文案修正 `fix/public-copy` 已合併（`1cab306`）並部署到正式站**：Worker `605903fb-8be1-4ce7-ab0b-71ad78d7fd04`、首頁 `index-B6qDaW0c.js`；i18n 5 語系已在 localcvbuilder.com 可用，M3 i18n 上線。仍等業主在 dashboard 關掉 Cloudflare RUM 注入（`beacon.min.js` 實查仍在）。M1 全表仍是 12／13）
+>
 > 這份看板是「現在做什麼」；產品定位與完整規劃在 [launch-plan.md](./launch-plan.md)。
 > 每完成一項就把 `[ ]` 改成 `[x]`，並在下面補一行日期與 commit。
 
 ---
+
+## v0.4.1 需求輪（2026-11-27 業主定案，已合併並部署）
+
+範圍來源：`.handoff/task-v0.4.1.md`；實作與選型：`.handoff/v04-1-pdf.md`。基線 `872e191`；分支 `feat/v04-1-save-pdf`。
+
+| # | 需求 | 定案 | 狀態 |
+| --- | --- | --- | --- |
+| 1 | 網站不要再有 GitHub／開源 | repo 維持 private；`GITHUB_URL`／`GITHUB_LINK_ENABLED` 整段刪；nav／footer／landing 窄帶／FAQ／support 入口／Terms MIT 段／五語系字樣全清 | [x] `6eb5e12` |
+| 2 | 一鍵存 PDF（不開列印對話框） | top bar 與 preview 各一顆主按鈕，直接下載 `<姓名>_Resume_<日期>.pdf`；列印（向量）留次要 | [x] `c5e33dd` |
+| 3 | 選型 | raster 3×（JPEG 0.95）＋ `Type0`/`Identity-H`/`ToUnicode` 無字型文字層；不嵌入 webfont 子集（Noto TC 缺簡體／假名／諺文） | [x] `c5e33dd` |
+| 4 | 頁數 = 畫面張數 | `planPagination()` 同時供標籤與匯出切片；跨頁區塊整塊推移（等同 `break-inside: avoid`） | [x] `c5e33dd` |
+| 5 | 五語系、8 模板、A4／Letter | 抽驗全過；CJK（繁／簡／日／韓）可抽取、無康熙部首 | [x] `c5e33dd` |
+| 6 | UI 誠實標示與列印版差別 | 下載鈕 tooltip 直說「高解析度圖片＋可選取文字層；最銳利文字請用列印」；失敗 toast 指路列印 | [x] `c5e33dd` |
+| 7 | 版本 | `0.4.1` | [x] `c5e33dd` |
+| — | 測試 | 新增 `tests/e2e/v04/save-pdf.spec.ts`（7 條）＋`tests/unit/pagination.spec.ts`（6 條）；copy／support／live／pdf-vector／r09／smoke 斷言改寫 | [x] `c5e33dd`／`6eb5e12` |
+
+**驗證（Chromium）**：typecheck／typecheck:worker／build exit 0、`npm audit` 0；全量 **209 passed / 0 failed / 33 skipped**；`V03_E2E=1` **231 passed / 13 skipped / 0 failed**；WebKit 上新 7 條全過。
+**檔案大小**：A4 seed 2 頁 = 1.35 MB（約 0.67 MB／頁）。
+**正式站**：Worker `__WORKER__`、首頁 `__ENTRY__`、回滾點 `__ROLLBACK__`；live __LIVE__。
 
 ## v0.4 需求輪（2026-11-27 業主定案，已合併並部署）
 
