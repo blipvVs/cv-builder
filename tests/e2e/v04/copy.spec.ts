@@ -54,7 +54,27 @@ test.describe('v0.4 copy — landing', () => {
   })
 })
 
-test.describe('v0.4 copy — support page', () => {
+test.describe('v0.4 copy — support page', () => {  test('is readable in all five languages', async ({ page }) => {
+    const headings: Array<[string, string]> = [
+      ['en', 'Keep cv-builder free'],
+      ['ja', 'cv-builder を無料のままに'],
+      ['ko', 'cv-builder를 무료로 유지하기'],
+      ['zh-TW', '讓 cv-builder 繼續免費'],
+      ['zh-CN', '让 cv-builder 继续免费'],
+    ]
+    for (const [locale, heading] of headings) {
+      await page.addInitScript((value) => {
+        window.localStorage.setItem('cvbuilder.locale.v1', value)
+      }, locale)
+      await page.goto('/support', { waitUntil: 'load' })
+      await expect(page.getByRole('heading', { level: 1 }), locale).toHaveText(heading)
+      await expect(page.getByTestId('support-coffee'), locale).toHaveAttribute(
+        'href',
+        'https://www.buymeacoffee.com/localcvbuilder',
+      )
+    }
+  })
+
   test('asks for an optional tip without a paid offering or a wall', async ({ page }) => {
     const guard = await attachConsoleGuard(page)
     await page.goto('/support', { waitUntil: 'load' })
