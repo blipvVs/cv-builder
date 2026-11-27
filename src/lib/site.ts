@@ -12,3 +12,22 @@
 export const SITE_ORIGIN = 'https://localcvbuilder.com'
 
 export const SITE_NAME = 'cv-builder'
+
+/**
+ * Public source repository. The link is built and rendered only while the repo
+ * is public: a 404 GitHub page on a free product reads as a broken promise.
+ * Flipping this one constant (and redeploying) is the whole switch — the repo
+ * itself is not public yet, so the footer link stays off.
+ *
+ * Before flipping: run a full-history secret scan (see SECURITY.md) and make
+ * the repository public.
+ */
+export const GITHUB_URL = 'https://github.com/ssgterrence/cv-builder'
+export const GITHUB_LINK_ENABLED = false
+
+/**
+ * Buy Me a Coffee handle. The account is the owner's; the page only needs the
+ * handle, so replacing it here changes every link on the site.
+ */
+export const BUYMEACOFFEE_HANDLE = 'localcvbuilder'
+export const BUYMEACOFFEE_URL = `https://www.buymeacoffee.com/${BUYMEACOFFEE_HANDLE}`
