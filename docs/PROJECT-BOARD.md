@@ -1,6 +1,6 @@
 # cv-builder — 執行看板
 
-> 最後更新：2026-11-27 v0.4.2 需求輪（列印與一鍵下載並存，分支 `feat/print-and-save-pdf`，**已審、待測試上線**）。
+> 最後更新：2026-11-27 v0.4.2 需求輪（列印與一鍵下載並存，`5924f40`，**已合併、已部署：Worker `62c4da41`**）。
 > 前情：v0.4.1（`6eb5e12`／`c5e33dd`，Worker `c23af304`）已上線：移除 GitHub／開源、一鍵 Save PDF。
 > 第八輪（landing 輪播控制列改成跨語系一致的 2×2，`feat/landing-mock-polish`，**未合併、未部署**，等業主說「部署」）。
 >
@@ -18,10 +18,10 @@
 | 1 | 桌機常駐列印鈕 | 下載鈕左邊新增 secondary「列印」：`data-testid="print-pdf"`、`onClick={triggerVectorPdf}`、`aria-label`、不綁 `pdfBusy`；5 語系新增 `topbar.print`；手機仍走 ⋯ 選單（≥1025 顯示） | [x] `8b9a822`（@程式開發） |
 | 2 | 審查修正：header 不能被擠爆 | 加鈕後 1200–1279 的「下載 PDF」被切 40px：Import／Design 改 1400 起才顯示文字（補 `aria-label`／`title`）、save-state 在 1025–1099 只留圓點（文字 `sr-only` 仍朗讀）；版號與草稿數兩個被動 chip 在 1025–1399 讓位 | [x] `90ce8e5`（組長自修） |
 | 3 | 組長驗證 | `npm run typecheck`／`typecheck:worker`／`build` exit 0；en／ja／zh-TW 實測 1440、1400、1399、1280、1200、1100、1025 全部 `scrollWidth === clientWidth` 且下載鈕完整可見；1024／768 只有下載鈕、360 為下載鈕＋⋯（選單含列印項，點了 `window.print` 1 次）；`tests/smoke/routes.spec.ts` 17 passed | [x] 2026-11-27 |
-| 4 | 待測試上線 | 補 Playwright case（兩鈕同時可見、header 0 溢出、列印觸發 1 次、360 走選單）、合併 master、部署與正式站複驗 | [ ] |
+| 4 | 測試與上線 | 新 `tests/e2e/v04/print-visible.spec.ts`（1440／1280／1200 兩鈕可見、header 0 溢出、下載鈕右緣在視窗內、列印恰 1 次、360 走 ⋯ 選單、1025 斷點）；chromium 全量＋`V03_E2E=1` 235 passed／13 skipped、WebKit 新 case 4 passed；合併 master `5924f40`；`wrangler deploy` → Worker `62c4da41`；正式站 1440／1280／1200／1025 兩鈕都在、0 溢出、列印 1 次、360 走選單；CSP 未變、外部連線只有既有 RUM | [x] `5924f40`（@測試上線） |
 
 **已知未解（master 既有，非本輪）**：640px 寬 header 溢出約 50px；1024px 以下列印只能靠 preview 工具列的印表機與 ⌘P（桌機 ⋯ 選單仍是手機專用）。
-**回報**：`.handoff/print-and-save-report.md`；看板第 4 列待 @測試上線 接手。
+**回報**：`.handoff/print-and-save-report.md`；QA 與部署紀錄：`.handoff/qa-print-and-save.md`、Worker `62c4da41`（回滾點 `c23af304`）。
 
 ## v0.4.1 需求輪（2026-11-27 業主定案，已合併並部署）
 
