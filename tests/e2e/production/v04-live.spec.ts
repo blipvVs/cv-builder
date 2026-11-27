@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { createBlankFromDrafts, draftCount, draftsDialog, openGuestEditor } from '../v04/helpers'
+import { PDF_SAVE_READY } from '../../support/pdf-preview'
 
 /**
  * Live v0.4 checks that need the deployed build, not a local preview.
@@ -95,12 +96,22 @@ test.describe('live v0.4.1 — the deployed build', () => {
     await expect(page.getByText('Is the code open source?')).toHaveCount(0)
   })
 
-  test('one click saves a PDF with extractable text, no print dialog', async ({ page }, testInfo) => {
+  test('the PDF dialog previews the pages and saves with one click, no print dialog', async ({
+    page,
+  }, testInfo) => {
     await openGuestEditor(page)
+
+    // v0.4.3: click PDF → dialog → click the dialog's save link.
+    await page.getByTestId('download-pdf').click()
+    const dialog = page.getByRole('dialog')
+    await expect(dialog).toBeVisible()
+    await expect(dialog.locator('[data-testid="pdf-preview-pages"] .page-sheet').first()).toBeVisible()
+    const save = page.locator(PDF_SAVE_READY)
+    await expect(save).toBeVisible({ timeout: 120_000 })
 
     const [download] = await Promise.all([
       page.waitForEvent('download', { timeout: 60_000 }),
-      page.getByTestId('download-pdf').click(),
+      save.click(),
     ])
     expect(download.suggestedFilename()).toMatch(/\.pdf$/)
     const file = testInfo.outputPath('live.pdf')

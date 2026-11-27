@@ -3,9 +3,7 @@ import {
   draftCount,
   openDrafts,
   openEditor,
-  PAGE_CAP,
   previewPageCount,
-  previewPageLimit,
   PREVIEW,
   printPdf,
   recordApiCv,
@@ -70,11 +68,10 @@ async function importExperience(page: import('@playwright/test').Page, experienc
 
 async function pageNumbers(page: import('@playwright/test').Page, testInfo: import('@playwright/test').TestInfo, name: string) {
   const preview = await previewPageCount(page)
-  const limit = await previewPageLimit(page)
   const sheets = await page.locator('.stage .page-sheet').count()
   const pdf = await printPdf(page, testInfo, name)
-  console.log(`[live] ${name} preview=${preview} sheets=${sheets} limit=${limit} pdf=${pdf.pages}`)
-  return { preview, limit, sheets, pdf }
+  console.log(`[live] ${name} preview=${preview} sheets=${sheets} pdf=${pdf.pages}`)
+  return { preview, sheets, pdf }
 }
 
 test.describe('live site — v0.4', () => {
@@ -116,41 +113,40 @@ test.describe('live site — v0.4', () => {
     test.setTimeout(240_000)
     await openEditor(page)
     const hits = await importExperience(page, 1)
-    const { preview, limit, sheets, pdf } = await pageNumbers(page, testInfo, 'live-1.pdf')
+    const { preview, sheets, pdf } = await pageNumbers(page, testInfo, 'live-1.pdf')
     expect(preview, 'a one-entry CV should be one page').toBe(1)
     expect(sheets, 'one sheet per page').toBe(1)
-    expect(limit, 'the agreed page budget').toBe(PAGE_CAP)
+    await expect(page.locator('.page-warning'), 'one page needs no warning').toBeHidden()
     expect(pdf.pages, `preview said ${preview}, print produced ${pdf.pages}`).toBe(preview)
     expect(hits, `cloud endpoints were called: ${hits.join(', ')}`).toEqual([])
   })
 
-  test('twelve sections preview and print the same two pages', async ({ page }, testInfo) => {
+  test('twelve sections preview and print the same pages', async ({ page }, testInfo) => {
     test.setTimeout(300_000)
     await openEditor(page)
     const hits = await importExperience(page, 12)
-    const { preview, limit, sheets, pdf } = await pageNumbers(page, testInfo, 'live-12.pdf')
-    expect(preview, 'the 12-entry CV should need two pages').toBe(2)
-    expect(sheets, 'one sheet per page').toBe(preview)
-    expect(limit).toBe(PAGE_CAP)
+    const { preview, sheets, pdf } = await pageNumbers(page, testInfo, 'live-12.pdf')
+    expect(preview, 'the 12-entry CV should need more than one page').toBeGreaterThan(1)
+    expect(sheets, 'one sheet per page, however many pages there are').toBe(preview)
+    await expect(page.locator('.page-warning'), 'past one page, the warning shows').toBeVisible()
     expect(pdf.pages, `preview said ${preview}, print produced ${pdf.pages}`).toBe(preview)
     expect(pdf.text).toContain('Role 1 · Live 12-entry candidate')
     expect(pdf.text).toContain('Role 12 · Live 12-entry candidate')
     expect(hits, `cloud endpoints were called: ${hits.join(', ')}`).toEqual([])
   })
 
-  test('thirty sections stop at three sheets and announce the overflow', async ({
+  test('thirty sections stay multi-page, warn, and print every page', async ({
     page,
   }, testInfo) => {
     test.setTimeout(360_000)
     await openEditor(page)
     const hits = await importExperience(page, 30)
-    const { preview, limit, sheets, pdf } = await pageNumbers(page, testInfo, 'live-30.pdf')
-    expect(sheets, 'the preview must stop rendering sheets at the budget').toBe(PAGE_CAP)
-    expect(preview, 'the counter keeps counting past the budget').toBeGreaterThan(PAGE_CAP)
-    expect(limit).toBe(PAGE_CAP)
+    const { preview, sheets, pdf } = await pageNumbers(page, testInfo, 'live-30.pdf')
+    expect(preview, 'the 30-entry CV should need several pages').toBeGreaterThan(1)
+    expect(sheets, 'the preview no longer stops at three sheets').toBe(preview)
     await expect(
       page.locator('.page-warning'),
-      'overflow past three pages was not announced',
+      'overflow past one page was not announced',
     ).toBeVisible()
     expect(pdf.pages, `preview said ${preview}, print produced ${pdf.pages}`).toBe(preview)
     expect(hits, `cloud endpoints were called: ${hits.join(', ')}`).toEqual([])
