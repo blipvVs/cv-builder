@@ -1,6 +1,6 @@
 # cv-builder — 執行看板
 
-> 最後更新：2026-11-27 v0.4.2 需求輪（列印與一鍵下載並存，`5924f40`，**已合併、已部署：Worker `62c4da41`**）。
+> 最後更新：2026-11-27 v0.4.2 追加輪（列印鈕下放到 640px，`e030d91`，**已合併、已部署：Worker `9bf56b30`**）。
 > 前情：v0.4.1（`6eb5e12`／`c5e33dd`，Worker `c23af304`）已上線：移除 GitHub／開源、一鍵 Save PDF。
 > 第八輪（landing 輪播控制列改成跨語系一致的 2×2，`feat/landing-mock-polish`，**未合併、未部署**，等業主說「部署」）。
 >
@@ -20,8 +20,21 @@
 | 3 | 組長驗證 | `npm run typecheck`／`typecheck:worker`／`build` exit 0；en／ja／zh-TW 實測 1440、1400、1399、1280、1200、1100、1025 全部 `scrollWidth === clientWidth` 且下載鈕完整可見；1024／768 只有下載鈕、360 為下載鈕＋⋯（選單含列印項，點了 `window.print` 1 次）；`tests/smoke/routes.spec.ts` 17 passed | [x] 2026-11-27 |
 | 4 | 測試與上線 | 新 `tests/e2e/v04/print-visible.spec.ts`（1440／1280／1200 兩鈕可見、header 0 溢出、下載鈕右緣在視窗內、列印恰 1 次、360 走 ⋯ 選單、1025 斷點）；chromium 全量＋`V03_E2E=1` 235 passed／13 skipped、WebKit 新 case 4 passed；合併 master `5924f40`；`wrangler deploy` → Worker `62c4da41`；正式站 1440／1280／1200／1025 兩鈕都在、0 溢出、列印 1 次、360 走選單；CSP 未變、外部連線只有既有 RUM | [x] `5924f40`（@測試上線） |
 
-**已知未解（master 既有，非本輪）**：640px 寬 header 溢出約 50px；1024px 以下列印只能靠 preview 工具列的印表機與 ⌘P（桌機 ⋯ 選單仍是手機專用）。
-**回報**：`.handoff/print-and-save-report.md`；QA 與部署紀錄：`.handoff/qa-print-and-save.md`、Worker `62c4da41`（回滾點 `c23af304`）。
+**回報**：`.handoff/print-and-save-report.md`；QA 與部署紀錄：`.handoff/qa-print-and-save.md`、Worker `62c4da41`（回滾點 `c23af304`）→ 追加輪已取代，見下節。
+
+### v0.4.2 追加輪：平板寬度（640–1024px）也要有列印（2026-11-27，已合併、已部署）
+
+上線後組長實查：640–1024px（iPad 直立、半螢幕視窗）兩顆都看不到列印 —— top bar 的 ⋯ 只在 ≤639 出現，preview 工具列的印表機圖示在這段寬度是 0 寬，只剩 ⌘P。
+
+| # | 工作 | 內容 | 狀態 |
+| --- | --- | --- | --- |
+| 1 | 列印鈕下放到 640px | `TopBar.tsx` 列印鈕 `hide-md` → `hide-sm`（≥640 顯示）、label 改 `hidden min-[1025px]:inline`（640–1024 只出圖示，`aria-label`／`title` 保留）；`index.css` 在 `max-width:1024px` 內藏 `.pdf-label`，下載鈕同步變圖示鈕，兩顆並存不擠 | [x] `f2b9410`（組長自修） |
+| 2 | 測試 | `print-visible.spec.ts` 斷點改 639 隱藏／640、768、1024 兩鈕可見且 0 溢出／1025 仍可見；chromium 全量＋`V03_E2E=1` 235 passed／13 skipped、WebKit 4 passed | [x] `e030d91`（@測試上線） |
+| 3 | 上線 | `master` fast-forward `338b1aa → e030d91`、已 push；`wrangler deploy` → Worker `9bf56b30-71b6-4dbf-ad3c-2d4fcfb22068`，回滾點 `62c4da41-0860-4eb0-ab59-6940e9a7c761`；入口 `index-BIk-z57e.js`（`print-pdf` 在 lazy `App-EbQ2nqzh.js`） | [x] 2026-11-27 |
+| 4 | 正式站實查 | 1440／1025／1024／768／640 兩鈕可見、header `scrollWidth === clientWidth`、下載鈕右緣 1424／1009／1008／752／636 皆在視窗內；640 點列印 `window.print` 恰 1 次；360 只剩「下載 PDF」＋⋯（選單列印項觸發 1 次）；CSP 強制＋Report-Only 與前一版一字不差；外部連線只有既有 `static.cloudflareinsights.com` | [x] `e030d91`（@測試上線） |
+
+**已知未解（本輪刻意未動）**：preview 工具列的印表機圖示在 640–1024 仍是 0 寬（另開一輪）；≤639 列印仍走 ⋯ 選單；iOS Safari／Android Chrome 實機列印未驗。
+**QA 紀錄**：`.handoff/qa-print-tablet.md`。
 
 ## v0.4.1 需求輪（2026-11-27 業主定案，已合併並部署）
 
