@@ -4602,6 +4602,28 @@ button:disabled {
   text-decoration: underline;
   text-underline-offset: 2px;
 }
+/* CTAs inside a legal page keep their button colours: `.legal-body a` outranks
+   `.site-btn--primary`, which painted the label in the brand colour on top of
+   the brand background (invisible on dark). Prose links keep the rules above. */
+.legal-body a.site-btn {
+  text-decoration: none;
+  text-underline-offset: 0;
+}
+.legal-body a.site-btn--primary {
+  color: var(--on-brand);
+}
+.legal-body a.site-btn--secondary {
+  color: var(--ink);
+}
+.legal-body a.site-btn--secondary:hover {
+  color: var(--brand);
+}
+.legal-body a.site-btn--light {
+  color: #0f172a;
+}
+.legal-body a.site-btn--danger {
+  color: #fff;
+}
 .legal-contact-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
