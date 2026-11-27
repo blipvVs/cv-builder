@@ -117,8 +117,9 @@ export function PreviewPane() {
   // and mounting them all crashed the renderer. The boxes, numbers and the export
   // are unaffected.
   const sheetCount = pages
-  const [sheetFrom, sheetTo] = useSheetWindow(stageNode, sheetCount)
-  const sheetMounted = (index: number) => index === 0 || (index >= sheetFrom && index <= sheetTo)
+  const [sheetFrom, sheetTo, focusedSheet] = useSheetWindow(stageNode, sheetCount)
+  const sheetMounted = (index: number) =>
+    index === 0 || index === focusedSheet || (index >= sheetFrom && index <= sheetTo)
   const overLimit = pages > PAGE_TARGET
   const budgetPerPage = pageBudget > 0 ? pageBudget : pageHeight
   const overflowPx = Math.max(0, contentHeight - budgetPerPage * PAGE_TARGET)
