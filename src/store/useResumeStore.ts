@@ -115,14 +115,14 @@ function seededVersions(): { versions: ResumeVersion[]; activeVersionId: string;
     name: 'Frontend Resume',
     updatedAt: now,
     data: createSampleResume(),
-    theme: { ...DEFAULT_THEME, pageLimit: 3 },
+    theme: { ...DEFAULT_THEME, pageLimit: 1 },
   }
   const fullstack: ResumeVersion = {
     id: 'ver_fullstack',
     name: 'Full-Stack Resume',
     updatedAt: now - 1000 * 60 * 60 * 26,
     data: createFullStackResume(),
-    theme: { ...DEFAULT_THEME, template: 'modern', accentColor: '#334155', pageLimit: 3 },
+    theme: { ...DEFAULT_THEME, template: 'modern', accentColor: '#334155', pageLimit: 1 },
   }
   return {
     // A signed-out workspace seeds one sample CV; accounts get a second one so
@@ -148,7 +148,7 @@ function hydrate(): { versions: ResumeVersion[]; activeVersionId: string; data: 
           photo: safePhotoDataUrl(version.data.personal.photo),
         },
       },
-      theme: { ...DEFAULT_THEME, ...version.theme, pageLimit: 3 as const },
+      theme: { ...DEFAULT_THEME, ...version.theme, pageLimit: 1 as const },
     }))
     const active = versions.find((version) => version.id === stored.activeVersionId) ?? versions[0]
     if (!active?.data?.personal || !Array.isArray(active.data.sections)) return seededVersions()
@@ -597,7 +597,7 @@ export const useResumeStore = create<ResumeState>()(
       },
 
       resetActiveResume: () => {
-        set({ data: createSampleResume(), theme: { ...DEFAULT_THEME, pageLimit: 3 } })
+        set({ data: createSampleResume(), theme: { ...DEFAULT_THEME, pageLimit: 1 } })
       },
 
       createVersion: (kind, options) => {
@@ -632,7 +632,7 @@ export const useResumeStore = create<ResumeState>()(
               ? { ...state.theme }
               : {
                   ...DEFAULT_THEME,
-                  pageLimit: 3,
+                  pageLimit: 1,
                   template: options?.template ?? DEFAULT_THEME.template,
                 },
           origin: kind,

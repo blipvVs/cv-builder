@@ -2,7 +2,6 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import {
   Check,
   FileDown,
-  Loader2,
   Maximize2,
   Minus,
   Pencil,
@@ -15,14 +14,14 @@ import {
 import { DocumentRenderer } from '@/components/templates/DocumentRenderer'
 import { InlineEditProvider } from '@/components/preview/inlineEditing'
 import { InlineFormatBar } from '@/components/preview/InlineFormatBar'
+import { PdfPreviewDialog } from '@/components/preview/PdfPreviewDialog'
 import { PrintDocument } from '@/components/preview/PrintDocument'
 import { useResumeStore } from '@/store/useResumeStore'
 import { useUiStore } from '@/store/useUiStore'
-import { PAGE_DIMENSIONS, PAGE_LIMIT, TEMPLATES } from '@/lib/constants'
+import { PAGE_DIMENSIONS, PREVIEW_SHEET_CAP, TEMPLATES } from '@/lib/constants'
 import { clamp, pageHeightPx, pageWidthPx, safeFilename } from '@/lib/utils'
 import { planPagination, paginationBudget } from '@/lib/pagination'
 import { printResumePdf } from '@/lib/pdfExport'
-import { runSaveResumePdf } from '@/lib/savePdf'
 import { Dropdown, DropdownContent, DropdownItem, DropdownTrigger } from '@/components/ui/dropdown'
 import { Button } from '@/components/ui/button'
 import { toast } from '@/components/ui/toast'
@@ -31,6 +30,8 @@ import { atsLabel, templateName } from '@/i18n/content'
 
 const ZOOM_STEPS = [0.5, 0.75, 0.9, 1]
 const PX_PER_MM = 96 / 25.4
+/** The product targets one page; more is allowed and always warned about. */
+const PAGE_TARGET = 1
 
 export function PreviewPane() {
   const t = useT()
@@ -46,7 +47,6 @@ export function PreviewPane() {
   const inlineEdit = useUiStore((state) => state.inlineEdit)
   const setInlineEdit = useUiStore((state) => state.setInlineEdit)
   const editorWidth = useUiStore((state) => state.editorWidth)
-  const pdfBusy = useUiStore((state) => state.pdfBusy)
 
   const stageRef = useRef<HTMLDivElement>(null)
   const contentRef = useRef<HTMLDivElement>(null)
@@ -54,22 +54,23 @@ export function PreviewPane() {
   const [measuredPages, setMeasuredPages] = useState(1)
   const [pageBudget, setPageBudget] = useState(0)
   const [fitting, setFitting] = useState(false)
+  const [pdfOpen, setPdfOpen] = useState(false)
   const fitAttempts = useRef(0)
 
   const dimensions = PAGE_DIMENSIONS[theme.pageSize]
   const pageHeight = pageHeightPx(theme.pageSize)
   const pageWidth = pageWidthPx(theme.pageSize)
-  const pageLimit = theme.pageLimit ?? PAGE_LIMIT
   const pages = contentHeight === 0 ? 1 : measuredPages
   // Every sheet renders a full copy of the document, so the sheet count is the
   // one number that can take the tab down: a 5 MB import measures hundreds of
-  // pages and used to render a complete DOM per page. The preview therefore
-  // draws at most `pageLimit` sheets; the true count still comes from one
-  // measurement and is reported in the page label and the over-limit warning.
-  const sheetCount = Math.min(pages, pageLimit > 0 ? pageLimit : PAGE_LIMIT)
-  const overLimit = pageLimit > 0 && pages > pageLimit
+  // pages and used to render a complete DOM per page. Everything past
+  // PREVIEW_SHEET_CAP is still paginated, counted and exported — only the
+  // visual copies are capped, and the extra pages are reported as "+N".
+  const sheetCount = Math.min(pages, PREVIEW_SHEET_CAP)
+  const hiddenPages = Math.max(0, pages - sheetCount)
+  const overLimit = pages > PAGE_TARGET
   const budgetPerPage = pageBudget > 0 ? pageBudget : pageHeight
-  const overflowPx = pageLimit > 0 ? Math.max(0, contentHeight - budgetPerPage * pageLimit) : 0
+  const overflowPx = Math.max(0, contentHeight - budgetPerPage * PAGE_TARGET)
   const overflowMm = Math.ceil(overflowPx / PX_PER_MM)
   const template = TEMPLATES.find((entry) => entry.id === theme.template) ?? TEMPLATES[0]
 
@@ -158,8 +159,9 @@ export function PreviewPane() {
    * down when it overflows.
    */
   const fitPage = useCallback(() => {
-    const budget = pageLimit > 0 ? pageLimit : 1
-    const pageTarget = pageHeight * budget
+    // Fixed target of one page: multi-page drafts stay valid, this is the
+    // "make it fit one page" action, not a cap.
+    const pageTarget = pageHeight
     const startingVersion = useResumeStore.getState().activeVersionId
     setFitting(true)
     fitAttempts.current = 0
@@ -262,7 +264,7 @@ export function PreviewPane() {
     }
 
     window.requestAnimationFrame(() => window.requestAnimationFrame(step))
-  }, [pageHeight, pageLimit, updateTheme, t])
+  }, [pageHeight, updateTheme, t])
 
   useEffect(() => {
     fit()
@@ -308,9 +310,13 @@ export function PreviewPane() {
     }
   }, [data.personal.fullName, theme.pageSize, t])
 
-  const savePdf = useCallback(() => {
-    void runSaveResumePdf(t)
-  }, [t])
+  const openPdf = useCallback(() => setPdfOpen(true), [])
+
+  useEffect(() => {
+    const handler = () => setPdfOpen(true)
+    window.addEventListener('cvbuilder:pdf-preview', handler)
+    return () => window.removeEventListener('cvbuilder:pdf-preview', handler)
+  }, [])
 
   useEffect(() => {
     const handler = () => {
@@ -388,17 +394,12 @@ export function PreviewPane() {
           </button>
           <button
             className="icon-btn icon-btn--pdf"
-            aria-label={pdfBusy ? t('pdf.working') : t('pdf.downloadTitle')}
+            aria-label={t('pdf.downloadTitle')}
             title={t('pdf.downloadHint')}
-            onClick={savePdf}
-            disabled={pdfBusy}
+            onClick={openPdf}
             data-testid="download-pdf-preview"
           >
-            {pdfBusy ? (
-              <Loader2 size={14} className="icon-btn__spin" aria-hidden="true" />
-            ) : (
-              <FileDown size={14} aria-hidden="true" />
-            )}
+            <FileDown size={14} aria-hidden="true" />
           </button>
           <span className="stage-divider" aria-hidden="true" />
           <button
@@ -426,16 +427,10 @@ export function PreviewPane() {
             data-over={overLimit}
             aria-live="polite"
           >
-            {pageLimit > 0
-              ? t('preview.pageCountRatio', {
-                  pages,
-                  limit: pageLimit,
-                  label: t(pageLimit === 1 ? 'preview.page' : 'preview.pages'),
-                })
-              : t('preview.pageCount', {
-                  pages,
-                  label: t(pages === 1 ? 'preview.page' : 'preview.pages'),
-                })}
+            {t('preview.pageCount', {
+              pages,
+              label: t(pages === 1 ? 'preview.page' : 'preview.pages'),
+            })}
           </span>
         </div>
 
@@ -445,11 +440,7 @@ export function PreviewPane() {
               <TriangleAlert size={15} />
             </span>
             <div className="page-warning__copy">
-              <strong>
-                {pageLimit === 1
-                  ? t('preview.overOne')
-                  : t('preview.overMany', { limit: pageLimit })}
-              </strong>
+              <strong>{t('preview.overOne')}</strong>
               <span>{t('preview.overBody', { pages, mm: overflowMm })}</span>
             </div>
             <div className="page-warning__actions">
@@ -527,26 +518,35 @@ export function PreviewPane() {
                       <DocumentRenderer data={data} theme={theme} />
                     </InlineEditProvider>
                   </div>
-                  {overLimit && index === sheetCount - 1 ? (
-                    <div className="page-overflow page-overflow--sheet" aria-hidden="true">
-                      <span>{t('preview.outside', { limit: pageLimit })}</span>
-                    </div>
-                  ) : null}
                   <span
                     className="page-chip page-chip--sheet"
-                    data-over={pageLimit > 0 && index + 1 > pageLimit}
                     aria-hidden="true"
                   >
                     {index + 1}
                   </span>
                 </div>
               ))}
+              {hiddenPages > 0 ? (
+                <p className="pdf-preview__more tabular">
+                  {t('preview.moreSheets', { count: hiddenPages })}
+                </p>
+              ) : null}
             </div>
           </div>
         </div>
       </div>
 
       <PrintDocument data={data} theme={theme} />
+      <PdfPreviewDialog
+        open={pdfOpen}
+        onOpenChange={setPdfOpen}
+        data={data}
+        theme={theme}
+        pages={pages}
+        pageHeight={pageHeight}
+        pageWidth={pageWidth}
+        filename={safeFilename(data.personal.fullName)}
+      />
     </>
   )
 }
@@ -554,4 +554,9 @@ export function PreviewPane() {
 /** Open the browser print dialog for a vector PDF. */
 export function triggerVectorPdf() {
   window.dispatchEvent(new Event('cvbuilder:print-pdf'))
+}
+
+/** Open the PDF preview dialog (page check, then Save as PDF or Print). */
+export function openPdfPreview() {
+  window.dispatchEvent(new Event('cvbuilder:pdf-preview'))
 }

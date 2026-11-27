@@ -140,7 +140,21 @@ export const PAGE_DIMENSIONS: Record<PageSize, { width: number; height: number; 
 
 export const DATE_FORMATS: DateFormat[] = ['MM/YYYY', 'MMM YYYY', 'YYYY']
 
-export const PAGE_LIMIT: PageLimit = 3
+/**
+ * The page the product aims for. It is a *target*, not a cap: the preview warns
+ * past one page and offers Shrink to fit, but multi-page CVs stay valid and
+ * every page is exported. `theme.pageLimit` is kept for stored drafts only and
+ * is ignored by the UI and the calculators.
+ */
+export const PAGE_LIMIT: PageLimit = 1
+
+/**
+ * How many page sheets the preview draws. One sheet is a complete copy of the
+ * document DOM, so an extreme import (hundreds of pages) would lock the tab.
+ * Everything past this is still paginated, counted and exported; only the
+ * visual copies are capped, and the extra pages are reported as "+N".
+ */
+export const PREVIEW_SHEET_CAP = 30
 
 export const SECTION_DENSITIES = [
   { value: 0.72, label: 'Tight' },
@@ -160,7 +174,7 @@ export const DEFAULT_THEME: ThemeConfig = {
   sectionSpacing: 1,
   headingFontFamily: '',
   headingScale: 1,
-  pageLimit: 3,
+  pageLimit: 1,
   dateFormat: 'MMM YYYY',
   showIcons: true,
 }
