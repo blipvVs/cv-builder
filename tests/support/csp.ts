@@ -46,8 +46,31 @@ export async function readCspViolations(page: import('@playwright/test').Page) {
   return page.evaluate(() => window.__cspViolations ?? [])
 }
 
-export function describeViolation(violation: CspViolation): string {
-  return [
+/**
+ * Cloudflare injects RUM (`/cdn-cgi/...`, static.cloudflareinsights.com) and a
+ * challenge-platform bootstrap into pages served from its edge. The product
+ * policy allows the RUM origins (see docs/CSP.md §9) and deliberately does not
+ * allow the inline challenge bootstrap, so a report about those injected
+ * resources is Cloudflare's, not a regression in our code. Local runs never
+ * see them; this filter is what keeps a production run from failing on them.
+ */
+export function isCloudflareInjected(violation: CspViolation): boolean {
+  const uri = violation.blockedURI || ''
+  const sample = violation.sample || ''
+  const file = violation.sourceFile || ''
+  return (
+    /cloudflareinsights\.com/i.test(uri) ||
+    /cloudflareinsights\.com/i.test(sample) ||
+    /cloudflareinsights\.com/i.test(file) ||
+    /\/cdn-cgi\/challenge-platform\//i.test(uri) ||
+    /\/cdn-cgi\/challenge-platform\//i.test(sample) ||
+    /\/cdn-cgi\/challenge-platform\//i.test(file) ||
+    /static\.cloudflareinsights\.com/i.test(uri) ||
+    /static\.cloudflareinsights\.com/i.test(file)
+  )
+}
+
+export function describeViolation(violation: CspViolation): string {  return [
     `directive=${violation.directive || 'unknown'}`,
     `blockedURI=${violation.blockedURI || '(empty)'}`,
     `sourceFile=${violation.sourceFile || '(empty)'}`,

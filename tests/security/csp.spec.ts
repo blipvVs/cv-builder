@@ -6,6 +6,7 @@ import {
   CSP_URL,
   collectCspViolations,
   describeViolation,
+  isCloudflareInjected,
   readCspViolations,
 } from '../support/csp'
 
@@ -66,8 +67,12 @@ const IMPORT_FIXTURE = {
 }
 
 async function assertNoViolations(page: Page, step: string) {
-  const violations = await readCspViolations(page)
-  console.log(`[csp] ${step}: ${violations.length} violation(s)`)
+  const all = await readCspViolations(page)
+  const violations = all.filter((violation) => !isCloudflareInjected(violation))
+  const ignored = all.length - violations.length
+  console.log(
+    `[csp] ${step}: ${violations.length} violation(s)${ignored ? `, ${ignored} Cloudflare-injected ignored` : ''}`,
+  )
   expect(
     violations.map(describeViolation),
     `${step}：CSP violation（directive / blockedURI / sourceFile）`,

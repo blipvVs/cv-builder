@@ -35,6 +35,9 @@ export function documentStyle(theme: ThemeConfig): CSSProperties {
 
 export function sectionHasContent(section: ResumeSection) {
   if (!section.visible) return false
+  // A blank CV keeps its frame: the section title is part of the document even
+  // while the body is empty, so the page opens with something to type into.
+  if (section.skeleton) return true
   if (section.type === 'summary') return stripHtml(section.content).length > 0
   if (section.type === 'skills') {
     return section.items.some((entry) => entry.visible && entry.skills.length > 0)

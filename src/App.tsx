@@ -9,6 +9,7 @@ import { Toaster, toast } from '@/components/ui/toast'
 import { ImportDialog } from '@/components/editor/ImportDialog'
 import { VersionManagerDialog } from '@/components/editor/VersionManagerDialog'
 import { StorageNotice } from '@/components/app/StorageNotice'
+import { StorageFullBanner } from '@/components/app/StorageFullBanner'
 import { useUiStore } from '@/store/useUiStore'
 import { applyPageMeta } from '@/lib/pageMeta'
 import { redo, markEditorMounted, saveSnapshot, saveSnapshotQuietly, undo, useResumeStore } from '@/store/useResumeStore'
@@ -155,6 +156,7 @@ export default function App() {
   return (
     <div className="app-shell">
       <TopBar onOpenVersions={() => setVersionsOpen(true)} onOpenImport={openImport} />
+      <StorageFullBanner onOpenVersions={() => setVersionsOpen(true)} />
       <StorageNotice />
 
       <main className="workspace" data-mobile-view={mobileView}>

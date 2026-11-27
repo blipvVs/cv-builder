@@ -111,8 +111,12 @@
 
 .doc-h2 {
   font-family: var(--section-heading-font, var(--doc-heading-font, inherit));
-  font-size: calc(0.8em * var(--doc-heading-scale, 1) * var(--section-heading-scale, 1));
-  font-weight: 700;
+  /* v0.4: section titles read larger and heavier. One multiplier so the
+     template overrides below scale with the base instead of drifting. */
+  font-size: calc(
+    0.8em * var(--doc-heading-scale, 1) * var(--section-heading-scale, 1) * var(--doc-h2-boost, 1.15)
+  );
+  font-weight: 800;
   letter-spacing: 0.05em;
   text-transform: uppercase;
   color: var(--doc-text);
@@ -697,8 +701,8 @@ body[data-preview-dragging='true'] {
 
 .doc--sidebar .doc-rail-h {
   font-family: var(--section-heading-font, var(--doc-heading-font, inherit));
-  font-size: calc(0.72em * var(--doc-heading-scale, 1) * var(--section-heading-scale, 1));
-  font-weight: 700;
+  font-size: calc(0.72em * var(--doc-heading-scale, 1) * var(--section-heading-scale, 1) * var(--doc-h2-boost, 1.15));
+  font-weight: 800;
   letter-spacing: 0.05em;
   text-transform: uppercase;
   color: var(--doc-accent);
@@ -863,7 +867,7 @@ body[data-preview-dragging='true'] {
 
 .doc--swiss .doc-h2 {
   padding-top: 0.1em;
-  font-size: calc(0.72em * var(--doc-heading-scale, 1) * var(--section-heading-scale, 1));
+  font-size: calc(0.72em * var(--doc-heading-scale, 1) * var(--section-heading-scale, 1) * var(--doc-h2-boost, 1.15));
   letter-spacing: 0.04em;
   color: var(--doc-accent);
   line-height: 1.5;
@@ -957,7 +961,7 @@ body[data-preview-dragging='true'] {
 }
 
 .doc--compact .doc-h2 {
-  font-size: calc(0.76em * var(--doc-heading-scale, 1) * var(--section-heading-scale, 1));
+  font-size: calc(0.76em * var(--doc-heading-scale, 1) * var(--section-heading-scale, 1) * var(--doc-h2-boost, 1.15));
   letter-spacing: 0.04em;
   padding-bottom: 0.22em;
   margin-bottom: 0.38em;
@@ -1040,7 +1044,7 @@ body[data-preview-dragging='true'] {
   display: flex;
   align-items: center;
   gap: 0.6em;
-  font-size: calc(0.78em * var(--doc-heading-scale, 1) * var(--section-heading-scale, 1));
+  font-size: calc(0.78em * var(--doc-heading-scale, 1) * var(--section-heading-scale, 1) * var(--doc-h2-boost, 1.15));
   letter-spacing: 0.05em;
   color: var(--doc-accent);
   margin-bottom: 0.55em;
@@ -1111,7 +1115,7 @@ body[data-preview-dragging='true'] {
   display: flex;
   align-items: center;
   gap: 0.7em;
-  font-size: calc(0.78em * var(--doc-heading-scale, 1) * var(--section-heading-scale, 1));
+  font-size: calc(0.78em * var(--doc-heading-scale, 1) * var(--section-heading-scale, 1) * var(--doc-h2-boost, 1.15));
   letter-spacing: 0.05em;
   color: var(--doc-accent);
   margin-bottom: 0.6em;
@@ -1192,7 +1196,7 @@ body[data-preview-dragging='true'] {
   display: flex;
   align-items: center;
   gap: 0.6em;
-  font-size: calc(0.78em * var(--doc-heading-scale, 1) * var(--section-heading-scale, 1));
+  font-size: calc(0.78em * var(--doc-heading-scale, 1) * var(--section-heading-scale, 1) * var(--doc-h2-boost, 1.15));
   letter-spacing: 0.05em;
   color: var(--doc-accent);
   margin-bottom: 0.6em;

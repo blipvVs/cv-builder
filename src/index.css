@@ -2648,6 +2648,48 @@ button:disabled {
   font-size: 12.5px;
   line-height: 1.45;
 }
+
+/* v0.4: quota failure. Same row rhythm as the storage notice, but it is an
+   error and it must stay visible until resolved or dismissed. */
+.storage-full {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 20px;
+  background: color-mix(in srgb, var(--danger, #b42318) 8%, var(--surface));
+  border-bottom: 1px solid color-mix(in srgb, var(--danger, #b42318) 28%, var(--line));
+  color: var(--ink-2);
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+.storage-full__icon {
+  flex: none;
+  color: var(--danger, #b42318);
+}
+.storage-full__copy {
+  min-width: 0;
+}
+.storage-full__copy strong {
+  display: block;
+  color: var(--ink);
+  font-weight: 600;
+}
+.storage-full__actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+  flex: none;
+  flex-wrap: wrap;
+}
+@media (max-width: 720px) {
+  .storage-full {
+    flex-wrap: wrap;
+  }
+  .storage-full__actions {
+    margin-left: 28px;
+  }
+}
 .storage-notice__icon {
   display: inline-flex;
   color: var(--brand);

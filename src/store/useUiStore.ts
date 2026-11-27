@@ -5,6 +5,8 @@ export type AppTheme = 'light' | 'dark'
 export type EditorTab = 'content' | 'design'
 export type MobileView = 'edit' | 'preview'
 export type SaveState = 'idle' | 'dirty' | 'saving' | 'saved' | 'error'
+/** Why the last save failed, when the reason changes what the person can do. */
+export type SaveError = 'quota' | null
 
 interface UiState {
   theme: AppTheme
@@ -21,6 +23,7 @@ interface UiState {
   pageCount: number
   lastSavedAt: number | null
   saveState: SaveState
+  saveError: SaveError
   setTheme: (theme: AppTheme) => void
   toggleTheme: () => void
   setEditorTab: (tab: EditorTab) => void
@@ -33,6 +36,7 @@ interface UiState {
   setPageCount: (count: number) => void
   setLastSaved: (timestamp: number) => void
   setSaveState: (state: SaveState) => void
+  setSaveError: (error: SaveError) => void
 }
 
 const prefersDark =
@@ -52,6 +56,7 @@ export const useUiStore = create<UiState>()(
       pageCount: 0,
       lastSavedAt: null,
       saveState: 'idle',
+      saveError: null,
       setTheme: (theme) => set({ theme }),
       toggleTheme: () => set((state) => ({ theme: state.theme === 'dark' ? 'light' : 'dark' })),
       setEditorTab: (editorTab) => set({ editorTab, designOpen: editorTab === 'design' }),
@@ -63,8 +68,9 @@ export const useUiStore = create<UiState>()(
       setInlineEdit: (inlineEdit) => set({ inlineEdit }),
       setEditorWidth: (editorWidth) => set({ editorWidth }),
       setPageCount: (pageCount) => set({ pageCount }),
-      setLastSaved: (lastSavedAt) => set({ lastSavedAt, saveState: 'saved' }),
+      setLastSaved: (lastSavedAt) => set({ lastSavedAt, saveState: 'saved', saveError: null }),
       setSaveState: (saveState) => set({ saveState }),
+      setSaveError: (saveError) => set({ saveError }),
     }),
     {
       name: 'cvbuilder.ui.v1',

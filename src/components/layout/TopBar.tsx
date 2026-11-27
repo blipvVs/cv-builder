@@ -119,7 +119,6 @@ export function TopBar({
           ?.name,
     ) ?? t("topbar.untitled");
   const versionsCount = useResumeStore((state) => state.versions.length);
-  const documentLimit = useResumeStore((state) => state.documentLimit);
   const canUndo = useStore(
     useResumeStore.temporal,
     (state) => state.pastStates.length > 0,
@@ -179,7 +178,7 @@ export function TopBar({
           data-testid="draft-count"
           title={t("topbar.draftCountTitle")}
         >
-          {versionsCount} / {documentLimit}
+          {t("topbar.draftCount", { count: versionsCount })}
         </span>
         {!session ? (
           <a href="/login" className="chip hide-md" title={t("topbar.guestTitle")}>

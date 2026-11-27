@@ -9,7 +9,6 @@ import {
   Save,
   Sparkles,
   Trash2,
-  TriangleAlert,
   X,
 } from "lucide-react";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
@@ -22,11 +21,6 @@ import { relativeTime } from "@/lib/utils";
 import { isSnapshotFresh } from "@/lib/versionSnapshots";
 import { storageEstimate } from "@/lib/storage";
 import { formatStorageUsage } from "@/lib/formatBytes";
-import {
-  GUEST_DOCUMENT_LIMIT,
-  canAddVersion,
-  versionCapacity,
-} from "@/lib/versionLimits";
 import { toast } from "@/components/ui/toast";
 import { exportActiveResumeJson } from "@/lib/backup";
 import type { ImportSource, ResumeVersion, TemplateId } from "@/types/resume";
@@ -51,7 +45,6 @@ export function VersionManagerDialog({
 }) {
   const t = useT();
   const versions = useResumeStore((state) => state.versions);
-  const documentLimit = useResumeStore((state) => state.documentLimit);
   const activeVersionId = useResumeStore((state) => state.activeVersionId);
   const data = useResumeStore((state) => state.data);
   const switchVersion = useResumeStore((state) => state.switchVersion);
@@ -92,14 +85,6 @@ export function VersionManagerDialog({
     };
   }, [open, versions.length]);
 
-  const capacity = versionCapacity(versions.length, documentLimit);
-  const addBlocked = !canAddVersion(versions.length, documentLimit);
-  const remaining = Math.max(0, documentLimit - versions.length);
-  const limitMessage = () =>
-    documentLimit === GUEST_DOCUMENT_LIMIT
-      ? t("versions.signInForMore")
-      : t("versions.addBlocked", { limit: documentLimit });
-
   const sourceLabel = (version: ResumeVersion) => {
     if (version.origin === "blank") return t("versions.sourceBlank");
     if (version.origin === "sample") return t("versions.sourceSample");
@@ -111,28 +96,21 @@ export function VersionManagerDialog({
   };
 
   const addLocalDraft = (kind: "sample") => {
-    if (!createVersion(kind)) {
-      toast(limitMessage(), "danger");
-      return;
-    }
+    createVersion(kind);
     toast(t("import.sampleAdded"));
   };
 
   const startBlank = () => {
-    if (addBlocked) {
-      toast(limitMessage(), "danger");
-      return;
-    }
     setTemplateOpen(true);
   };
 
   const createBlank = (template: TemplateId) => {
     setTemplateOpen(false);
-    if (!createVersion("blank", { template })) {
-      toast(limitMessage(), "danger");
-      return;
-    }
+    createVersion("blank", { template });
     toast(t("import.blankAdded"));
+    // The template picker just closed; the drafts dialog that opened it must
+    // close too, otherwise the new CV is created behind two stacked dialogs.
+    onOpenChange(false);
   };
 
   // Freshness is evaluated on every render, so a copy that passed 30 days
@@ -236,7 +214,6 @@ export function VersionManagerDialog({
               <Button
                 variant="ghost"
                 size="sm"
-                title={addBlocked ? limitMessage() : undefined}
                 onClick={() => addLocalDraft("sample")}
               >
                 <Sparkles size={13} aria-hidden="true" />
@@ -245,7 +222,6 @@ export function VersionManagerDialog({
               <Button
                 variant="secondary"
                 size="sm"
-                title={addBlocked ? limitMessage() : undefined}
                 onClick={startBlank}
               >
                 <FilePlus2 size={13} aria-hidden="true" />
@@ -257,15 +233,7 @@ export function VersionManagerDialog({
       >
         <div className="mb-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
           <p className="text-[11.5px] font-medium text-ink-2">
-            {versions.length > documentLimit
-              ? t("versions.countOver", {
-                  count: versions.length,
-                  limit: documentLimit,
-                })
-              : t("versions.count", {
-                  count: versions.length,
-                  limit: documentLimit,
-                })}
+            {t("versions.count", { count: versions.length })}
           </p>
           {storageUsage ? (
             <p className="text-[11px] text-ink-3">
@@ -274,43 +242,9 @@ export function VersionManagerDialog({
           ) : null}
         </div>
 
-        {capacity === "near" ? (
-          <div className="notice notice--warn mb-3" role="status">
-            <TriangleAlert
-              size={14}
-              className="mt-0.5 shrink-0"
-              aria-hidden="true"
-            />
-            <div>
-              <p className="font-medium text-ink">
-                {t("versions.nearLimitTitle", {
-                  count: versions.length,
-                  remaining,
-                })}
-              </p>
-              <p className="mt-1">
-                {t("versions.nearLimitBody", { limit: documentLimit })}
-              </p>
-            </div>
-          </div>
-        ) : capacity === "full" ? (
-          <div className="notice notice--warn mb-3" role="status">
-            <TriangleAlert
-              size={14}
-              className="mt-0.5 shrink-0"
-              aria-hidden="true"
-            />
-            <div>
-              <p className="font-medium text-ink">
-                {t("versions.limitTitle", { limit: documentLimit })}
-              </p>
-              <p className="mt-1">{t("versions.limitBody")}</p>
-              <p className="mt-1 font-medium" data-testid="draft-limit-hint">
-                {limitMessage()}
-              </p>
-            </div>
-          </div>
-        ) : null}
+        <p className="mb-3 text-[11px] leading-relaxed text-ink-3">
+          {t("versions.noLimit")}
+        </p>
 
         <div className="flex flex-col gap-2">
           {orderedVersions.map((version) => {
@@ -486,15 +420,8 @@ export function VersionManagerDialog({
                       type="button"
                       className="icon-btn icon-btn--sm"
                       aria-label={t("versions.duplicateNamed", { name: version.name })}
-                      title={addBlocked ? limitMessage() : undefined}
                       onClick={() => {
-                        if (!duplicateVersion(version.id)) {
-                          toast(
-                            limitMessage(),
-                            "danger",
-                          );
-                          return;
-                        }
+                        duplicateVersion(version.id);
                         toast(t("versions.duplicated"));
                         onOpenChange(false);
                       }}

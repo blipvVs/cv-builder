@@ -13,7 +13,7 @@ import { Button } from "@/components/ui/button";
 import { saveSnapshot, useResumeStore } from "@/store/useResumeStore";
 import { useUiStore } from "@/store/useUiStore";
 import { relativeTime } from "@/lib/utils";
-import { canAddVersion, uniqueVersionName, versionCapacity } from "@/lib/versionLimits";
+import { uniqueVersionName } from "@/lib/versionLimits";
 import { toast } from "@/components/ui/toast";
 import { parseResumeFile } from "@/utils/resumeParser";
 import type { ParseResult } from "@/utils/resumeParser";
@@ -77,7 +77,6 @@ export function ImportDialog({
   const createVersion = useResumeStore((state) => state.createVersion);
   const switchVersion = useResumeStore((state) => state.switchVersion);
   const versions = useResumeStore((state) => state.versions);
-  const documentLimit = useResumeStore((state) => state.documentLimit);
   const activeVersionId = useResumeStore((state) => state.activeVersionId);
   const lastSavedAt = useUiStore((state) => state.lastSavedAt);
   const currentTheme = useResumeStore((state) => state.theme);
@@ -102,14 +101,6 @@ export function ImportDialog({
       ? (lastSavedAt ?? conflict.updatedAt)
       : conflict.updatedAt
     : null;
-  // Overwriting is allowed at the cap; only adding is not. These two flags are
-  // read from the live list, so the UI updates the moment a draft is deleted
-  // in the other dialog.
-  const atCap = !canAddVersion(versions.length, documentLimit);
-  const nearCap = versionCapacity(versions.length, documentLimit) === "near";
-  const remaining = Math.max(0, documentLimit - versions.length);
-  const blockedDraft =
-    stage === "review" && Boolean(result) && !conflict && !savedDraftId && atCap;
 
   const reset = () => {
     requestRef.current += 1;
@@ -169,11 +160,11 @@ export function ImportDialog({
         sourceFileName: file.name,
         sourceType: parsed.source,
       });
-      // Null means the 30-draft cap refused it; `blockedDraft` below shows the
-      // way out. Do not write a snapshot that would claim a draft was saved.
+      // A null id means the draft could not be added to the store at all; do
+      // not write a snapshot that would claim it was saved.
       if (!id) return;
-      // Mark it saved before the (async) write so the review screen does not
-      // flash the limit notice while the count is already 30.
+      // Mark it saved before the (async) write so the review screen shows the
+      // saved state while the write is still in flight.
       setSavedDraftId(id);
       const saved = await saveSnapshot();
       setDraftSaveFailed(!saved);
@@ -231,28 +222,18 @@ export function ImportDialog({
   );
 
   const addLocalDraft = (kind: "sample") => {
-    if (!createVersion(kind)) {
-      toast(t("versions.addBlocked", { limit: documentLimit }), "danger");
-      return;
-    }
+    createVersion(kind);
     toast(t("import.sampleAdded"));
     close(false);
   };
 
   const startBlank = () => {
-    if (atCap) {
-      toast(t("versions.addBlocked", { limit: documentLimit }), "danger");
-      return;
-    }
     setTemplateOpen(true);
   };
 
   const createBlank = (template: TemplateId) => {
     setTemplateOpen(false);
-    if (!createVersion("blank", { template })) {
-      toast(t("versions.addBlocked", { limit: documentLimit }), "danger");
-      return;
-    }
+    createVersion("blank", { template });
     toast(t("import.blankAdded"));
     close(false);
   };
@@ -283,12 +264,6 @@ export function ImportDialog({
     saveAs,
   }: { replaceVersionId?: string; saveAs?: string } = {}) => {
     if (!result) return;
-    // Last line of defence (the button is already disabled): an overwrite is
-    // fine, a new draft is not.
-    if (!replaceVersionId && !canAddVersion(versions.length)) {
-      toast(t("versions.addBlocked", { limit: documentLimit }), "danger");
-      return;
-    }
     const name = importedName();
     const targetName = replaceVersionId ? undefined : (saveAs ?? name);
     const existing = replaceVersionId
@@ -336,7 +311,6 @@ export function ImportDialog({
       setConflict(existing);
       return;
     }
-    if (atCap) return;
     void performImport();
   };
 
@@ -358,9 +332,6 @@ export function ImportDialog({
                   <Button
                     variant="primary"
                     size="sm"
-                    autoFocus={!atCap}
-                    disabled={atCap}
-                    aria-describedby={atCap ? "import-keep-both-hint" : undefined}
                     onClick={() => void performImport({ saveAs: keepBothName })}
                   >
                     {t("import.keepBothNamed", { name: keepBothName })}
@@ -368,7 +339,6 @@ export function ImportDialog({
                   <Button
                     variant="danger"
                     size="sm"
-                    autoFocus={atCap}
                     onClick={() => void performImport({ replaceVersionId: conflict.id })}
                   >
                     {t("import.replace", { name: conflict.name })}
@@ -386,8 +356,6 @@ export function ImportDialog({
                   variant="primary"
                   size="sm"
                   onClick={confirmImport}
-                  disabled={blockedDraft}
-                  aria-describedby={blockedDraft ? "import-limit-hint" : undefined}
                 >
                   {savedDraftId ? t("import.openDraft") : t("import.importSave")}
                   <ArrowRight size={13} aria-hidden="true" />
@@ -399,8 +367,6 @@ export function ImportDialog({
               <Button
                 variant="ghost"
                 size="sm"
-                disabled={atCap}
-                title={atCap ? t("versions.limitBody") : undefined}
                 onClick={startBlank}
               >
                 <FileText size={13} aria-hidden="true" />
@@ -409,8 +375,6 @@ export function ImportDialog({
               <Button
                 variant="secondary"
                 size="sm"
-                disabled={atCap}
-                title={atCap ? t("versions.limitBody") : undefined}
                 onClick={() => addLocalDraft("sample")}
               >
                 <Sparkles size={13} aria-hidden="true" />
@@ -440,29 +404,6 @@ export function ImportDialog({
 
         {stage === "idle" ? (
           <div className="flex flex-col gap-4">
-            {atCap ? (
-              <div className="notice notice--warn" role="status">
-                <TriangleAlert
-                  size={14}
-                  className="mt-0.5 shrink-0"
-                  aria-hidden="true"
-                />
-                <div>
-                  <p className="font-medium text-ink">
-                    {t("versions.limitTitle", { limit: documentLimit })}
-                  </p>
-                  <p className="mt-1">{t("versions.limitBody")}</p>
-                </div>
-              </div>
-            ) : null}
-            {nearCap ? (
-              <p className="text-[11.5px] font-medium text-ink-2" role="status">
-                {t("versions.nearLimitTitle", {
-                  count: versions.length,
-                  remaining,
-                })}
-              </p>
-            ) : null}
             <div
               className="dropzone"
               data-drag={drag}
@@ -559,7 +500,6 @@ export function ImportDialog({
             <div className="grid gap-2 sm:grid-cols-2">
               <button
                 type="button"
-                disabled={atCap}
                 className="rounded-lg border border-line bg-surface-2 p-3 text-left transition-colors hover:border-line-strong hover:bg-surface-3 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:border-line disabled:hover:bg-surface-2"
                 onClick={() => addLocalDraft("sample")}
               >
@@ -573,7 +513,6 @@ export function ImportDialog({
               </button>
               <button
                 type="button"
-                disabled={atCap}
                 className="rounded-lg border border-line bg-surface-2 p-3 text-left transition-colors hover:border-line-strong hover:bg-surface-3 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:border-line disabled:hover:bg-surface-2"
                 onClick={startBlank}
               >
@@ -617,14 +556,6 @@ export function ImportDialog({
 
         {stage === "review" && result ? (
           <div className="import-result">
-            {nearCap ? (
-              <p className="mb-3 text-[11.5px] font-medium text-ink-2" role="status">
-                {t("versions.nearLimitTitle", {
-                  count: versions.length,
-                  remaining,
-                })}
-              </p>
-            ) : null}
             <div className="stat-row">
               <div className="stat">
                 <b>{result.stats.lines}</b>
@@ -695,24 +626,6 @@ export function ImportDialog({
               )
             ) : null}
 
-            {blockedDraft ? (
-              <div className="notice notice--warn" role="alert">
-                <TriangleAlert
-                  size={14}
-                  className="mt-0.5 shrink-0"
-                  aria-hidden="true"
-                />
-                <div>
-                  <p className="font-medium text-ink">
-                    {t("versions.limitTitle", { limit: documentLimit })}
-                  </p>
-                  <p className="mt-1" id="import-limit-hint">
-                    {t("import.blockedNewImport", { limit: documentLimit })}
-                  </p>
-                </div>
-              </div>
-            ) : null}
-
             {conflict ? (
               <div className="notice notice--warn" role="alert">
                 <TriangleAlert
@@ -728,16 +641,7 @@ export function ImportDialog({
                       time: relativeTime(conflictEditedAt ?? conflict.updatedAt),
                     })}
                   </p>
-                  <p className="mt-1">
-                    {atCap
-                      ? t("import.conflictChoiceAtCap")
-                      : t("import.conflictChoice")}
-                  </p>
-                  {atCap ? (
-                    <p className="mt-1" id="import-keep-both-hint">
-                      {t("import.keepBothBlocked", { name: conflict.name })}
-                    </p>
-                  ) : null}
+                  <p className="mt-1">{t("import.conflictChoice")}</p>
                 </div>
               </div>
             ) : null}

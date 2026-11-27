@@ -6,8 +6,7 @@ import {
   type StoredState,
 } from '@/lib/storage'
 import type { StorageScope } from '@/lib/storageScope'
-import { VERSION_SOFT_CAP, uniqueVersionName, wouldExceedVersionCap } from '@/lib/versionLimits'
-import { getLocale, translate } from '@/i18n/core'
+import { uniqueVersionName } from '@/lib/versionLimits'
 
 /**
  * Moving drafts between local workspaces.
@@ -73,19 +72,8 @@ export async function adoptScopeIntoUser({
     throw new Error('The account workspace could not be read, so nothing was copied.')
   }
 
-  // Both workspaces count. The cap is checked before any write, so a refusal
-  // leaves the guest copy and the account exactly as they were.
-  const accountCount = target.state?.versions.length ?? 0
-  if (wouldExceedVersionCap(accountCount, guest.versions.length)) {
-    throw new Error(
-      translate(getLocale(), 'guest.moveLimit', {
-        account: accountCount,
-        guest: guest.versions.length,
-        limit: VERSION_SOFT_CAP,
-      }),
-    )
-  }
-
+  // v0.4 has no draft cap: everything the signed-out workspace holds is
+  // appended to the account. Names are still de-duplicated below.
   let merged: StoredState
   if (target.state) {
     const takenIds = new Set(target.state.versions.map((version) => version.id))

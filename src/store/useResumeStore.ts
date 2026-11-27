@@ -814,6 +814,19 @@ export function redo() {
   useResumeStore.temporal.getState().redo()
 }
 
+/** Whether a failed IndexedDB write is the browser telling us it is full. */
+function isQuotaError(error: unknown): boolean {
+  if (!error || typeof error !== 'object') return false
+  const name = (error as { name?: unknown }).name
+  const code = (error as { code?: unknown }).code
+  return (
+    name === 'QuotaExceededError' ||
+    name === 'NS_ERROR_DOM_QUOTA_REACHED' ||
+    code === 22 ||
+    code === 1014
+  )
+}
+
 /** Persist the live document into its saved version and write IndexedDB. */
 export async function saveSnapshot(): Promise<boolean> {
   // Before the editor mounts there is no document anyone is editing: the store
@@ -853,6 +866,9 @@ export async function saveSnapshot(): Promise<boolean> {
   } catch (error) {
     console.warn('Could not save resume to IndexedDB', error)
     useUiStore.getState().setSaveState('error')
+    // Storage-full is the only failure the person can act on. Anything else
+    // keeps the plain "could not save" badge instead of a wrong explanation.
+    useUiStore.getState().setSaveError(isQuotaError(error) ? 'quota' : null)
     return false
   }
 }

@@ -11,46 +11,46 @@ import {
 import { formatBytes, formatStorageUsage } from '../../src/lib/formatBytes'
 
 /**
- * T2 — the rules behind the drafts dialog.
+ * The rules behind the drafts dialog.
  *
- * These are the numbers the UI promises: a warning appears at 25, a new draft
- * is refused at 30, and an overwrite is never refused. The name helper is the
- * single implementation used both by "create draft" and by "keep both" on a
- * same-name upload, so its suffix sequence is pinned here rather than in two
- * dialogs.
+ * v0.4 removed the draft cap: an account and a signed-out workspace both hold
+ * as many CVs as the browser can store. These tests pin that "unlimited" is a
+ * one-place decision — every creation path still asks `canAddVersion`, so a
+ * regression that reintroduces a number would fail here rather than as a
+ * surprise in a dialog. The name helper is shared by "create draft" and by
+ * "keep both" on a same-name upload, so its suffix sequence is pinned here.
  */
 
 test.describe('version capacity', () => {
-  test('an account holds five drafts, a signed-out workspace one', () => {
-    expect(ACCOUNT_DOCUMENT_LIMIT).toBe(5)
-    expect(GUEST_DOCUMENT_LIMIT).toBe(1)
-    expect(documentLimitFor('account')).toBe(5)
-    expect(documentLimitFor('guest')).toBe(1)
+  test('there is no document limit, signed in or out', () => {
+    expect(ACCOUNT_DOCUMENT_LIMIT).toBe(Number.POSITIVE_INFINITY)
+    expect(GUEST_DOCUMENT_LIMIT).toBe(Number.POSITIVE_INFINITY)
+    expect(documentLimitFor('account')).toBe(Number.POSITIVE_INFINITY)
+    expect(documentLimitFor('guest')).toBe(Number.POSITIVE_INFINITY)
   })
 
-  test('the warning starts one slot before the limit', () => {
-    for (const count of [0, 1, 2, 3]) expect(versionCapacity(count, 5), String(count)).toBe('ok')
-    expect(versionCapacity(4, 5)).toBe('near')
-    expect(versionCapacity(5, 5)).toBe('full')
-    // An empty workspace is never a warning, even where the limit is one: a
-    // visitor opening `0 / 1` must not be told they are nearly full.
-    expect(versionCapacity(0, 1)).toBe('ok')
-    expect(versionCapacity(1, 1)).toBe('full')
+  test('there is no near or full state at any count', () => {
+    for (const count of [0, 1, 4, 5, 25, 30, 500]) {
+      expect(versionCapacity(count, undefined), String(count)).toBe('ok')
+    }
   })
 
-  test('another draft may be added below the limit only', () => {
-    expect(canAddVersion(4, 5)).toBe(true)
-    expect(canAddVersion(5, 5)).toBe(false)
-    expect(canAddVersion(6, 5)).toBe(false)
-    expect(canAddVersion(0, 1)).toBe(true)
-    expect(canAddVersion(1, 1)).toBe(false)
+  test('a draft may always be added', () => {
+    for (const count of [0, 4, 5, 6, 30, 1000]) {
+      expect(canAddVersion(count, undefined), String(count)).toBe(true)
+    }
   })
 
-  test('a bulk move counts against the account limit', () => {
-    expect(wouldExceedVersionCap(4, 1, 5)).toBe(false)
-    expect(wouldExceedVersionCap(4, 2, 5)).toBe(true)
-    expect(wouldExceedVersionCap(0, 1, 1)).toBe(false)
-    expect(wouldExceedVersionCap(1, 1, 1)).toBe(true)
+  test('a bulk move never exceeds a cap', () => {
+    for (const [existing, incoming] of [
+      [4, 1],
+      [4, 2],
+      [0, 1],
+      [1, 1],
+      [40, 40],
+    ]) {
+      expect(wouldExceedVersionCap(existing, incoming, undefined)).toBe(false)
+    }
   })
 })
 
