@@ -39,10 +39,9 @@ function Privacy() {
         </li>
         <li>Importing a PDF, DOCX, TXT or JSON file happens on your device.</li>
         <li>
-          The editor opens without an account, and there is no limit on how
-          many CVs you keep. A free sign-in gives each account its own
-          workspace in this browser. Storage space, not a plan, is the only
-          boundary.
+          The editor opens without an account and keeps as many CVs as this
+          browser can store. Signing in with Google gives each account its own
+          workspace in this browser. Nothing is uploaded either way.
         </li>
         <li>We do not sell personal data or use advertising cookies.</li>
         <li>
@@ -69,18 +68,18 @@ function Privacy() {
       </p>
       <p>
         The site does not include third-party advertising or cross-site
-        tracking. If privacy-friendly, cookieless analytics are added, this page
-        will name the provider and the data collected before it is enabled.
+        tracking. If cookieless, privacy-friendly analytics are enabled, this
+        page will name the provider and the data collected before they start.
       </p>
 
       <h2>4. Accounts and local drafts</h2>
       <p>
-        An account is optional. Without one, you can write, keep and export as
+        An account is optional. Without one you can write, keep and export as
         many CVs as this browser can store. Signing in gives each account its
-        own workspace in this browser, with the same freedom — no paid tier and
-        no CV count limit. When you sign in, Better Auth stores an email address
-        or OAuth subject identifier and a session record. No CV content, photo or
-        draft is sent to us or stored on our servers.
+        own workspace in this browser, so CVs from different accounts do not
+        mix. When you sign in, Better Auth stores an email address or OAuth
+        subject identifier and a session record. No CV content, photo or draft
+        is sent to us or stored on our servers.
       </p>
       <p>
         Deleting your account removes the identity and sessions, and also the CVs
@@ -102,6 +101,13 @@ function Privacy() {
           <strong>Cloudflare</strong> — static hosting, CDN, DNS, D1 database and
           the auth Worker. Request metadata may be processed to deliver and
           protect the site.
+        </li>
+        <li>
+          <strong>Buy Me a Coffee</strong> — optional tips. The support page
+          links to buymeacoffee.com; the payment and any details you enter there
+          are handled by Buy Me a Coffee under its own terms and privacy policy.
+          We receive the amount and any name or message a supporter chooses to
+          publish, never your CV or payment details.
         </li>
       </ul>
       <p>
@@ -142,6 +148,11 @@ function Privacy() {
         We will update this page before changing what data leaves your device.
         The effective date at the top will change with each material revision.
       </p>
+      <p>
+        cv-builder is free to use and has no paid plan. If a paid feature is ever
+        introduced, its price and terms will be published on this page before
+        anything is charged.
+      </p>
 
       <h2>12. Who we are</h2>
       <p>
@@ -177,11 +188,11 @@ function Terms() {
       <h2>1. The service</h2>
       <p>
         cv-builder provides a browser-based CV editor. The document is stored
-        locally in your browser. The editor works without an account and has no
-        CV count limit; signing in gives each account its own local workspace.
-        We do not guarantee that a local copy will
-        survive browser cleanup, private browsing, storage pressure or device
-        loss. Download a backup file for anything important.
+        locally in your browser. The editor opens without an account and keeps
+        as many CVs as this browser can store; signing in gives each account its
+        own workspace in this browser. We do not guarantee that a local copy
+        will survive browser cleanup, private browsing, storage pressure or
+        device loss. Download a backup file for anything important.
       </p>
 
       <h2>2. Availability and changes</h2>
@@ -218,6 +229,10 @@ function Terms() {
         respective authors. Your use of the editor does not transfer ownership
         of the software.
       </p>
+      <p>
+        The source code is published under the MIT licence. That licence covers
+        the code; it does not grant rights to the cv-builder name or logo.
+      </p>
 
       <h2>6. Third-party links</h2>
       <p>
@@ -233,11 +248,14 @@ function Terms() {
         excludes liability that cannot lawfully be excluded.
       </p>
 
-      <h2>8. Price</h2>
+      <h2>8. Price and contributions</h2>
       <p>
-        cv-builder is free to use. Every template and export path is included at
-        no charge. If that ever changes, the price and billing terms will be
-        shown before anything is charged.
+        cv-builder is free to use. Every template and export path is included;
+        there is no paid plan and no subscription. If a paid feature is ever
+        introduced, its price and terms will be published on this page before
+        anything is charged. Optional tips through the support page are
+        voluntary contributions: they do not buy any good or service and do not
+        change your access.
       </p>
 
       <h2>9. Changes and termination</h2>

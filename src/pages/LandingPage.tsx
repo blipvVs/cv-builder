@@ -16,6 +16,7 @@ import {
 import { ResumeShowcase } from '@/components/marketing/ResumeShowcase'
 import { SiteLayout } from '@/components/marketing/SiteShell'
 import { applyPageMeta } from '@/lib/pageMeta'
+import { GITHUB_LINK_ENABLED, GITHUB_URL } from '@/lib/site'
 import { TEMPLATES } from '@/lib/constants'
 import { useT } from '@/i18n'
 import type { MessageKey } from '@/i18n'
@@ -31,22 +32,7 @@ const FEATURES: Array<{ id: string; icon: typeof HardDrive }> = [
   { id: 'portable', icon: FileDown },
 ]
 
-const COMPARISON: Array<{
-  id: string
-  us: MessageKey
-  novo: MessageKey
-  canva: MessageKey
-}> = [
-  { id: 'account', us: 'landing.compare.account.us', novo: 'landing.compare.account.novo', canva: 'landing.compare.account.canva' },
-  { id: 'limit', us: 'landing.compare.limit.us', novo: 'landing.compare.limit.novo', canva: 'landing.compare.limit.canva' },
-  { id: 'brand', us: 'landing.compare.brand.us', novo: 'landing.compare.brand.novo', canva: 'landing.compare.brand.canva' },
-  { id: 'ai', us: 'landing.compare.ai.us', novo: 'landing.compare.ai.novo', canva: 'landing.compare.ai.canva' },
-  { id: 'where', us: 'landing.compare.where.us', novo: 'landing.compare.where.novo', canva: 'landing.compare.where.canva' },
-  { id: 'offline', us: 'landing.compare.offline.us', novo: 'landing.compare.offline.novo', canva: 'landing.compare.offline.canva' },
-]
-
 const FAQS = ['account', 'upload', 'clear', 'linkedin', 'ats', 'cost'] as const
-
 const STEPS: Array<{ id: string; icon: typeof HardDrive }> = [
   { id: 'import', icon: FileUp },
   { id: 'shape', icon: LayoutTemplate },
@@ -86,10 +72,17 @@ export function LandingPage() {
     description?.setAttribute('content', t('landing.meta.description'))
   }, [t])
 
+  const faqs: readonly string[] = [
+    ...FAQS,
+    // The open-source answers and their links only exist once the repository is
+    // public; until then they would point at a 404. See src/lib/site.ts.
+    ...(GITHUB_LINK_ENABLED ? ['openSource'] : []),
+    'support',
+  ]
+
   return (
     <SiteLayout>
-      <section className="landing-hero">
-        <div className="landing-hero__grid" aria-hidden="true" />
+      <section className="landing-hero">        <div className="landing-hero__grid" aria-hidden="true" />
         <div className="landing-container landing-hero__inner">
           <div className="landing-hero__copy">
             <span className="site-pill">
@@ -258,6 +251,28 @@ export function LandingPage() {
         </div>
       </section>
 
+      {GITHUB_LINK_ENABLED ? (
+        <section id="open-source" className="landing-section">
+          <div className="landing-container landing-open">
+            <div>
+              <span className="site-eyebrow">{t('landing.open.eyebrow')}</span>
+              <h2>{t('landing.open.title')}</h2>
+              <p>{t('landing.open.body')}</p>
+            </div>
+            <a
+              href={GITHUB_URL}
+              className="site-btn site-btn--secondary"
+              target="_blank"
+              rel="noreferrer noopener"
+              aria-label={t('site.githubTitle')}
+            >
+              {t('landing.open.link')}
+              <ArrowRight size={14} aria-hidden="true" />
+            </a>
+          </div>
+        </section>
+      ) : null}
+
       <section id="privacy" className="landing-section landing-section--dark">
         <div className="landing-container landing-privacy">
           <div>
@@ -304,48 +319,6 @@ export function LandingPage() {
         </div>
       </section>
 
-      <section className="landing-section">
-        <div className="landing-container">
-          <div className="landing-section__head">
-            <span className="site-eyebrow">{t('landing.compare.eyebrow')}</span>
-            <h2>{t('landing.compare.title')}</h2>
-            <p>{t('landing.compare.lead')}</p>
-          </div>
-          <div
-            className="landing-compare landing-compare--named"
-            role="table"
-            aria-label={t('landing.compare.tableLabel')}
-          >
-            <div className="landing-compare__row landing-compare__row--head" role="row">
-              <span role="columnheader">{t('landing.compare.header')}</span>
-              <span role="columnheader">cv-builder</span>
-              <span role="columnheader">{t('landing.compare.novo')}</span>
-              <span role="columnheader">{t('landing.compare.canva')}</span>
-            </div>
-            {COMPARISON.map((row) => (
-              <div className="landing-compare__row" role="row" key={row.id}>
-                <span role="cell">{t(`landing.compare.${row.id}.label` as MessageKey)}</span>
-                <span role="cell">{t(row.us)}</span>
-                <span role="cell">{t(row.novo)}</span>
-                <span role="cell">{t(row.canva)}</span>
-              </div>
-            ))}
-          </div>
-          <p className="landing-compare__note">{t('landing.compare.note')}</p>
-          <p className="landing-compare__note landing-compare__sources">
-            {t('landing.compare.sources')}{' '}
-            <a href="https://novoresume.com/pricing" target="_blank" rel="noopener noreferrer">
-              novoresume.com/pricing
-            </a>{' '}
-            and{' '}
-            <a href="https://www.canva.com/pricing/" target="_blank" rel="noopener noreferrer">
-              canva.com/pricing
-            </a>
-            .
-          </p>
-        </div>
-      </section>
-
       <section id="faq" className="landing-section landing-section--tinted">
         <div className="landing-container landing-faq">
           <div className="landing-section__head">
@@ -353,7 +326,7 @@ export function LandingPage() {
             <h2>{t('landing.faq.title')}</h2>
           </div>
           <div className="landing-faq__list">
-            {FAQS.map((id) => (
+            {faqs.map((id) => (
               <details key={id} className="landing-faq__item">
                 <summary>
                   {t(`landing.faq.${id}.q` as MessageKey)}

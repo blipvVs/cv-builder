@@ -114,12 +114,22 @@ export function SiteFooter() {
           {/* The GitHub link stays off until the repository is public; a 404 on
               a free product reads as a broken promise. See src/lib/site.ts. */}
           {GITHUB_LINK_ENABLED ? (
-            <a href={GITHUB_URL} target="_blank" rel="noreferrer noopener">
+            <a
+              href={GITHUB_URL}
+              target="_blank"
+              rel="noreferrer noopener"
+              aria-label={t('site.githubTitle')}
+            >
               {t('footer.github')}
             </a>
           ) : null}
           {GITHUB_LINK_ENABLED ? (
-            <a href={`${GITHUB_URL}/blob/main/LICENSE`} target="_blank" rel="noreferrer noopener">
+            <a
+              href={`${GITHUB_URL}/blob/main/LICENSE`}
+              target="_blank"
+              rel="noreferrer noopener"
+              aria-label={t('site.githubTitle')}
+            >
               {t('footer.license')}
             </a>
           ) : (
@@ -128,7 +138,8 @@ export function SiteFooter() {
         </div>
         <div className="site-footer__col">
           <h2>{t('footer.status')}</h2>
-          <span className="site-footer__muted">{t('footer.publicBeta')}</span>
+          <span className="site-footer__muted">{t('footer.freeToUse')}</span>
+          <span className="site-footer__muted">{t('footer.supportNote')}</span>
           <span className="site-footer__muted">{t('footer.noAccount')}</span>
           <span className="site-footer__muted">{t('footer.noUploads')}</span>
         </div>

@@ -653,7 +653,7 @@ export function ImportDialog({
                   className="mt-0.5 shrink-0"
                   aria-hidden="true"
                 />
-                <p>{t("import.jsonRestored")}</p>
+                <p>{t("import.backupRestored")}</p>
               </div>
             ) : null}
 

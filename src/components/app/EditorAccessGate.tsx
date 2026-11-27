@@ -252,7 +252,7 @@ export function EditorAccessGate({ children }: EditorAccessGateProps) {
   // Do not flash an account's workspace while the server's "no session" is
   // being turned into a reload into the guest database.
   if (state === 'signedOut' && scope.kind === 'user') return <EditorBootScreen />
-  // A signed-out visitor edits the guest workspace (one CV, no wall). The
+  // A signed-out visitor edits the guest workspace (no CV cap, no wall). The
   // account is offered from the top bar instead of blocking the editor.
   if (session?.user) {
     if (session.user.id !== bootUserId) return <EditorBootScreen />

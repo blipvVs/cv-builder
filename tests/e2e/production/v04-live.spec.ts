@@ -56,9 +56,7 @@ test.describe('live v0.4 — guest, blank frame, support', () => {
     await page.goto('/', { waitUntil: 'load' })
     await page.locator('.site-header').getByRole('link', { name: 'Support' }).click()
     await expect(page).toHaveURL(/\/support$/)
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-      'cv-builder is free for everyone',
-    )
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Keep cv-builder free')
     const coffee = page.getByTestId('support-coffee')
     await expect(coffee).toHaveAttribute('href', 'https://www.buymeacoffee.com/localcvbuilder')
     await expect(page.locator('a[href*="github.com"]')).toHaveCount(0)

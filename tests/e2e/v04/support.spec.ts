@@ -19,10 +19,8 @@ test.describe('v0.4 H — /support', () => {
     await page.locator('.site-header').getByRole('link', { name: 'Support' }).click()
     await expect(page).toHaveURL(/\/support$/)
 
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-      'cv-builder is free for everyone',
-    )
-    await expect(page.locator('main')).toContainText('No subscription, no paywall, no paid tier')
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Keep cv-builder free')
+    await expect(page.locator('main')).toContainText('has no paid tier and does not sell data')
     await expect(page.locator('main')).toContainText(
       'No CV content, account detail or email address is passed',
     )

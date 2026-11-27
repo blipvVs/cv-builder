@@ -125,8 +125,8 @@ function seededVersions(): { versions: ResumeVersion[]; activeVersionId: string;
     theme: { ...DEFAULT_THEME, template: 'modern', accentColor: '#334155', pageLimit: 3 },
   }
   return {
-    // A signed-out workspace holds exactly one CV; the second seeded sample is
-    // for accounts, where five slots exist and the manager has something to show.
+    // A signed-out workspace seeds one sample CV; accounts get a second one so
+    // the manager has more than a single row to show.
     versions: accountWorkspace ? [frontend, fullstack] : [frontend],
     activeVersionId: frontend.id,
     data: structuredClone(frontend.data),
