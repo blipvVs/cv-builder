@@ -15,6 +15,20 @@ import { expect, type Page } from '@playwright/test'
  */
 const AUTH_WORKER_ABSENT = /\/api\/auth\//i
 
+/**
+ * Cloudflare's edge adds RUM and a challenge bootstrap. Those are not our
+ * scripts and their console noise is not a regression; the CSP policy allows
+ * the RUM origins and intentionally blocks the inline challenge bootstrap
+ * (docs/CSP.md §9). Local previews never load them.
+ */
+const CLOUDFLARE_INJECTED =
+  /cloudflareinsights\.com|\/cdn-cgi\/challenge-platform\/|static\.cloudflareinsights\.com/i
+
+function isIgnoredNoise(text: string, location: string) {
+  return AUTH_WORKER_ABSENT.test(text) || AUTH_WORKER_ABSENT.test(location) ||
+    CLOUDFLARE_INJECTED.test(text) || CLOUDFLARE_INJECTED.test(location)
+}
+
 export interface PageGuard {
   consoleErrors: string[]
   pageErrors: string[]
@@ -36,7 +50,7 @@ export async function attachConsoleGuard(page: Page): Promise<PageGuard> {
     if (message.type() !== 'error') return
     const text = message.text()
     const location = message.location()?.url ?? ''
-    if (AUTH_WORKER_ABSENT.test(text) || AUTH_WORKER_ABSENT.test(location)) return
+    if (isIgnoredNoise(text, location)) return
     const line = describe(text, location)
     if (seen.has(line)) return
     seen.add(line)
@@ -45,7 +59,7 @@ export async function attachConsoleGuard(page: Page): Promise<PageGuard> {
 
   page.on('pageerror', (error) => {
     const line = error.stack || error.message
-    if (AUTH_WORKER_ABSENT.test(line)) return
+    if (isIgnoredNoise(line, '')) return
     pageErrors.push(line)
   })
 
@@ -72,7 +86,7 @@ export async function attachConsoleGuard(page: Page): Promise<PageGuard> {
         .evaluate(() => (window as unknown as { __qaRejections?: string[] }).__qaRejections ?? [])
         .catch(() => [] as string[])
       rejections.push(
-        ...collected.filter((line) => !AUTH_WORKER_ABSENT.test(line) && !rejections.includes(line)),
+        ...collected.filter((line) => !isIgnoredNoise(line, '') && !rejections.includes(line)),
       )
 
       expect

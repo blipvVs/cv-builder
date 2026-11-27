@@ -6,6 +6,7 @@ import {
   CSP_URL,
   collectCspViolations,
   describeViolation,
+  isCloudflareInjected,
   readCspViolations,
 } from '../support/csp'
 
@@ -66,8 +67,12 @@ const IMPORT_FIXTURE = {
 }
 
 async function assertNoViolations(page: Page, step: string) {
-  const violations = await readCspViolations(page)
-  console.log(`[csp] ${step}: ${violations.length} violation(s)`)
+  const all = await readCspViolations(page)
+  const violations = all.filter((violation) => !isCloudflareInjected(violation))
+  const ignored = all.length - violations.length
+  console.log(
+    `[csp] ${step}: ${violations.length} violation(s)${ignored ? `, ${ignored} Cloudflare-injected ignored` : ''}`,
+  )
   expect(
     violations.map(describeViolation),
     `${step}：CSP violation（directive / blockedURI / sourceFile）`,
@@ -158,7 +163,8 @@ test.describe('enforced CSP: zero violations', () => {
     await openEditor(page)
     await assertNoViolations(page, '/app 載入')
 
-    // 建立新履歷：TopBar 的版本按鈕 → New blank → 先選模板（v0.3 不允許從零開始）
+    // 建立新履歷：TopBar 的版本按鈕 → New blank → 先選模板。v0.4 建立成功後
+    // 兩個對話框都會關閉，所以要再開一次才看得到清單。
     await page.locator('.version-btn').click()
     await expect(page.getByRole('dialog')).toBeVisible()
     await page.getByRole('button', { name: 'New blank', exact: true }).click()
@@ -167,6 +173,8 @@ test.describe('enforced CSP: zero violations', () => {
     await picker.getByRole('radio').first().click()
     await picker.locator('[data-testid="draft-picker-confirm"]').click()
     await expect(picker).toBeHidden()
+    await expect(page.getByRole('dialog')).toHaveCount(0)
+    await page.locator('.version-btn').click()
     await expect(page.getByRole('dialog')).toContainText('Untitled Resume')
     await page.getByRole('button', { name: 'Close dialog' }).click()
     await expect(page.getByRole('dialog')).toBeHidden()

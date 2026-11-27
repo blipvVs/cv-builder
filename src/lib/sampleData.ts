@@ -1,4 +1,5 @@
 import type { ResumeData, ResumeItem, ResumeSection, SectionType, SkillLevel } from '@/types/resume'
+import { SECTION_LABELS } from '@/lib/constants'
 
 const p = (...lines: string[]) => lines.map((line) => `<p>${line}</p>`).join('')
 const ul = (...items: string[]) => `<ul>${items.map((item) => `<li>${item}</li>`).join('')}</ul>`
@@ -270,8 +271,18 @@ export function createSampleResume(): ResumeData {
   }
 }
 
+/**
+ * A blank CV is not an empty document: it is the frame a person types into.
+ *
+ * v0.4 keeps the four sections they asked for (summary, experience, education,
+ * skills) and marks each one `skeleton`, so the document shows its section
+ * headings even before there is any content. Everything else is empty: no
+ * placeholder company, school or skill — printing it must never look like real
+ * data. Experience and education carry one empty entry so there is a card to
+ * click into; skills carries one empty group for the same reason.
+ */
 export function createBlankResume(): ResumeData {
-  const sample = createSampleResume()
+  const emptyItem = () => createItem()
   return {
     personal: {
       fullName: '',
@@ -288,22 +299,21 @@ export function createBlankResume(): ResumeData {
       photoPosition: 50,
       photoVisible: true,
     },
-    sections: sample.sections.map((section) => ({
-      ...section,
-      items: section.items.slice(0, 1).map((entry) => ({
-        ...entry,
-        title: '',
-        subtitle: '',
-        location: '',
-        startDate: '',
-        endDate: '',
-        current: false,
-        url: '',
-        description: '',
-        skills: [],
-      })),
-      content: '',
-    })),
+    sections: [
+      createSection('summary', SECTION_LABELS.summary, { skeleton: true }),
+      createSection('experience', SECTION_LABELS.experience, {
+        skeleton: true,
+        items: [emptyItem()],
+      }),
+      createSection('education', SECTION_LABELS.education, {
+        skeleton: true,
+        items: [emptyItem()],
+      }),
+      createSection('skills', SECTION_LABELS.skills, {
+        skeleton: true,
+        items: [emptyItem()],
+      }),
+    ],
   }
 }
 

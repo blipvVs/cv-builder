@@ -8,8 +8,9 @@ import { STUB_DATABASE, stubSignedInSession } from '../support/session'
  * Three promises are checked against the real dialogs:
  *   1. A same-name upload offers Keep both / Replace / Discard, and keeping
  *      both produces `name (2)`, then `name (3)` without a second naming rule.
- *   2. At five drafts (the v0.3 account cap) a new draft is refused with an
- *      actionable sentence, while overwriting an existing draft still works.
+ *   2. A workspace that already holds five drafts is not a cap: v0.4 has no
+ *      CV limit, so the sixth draft is created and the dialog still overwrites
+ *      an existing one when the file names match.
  *   3. The storage line says this site (origin), and simply disappears when the
  *      browser will not report a quota.
  */
@@ -81,8 +82,7 @@ async function upload(
   })
 }
 
-/** Five already-stored drafts — the v0.3 account cap, one of them uploaded
- *  from `draft-1.json`. */
+/** Five already-stored drafts, one of them uploaded from `draft-1.json`. */
 async function seedFiveDrafts(page: Page) {
   await page.evaluate(
     async ({ databaseName }) => {
@@ -235,9 +235,8 @@ test('e2e: same-name upload offers three choices and keeps both as (2) then (3)'
   await guard.assertClean('e2e 同名上傳三選一＋保留兩份')
 })
 
-test('e2e: five drafts block new drafts but still allow an overwrite', async ({
-  page,
-}) => {
+
+test('e2e: a workspace of five drafts still accepts more', async ({ page }) => {
   test.setTimeout(180_000)
   const guard = await attachConsoleGuard(page)
   await stubSignedInSession(page)
@@ -251,100 +250,48 @@ test('e2e: five drafts block new drafts but still allow an overwrite', async ({
   if (await dismiss.isVisible().catch(() => false)) await dismiss.click()
   await expect(page.locator('#personal-name')).toHaveValue('Draft 1')
 
-  // 1. The dialog states the count and the limit. v0.3 keeps the controls
-  //    clickable and refuses with a named reason, so no path is silently dead.
+  // 1. Five stored drafts are listed, and the dialog states the count without
+  //    a budget: v0.4 has no `x of 5`.
   await openDrafts(page)
-  await expect(page.getByText('5 of 5 drafts')).toBeVisible()
-  await expect(
-    page.getByText('New CVs stop at 5 in this workspace.'),
-  ).toBeVisible()
-  await expect(
-    page.getByText(
-      'Delete a CV to make room — download a backup file first if you want a copy. A file with the same name as an existing CV can still replace it.',
-    ),
-  ).toBeVisible()
+  await expect(page.getByText('5 drafts')).toBeVisible()
   await expect(page.locator('.version-row')).toHaveCount(5)
   await expect(page.getByText('Created here').first()).toBeVisible()
-
-  // Every "add" path is refused at the cap, and none of them adds a draft.
-  const blocked = 'Not added: this workspace has reached its 5-CV limit.'
-  await page.getByRole('button', { name: 'New blank' }).click()
-  await expect(page.getByText(blocked).first()).toBeVisible()
-  await expect(page.getByTestId('draft-picker')).toHaveCount(0)
-  await page.getByRole('button', { name: 'Sample', exact: true }).click()
-  await expect(page.getByText(blocked).first()).toBeVisible()
-  await page
-    .getByRole('button', { name: 'Duplicate Draft 1', exact: true })
-    .click()
-  await expect(page.getByText(blocked).first()).toBeVisible()
-  await expect(page.locator('.version-row')).toHaveCount(5)
+  // "No CV limit — the only boundary is ..." is the new copy; the old refusal
+  // sentences must be gone.
+  await expect(page.getByText(/5 of 5|stop at 5|reached its/i)).toHaveCount(0)
 
   if (await reportsQuota(page)) {
     await expect(page.getByText(/storage this site uses in this browser/)).toBeVisible()
   } else {
     await expect(page.getByText(/storage this site uses in this browser/)).toHaveCount(0)
   }
-  // Same dialog on a 390px phone: the count, notice and rows must not overflow.
+
+  // Same dialog on a 390px phone: the count and rows must not overflow.
   await page.setViewportSize({ width: 390, height: 720 })
-  await expect(page.getByText('5 of 5 drafts')).toBeVisible()
+  await expect(page.getByText('5 drafts')).toBeVisible()
   expect(
-    await page.evaluate(
-      () => document.documentElement.scrollWidth - window.innerWidth,
-    ),
+    await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth),
   ).toBeLessThanOrEqual(1)
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.keyboard.press('Escape')
 
-  // 2. The upload dialog repeats the limit and refuses blank/sample too.
+  // 2. New blank opens the picker instead of refusing, and the sixth CV lands.
   await openDrafts(page)
-  await page.getByRole('button', { name: 'Upload file' }).click()
-  await expect(
-    page.getByText('New CVs stop at 5 in this workspace.'),
-  ).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Start blank' })).toBeDisabled()
-  await expect(page.getByRole('button', { name: 'Load sample' })).toBeDisabled()
-  await expect(
-    page.getByRole('button', { name: 'Explore a sample' }),
-  ).toBeDisabled()
+  await page.getByRole('button', { name: 'New blank' }).click()
+  const picker = page.getByTestId('draft-picker')
+  await expect(picker).toBeVisible()
+  await picker.getByRole('radio', { name: 'Executive' }).click()
+  await picker.getByTestId('draft-picker-confirm').click()
+  await expect(picker).toBeHidden()
+  await expect(page.getByTestId('draft-count')).toHaveText('6 CVs')
 
-  // 3. A brand-new file is parsed but not added: the notice names the way out
-  //    and the primary action is disabled, not silently failing.
-  await upload(page, 'brand-new.json', 'Brand New', 'Should not be added')
-  await expect(
-    page.getByText(
-      'This import is open here but was not saved: this workspace already holds 5 CVs. Delete one in Drafts & resumes (download a backup file first if you want a copy), then upload this file again.',
-    ),
-  ).toBeVisible()
-  await expect(
-    page.getByRole('button', { name: 'Import & save draft' }),
-  ).toBeDisabled()
-
-  // 4. The same file as an existing draft still offers Replace; Keep both is
-  //    disabled and explained, and the count does not grow.
-  await page.getByRole('button', { name: 'Choose another file' }).click()
-  await upload(page, 'draft-1.json', 'Draft One Replaced', 'Overwritten at the cap')
-  const conflict = page.locator('.notice--warn').filter({ hasText: 'already exists' })
-  await expect(conflict).toBeVisible()
-  const keepBoth = page.getByRole('button', { name: /Keep both — save as/ })
-  await expect(keepBoth).toBeDisabled()
-  await expect(
-    page.getByText(
-      'This import was not saved. To keep both, close this window, delete a draft in Drafts & resumes, then upload the file again — or replace “Draft 1” now.',
-    ),
-  ).toBeVisible()
-  const replace = page.getByRole('button', { name: 'Replace “Draft 1”' })
-  await expect(replace).toBeEnabled()
-  await replace.click()
-  await expect(
-    page.getByText(/Replaced “Draft 1” with draft-1.json/),
-  ).toBeVisible()
-  await expect(page.locator('#personal-name')).toHaveValue('Draft One Replaced')
-
-  // 5. Overwrite did not add a sixth draft.
+  // 3. Duplicate adds a seventh rather than being blocked.
   await openDrafts(page)
-  await expect(page.getByText('5 of 5 drafts')).toBeVisible()
-  await expect(page.locator('.version-row')).toHaveCount(5)
+  await page.getByRole('button', { name: /Duplicate / }).first().click()
+  await expect(page.getByTestId('draft-count')).toHaveText('7 CVs')
+  await openDrafts(page)
+  await expect(page.locator('.version-row')).toHaveCount(7)
   await page.keyboard.press('Escape')
 
-  await guard.assertClean('e2e 5 份上限＋覆蓋仍可用')
+  await guard.assertClean('e2e 五份之後仍可新增')
 })

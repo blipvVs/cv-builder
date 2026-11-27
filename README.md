@@ -1,4 +1,4 @@
-# cv-builder — Commercial Resume Builder & CV Editor
+# cv-builder — a local-first CV editor
 
 A private, deterministic resume editor in the spirit of Reactive Resume, FlowCV and
 OpenResume. cv-builder ships eight document templates, a live A4/Letter canvas, a rule-based
@@ -47,6 +47,35 @@ field, so the Node version is only enforced by CI and Pages.
 
 ---
 
+## Open source
+
+cv-builder is free to use and open source under the [MIT licence](LICENSE). The source
+lives at <https://github.com/ssgterrence/cv-builder>; **that repository is not public yet**,
+so the site deliberately does not link to it until the pre-public checklist in
+[SECURITY.md](SECURITY.md) has been run (full-history secret scan, build output scan) and
+the owner has flipped it public. The single switch is `GITHUB_LINK_ENABLED` in
+`src/lib/site.ts`.
+
+There is no paid tier, no commercial edition and no hosted sync: every template, export and
+draft is included, and the only support the project asks for is an optional, outbound
+"buy me a coffee" link on `/support`. The editor stays local-first — imported files are
+parsed on the device and CV content is never sent to a server, so running the project
+yourself needs no document backend.
+
+Run the checks the project uses before opening a pull request:
+
+```bash
+npm ci
+npm run typecheck        # strict TypeScript, app + tests
+npm run typecheck:worker # the auth Worker
+npm run build            # type-check + production bundle in dist/
+npm test                 # Playwright (npx playwright install chromium first)
+```
+
+Security reports go to the address in [SECURITY.md](SECURITY.md), never to a public issue.
+
+---
+
 ## Routes
 
 | Path | Page |
@@ -58,6 +87,7 @@ field, so the Node version is only enforced by CI and Pages.
 | `/privacy` | Privacy policy |
 | `/terms` | Terms of service |
 | `/contact` | Contact and security disclosure |
+| `/support` | Optional support: free, public, no paid tier |
 
 The app is a static SPA. The SPA fallback comes from the Workers assets setting
 `not_found_handling = "single-page-application"` in `wrangler.toml`; there is no

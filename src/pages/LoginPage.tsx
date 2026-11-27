@@ -166,7 +166,9 @@ export function LoginPage() {
       setError({ key: 'login.signOutRemoveFailed' })
       return
     }
-    window.location.replace('/app')
+    // v0.4: signing out returns to the public landing page, not to the guest
+    // editor. The guest workspace is still on this browser for next time.
+    window.location.replace('/')
   }
 
   const deleteAccount = async () => {

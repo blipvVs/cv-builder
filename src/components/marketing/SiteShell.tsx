@@ -4,6 +4,7 @@ import { FileText, Moon, Sun } from 'lucide-react'
 import { useUiStore } from '@/store/useUiStore'
 import { useT } from '@/i18n'
 import { APP_VERSION_LABEL } from '@/lib/version'
+import { GITHUB_URL, GITHUB_LINK_ENABLED } from '@/lib/site'
 import type { MessageKey } from '@/i18n'
 import { LanguageSwitcher } from '@/components/i18n/LanguageSwitcher'
 
@@ -12,6 +13,7 @@ const SITE_LINKS: Array<{ href: string; key: MessageKey }> = [
   { href: '/#templates', key: 'site.nav.templates' },
   { href: '/#privacy', key: 'site.nav.privacy' },
   { href: '/#faq', key: 'site.nav.faq' },
+  { href: '/support', key: 'site.nav.support' },
 ]
 
 export function BrandMark({ compact = false }: { compact?: boolean }) {
@@ -108,6 +110,21 @@ export function SiteFooter() {
           <a href="/contact">{t('footer.contact')}</a>
           <a href="/login">{t('footer.signIn')}</a>
           <a href="/#privacy">{t('footer.howStorage')}</a>
+          <a href="/support">{t('footer.support')}</a>
+          {/* The GitHub link stays off until the repository is public; a 404 on
+              a free product reads as a broken promise. See src/lib/site.ts. */}
+          {GITHUB_LINK_ENABLED ? (
+            <a href={GITHUB_URL} target="_blank" rel="noreferrer noopener">
+              {t('footer.github')}
+            </a>
+          ) : null}
+          {GITHUB_LINK_ENABLED ? (
+            <a href={`${GITHUB_URL}/blob/main/LICENSE`} target="_blank" rel="noreferrer noopener">
+              {t('footer.license')}
+            </a>
+          ) : (
+            <span className="site-footer__muted">{t('footer.license')}</span>
+          )}
         </div>
         <div className="site-footer__col">
           <h2>{t('footer.status')}</h2>

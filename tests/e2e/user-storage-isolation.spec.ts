@@ -349,17 +349,21 @@ test('signing out with removal deletes that account and only that account', asyn
   await page.getByRole('button', { name: 'Sign out' }).click()
   await page.getByRole('button', { name: 'Remove and sign out' }).click()
 
-  // The account's CVs are gone from this browser; signing out lands in the
-  // guest workspace, which is seeded fresh and never re-opens that account.
-  await expect(page.locator(PREVIEW)).toBeVisible({ timeout: 60_000 })
-  await expect(page.getByTestId('editor-sign-in-wall')).toHaveCount(0)
+  // The account's CVs are gone from this browser; v0.4 signs out to the
+  // landing page, and the guest workspace is a separate database.
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible({ timeout: 60_000 })
+  await expect(page).toHaveURL(/\/$/)
   await expect
     .poll(() => storedDatabases(page))
     .not.toContain('cvbuilder.cv.u.acct-out')
 
-  // Signing in again starts from the sample: nothing was left behind.
+  // Open the guest workspace once so it is seeded, then sign in again: the
+  // claim dialog is the only thing between the two, and moving the draft in
+  // is what a person continuing their work would choose.
+  await page.goto('/app', { waitUntil: 'domcontentloaded' })
+  await expect(page.locator(PREVIEW)).toBeVisible({ timeout: 60_000 })
   signedIn = true
-  await page.reload({ waitUntil: 'domcontentloaded' })
+  await page.goto('/app', { waitUntil: 'domcontentloaded' })
   // The workspace seeded while signed out holds one draft, so the claim dialog
   // comes first; the account continues with that same sample.
   const claim = page.getByRole('dialog')
@@ -375,16 +379,16 @@ test('signing out with removal deletes that account and only that account', asyn
 })
 
 /**
- * Same dialog as the test above: the export path must not remove anything until
- * the person confirms the files were saved.
+ * The offer shown when a signed-out workspace already has drafts. v0.4 makes
+ * the move optional: "Save a copy" only downloads (nothing is removed), and
+ * "Not now" opens the account while the guest workspace stays as it was.
  */
-test('guest drafts are removed only after the download is confirmed', async ({ page }) => {
+test('guest drafts survive "Save a copy" and "Not now"', async ({ page }) => {
   test.setTimeout(180_000)
   const guard = await attachConsoleGuard(page)
   const account = fakeSession({ userId: 'acct-confirm', email: 'confirm@localcvbuilder.test' })
 
-  // A signed-out workspace with one draft. `/app` is behind the sign-in wall,
-  // so the draft is seeded the way a pre-T1 build would have left it.
+  // A signed-out workspace with one draft.
   await stubSignedOutSession(page)
   await page.goto('/', { waitUntil: 'domcontentloaded' })
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible({ timeout: 30_000 })
@@ -400,22 +404,24 @@ test('guest drafts are removed only after the download is confirmed', async ({ p
   const dialog = page.getByRole('dialog')
   await expect(dialog).toBeVisible({ timeout: 60_000 })
   await expect(dialog).toContainText('1 draft')
+  // The default (autofocused) choice is to leave them where they are.
+  await expect(dialog.getByRole('button', { name: /Not now/ })).toBeFocused()
 
-  // First click only starts the downloads; a blocked download cannot throw, so
-  // the drafts must still be here until the person says they are saved.
-  await page.getByRole('button', { name: /Save a copy, then remove them/i }).click()
-  await expect(dialog).toContainText(/Nothing is removed until you confirm/i)
-  expect(await storedDatabases(page)).toContain('cvbuilder.cv.guest')
+  // "Save a copy" only downloads: the guest drafts must still be here.
+  await page.getByRole('button', { name: /^Save a copy$/i }).click()
+  await expect.poll(() => storedDatabases(page)).toContain('cvbuilder.cv.guest')
 
-  await page.getByRole('button', { name: /I saved them/i }).click()
+  // "Not now" opens the account workspace without moving or deleting them.
+  await page.getByRole('button', { name: /Not now/ }).click()
 
   await expect(page.locator(PREVIEW)).toBeVisible({ timeout: 60_000 })
-  await expect.poll(() => storedDatabases(page)).not.toContain('cvbuilder.cv.guest')
+  expect(await storedDatabases(page)).toContain('cvbuilder.cv.guest')
+  expect(await storedDatabases(page)).toContain('cvbuilder.cv.u.acct-confirm')
 
   // A first visit that never adopts a legacy database leaves no empty shells.
   const names = await storedDatabases(page)
   expect(names).not.toContain('cvbuilder.cv')
   expect(names).not.toContain('dossier.cv')
 
-  await guard.assertClean('guest draft download confirmation')
+  await guard.assertClean('guest draft offer is optional')
 })

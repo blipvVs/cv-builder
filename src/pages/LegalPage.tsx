@@ -39,8 +39,10 @@ function Privacy() {
         </li>
         <li>Importing a PDF, DOCX, TXT or JSON file happens on your device.</li>
         <li>
-          The editor opens without an account for one CV. A free sign-in gives
-          each account its own workspace in this browser and room for five.
+          The editor opens without an account, and there is no limit on how
+          many CVs you keep. A free sign-in gives each account its own
+          workspace in this browser. Storage space, not a plan, is the only
+          boundary.
         </li>
         <li>We do not sell personal data or use advertising cookies.</li>
         <li>
@@ -73,9 +75,10 @@ function Privacy() {
 
       <h2>4. Accounts and local drafts</h2>
       <p>
-        An account is optional. Without one, you can write and export one CV.
-        Signing in gives each account its own workspace in this browser and room
-        for up to five CVs. When you sign in, Better Auth stores an email address
+        An account is optional. Without one, you can write, keep and export as
+        many CVs as this browser can store. Signing in gives each account its
+        own workspace in this browser, with the same freedom — no paid tier and
+        no CV count limit. When you sign in, Better Auth stores an email address
         or OAuth subject identifier and a session record. No CV content, photo or
         draft is sent to us or stored on our servers.
       </p>
@@ -174,8 +177,9 @@ function Terms() {
       <h2>1. The service</h2>
       <p>
         cv-builder provides a browser-based CV editor. The document is stored
-        locally in your browser. One CV can be written without an account;
-        signing in allows up to five. We do not guarantee that a local copy will
+        locally in your browser. The editor works without an account and has no
+        CV count limit; signing in gives each account its own local workspace.
+        We do not guarantee that a local copy will
         survive browser cleanup, private browsing, storage pressure or device
         loss. Download a backup file for anything important.
       </p>

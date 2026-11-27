@@ -23,9 +23,15 @@ import { inspectPdf, type PdfInspection } from '../../support/pdf-text'
  */
 export const PREVIEW = '.stage'
 
-/** Decided by the owner on 2026-11-26 (see `.handoff/task-qa-v0.3.md`). */
-export const DRAFT_CAP = 5
-export const GUEST_CAP = 1
+/**
+ * v0.4 removed the draft cap: an account and the signed-out workspace both
+ * hold as many CVs as the browser can store. Kept as named constants so a test
+ * can say "this is the budget" instead of hard-coding a number that no longer
+ * exists (and so a regression that reintroduces a page/draft count is loud).
+ */
+export const DRAFT_CAP = Number.POSITIVE_INFINITY
+export const GUEST_CAP = Number.POSITIVE_INFINITY
+/** Preview pages per CV are still three in v0.4. */
 export const PAGE_CAP = 3
 
 /** `V03_E2E=1` turns the "not implemented yet" tests into real runs. */
@@ -38,10 +44,6 @@ export function pendingV03(requirement: string) {
 
 export function templatePicker(page: Page) {
   return page.locator('[data-testid="draft-picker"]')
-}
-
-export function limitHint(page: Page) {
-  return page.locator('[data-testid="draft-limit-hint"]')
 }
 
 export function versionLabel(page: Page) {
@@ -73,17 +75,20 @@ export async function openDrafts(page: Page) {
   return dialog
 }
 
-/** The `x / 5` counter the owner asked for. Opens the drafts dialog if needed. */
+/**
+ * The `N CVs` counter in the top bar.
+ *
+ * v0.4 dropped the denominator (`3 / 5` → `3 CVs`): there is no budget left to
+ * show. `limit` is reported as `Infinity` so callers written for v0.3 keep
+ * working without asserting a number that no longer exists.
+ */
 export async function draftCount(page: Page): Promise<{ count: number; limit: number }> {
-  const wasOpen = await page.getByRole('dialog').isVisible().catch(() => false)
-  if (!wasOpen) await openDrafts(page)
   const label = page.locator('[data-testid="draft-count"]')
   await expect(label).toBeVisible()
-  const text = (await label.textContent()) ?? ''
-  const match = text.match(/(\d+)\s*\/\s*(\d+)/)
-  if (!wasOpen) await page.keyboard.press('Escape')
-  if (!match) throw new Error(`[data-testid="draft-count"] is not "x / y": ${JSON.stringify(text)}`)
-  return { count: Number(match[1]), limit: Number(match[2]) }
+  const text = ((await label.textContent()) ?? '').trim()
+  const match = text.match(/^(\d+)\s+(CVs?|履歷|简历|件の CV|건의 CV)$/)
+  if (!match) throw new Error(`[data-testid="draft-count"] is not "N CVs": ${JSON.stringify(text)}`)
+  return { count: Number(match[1]), limit: Number.POSITIVE_INFINITY }
 }
 
 /** Preview page counter, e.g. `2 / 3 pages` → 2. */

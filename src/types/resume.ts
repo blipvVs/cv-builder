@@ -97,8 +97,14 @@ export interface ResumeSection {
   headingFontFamily?: string
   /** Body text multiplier for this section (0.85–1.35). 1 keeps the global size. */
   fontScale?: number
-  /** Heading multiplier for this section (0.7–2). 1 keeps the template size. */
+  /** Heading multiplier for this section's title (0.7–2). 1 keeps the template size. */
   headingScale?: number
+  /**
+   * A section that belongs to the frame of a brand-new blank CV: its title is
+   * shown even while it has no content, so the page opens with the structure
+   * the person is about to fill in. Never set on sample or imported data.
+   */
+  skeleton?: boolean
   items: ResumeItem[]
 }
 

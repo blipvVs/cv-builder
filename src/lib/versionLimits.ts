@@ -1,49 +1,47 @@
 /**
  * How many drafts one workspace may keep.
  *
- * v0.3: a signed-in account holds five CVs; the signed-out workspace holds one
- * so a visitor can try the editor and still meets a clear reason to sign in
- * before keeping a second. Every creation path (new, sample, import, duplicate,
- * restore from a snapshot that adds a copy) goes through `canAddVersion`, so
- * the number cannot drift between the store and the UI.
+ * v0.4: no limit. A signed-in account and the signed-out workspace both hold as
+ * many CVs as the browser has room for; the only boundary is IndexedDB quota,
+ * which surfaces as an actionable save error instead of a document cap.
  *
- * The old 30-draft soft cap is gone; the constant name is kept because the
- * cloud-copy code that still exists on older branches imports it.
+ * The functions below are kept because every creation path (new, sample,
+ * import, duplicate, restore from a snapshot, guest claim) already routes
+ * through `canAddVersion` / `wouldExceedVersionCap`. Returning true / false here
+ * is what makes "unlimited" a single-place decision instead of six call-site
+ * edits that can drift.
  */
 
-export const GUEST_DOCUMENT_LIMIT = 1
-export const ACCOUNT_DOCUMENT_LIMIT = 5
+export const GUEST_DOCUMENT_LIMIT = Number.POSITIVE_INFINITY
+export const ACCOUNT_DOCUMENT_LIMIT = Number.POSITIVE_INFINITY
 
-/** @deprecated v0.3 uses per-workspace limits; kept for older callers. */
+/** @deprecated v0.3 used per-workspace limits; kept for older callers. */
 export const VERSION_SOFT_CAP = ACCOUNT_DOCUMENT_LIMIT
 
-export function documentLimitFor(scope: 'guest' | 'account'): number {
-  return scope === 'account' ? ACCOUNT_DOCUMENT_LIMIT : GUEST_DOCUMENT_LIMIT
+export function documentLimitFor(_scope: 'guest' | 'account'): number {
+  return ACCOUNT_DOCUMENT_LIMIT
 }
 
+/** v0.4 has no near/full states: storage, not a count, is the boundary. */
 export type VersionCapacity = 'ok' | 'near' | 'full'
 
-/** The dialog starts warning one slot before the limit. An empty workspace is
- *  never "near": at a limit of one (a visitor) `0 / 1` would otherwise read as
- *  a warning the moment the editor opens. */
-export function versionCapacity(count: number, limit = ACCOUNT_DOCUMENT_LIMIT): VersionCapacity {
-  if (!Number.isFinite(count) || count <= 0 || count < limit - 1) return 'ok'
-  if (count < limit) return 'near'
-  return 'full'
+export function versionCapacity(_count: number, _limit = ACCOUNT_DOCUMENT_LIMIT): VersionCapacity {
+  return 'ok'
 }
 
-/** Whether another draft may be added. Overwriting never calls this. */
-export function canAddVersion(count: number, limit = ACCOUNT_DOCUMENT_LIMIT): boolean {
-  return count < limit
+/** Whether another draft may be added. Always true since v0.4. */
+export function canAddVersion(_count: number, _limit = ACCOUNT_DOCUMENT_LIMIT): boolean {
+  return true
 }
 
-/** Whether a bulk move of `incomingCount` drafts would go past the cap. */
+/** Whether a bulk move of `incomingCount` drafts would go past the cap. Never
+ *  since v0.4 — a guest claim merges everything the guest workspace holds. */
 export function wouldExceedVersionCap(
-  existingCount: number,
-  incomingCount: number,
-  limit = ACCOUNT_DOCUMENT_LIMIT,
+  _existingCount: number,
+  _incomingCount: number,
+  _limit = ACCOUNT_DOCUMENT_LIMIT,
 ): boolean {
-  return existingCount + incomingCount > limit
+  return false
 }
 
 /**

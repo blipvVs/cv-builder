@@ -1,6 +1,6 @@
 # CSP：強制政策、Report-Only 與違規聚合
 
-最後更新：2026-11-24（M1 ③）
+最後更新：2026-11-27（v0.4，Cloudflare RUM 放行；見 §9）
 
 這一頁說明 `public/_headers` 裡那條 CSP 為什麼長這樣、Report-Only 收什麼、
 刻意不收什麼，以及一週後怎麼判斷能不能把報告模式收掉。
@@ -28,11 +28,11 @@ form-action 'self'
 | 指令 | 值 | 為什麼 |
 | --- | --- | --- |
 | `default-src` | `'self'` | 沒列到的資源一律只准同源，避免新功能默默引入外部網域。 |
-| `script-src` | `'self'` | 沒有任何 inline script；主題初始化腳本已外置成 `/theme-init.js`（見 §2）。沒有 `'unsafe-eval'`：`zod` 以 `jitless` 關掉 `new Function` 探測（見 §3）。 |
+| `script-src` | `'self' https://static.cloudflareinsights.com` | 沒有任何 inline script；主題初始化腳本已外置成 `/theme-init.js`（見 §2）。Cloudflare Web Analytics（RUM）由邊緣注入，腳本來自 `static.cloudflareinsights.com`，業主要求保留，所以放行這個來源。沒有 `'unsafe-eval'`：`zod` 以 `jitless` 關掉 `new Function` 探測（見 §3）。challenge-platform 的 inline bootstrap 不放行（見 §9）。 |
 | `style-src` | `'self' 'unsafe-inline'` | React／Tiptap／Radix 會寫 inline `style` 屬性與動態樣式。`'unsafe-inline'` 只放寬樣式，不放寬 script；XSS 要執行 JavaScript 仍被 `script-src 'self'` 擋住。 |
 | `img-src` | `'self' data: blob:` | 照片以 data URL 存在 IndexedDB；`html2canvas-pro` 與列印預覽會產生 blob 圖片。不允許 `https:`，匯入的外部圖片網址不會被載入。 |
 | `font-src` | `'self' data:` | 所有字型（含 Noto Sans/Serif TC）由 `@fontsource` 打包進 `dist/assets`，沒有 CDN。 |
-| `connect-src` | `'self'` | 前端只呼叫同源 `/api/*`（登入、加密備份、違規報告）。沒有任何 analytics 或第三方端點。 |
+| `connect-src` | `'self' https://cloudflareinsights.com` | 前端只呼叫同源 `/api/*`（登入、違規報告），加上 Cloudflare RUM 的 beacon 端點（`cloudflareinsights.com`）。沒有任何其他 analytics 或第三方端點；CV 內容永不外送。 |
 | `worker-src` | `'self' blob:` | pdf.js 的 worker 由打包後的同源檔案載入，備援路徑會用 blob worker；service worker `/sw.js` 也走這條。 |
 | `frame-src` | `'self' blob: data: about:` | 列印與 PDF 匯出用同源／blob iframe；`about:` 是空白 iframe 的預設值。 |
 | `object-src` | `'none'` | 不用 `<object>`／`<embed>`。 |
@@ -156,3 +156,45 @@ Playwright 會另起一個 server（`tests/support/csp-server.mjs`），把
   CSP 回歸一定要跑上面那條測試，不能只看 preview。
 - 報告模式只覆蓋「瀏覽器實際執行到的路徑」；沒人走到的功能不會出現在表裡，
   仍要靠 E2E 補。
+
+## 9. Cloudflare RUM 與 challenge-platform（v0.4，2026-11-27）
+
+業主 2026-11-27 定案：**保留 Cloudflare Web Analytics 注入**（安全監控理由），
+也不要再把它當成測試失敗。這代表政策必須合法放行它的兩個來源：
+
+| 注入 | 來源 | 處理 |
+| --- | --- | --- |
+| RUM script（`/cdn-cgi/.../beacon.min.js` 由邊緣改寫） | `https://static.cloudflareinsights.com` | `script-src` 放行 |
+| RUM beacon（`POST /cdn-cgi/rum`） | `https://cloudflareinsights.com` | `connect-src` 放行 |
+| challenge-platform bootstrap（inline `<script>`） | 邊緣注入的 inline script | **不放行**（見下） |
+
+### 為什麼不放 `'unsafe-inline'`
+
+Cloudflare 的 Bot Fight／Managed Challenge 會在 HTML 裡注入一段 inline
+script（`window.__CF$cv$params` 之類）。要讓它執行，唯一辦法是
+`script-src 'unsafe-inline'`（或 nonce／hash，但內容由邊緣動態產生，我們拿不到
+穩定的 hash）。這件事的代價是**整個站的 XSS 防線被拆掉**：任何一處 HTML 注入
+都能直接執行 script，而這個產品處理的是使用者貼上的自由文字（匯入的 PDF／
+DOCX 內文）。RUM 的統計 beacon 與 challenge 的統計欄位都不影響 challenge
+本身是否通過，只影響它的遙測；用 `'unsafe-inline'` 換這段遙測不划算。
+
+因此的取捨：
+
+- challenge 的**外部** script（同源 `/cdn-cgi/challenge-platform/...js`）由
+  `'self'` 正常放行，challenge 流程本身可用。
+- inline bootstrap 會被擋，console 可能出現一筆 `script-src` 違規；那是
+  Cloudflare 的遙測，不是本站功能回歸。
+- 若未來真的需要 challenge 的完整遙測，正確做法是請 Cloudflare 提供可預測的
+  script hash 再加進 `script-src`，而不是開 `'unsafe-inline'`。
+
+### 測試怎麼處理
+
+- `tests/support/console-guard.ts` 把 `cloudflareinsights.com`、
+  `static.cloudflareinsights.com`、`/cdn-cgi/challenge-platform/` 的 console
+  error／pageerror 視為外部噪音，不算本站回歸。
+- `tests/security/csp.spec.ts` 的零違規斷言會過濾 `isCloudflareInjected()`
+  的項目（本機 preview 不會出現，正式站掃描才會）。過濾只針對這三個來源，
+  其他任何 `script-src`／`connect-src` 違規仍然失敗。
+- 這條政策**不是**放寬 `'unsafe-inline'` 或 `'unsafe-eval'`；第 6 節「不為了
+  讓報告變少而放寬 script-src」的規則仍然有效，這次是業主明示要保留的單一
+  合法來源。
