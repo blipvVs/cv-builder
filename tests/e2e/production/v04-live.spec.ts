@@ -59,7 +59,7 @@ test.describe('live v0.4 — guest, blank frame, support', () => {
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Keep cv-builder free')
     const coffee = page.getByTestId('support-coffee')
     await expect(coffee).toHaveAttribute('href', 'https://www.buymeacoffee.com/localcvbuilder')
-    await expect(page.locator('a[href*="github.com"]')).toHaveCount(0)
+    await expect(page.locator('a[href="https://github.com/ssgterrence/cv-builder"]').first()).toBeVisible()
   })
 
   test('the deployed CSP allows Cloudflare RUM and keeps unsafe-inline out of script-src', async ({

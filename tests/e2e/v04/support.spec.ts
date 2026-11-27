@@ -30,8 +30,12 @@ test.describe('v0.4 H — /support', () => {
     await expect(coffee).toHaveAttribute('target', '_blank')
     await expect(coffee).toHaveAttribute('rel', /noreferrer/)
 
-    // The repository is private today: no GitHub link may be rendered.
-    await expect(page.locator('a[href*="github.com"]')).toHaveCount(0)
+    // The repository is public: the support page offers it as another way to
+    // help, and the link resolves.
+    const repo = page.locator('main').getByRole('link', { name: /source code on GitHub/i })
+    await expect(repo).toHaveAttribute('href', 'https://github.com/ssgterrence/cv-builder')
+    const response = await page.request.get('https://github.com/ssgterrence/cv-builder')
+    expect(response.status()).toBe(200)
     // The MIT licence is still stated, as text.
     await expect(page.locator('.site-footer')).toContainText('MIT licensed')
 
