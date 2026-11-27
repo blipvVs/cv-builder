@@ -84,7 +84,9 @@ function SaveState() {
         onClick={saveNow}
       >
         <span className="save-dot" data-state={saveState} aria-hidden="true" />
-        <span>{label}</span>
+        {/* Between 1025px and 1099px the header has room for the dot but not the
+            word, so the text stays in the accessibility tree only. */}
+        <span className="max-[1099px]:sr-only">{label}</span>
       </button>
       {/* The badge above is hidden below 1024px, which used to hide a failed
           save on a phone too. Only the failure is repeated here, so the happy
@@ -178,9 +180,9 @@ export function TopBar({
       </button>
 
       <div className="ml-auto flex items-center gap-1">
-        {/* The header is exactly full at 1280px, so the two passive badges step
-            aside there to make room for the Print button; they return at
-            1400px and up. Every action stays visible. */}
+        {/* 1025–1399px has no room for the passive badges next to the Print
+            button on laptop widths, so they return at 1400px and up. Every
+            action button stays visible and labelled. */}
         <span className="hidden min-[1400px]:inline-flex">
           <span className="chip hide-md" data-testid="app-version" title={t("topbar.versionTitle")}>
             {APP_VERSION_LABEL}
@@ -324,15 +326,20 @@ export function TopBar({
 
         <LanguageSwitcher variant="app" />
 
+        {/* Import and Design keep their icon from 1025px up but only spell the
+            word out from 1400px, so Print fits without clipping Download PDF on
+            1100–1399px laptop windows. The aria-label keeps the accessible name
+            intact while the visible label is hidden. */}
         <Button
           variant="ghost"
           size="sm"
           className="hide-sm"
           onClick={onOpenImport}
           title={t("topbar.uploadTitle")}
+          aria-label={t("topbar.upload")}
         >
           <FileUp size={14} aria-hidden="true" />
-          <span className="hidden lg:inline">{t("topbar.upload")}</span>
+          <span className="hidden min-[1400px]:inline">{t("topbar.upload")}</span>
         </Button>
 
         <Button
@@ -341,9 +348,11 @@ export function TopBar({
           className="hide-sm"
           aria-pressed={designOpen}
           onClick={() => setDesignOpen(!designOpen)}
+          title={t("topbar.design")}
+          aria-label={t("topbar.design")}
         >
           <SlidersHorizontal size={14} aria-hidden="true" />
-          <span className="hidden lg:inline">{t("topbar.design")}</span>
+          <span className="hidden min-[1400px]:inline">{t("topbar.design")}</span>
         </Button>
 
         <Dropdown>
