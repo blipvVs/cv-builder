@@ -6,7 +6,6 @@ import {
   FileText,
   FileUp,
   HardDrive,
-  Loader2,
   Moon,
   MoreHorizontal,
   Pencil,
@@ -35,8 +34,7 @@ import {
 } from "@/components/ui/dropdown";
 import { relativeTime } from "@/lib/utils";
 import { toast } from "@/components/ui/toast";
-import { triggerVectorPdf } from "@/components/preview/PreviewPane";
-import { runSaveResumePdf } from "@/lib/savePdf";
+import { openPdfPreview, triggerVectorPdf } from "@/components/preview/PreviewPane";
 import { useOptionalSession } from "@/hooks/useOptionalSession";
 import { useT } from "@/i18n";
 import { APP_VERSION_LABEL } from "@/lib/version";
@@ -138,11 +136,10 @@ export function TopBar({
   const setDesignOpen = useUiStore((state) => state.setDesignOpen);
   const mobileView = useUiStore((state) => state.mobileView);
   const setMobileView = useUiStore((state) => state.setMobileView);
-  const pdfBusy = useUiStore((state) => state.pdfBusy);
   const { session } = useOptionalSession();
 
   const savePdf = () => {
-    void runSaveResumePdf(t);
+    openPdfPreview();
   };
 
   useEffect(() => {
@@ -386,13 +383,9 @@ export function TopBar({
               <UserRound size={13} aria-hidden="true" />
               {t("topbar.signInAccountShort")}
             </DropdownItem>
-            <DropdownItem
-              className="menu__item"
-              disabled={pdfBusy}
-              onSelect={savePdf}
-            >
+            <DropdownItem className="menu__item" onSelect={savePdf}>
               <FileDown size={13} aria-hidden="true" />
-              {pdfBusy ? t("pdf.working") : t("pdf.download")}
+              {t("pdf.download")}
             </DropdownItem>
             <DropdownItem className="menu__item" onSelect={triggerVectorPdf}>
               <Printer size={13} aria-hidden="true" />
@@ -456,19 +449,12 @@ export function TopBar({
           variant="primary"
           size="sm"
           onClick={savePdf}
-          disabled={pdfBusy}
           title={t("pdf.downloadHint")}
           aria-label={t("pdf.downloadTitle")}
           data-testid="download-pdf"
         >
-          {pdfBusy ? (
-            <Loader2 size={14} className="btn__spin" aria-hidden="true" />
-          ) : (
-            <FileDown size={14} aria-hidden="true" />
-          )}
-          <span className="pdf-label">
-            {pdfBusy ? t("pdf.working") : t("pdf.download")}
-          </span>
+          <FileDown size={14} aria-hidden="true" />
+          <span className="pdf-label">{t("pdf.download")}</span>
         </Button>
       </div>
     </header>

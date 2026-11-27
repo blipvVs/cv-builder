@@ -1,6 +1,7 @@
 # cv-builder — 執行看板
 
-> 最後更新：2026-11-27 熱修 support 頁 CTA 對比（`7cabba5`，**已合併、已部署：Worker `57a49ab6`**，回滾點 `9bf56b30`）。
+> 最後更新：2026-11-27 v0.4.3 rev2 第三個阻塞（打字未提交就滾走會掉字）已修（`6d0bd66`，分支 `feat/pdf-preview-confirm`，**待複驗／未合併／未部署**）。
+> 前情：熱修 support 頁 CTA 對比（`7cabba5`，已合併、已部署：Worker `57a49ab6`，回滾點 `9bf56b30`）。
 > 前情：v0.4.2 追加輪（列印鈕下放到 640px，`e030d91`，Worker `9bf56b30`）。
 > 前情：v0.4.1（`6eb5e12`／`c5e33dd`，Worker `c23af304`）已上線：移除 GitHub／開源、一鍵 Save PDF。
 > 第八輪（landing 輪播控制列改成跨語系一致的 2×2，`feat/landing-mock-polish`，**未合併、未部署**，等業主說「部署」）。
@@ -9,6 +10,30 @@
 > 每完成一項就把 `[ ]` 改成 `[x]`，並在下面補一行日期與 commit。
 
 ---
+
+## v0.4.3 需求輪（2026-11-27，PDF 先預覽再存檔＋單頁目標；rev2）
+
+業主回報：點 PDF 直接跳出「PDF 無法產生」；要的是先看到像列印的預覽、確認後再按「儲存為 PDF」或「列印」。另外超過 1 頁 A4 就必須提示，且不要顯示「1 / 3 pages」這種上限讀數；多頁內容允許保留，但要一直有自動調整按鈕。
+
+rev2（業主 2026-11-27 定案）：**不設頁數上限**；超過 1 頁只提示、不擋；預覽要看得到全部頁。
+
+任務單：`docs/handoff-pdf-preview.md`（基線 `98d22ad`）
+分支：`feat/pdf-preview-confirm` @ `c2b0cd6`
+
+| # | 工作 | 內容 | 負責 | 狀態 |
+| --- | --- | --- | --- | --- |
+| 1 | PDF 預覽對話框 | 點 PDF（top bar／手機選單／preview 工具列）先開 `PdfPreviewDialog`，逐頁顯示真實分頁；底部「列印」「儲存為 PDF」並存。「儲存」是真正的 `<a download href={blobUrl}>`（`pdf-save`），不再 `link.click()`；產生中停用、失敗留在對話框並引導改用列印 | @程式開發 | [x] `c2b0cd6` |
+| 2 | 匯出流程拆分 | `pdfExport.ts` 拆出 `buildResumePdf()`，`savePdf.ts` 加 `prepareResumePdf()` 與 `withPrintSurface()`；分頁演算法、文字層、3× raster 參數未動 | @程式開發 | [x] `c2b0cd6` |
+| 3 | 單頁目標、不設上限 | `PAGE_LIMIT` 3 → 1（constants／store／parser／ImportDialog 五處），UI 與計算改讀 `PAGE_TARGET = 1`，忽略 `theme.pageLimit`；`pages > 1` 一律出提示條＋「縮小至符合」，不阻擋任何操作 | @程式開發 | [x] `c2b0cd6` |
+| 4 | 拿掉上限讀數、顯示全部頁 | 工具列只顯示 `{pages} page(s)`；`PREVIEW_SHEET_CAP = 30` 只防上百頁極端匯入，超出顯示 `+N more pages`；對話框與匯出都是全部頁數 | @程式開發 | [x] `c2b0cd6` |
+| 5 | 文案 5 語系 | 新增 `pdf.previewTitle`／`previewNote`／`save`／`preparing`／`failedInline`／`preview.moreSheets`，改寫 `overOne`／`overBody`／`design.budgetNote` 等；不得再出現「三頁／3 pages 上限」 | @程式開發 | [x] `c2b0cd6` |
+| 6 | 組長審查 | 審 diff；`typecheck`／`typecheck:worker`／`build` exit 0；自跑 WebKit＋Chromium：對話框 2 張 sheet、`pdf-save` 下載成功 1.6 MB／1.35 MB、匯出 2 頁與畫面一致、無 pageerror | @開發組長 | [x] 2026-11-27 |
+| 7 | e2e 與上線 | `tests/` 仍是舊契約（`2 / 3 pages`、`waitForEvent('download')` 直接掛在按鈕）：更新 `v04/save-pdf`、`v03/helpers`＋`r09`／`r10`、`production/v04-live`，補對話框 case，chromium＋webkit 全跑，合併 master、`wrangler deploy`、正式站複驗 | @測試上線 | [x] `397ccbe`（測試） |
+| 8 | QA 第一輪 | Chromium 全量 237 passed，唯二阻塞：①「縮小至符合」按了仍顯示 2 pages（`fitPage` 的 `+2px` 判定與 `planPagination` 的 `+0.5px` 不一致）②5 MB 匯入把 renderer 畫爆（`PREVIEW_SHEET_CAP` 3→30 讓每頁一份 DOM 全掛上）。未合併、未部署 | @測試上線 | [x] 2026-11-27 |
+| 9 | 修兩個阻塞 | 抽出 `measureDocument()` 當唯一量測：頁數標籤、提示條、`fitPage` 都讀它，按鈕只縮不放；sheet 改成「可見範圍±2 才掛 DocumentRenderer」，頁框／頁號／匯出頁數不變，`PREVIEW_SHEET_CAP` 移除（不再有 `+N more pages`，真的所有頁都在） | @開發組長 | [x] `368c157` |
+| 10 | QA 第二輪 | Chromium 全量 240 passed／13 skipped、WebKit 16 passed；新增 `pdf-preview-window.spec.ts` 綠。唯一紅：lazy sheet 被卸載時未提交的 inline 編輯掉字（`368c157` 新引入）。未合併、未部署 | @測試上線 | [x] `5ace10f`（測試） |
+| 11 | 修掉字 | `useSheetWindow` 回傳第三值 `focused`（含 `document.activeElement` 的 sheet），監聽 `focusin`／`focusout` 重算；`PreviewPane` 的 `sheetMounted` 加上 `index === focusedSheet`——有焦點的 sheet 永遠掛著，其餘仍視窗化。打字→捲走 3 頁以上→捲回，文字仍在；Enter 後 reload 仍在（chromium＋webkit） | @開發組長 | [x] `6d0bd66` |
+| 12 | 複驗與上線 | 全量 chromium＋webkit（含「焦點離開後恢復視窗化」）、合併 master、`wrangler deploy`、正式站實下載 PDF 與「縮小至符合」複驗 | @測試上線 | [ ] |
 
 ## 熱修：support 頁「Buy me a coffee」字色（2026-11-27，已合併、已部署）
 

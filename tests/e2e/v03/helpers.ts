@@ -31,8 +31,6 @@ export const PREVIEW = '.stage'
  */
 export const DRAFT_CAP = Number.POSITIVE_INFINITY
 export const GUEST_CAP = Number.POSITIVE_INFINITY
-/** Preview pages per CV are still three in v0.4. */
-export const PAGE_CAP = 3
 
 /** `V03_E2E=1` turns the "not implemented yet" tests into real runs. */
 export const V03 = process.env.V03_E2E === '1'
@@ -91,7 +89,12 @@ export async function draftCount(page: Page): Promise<{ count: number; limit: nu
   return { count: Number(match[1]), limit: Number.POSITIVE_INFINITY }
 }
 
-/** Preview page counter, e.g. `2 / 3 pages` → 2. */
+/**
+ * Preview page counter. v0.4.3 dropped the denominator: the label is
+ * `2 pages` / `2 頁` / `2 ページ` / `2페이지`, never `2 / 3 pages`. Reading the
+ * leading integer keeps the locale sweep working; a slash is a regression and
+ * fails loudly rather than being parsed as a budget.
+ */
 export async function previewPageCount(page: Page): Promise<number> {
   // The preview measures the document after fonts and layout settle. Reading
   // the label the instant an import finishes can catch a transient count (a
@@ -108,7 +111,12 @@ export async function previewPageCount(page: Page): Promise<number> {
   let stable = -1
   for (let attempt = 0; attempt < 20 && stable < 0; attempt += 1) {
     const text = (await label.textContent()) ?? ''
-    const match = text.match(/(\d+)\s*\/\s*(\d+)/)
+    if (text.includes('/')) {
+      throw new Error(
+        `the preview page label still shows a budget (${JSON.stringify(text)}); v0.4.3 has no page cap`,
+      )
+    }
+    const match = text.match(/^\s*(\d+)/)
     if (!match) throw new Error(`unexpected preview page label: ${JSON.stringify(text)}`)
     const value = Number(match[1])
     if (value === previous) stable = value
@@ -119,12 +127,11 @@ export async function previewPageCount(page: Page): Promise<number> {
   return stable
 }
 
-/** The page budget the preview announces, so a test never hard-codes it twice. */
-export async function previewPageLimit(page: Page): Promise<number> {
-  const text = (await page.locator('.pages-label').textContent()) ?? ''
-  const match = text.match(/(\d+)\s*\/\s*(\d+)/)
-  if (!match) throw new Error(`unexpected preview page label: ${JSON.stringify(text)}`)
-  return Number(match[2])
+/** The raw `.pages-label` text, for "no denominator / no locale drift" checks. */
+export async function previewPageLabel(page: Page): Promise<string> {
+  const label = page.locator('.pages-label')
+  await expect(label).toBeVisible()
+  return ((await label.textContent()) ?? '').trim()
 }
 
 /**

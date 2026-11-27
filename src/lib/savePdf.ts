@@ -1,8 +1,9 @@
 import { toast } from '@/components/ui/toast'
-import { downloadResumePdf, type PdfExportResult } from '@/lib/pdfExport'
+import { buildResumePdf, downloadResumePdf, type PdfExportResult } from '@/lib/pdfExport'
 import { safeFilename } from '@/lib/utils'
 import { useResumeStore } from '@/store/useResumeStore'
 import { useUiStore } from '@/store/useUiStore'
+import type { PageSize } from '@/types/resume'
 import type { Translator } from '@/i18n'
 
 /**
@@ -36,7 +37,14 @@ export function resumePdfFilename(): string {
   return safeFilename(data.personal.fullName.trim() || versionName)
 }
 
-export async function saveResumePdf(): Promise<PdfExportResult> {
+/**
+ * Clone the print surface into a laid-out, off-screen host and run `render`
+ * against it. The host is removed afterwards whether the render succeeded or
+ * not, so a failed export never leaves a hidden copy of the CV in the page.
+ */
+async function withPrintSurface<T>(
+  render: (sheet: HTMLElement, pageSize: PageSize) => Promise<T>,
+): Promise<T> {
   const source = document.querySelector<HTMLElement>('.print-root .page-sheet')
   if (!source) throw new Error('The print view is not ready yet. Try again in a moment.')
 
@@ -61,10 +69,42 @@ export async function saveResumePdf(): Promise<PdfExportResult> {
       ),
     )
     await nextPaint()
-    return await downloadResumePdf(sheet, theme.pageSize, resumePdfFilename())
+    return await render(sheet, theme.pageSize)
   } finally {
     host.remove()
   }
+}
+
+export async function saveResumePdf(): Promise<PdfExportResult> {
+  return withPrintSurface((sheet, pageSize) =>
+    downloadResumePdf(sheet, pageSize, resumePdfFilename()),
+  )
+}
+
+export interface PreparedPdf {
+  /** Object URL of the generated file; revoke it when the dialog closes. */
+  blobUrl: string
+  /** Suggested filename, already ending in `.pdf`. */
+  filename: string
+  pages: number
+}
+
+/**
+ * Build the PDF and hand back a blob URL instead of triggering a download.
+ *
+ * The preview dialog shows the pages first and saves only when the reader
+ * presses "Save as PDF". That button is a real `<a download href={blobUrl}>`,
+ * so the navigation happens inside the click itself: Safari blocks a click on
+ * a detached link that fires after an `await`, which is what the old one-click
+ * export did (and why it reported "The PDF could not be created").
+ */
+export async function prepareResumePdf(): Promise<PreparedPdf> {
+  const filename = `${resumePdfFilename()}.pdf`
+  return withPrintSurface(async (sheet, pageSize) => {
+    const built = await buildResumePdf(sheet, pageSize)
+    const blob = new Blob([built.data as unknown as BlobPart], { type: 'application/pdf' })
+    return { blobUrl: URL.createObjectURL(blob), filename, pages: built.pages }
+  })
 }
 
 /**

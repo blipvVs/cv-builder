@@ -3,14 +3,17 @@ import { readFile } from 'node:fs/promises'
 import { attachConsoleGuard } from '../../support/console-guard'
 import { stubSignedInSession } from '../../support/session'
 import { inspectPdf } from '../../support/pdf-text'
+import { PDF_SAVE_READY, savePdfFromPreview } from '../../support/pdf-preview'
 
 /**
- * v0.4.1 — one-click "Download PDF".
+ * v0.4.1 — one-click "Download PDF", v0.4.3 — check it first.
  *
  * The owner asked for a PDF that saves straight to the device, without the
- * browser's print dialog. The file is a 3× raster of the paper with a real
- * text layer (embedded webfont subsets) on top, so this suite pins the three
- * things a raster export can silently get wrong:
+ * browser's print dialog. v0.4.3 puts a preview in front of that save: the
+ * pages are drawn in a dialog and the file is saved from a real
+ * `<a download href="blob:…">` there. The file is still a 3× raster of the
+ * paper with a real text layer (embedded webfont subsets) on top, so this
+ * suite pins the three things a raster export can silently get wrong:
  *
  *   - the page count must equal the sheet count on screen (1 / 2 / 3+),
  *   - the text layer must be selectable and parseable, including CJK,
@@ -59,14 +62,9 @@ async function savePdf(
   testInfo: import('@playwright/test').TestInfo,
   name: string,
 ) {
-  const [download] = await Promise.all([
-    page.waitForEvent('download'),
-    page.getByTestId('download-pdf').click(),
-  ])
-  expect(download.suggestedFilename(), '下載檔名不是 .pdf').toMatch(/\.pdf$/)
-  const file = testInfo.outputPath(`${name}.pdf`)
-  await download.saveAs(file)
-  return { file, suggested: download.suggestedFilename() }
+  // v0.4.3: the top-bar button opens the preview; the save happens in the
+  // dialog from a real `<a download>`, so Safari no longer blocks it.
+  return savePdfFromPreview(page, testInfo, name)
 }
 
 test.describe('v0.4.1 — Download PDF', () => {
@@ -126,7 +124,13 @@ test.describe('v0.4.1 — Download PDF', () => {
     await page.getByRole('button', { name: 'Design', exact: true }).click()
 
     for (const template of TEMPLATES) {
-      await page.getByRole('radio', { name: template, exact: true }).click()
+      // The PDF dialog takes focus and closing it leaves the Design panel
+      // shut, so reopen it once per template instead of once per test.
+      const radio = page.getByRole('radio', { name: template, exact: true })
+      if (!(await radio.isVisible().catch(() => false))) {
+        await page.getByRole('button', { name: 'Design', exact: true }).click()
+      }
+      await radio.click()
       const uiPages = await uiPageCount(page)
       const { file } = await savePdf(page, testInfo, `template-${template.replace(/\s+/g, '-')}`)
       const pdf = await inspectPdf(file)
@@ -193,29 +197,39 @@ test.describe('v0.4.1 — Download PDF', () => {
     expect(pdf.text.toLowerCase()).toContain(SEED_NAME.toLowerCase())
   })
 
-  test('產生中按鈕停用並顯示進度，成功後有檔名 toast', async ({ page }, testInfo) => {
+  test('產生中對話框顯示進度，ready 後存檔是真正的下載連結', async ({ page }) => {
     test.setTimeout(180_000)
     await openEditor(page)
 
-    const button = page.getByTestId('download-pdf')
-    const download = page.waitForEvent('download')
-    await button.click()
-    await expect(button).toBeDisabled()
-    await expect(button).toContainText(/Preparing|準備/)
-    await download.then((item) => item.saveAs(testInfo.outputPath('busy.pdf')))
+    await page.getByTestId('download-pdf').click()
+    const dialog = page.getByRole('dialog')
+    await expect(dialog).toBeVisible()
+    // The top-bar button opens the dialog at once and is never disabled.
+    await expect(page.getByTestId('download-pdf')).toBeEnabled()
+    // While the raster builds the dialog says so, and the save control is still
+    // a disabled <button> rather than a link.
+    await expect(dialog.getByText(/Preparing|準備|准备|준비/).first()).toBeVisible()
+    await expect(dialog.locator('button[data-testid="pdf-save"]')).toBeDisabled()
 
-    await expect(button).toBeEnabled()
-    await expect(page.locator('.toast-stack')).toContainText(/Elena_Marchetti.*\.pdf/)
+    // Once the blob exists, saving is an <a download> the reader clicks; that
+    // user gesture is what Safari requires.
+    const save = dialog.locator(PDF_SAVE_READY)
+    await expect(save).toBeVisible({ timeout: 120_000 })
+    await expect(save).toHaveAttribute('href', /^blob:/)
+    await expect(save).toHaveAttribute('download', /\.pdf$/)
   })
 
   test('預覽工具列也有一個下載入口', async ({ page }, testInfo) => {
     test.setTimeout(180_000)
     await openEditor(page)
 
-    const [download] = await Promise.all([
-      page.waitForEvent('download'),
-      page.getByTestId('download-pdf-preview').click(),
-    ])
+    await page.getByTestId('download-pdf-preview').click()
+    const dialog = page.getByRole('dialog')
+    await expect(dialog).toBeVisible()
+    const save = page.locator(PDF_SAVE_READY)
+    await expect(save).toBeVisible({ timeout: 120_000 })
+
+    const [download] = await Promise.all([page.waitForEvent('download'), save.click()])
     await download.saveAs(testInfo.outputPath('preview-toolbar.pdf'))
     const bytes = await readFile(testInfo.outputPath('preview-toolbar.pdf'))
     expect(bytes.subarray(0, 5).toString()).toBe('%PDF-')

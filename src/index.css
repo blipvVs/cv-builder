@@ -1882,6 +1882,70 @@ button:disabled {
   background: var(--surface-2);
 }
 
+/* PDF preview: the pages, checked before anything is saved. Each sheet is a
+   scaled-down copy of the stage window, so the break the reader confirms is the
+   one the exporter measured. */
+.dialog--pdf {
+  width: min(860px, calc(100vw - 24px));
+  max-height: min(90dvh, 940px);
+}
+.pdf-preview {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 16px;
+}
+.pdf-preview__pages {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+}
+.pdf-preview__item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+.pdf-preview__frame {
+  position: relative;
+  flex: none;
+}
+.pdf-preview__frame .page-sheet {
+  min-height: 0;
+}
+.pdf-preview__index,
+.pdf-preview__more,
+.pdf-preview__meta {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--ink-3);
+}
+.pdf-preview__loading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  font-size: 12px;
+  color: var(--ink-2);
+}
+.pdf-preview__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+}
+.pdf-preview__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
 /* ---------- upload ---------- */
 .drop-overlay {
   position: fixed;

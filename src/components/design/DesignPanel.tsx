@@ -5,7 +5,6 @@ import {
   ACCENT_PRESETS,
   DATE_FORMATS,
   FONT_OPTIONS,
-  PAGE_LIMIT,
   TEMPLATES,
   TEXT_PRESETS,
 } from "@/lib/constants";
@@ -387,7 +386,6 @@ export function DesignPanel() {
   const selectedTemplate =
     TEMPLATES.find((template) => template.id === theme.template) ??
     TEMPLATES[0];
-  const pageLimit = PAGE_LIMIT;
   const headingScale = theme.headingScale ?? 1;
 
   return (
@@ -696,26 +694,24 @@ export function DesignPanel() {
           <p className="text-[11px] leading-relaxed text-ink-3">
             {t("design.budgetNote")}
           </p>
-          {pageLimit > 0 ? (
-            <Button
-              variant="secondary"
-              size="sm"
-              className="justify-start"
-              onClick={() => {
-                if (window.innerWidth <= 860) {
-                  useUiStore.getState().setDesignOpen(false);
-                  useUiStore.getState().setMobileView("preview");
-                }
-                window.setTimeout(
-                  () => window.dispatchEvent(new Event("cvbuilder:fit-page")),
-                  window.innerWidth <= 860 ? 120 : 0,
-                );
-              }}
-            >
-              <Wand2 size={13} aria-hidden="true" />
-              {t("design.fillPage")}
-            </Button>
-          ) : null}
+          <Button
+            variant="secondary"
+            size="sm"
+            className="justify-start"
+            onClick={() => {
+              if (window.innerWidth <= 860) {
+                useUiStore.getState().setDesignOpen(false);
+                useUiStore.getState().setMobileView("preview");
+              }
+              window.setTimeout(
+                () => window.dispatchEvent(new Event("cvbuilder:fit-page")),
+                window.innerWidth <= 860 ? 120 : 0,
+              );
+            }}
+          >
+            <Wand2 size={13} aria-hidden="true" />
+            {t("design.fillPage")}
+          </Button>
         </section>
 
         <section className="control-group">

@@ -26,6 +26,11 @@ export interface PdfExportResult {
   bytes: number
 }
 
+/** The rendered file itself, for a caller that saves it later (or not at all). */
+export interface PdfBuildResult extends PdfExportResult {
+  data: Uint8Array
+}
+
 interface TextRun {
   text: string
   xPx: number
@@ -317,11 +322,10 @@ function saveBlob(bytes: Uint8Array, filename: string) {
  * `planPagination` for the pages, and paints one raster + one text stream per
  * page, so the file's page count is the sheet count on screen.
  */
-export async function downloadResumePdf(
+export async function buildResumePdf(
   surface: HTMLElement,
   pageSize: PageSize,
-  filename: string,
-): Promise<PdfExportResult> {
+): Promise<PdfBuildResult> {
   const [{ default: html2canvas }, { PDFDocument, PDFName }] = await Promise.all([
     import('html2canvas-pro'),
     import('pdf-lib'),
@@ -489,8 +493,23 @@ export async function downloadResumePdf(
   })
 
   const bytes = await pdf.save()
-  saveBlob(bytes, filename)
-  return { pages, textRuns: placed, bytes: bytes.length }
+  return { pages, textRuns: placed, bytes: bytes.length, data: bytes }
+}
+
+/**
+ * `buildResumePdf` plus the old one-click download. Kept for callers that still
+ * save immediately; the PDF preview dialog uses the builder and hands the bytes
+ * to a real `<a download>` link, which Safari does not block as a download that
+ * fired outside a user gesture.
+ */
+export async function downloadResumePdf(
+  surface: HTMLElement,
+  pageSize: PageSize,
+  filename: string,
+): Promise<PdfExportResult> {
+  const built = await buildResumePdf(surface, pageSize)
+  saveBlob(built.data, filename)
+  return { pages: built.pages, textRuns: built.textRuns, bytes: built.bytes }
 }
 
 /**
