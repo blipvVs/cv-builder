@@ -15,7 +15,7 @@ cv-builder is a local-first CV editor operated by LocalCVBuilder, a sole proprie
 
 - Your CVs, photos, drafts and theme stay in this browser’s storage, in a workspace per account. Nothing is uploaded unless you export a file yourself.
 - Importing a PDF, DOCX, TXT or JSON file happens on your device.
-- The editor opens without an account for one CV. A free sign-in gives each account its own workspace in this browser and room for five.
+- The editor opens without an account and keeps as many CVs as this browser can store. Signing in with Google gives each account its own workspace in this browser. Nothing is uploaded either way.
 - We do not sell personal data or use advertising cookies.
 - Clearing site data deletes the local working copy. Download a backup file and keep it somewhere safe.
 
@@ -27,11 +27,11 @@ The editor stores your resume versions, theme settings and interface preferences
 
 The hosted site is delivered by a static hosting provider. Like any web server, that provider may process request metadata such as your IP address, user agent, requested URL and timestamp for delivery, security and abuse prevention. Those requests do not carry your CV content.
 
-The site does not include third-party advertising or cross-site tracking. If privacy-friendly, cookieless analytics are added, this page will name the provider and the data collected before it is enabled.
+The site does not include third-party advertising or cross-site tracking. If cookieless, privacy-friendly analytics are enabled, this page will name the provider and the data collected before they start.
 
 ## 4. Accounts and local drafts
 
-An account is optional. Without one, you can write and export one CV. Signing in gives each account its own workspace in this browser and room for up to five CVs. When you sign in, Better Auth stores an email address or OAuth subject identifier and a session record. No CV content, photo or draft is sent to us or stored on our servers.
+An account is optional. Without one you can write, keep and export as many CVs as this browser can store. Signing in gives each account its own workspace in this browser, so CVs from different accounts do not mix. When you sign in, Better Auth stores an email address or OAuth subject identifier and a session record. No CV content, photo or draft is sent to us or stored on our servers.
 
 Deleting your account removes the identity and sessions, and also the CVs this browser stored for that account. CVs belonging to other accounts in the same browser are not affected.
 
@@ -42,6 +42,7 @@ The editor uses browser storage for preferences, not advertising cookies. Signin
 ## 6. Service providers
 
 - **Cloudflare** — static hosting, CDN, DNS, D1 database and the auth Worker. Request metadata may be processed to deliver and protect the site.
+- **Buy Me a Coffee** — optional tips. The support page links to buymeacoffee.com; the payment and any details you enter there are handled by Buy Me a Coffee under its own terms and privacy policy. We receive the amount and any name or message a supporter chooses to publish, never your CV or payment details.
 
 Email sign-in is not enabled, so no email delivery provider is listed. If we enable it, or add any other processor, this page will name the provider and the data it receives before it is switched on.
 
@@ -64,6 +65,8 @@ The service is intended for people aged 16 and over.
 ## 11. Changes
 
 We will update this page before changing what data leaves your device. The effective date at the top will change with each material revision.
+
+cv-builder is free to use and has no paid plan. If a paid feature is ever introduced, its price and terms will be published on this page before anything is charged.
 
 ## 12. Who we are
 

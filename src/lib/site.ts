@@ -28,6 +28,12 @@ export const GITHUB_LINK_ENABLED = false
 /**
  * Buy Me a Coffee handle. The account is the owner's; the page only needs the
  * handle, so replacing it here changes every link on the site.
+ *
+ * The handle has not been registered yet (buymeacoffee.com/localcvbuilder was
+ * still 404 on 2026-11-27). The owner asked for the button to ship pointing at
+ * it, so the link stays live; set BUYMEACOFFEE_ENABLED to false to show
+ * `support.unavailable` instead until the account exists.
  */
 export const BUYMEACOFFEE_HANDLE = 'localcvbuilder'
+export const BUYMEACOFFEE_ENABLED = true
 export const BUYMEACOFFEE_URL = `https://www.buymeacoffee.com/${BUYMEACOFFEE_HANDLE}`

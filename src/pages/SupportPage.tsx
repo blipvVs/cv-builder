@@ -2,7 +2,7 @@ import { useEffect } from 'react'
 import { ArrowLeft, Coffee, ShieldCheck } from 'lucide-react'
 import { SiteLayout } from '@/components/marketing/SiteShell'
 import { applyPageMeta } from '@/lib/pageMeta'
-import { BUYMEACOFFEE_URL } from '@/lib/site'
+import { BUYMEACOFFEE_ENABLED, BUYMEACOFFEE_URL } from '@/lib/site'
 import { useT } from '@/i18n'
 
 /**
@@ -10,8 +10,8 @@ import { useT } from '@/i18n'
  *
  * There is no payment form and no embedded widget: the button is a plain
  * outbound link to Buy Me a Coffee, opened in a new tab with no referrer. The
- * copy repeats the product promise (free, public, no paid tier, the CV never
- * leaves the browser) so this page cannot be mistaken for a paywall.
+ * copy repeats the product promise (free, no paid tier, the CV never leaves the
+ * browser) so this page cannot be mistaken for a paid offering.
  */
 export function SupportPage() {
   const t = useT()
@@ -40,22 +40,33 @@ export function SupportPage() {
             <p>{t('support.body')}</p>
 
             <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center">
-              <a
-                href={BUYMEACOFFEE_URL}
-                target="_blank"
-                rel="noreferrer noopener"
-                className="site-btn site-btn--primary"
-                data-testid="support-coffee"
-              >
-                <Coffee size={16} aria-hidden="true" />
-                {t('support.coffeeCta')}
-              </a>
+              {BUYMEACOFFEE_ENABLED ? (
+                <a
+                  href={BUYMEACOFFEE_URL}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                  className="site-btn site-btn--primary"
+                  data-testid="support-coffee"
+                >
+                  <Coffee size={16} aria-hidden="true" />
+                  {t('support.coffeeCta')}
+                </a>
+              ) : (
+                <p className="text-[13px] font-medium text-ink-2" data-testid="support-unavailable">
+                  {t('support.unavailable')}
+                </p>
+              )}
               <a href="/app" className="site-btn site-btn--secondary">
                 {t('support.openEditor')}
               </a>
             </div>
+            {BUYMEACOFFEE_ENABLED ? (
+              <p className="mt-3 text-[12.5px] leading-relaxed text-ink-3">
+                {t('support.coffeeNote')}
+              </p>
+            ) : null}
             <p className="mt-3 text-[12.5px] leading-relaxed text-ink-3">
-              {t('support.coffeeNote')}
+              {t('support.otherWays')}
             </p>
 
             <h2>{t('support.freeTitle')}</h2>
@@ -63,6 +74,8 @@ export function SupportPage() {
 
             <h2>{t('support.dataTitle')}</h2>
             <p>{t('support.dataBody')}</p>
+
+            <p className="mt-6 text-[13px] text-ink-2">{t('support.thanks')}</p>
 
             <p className="mt-8 flex items-center gap-2 text-[12.5px] text-ink-3">
               <ShieldCheck size={14} aria-hidden="true" />

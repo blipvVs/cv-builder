@@ -72,7 +72,7 @@ const ROUTES: RouteCase[] = [
       // The copy says the editor needs no account and that there is no CV
       // limit; it must not claim the editor is locked behind a login.
       await expect(
-        page.getByText(/The editor opens without an account, with no limit on how many CVs/i),
+        page.getByText(/The editor opens without an account, with room for as many CVs/i),
       ).toBeVisible()
     },
   },
@@ -202,10 +202,10 @@ test.describe('login page against the configured auth providers', () => {
     const body = page.locator('body')
 
     // A signed-out visitor must not be told an account is required: the page
-    // says the guest editor has no CV limit and offers the editor directly as
-    // well as the way back to the site.
+    // says the editor has room for as many CVs as the browser can store and
+    // offers the editor directly as well as the way back to the site.
     await expect(
-      page.getByText(/The editor opens without an account, with no limit on how many CVs/i),
+      page.getByText(/The editor opens without an account, with room for as many CVs/i),
     ).toBeVisible()
     const straightToEditor = page.locator('a[href="/app"]')
     await expect(straightToEditor).toHaveCount(1)
@@ -492,6 +492,7 @@ test.describe('built SEO files', () => {
       `${SITE_ORIGIN}/privacy`,
       `${SITE_ORIGIN}/terms`,
       `${SITE_ORIGIN}/contact`,
+      `${SITE_ORIGIN}/support`,
     ])
 
     const robots = readFileSync(path.join(dist, 'robots.txt'), 'utf8')

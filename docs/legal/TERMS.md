@@ -1,7 +1,7 @@
 # Terms of Service — 定稿文字（2026-11-25）
 
 狀態：**定稿**，對應 `src/pages/LegalPage.tsx` 的 `Terms` 元件。頁面是唯一真實來源；本檔若與畫面不同，以畫面為準。
-生效日：**26 November 2026**（v0.3 文案：免登入 1 份／登入 5 份、移除 public beta 與付費敘述）。不具法律意見。
+生效日：**26 November 2026**（v0.4 文案：免登入與登入皆無份數上限、沒有付費方案、開源 MIT）。不具法律意見。
 營運主體：**LocalCVBuilder**，香港特別行政區個人獨資（sole proprietorship）。公開地址只寫「Hong Kong SAR」；沒有街道地址、沒有公司註冊號。
 準據法與管轄：**香港特別行政區法律**；爭議由**香港法院專屬管轄**（保留消費者所在地強制規定的權利）。
 信箱：`hello@localcvbuilder.com`（條款問題）、`security@localcvbuilder.com`（安全）。
@@ -14,7 +14,7 @@ These terms are an agreement between you and LocalCVBuilder, a sole proprietorsh
 
 ## 1. The service
 
-cv-builder provides a browser-based CV editor. The document is stored locally in your browser. One CV can be written without an account; signing in allows up to five. We do not guarantee that a local copy will survive browser cleanup, private browsing, storage pressure or device loss. Download a backup file for anything important.
+cv-builder provides a browser-based CV editor. The document is stored locally in your browser. The editor opens without an account and keeps as many CVs as this browser can store; signing in gives each account its own workspace in this browser. We do not guarantee that a local copy will survive browser cleanup, private browsing, storage pressure or device loss. Download a backup file for anything important.
 
 ## 2. Availability and changes
 
@@ -34,6 +34,8 @@ You retain all rights to the CV content you create. You are responsible for its 
 
 The editor, templates, design system and site content are owned by their respective authors. Your use of the editor does not transfer ownership of the software.
 
+The source code is published under the MIT licence. That licence covers the code; it does not grant rights to the cv-builder name or logo.
+
 ## 6. Third-party links
 
 CVs may contain links to third-party sites. We are not responsible for their content or privacy practices.
@@ -42,9 +44,9 @@ CVs may contain links to third-party sites. We are not responsible for their con
 
 To the maximum extent permitted by law, we are not liable for indirect, incidental or consequential losses, or for lost data, lost opportunities or lost profits arising from use of the service. Nothing in these terms excludes liability that cannot lawfully be excluded.
 
-## 8. Price
+## 8. Price and contributions
 
-cv-builder is free to use. Every template and export path is included at no charge. If that ever changes, the price and billing terms will be shown before anything is charged.
+cv-builder is free to use. Every template and export path is included; there is no paid plan and no subscription. If a paid feature is ever introduced, its price and terms will be published on this page before anything is charged. Optional tips through the support page are voluntary contributions: they do not buy any good or service and do not change your access.
 
 ## 9. Changes and termination
 

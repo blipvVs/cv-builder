@@ -270,7 +270,7 @@ test('匯入舊格式（沒有 schemaVersion）→ 自動升級成現行版本',
   await expect(dialog.getByText('Legacy Candidate', { exact: false }).first()).toBeVisible({
     timeout: 20_000,
   })
-  await expect(dialog.getByText('Format recognised', { exact: false })).toBeVisible()
+  await expect(dialog.getByText('Backup recognised', { exact: false })).toBeVisible()
   await dialog.getByRole('button', { name: /Open draft & continue|Import & save draft/ }).click()
   await expect(dialog).toBeHidden()
   await expect(page.locator('#personal-name')).toHaveValue('Legacy Candidate')
