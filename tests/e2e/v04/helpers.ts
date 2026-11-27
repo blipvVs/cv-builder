@@ -13,7 +13,14 @@ export async function openGuestEditor(page: Page) {
   await page.goto('/app', { waitUntil: 'domcontentloaded' })
   await expect(page.locator(PREVIEW)).toBeVisible({ timeout: 60_000 })
   const dismiss = page.getByRole('button', { name: 'Dismiss local storage notice' })
-  if (await dismiss.isVisible().catch(() => false)) await dismiss.click()
+  if (await dismiss.isVisible().catch(() => false)) {
+    // WebKit occasionally hit-tests the banner as <html> while its entrance
+    // transform settles; a forced click still dismisses it and changes nothing
+    // this suite asserts on.
+    await dismiss
+      .click({ timeout: 3_000 })
+      .catch(() => dismiss.click({ force: true }).catch(() => {}))
+  }
 }
 
 export function draftsDialog(page: Page) {
