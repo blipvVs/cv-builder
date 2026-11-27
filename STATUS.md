@@ -4,10 +4,29 @@
 > 單一任務的細節寫在 `.handoff/<task>.md`，聊天只貼路徑。
 
 ## 現況
-- 正式站：https://localcvbuilder.com（Cloudflare Worker）
+- 正式站：https://localcvbuilder.com（Cloudflare Worker）**v0.4.0**，Worker `cfdd1120-a200-41b7-b6a7-c7fd55b8e1fc`，首頁 `index-rjn6JbsJ.js`；回滾點 `4d26c0e6-2848-4c53-b450-cb49c92185df`（v0.3.1）。
 - 技術棧：Vite + React + TS、Worker、D1（cv-builder-auth）
-- 待處理：Cloudflare Web Analytics RUM / Bot Fight 造成每頁 CSP console error（需在 dashboard 關閉）
-- **2026-11-26 landing 四版型已上線**：Worker version `ffc272ee-73e5-4d9a-80f4-671e05ea5541`、回滾點 `605903fb-8be1-4ce7-ab0b-71ad78d7fd04`、首頁 `assets/index-BAeKqZZ0.js`。正式站＝`8668012` 的建置（原 i18n ＋ 新首頁），**不含 T1–T4**；`master` 上那批待核准的 commit 要上線前先跑 `wrangler d1 migrations apply --remote`（`0002` 尚未套用）。
+- **2026-11-27 v0.4 已上線**：CV 份數 unlimited（登入與訪客）、New blank 骨架、section 標題加大加粗、new blank 後對話框關閉、登出回 landing、首次登入草稿可選搬、`/support` 頁、CSP 放行 Cloudflare RUM、v0.4.0。
+- 待處理（非程式）：GitHub repo 轉 public 後把 `src/lib/site.ts` 的 `GITHUB_LINK_ENABLED` 改 `true` 再部署；Buy Me a Coffee 實際帳號 handle（現用 `localcvbuilder`）；`.handoff/copy-v0.4.md` 最終文案待 Chief 指示套用。
+
+## v0.4（2026-11-27，已合併 `ad3cdec`、已部署）
+- 計畫：`.handoff/task-v0.4.md`；設計與拆工：`.handoff/design-v0.4.md`；測試基線：`.handoff/qa-v0.4.md`；secret 掃描：`.handoff/qa-secrets-v0.4.md`。
+- 分支：`feat/v04-strings-scaffold` `ee75930`（五語系 key＋site 常數）→ `feat/v04-core-unlimited` `f9c4681`（A/B/C/D/E/F/G/J）＋ `feat/v04-open-source-support` `13e4fe2`／`39e5860`（H/I）→ `integration/v0.4` → `test/v04-verify` `e876381`／`4dd4a4a` → master 合併 `ad3cdec`。
+- **A unlimited**：`GUEST/ACCOUNT_DOCUMENT_LIMIT = Infinity`，`canAddVersion` 恆 true、`versionCapacity` 恆 ok、`wouldExceedVersionCap` 恆 false；store 與 UI 移除 x/y、near-limit、擋新增；只剩 `QuotaExceededError` 的可行動 banner（下載備份／開草稿／重試），`storage.export` 保留。
+- **B 骨架**：`createBlankResume()` 只建 summary／experience／education／skills，`skeleton: true` 令空區塊標題仍渲染；entry 為空、無假資料。
+- **C**：`.doc-h2` 800 字重、`--doc-h2-boost` ×1.15（含 sidebar rail）；Preview／PrintDocument／向量 PDF 共用。
+- **D**：`VersionManagerDialog.createBlank` 成功後 `onOpenChange(false)`。
+- **E**：`performSignOut` → `window.location.replace('/')`；只有 remove 勾選才 `deleteScopeDatabase`。
+- **F**：`LocalDraftsClaim` 三選一（搬進帳號／存副本只下載／Not now 預設），關閉＝Not now、不搬。
+- **G**：`public/_headers` 兩條政策加 `static.cloudflareinsights.com`（script）與 `cloudflareinsights.com`（connect）；不放 `unsafe-inline`，取捨與 challenge-platform 說明在 `docs/CSP.md §9`；`console-guard`／`csp.spec` 過濾 Cloudflare 注入。
+- **H/I/J**：`/support`＋nav/footer、MIT `LICENSE`、`SECURITY.md`、README 開源段、GitHub 連結旗標關閉、`0.4.0`。
+- **組長補修**（`53c98ec`）：法律頁移除「1 份／5 份」、counter 單複數（`1 CV`）、claim「Save a copy」不再寫「then remove」、刪死字串。
+- **驗證**：typecheck／typecheck:worker／build exit 0；Chromium 全量 **188 passed / 0 failed / 28 skipped**；`V03_E2E=1` **27 passed**；`npm audit` 0。
+- **正式站 live**（`LIVE_VERIFY=1`）：production 6/6＋v0.4 live 5/5 passed — 免登入建第 2、3 份、blank 四標題無假資料、字重 800、new blank 後兩對話框關閉、`/support` 200 且 BMC 正確無 GitHub、CSP 正確、`/api/cv` 404。
+- **未在正式站驗**：真帳號登出回 `/`、登入 claim 對話框（需業主 Google 帳號）；RUM 是否實際注入（目前 HTML 未見 `beacon.min.js`）。
+- **開源閘門**：全 history（227 commit objects）secret 掃描 0 筆、`.env`／`.dev.vars` 未入庫；GitHub 仍 private，轉 public 由業主授權。
+
+## 舊況（v0.3.1）
 
 ## 進行中
 - 2026-11-26：多 CV × 帳號綁定（T1 本機分區 → T3 覆蓋快照 → T2 多份 UX → T4 雲端多份）。總計畫 `.handoff/plan-multi-cv.md`。
@@ -31,8 +50,11 @@
 - 一任務一 thread；正式部署與正式 D1 migration 待 Chief 核准。
 
 ## 待使用者
-- 在 Cloudflare dashboard 關閉 Web Analytics 自動注入
-- 第二個可登入的測試帳號（T4 真跨帳號驗證用；local test session 已完成，正式站仍需兩個真帳號）
+- GitHub repo 轉 public（授權後把 `src/lib/site.ts` `GITHUB_LINK_ENABLED` 改 `true` 重新部署；secret 掃描已 0 筆）
+- Buy Me a Coffee 實際帳號 handle（現用常數 `localcvbuilder`）
+- 真 Google 帳號在正式站走一次：登出回 `/`、登入 claim 對話框
+- 最終文案 `.handoff/copy-v0.4.md` 是否本輪套用（含 landing 比較段移除）
+- 第二個可登入的測試帳號（A/B 跨帳號驗證用）
 
 ## 上線前最後一關（2026-11-26 16:20）
 - 測試上線在 `acdf83a` 獨立重跑：typecheck／typecheck:worker／build 全綠、`npm test` **369 passed / 3 skipped / 0 failed**（4299／4298）、`npm run test:d1` **21 PASS**、`npm audit --omit=dev` 0、dist 無 secret；全新 local D1 0001＋0002 兩次 apply（第二次 No migrations to apply）；`wrangler dev` 16 項 API 行為全 PASS（401、列表無密文、第 11 份 409、1,200,001 字元 413、A 讀 B 404、舊端點可用、20 MB body 76ms 內 413）。
@@ -41,12 +63,11 @@
 - 未跑任何 `--remote` 操作、未部署。仍缺：第二個 Google 帳號、`sw.js` cache v2、法務生效日、關閉 Web Analytics 注入。
 
 ## 下一步
-1. **T4 已合併、待部署**：master 含 `0002` schema＋新 API。**不可在部署前再改 `worker/index.ts`**（下一個任務先 rebase）。正式上線需業主核准：`wrangler d1 export --remote` → 記 Worker version → `wrangler d1 migrations apply --remote` → `wrangler deploy` → 兩個真帳號 A/B。回滾步驟在 `.handoff/t4-review.md` §5。
-2. **T4 上線清單**：`--local` 已驗（全新 state）；`--remote` 未跑。部署後記 `.handoff/t4-verify.md`。本地/正式都不要把 `previous` 或明文送上伺服器。
-3. **卡在使用者**：Q4 第二個測試 Google 帳號（T4 跨帳號驗證必需）；T1（2026-11-26）：上線前用兩個真帳號在正式站或 `wrangler dev` 走一次 A/B。
-4. **仍等 Chief 明示**：正式部署、`wrangler d1 migrations apply --remote`。T4 只跑了 `--local`。
-5. **T1 上線清單**（部署時一起做）：`public/sw.js` 的 cache 升 `cvbuilder-shell-v2` 並在 activate 刪 v1（設計 R2③，本輪刻意未動）；法務生效日由業主決定。
-6. **後續（非 T4 阻擋）**：T2 文案 low 7 條；T2 review §3.5 雲端還原來源標籤；`cv_document_usage` 計數表（若上傳量變大）；`cv_backups` 正式清理用 `0003`（D10）；遷移前的舊 label 可能含草稿名（T4 審查 §4，是否清理由業主決定）。
+1. **v0.4 已上線**（`ad3cdec`／Worker `cfdd1120`）。回滾：`npx wrangler rollback 4d26c0e6-2848-4c53-b450-cb49c92185df`（或 `versions deploy`）。
+2. **文案最終版**：`.handoff/copy-v0.4.md` 已到，是對 `ee75930` 的修訂（新增 13 條、3 條改名、landing.compare 33 條移除、support 全文）。等 Chief 指示後在 `feat/v04-copy-final` 套用 → 全量測試 → 部署。
+3. **開源切換**：repo 轉 public 後改 `GITHUB_LINK_ENABLED=true`、重跑 build／support 測試（會從 0 個 GitHub 連結變成 2 個）→ 部署。
+4. **業主驗證**：真帳號登出／claim、BMC 實際帳號、A/B 第二個 Google 帳號。
+5. **非阻擋後續**：webkit 專案、Safari iOS／Chrome Android 實機、`sw.js` 快取版本策略。
 
 ## 2026-11-26 16:30 更新（CI 綠、SW v2 已併）
 - CI Run #39（`acdf83a`）已全綠：quality 1m7s、chromium 3m22s（186 passed）、webkit 12m55s，總 14m10s。webkit 之前是 runner 排隊，不是測試失敗。

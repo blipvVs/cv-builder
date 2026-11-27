@@ -1,12 +1,40 @@
 # cv-builder — 執行看板
 
-> 最後更新：2026-11-27 v0.3.1（三個 QA 缺陷修好、已合併並部署：`master` `28d69dd`、Worker `4d26c0e6`）。
+> 最後更新：2026-11-27 v0.4（unlimited CV、空白骨架、公開免費、/support 已合併並部署：`master` `ad3cdec`、Worker `cfdd1120`、首頁 `index-rjn6JbsJ.js`）。
 > 第八輪（landing 輪播控制列改成跨語系一致的 2×2，`feat/landing-mock-polish`，**未合併、未部署**，等業主說「部署」）。
 > 第四輪（**文案修正 `fix/public-copy` 已合併（`1cab306`）並部署到正式站**：Worker `605903fb-8be1-4ce7-ab0b-71ad78d7fd04`、首頁 `index-B6qDaW0c.js`；i18n 5 語系已在 localcvbuilder.com 可用，M3 i18n 上線。仍等業主在 dashboard 關掉 Cloudflare RUM 注入（`beacon.min.js` 實查仍在）。M1 全表仍是 12／13）
 > 這份看板是「現在做什麼」；產品定位與完整規劃在 [launch-plan.md](./launch-plan.md)。
 > 每完成一項就把 `[ ]` 改成 `[x]`，並在下面補一行日期與 commit。
 
 ---
+
+## v0.4 需求輪（2026-11-27 業主定案，已合併並部署）
+
+範圍來源：`.handoff/task-v0.4.md`；設計與拆工：`.handoff/design-v0.4.md`。基線 `8a9e999`；結果 `master` = `ad3cdec`。
+
+| # | 需求 | 定案 | 狀態 |
+| --- | --- | --- | --- |
+| 1 | 公開、免費、贊助頁 | landing／FAQ／`/login`／法律頁改「免費、公開、無付費方案」；新增 `/support`（Buy Me a Coffee，handle 常數 `localcvbuilder`） | [x] scaffold `ee75930`／`13e4fe2`／`53c98ec` |
+| 2 | CV 份數 unlimited | 登入與訪客都無上限；所有建立路徑共用 `canAddVersion`（恆 true）；只留 IndexedDB 配額錯誤 | [x] `f9c4681` |
+| 3 | New blank 有骨架 | Summary／Experience／Education／Skills 四塊標題可見、內容空、無假資料 | [x] `f9c4681` |
+| 4 | Section 標題加大加粗 | `.doc-h2` 800 字重、×1.15；Preview／Print／PDF 同一份 CSS；側欄不動 | [x] `f9c4681` |
+| 5 | 保留 Cloudflare RUM | CSP 放行 `static.cloudflareinsights.com`／`cloudflareinsights.com`；不放 `unsafe-inline`，取捨寫入 `docs/CSP.md §9`；測試忽略其注入 | [x] `f9c4681` |
+| 6 | 開源 | MIT `LICENSE`、`SECURITY.md`、README 開源段；GitHub 連結由 `GITHUB_LINK_ENABLED=false` 關閉（repo 仍 private） | [x] `39e5860`（連結待 repo 轉 public） |
+| 7 | 訪客可多份 | 與 #2 同；登入只決定 workspace namespace | [x] `f9c4681` |
+| 8 | New blank 後關對話框 | 模板選擇器與版本對話框一起關，新 CV 已選取 | [x] `f9c4681` |
+| 9 | 登出回 landing | 登出導向 `/`；只有「同時從此裝置移除」才刪本機 DB | [x] `f9c4681` |
+| 10 | 首次登入可選搬草稿 | 「Not now — open my account」為預設，ESC／overlay 同義；不搬、guest 草稿保留 | [x] `f9c4681` |
+| — | 版本 | `v0.4.0`（頁尾／帳號頁） | [x] `f9c4681` |
+| — | 測試基線 | 舊 5 份／1 份斷言改 unlimited；新增 blank／quota／sign-out／support／live 測試 | [x] `e876381`＋`4dd4a4a`＋`ad3cdec` |
+| — | 文案最終版 | `.handoff/copy-v0.4.md`（landing 比較段移除、3 條改名、BMC 全文） | [ ] 待 Chief 指示套用 |
+
+**驗證（`ad3cdec`，Chromium）**
+- `typecheck`／`typecheck:worker`／`build` exit 0；`npm audit` 0。
+- Chromium 全量 **188 passed / 0 failed / 28 skipped**；`V03_E2E=1` 十條 **27 passed / 0 failed**。
+- 正式站（Worker `cfdd1120`、首頁 `index-rjn6JbsJ.js`）：`LIVE_VERIFY=1` 11/11 passed — 免登入可建第 2、3 份；blank 四標題、無假資料、字重 800；new blank 後兩個對話框關閉；`/support` 200、BMC 連結正確、無 GitHub 連結；CSP 含兩個 RUM 來源且無 `unsafe-inline`；`/api/cv` 404。
+- 只在 local 驗、正式站未驗：真帳號登出回 `/`、登入 claim 對話框（需業主的 Google 帳號）；Cloudflare 是否實際注入 RUM（目前 HTML 未見 `beacon.min.js`）。
+
+**開源閘門**：secret 掃描 0 筆（227 commit objects 全掃、`.env`／`.dev.vars` 從未入庫）→ `.handoff/qa-secrets-v0.4.md`；repo 仍 private（GitHub API 404），轉 public 由業主授權，轉後把 `GITHUB_LINK_ENABLED` 改 `true` 重新部署。
 
 ## v0.3 需求輪（2026-11-26 業主定案，已完成並準備上線）
 
