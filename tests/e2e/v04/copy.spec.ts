@@ -28,9 +28,14 @@ test.describe('v0.4 copy — landing', () => {
     await guard.assertClean('v0.4 landing copy')
   })
 
-  test('FAQ answers cost, funding and leaves the GitHub question out while private', async ({
+  test('FAQ lists the repository, the landing band sits between ATS and privacy, and the link is live', async ({
     page,
+    request,
   }) => {
+    // The repo is public: the link must be real, not just an href.
+    const repo = await request.get('https://github.com/ssgterrence/cv-builder')
+    expect(repo.status()).toBe(200)
+
     await page.goto('/', { waitUntil: 'load' })
     await page.locator('#faq').scrollIntoViewIfNeeded()
 
@@ -38,10 +43,48 @@ test.describe('v0.4 copy — landing', () => {
     await page.getByText('Does it cost anything?').click()
     await expect(page.getByText(/there is no paid tier and no subscription/i)).toBeVisible()
     await expect(page.getByText('How is the project funded?')).toBeVisible()
-    // The repository is private today: neither the question nor a link to it.
-    await expect(page.getByText('Is the code open source?')).toHaveCount(0)
-    await expect(page.locator('#open-source')).toHaveCount(0)
-    await expect(page.locator('a[href*="github.com"]')).toHaveCount(0)
+
+    // The open-source question and its answer now exist.
+    await expect(page.getByText('Is the code open source?')).toBeVisible()
+    await page.getByText('Is the code open source?').click()
+    await expect(page.getByText(/under the MIT licence/i).first()).toBeVisible()
+
+    // One band, in the documented position: after #ats and before #privacy.
+    const band = page.locator('#open-source')
+    await expect(band).toHaveCount(1)
+    const order = await page.evaluate(() => {
+      const ids = [...document.querySelectorAll('section[id]')].map((node) => node.id)
+      return ids
+    })
+    const atsIndex = order.indexOf('ats')
+    const openIndex = order.indexOf('open-source')
+    const privacyIndex = order.indexOf('privacy')
+    expect(atsIndex).toBeGreaterThanOrEqual(0)
+    expect(openIndex).toBe(atsIndex + 1)
+    expect(privacyIndex).toBe(openIndex + 1)
+
+    // Header, footer and the band all point at the repository, once each.
+    await expect(page.locator('.site-nav').getByRole('link', { name: /source code on GitHub/i })).toHaveAttribute(
+      'href',
+      'https://github.com/ssgterrence/cv-builder',
+    )
+    await expect(
+      page.locator('.site-footer').getByRole('link', { name: /GitHub/i }).first(),
+    ).toHaveAttribute('href', 'https://github.com/ssgterrence/cv-builder')
+    await expect(
+      band.getByRole('link', { name: /source code on GitHub/i }),
+    ).toHaveAttribute('href', 'https://github.com/ssgterrence/cv-builder')
+  })
+
+  test('the header does not overflow once the GitHub link is present', async ({ page }) => {
+    for (const width of [1440, 1280, 1024, 900, 820]) {
+      await page.setViewportSize({ width, height: 900 })
+      await page.goto('/', { waitUntil: 'load' })
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - window.innerWidth,
+      )
+      expect(overflow, `horizontal overflow at ${width}px`).toBeLessThanOrEqual(1)
+    }
   })
 
   test('footer states free / no paid plan, the MIT licence and the tip note', async ({ page }) => {

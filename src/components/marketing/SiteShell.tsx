@@ -67,6 +67,17 @@ export function SiteHeader() {
               {t(link.key)}
             </a>
           ))}
+          {GITHUB_LINK_ENABLED ? (
+            <a
+              href={GITHUB_URL}
+              className="site-nav__link"
+              target="_blank"
+              rel="noreferrer noopener"
+              aria-label={t('site.githubTitle')}
+            >
+              {t('site.github')}
+            </a>
+          ) : null}
         </nav>
         <div className="site-header__actions">
           <ThemeToggle />

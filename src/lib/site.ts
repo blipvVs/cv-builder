@@ -14,16 +14,16 @@ export const SITE_ORIGIN = 'https://localcvbuilder.com'
 export const SITE_NAME = 'cv-builder'
 
 /**
- * Public source repository. The link is built and rendered only while the repo
- * is public: a 404 GitHub page on a free product reads as a broken promise.
- * Flipping this one constant (and redeploying) is the whole switch — the repo
- * itself is not public yet, so the footer link stays off.
+ * Public source repository. The link is rendered only while the repo is
+ * public: a 404 GitHub page on a free product reads as a broken promise.
  *
- * Before flipping: run a full-history secret scan (see SECURITY.md) and make
- * the repository public.
+ * 2026-11-27: the repository is public (MIT LICENSE, README and SECURITY.md on
+ * master) and the full-history secret scan found 0 secrets, so the switch is
+ * on. Turning it off hides the nav/footer links, the landing band, the FAQ
+ * entry and the /support link together.
  */
 export const GITHUB_URL = 'https://github.com/ssgterrence/cv-builder'
-export const GITHUB_LINK_ENABLED = false
+export const GITHUB_LINK_ENABLED = true
 
 /**
  * Buy Me a Coffee handle. The account is the owner's; the page only needs the
