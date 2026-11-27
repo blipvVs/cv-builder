@@ -899,5 +899,12 @@ export const zhTW: Dict = {
   'support.unavailable': '贊助頁還沒上線，請稍後再回來看；編輯器維持免費。',
   'support.otherWays': '不想付費也完全可以。回報問題、建議範本，或在儲存庫按星號，都一樣有幫助。',
   'support.thanks': '謝謝你。無論有沒有支持，工具都維持免費、不變。',
+  'pdf.download': '下載 PDF',
+  'pdf.downloadTitle': '把這份履歷下載成 PDF',
+  'pdf.downloadHint': '不開列印對話框，直接存成 PDF。每一頁以高解析度圖片繪製，並疊上一層可選取、可搜尋的真實文字。若要最銳利的向量文字，請用「列印 → 另存為 PDF」。',
+  'pdf.working': '準備中…',
+  'pdf.saved': '已儲存 {file}',
+  'pdf.failed': '無法產生 PDF。',
+  'pdf.failedHint': '請再試一次，或改用「列印 → 另存為 PDF」。',
   'import.backupRestored': '已辨識備份檔，檔案中的樣式設定也會一併還原。',
 }

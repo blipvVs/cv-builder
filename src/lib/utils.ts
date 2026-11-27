@@ -257,7 +257,12 @@ export function pageSizeLabel(pageSize: PageSize): string {
 }
 
 export function safeFilename(fullName: string): string {
-  const base = fullName.trim().replace(/[^\w\s-]/g, '').replace(/\s+/g, '_')
+  // Letters and digits in any script: a CV in Chinese or Korean should keep its
+  // name in the file name instead of falling back to "Resume".
+  const base = fullName
+    .trim()
+    .replace(/[^\p{L}\p{N}\s_-]/gu, '')
+    .replace(/\s+/g, '_')
   const today = new Date()
   const date = [
     today.getFullYear(),

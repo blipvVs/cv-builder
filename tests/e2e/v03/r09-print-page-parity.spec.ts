@@ -49,10 +49,12 @@ test.describe('requirement 9 — preview pages equal printed pages', () => {
     expect(await previewPageLimit(page), 'the agreed page budget').toBe(PAGE_CAP)
   })
 
-  test('printing is the only export action left', async ({ page }) => {
+  test('the vector print path is still reachable beside the direct download', async ({ page }) => {
     pendingV03('#9')
-    // No second PDF pipeline beside the browser print dialog.
-    await expect(page.getByRole('button', { name: /PDF export options|download .*pdf/i })).toHaveCount(0)
+    // The print dialog is no longer the only export: v0.4.1 adds a direct
+    // "Download PDF", and this test now guards that print stayed available.
+    await expect(page.getByRole('button', { name: /PDF export options/ })).toHaveCount(0)
+    await expect(page.getByTestId('download-pdf')).toBeVisible()
     await expect(
       page.getByRole('button', { name: /Print \/ Save as PDF|Print or save a vector PDF/ }).first(),
     ).toBeVisible()

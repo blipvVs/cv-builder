@@ -195,7 +195,7 @@ test.describe('print surface and entry point', () => {
     await expect(page.locator('body')).toHaveClass(/\bprint-active\b/)
   })
 
-  test('PDF 按鈕呼叫列印一次，檔名進標題後還原', async ({ page }) => {
+  test('列印（向量）按鈕呼叫列印一次，檔名進標題後還原', async ({ page }) => {
     const guard = await attachConsoleGuard(page)
 
     // 真的列印會開原生對話框，headless 下沒有東西可按。stub 掉 window.print，
@@ -214,7 +214,9 @@ test.describe('print surface and entry point', () => {
     const originalTitle = await page.title()
     expect(originalTitle).not.toMatch(/_Resume_/)
 
-    await page.getByRole('button', { name: 'PDF', exact: true }).click()
+    // v0.4.1: the primary button downloads a PDF directly; the vector print
+    // path is the secondary icon in the preview toolbar.
+    await page.getByRole('button', { name: 'Print or save a vector PDF', exact: true }).click()
 
     const probe = () =>
       page.evaluate(
@@ -232,11 +234,13 @@ test.describe('print surface and entry point', () => {
     await guard.assertClean('PDF 按鈕列印 wiring')
   })
 
-  test('匯出只剩一個「列印／另存 PDF」動作', async ({ page }) => {
+  test('匯出是兩個明確動作：直接下載 PDF，列印向量版', async ({ page }) => {
     await openEditor(page)
-    // v0.3 #9: the split menu and the raster fallback are gone; one button
-    // opens the browser print dialog and nothing else claims to export.
-    await expect(page.getByRole('button', { name: 'PDF', exact: true })).toBeVisible()
+    // v0.4.1: one primary "Download PDF" in the top bar, one in the preview
+    // toolbar, and the vector print as the secondary path. No export menu.
+    await expect(page.getByTestId('download-pdf')).toHaveText(/Download PDF/)
+    await expect(page.getByTestId('download-pdf-preview')).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Print or save a vector PDF' })).toBeVisible()
     await expect(page.getByRole('button', { name: 'PDF export options' })).toHaveCount(0)
     await expect(page.getByRole('menuitem', { name: /Download image PDF/ })).toHaveCount(0)
   })

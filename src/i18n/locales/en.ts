@@ -943,6 +943,13 @@ export const en = {
   'support.unavailable': 'The tip page is not live yet. Check back soon — the editor stays free.',
   'support.otherWays': 'Prefer not to pay? Report a bug, suggest a template or star the repository — that helps just as much.',
   'support.thanks': 'Thank you. The tool stays free and unchanged either way.',
+  'pdf.download': 'Download PDF',
+  'pdf.downloadTitle': 'Download this CV as a PDF',
+  'pdf.downloadHint': 'Saves the CV as a PDF straight away, with no print dialog. The page is drawn as a high-resolution image with a real, selectable text layer. Print → Save as PDF still gives the sharpest vector text.',
+  'pdf.working': 'Preparing…',
+  'pdf.saved': 'Saved {file}',
+  'pdf.failed': 'The PDF could not be created.',
+  'pdf.failedHint': 'Try again, or use Print → Save as PDF.',
   'import.backupRestored': 'Backup recognised. Styling settings from the file will be restored too.',
 } as const
 

@@ -910,5 +910,12 @@ export const ko: Dict = {
   'support.unavailable': '후원 페이지는 아직 열리지 않았습니다. 곧 다시 확인해 주세요. 편집기는 계속 무료입니다.',
   'support.otherWays': '결제하지 않아도 됩니다. 버그를 알리거나 템플릿을 제안하거나 저장소에 별을 눌러 주는 것도 같은 만큼 도움이 됩니다.',
   'support.thanks': '감사합니다. 후원 여부와 관계없이 도구는 무료로 그대로입니다.',
+  'pdf.download': 'PDF 다운로드',
+  'pdf.downloadTitle': '이 이력서를 PDF로 다운로드',
+  'pdf.downloadHint': '인쇄 대화상자 없이 바로 PDF로 저장합니다. 페이지는 고해상도 이미지로 그리며, 선택·검색할 수 있는 실제 텍스트 층을 함께 넣습니다. 가장 선명한 벡터 글자가 필요하면 인쇄 → PDF로 저장을 사용하세요.',
+  'pdf.working': '준비 중…',
+  'pdf.saved': '{file} 저장 완료',
+  'pdf.failed': 'PDF를 만들지 못했습니다.',
+  'pdf.failedHint': '다시 시도하거나 인쇄 → PDF로 저장을 사용하세요.',
   'import.backupRestored': '백업을 인식했습니다. 파일의 스타일 설정도 함께 복원됩니다.',
 }

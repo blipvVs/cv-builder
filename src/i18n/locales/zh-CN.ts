@@ -896,5 +896,12 @@ export const zhCN: Dict = {
   'support.unavailable': '赞助页还没上线，请稍后再回来看看；编辑器保持免费。',
   'support.otherWays': '不想付费也完全可以。报告问题、建议模板，或在仓库点星标，都一样有帮助。',
   'support.thanks': '谢谢你。无论有没有支持，工具都保持免费、不变。',
+  'pdf.download': '下载 PDF',
+  'pdf.downloadTitle': '把这份简历下载成 PDF',
+  'pdf.downloadHint': '不打开打印对话框，直接保存为 PDF。每一页以高分辨率图片绘制，并叠加一层可选中、可搜索的真实文字。若要最锐利的矢量文字，请用“打印 → 另存为 PDF”。',
+  'pdf.working': '准备中…',
+  'pdf.saved': '已保存 {file}',
+  'pdf.failed': '无法生成 PDF。',
+  'pdf.failedHint': '请再试一次，或改用“打印 → 另存为 PDF”。',
   'import.backupRestored': '已识别备份文件，文件中的样式设置也会一并恢复。',
 }

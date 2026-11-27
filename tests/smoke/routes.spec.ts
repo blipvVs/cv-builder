@@ -55,7 +55,7 @@ const ROUTES: RouteCase[] = [
       await expect(page.locator('.stage')).toBeVisible({ timeout: 60_000 })
       await expect(page.getByTestId('editor-sign-in-wall')).toHaveCount(0)
       await expect(page.locator('#personal-name')).toBeVisible()
-      await expect(page.getByTestId('app-version')).toHaveText('v0.4.0')
+      await expect(page.getByTestId('app-version')).toHaveText('v0.4.1')
       await expect(page.getByTestId('draft-count')).toContainText(/\d+ CVs?/)
       await expect(page.getByTestId('draft-count')).not.toContainText('/')
     },
@@ -300,7 +300,7 @@ test.describe('editor access gate', () => {
     await page.goto('/app', { waitUntil: 'domcontentloaded' })
 
     await expect(page.locator('[aria-label="Resume preview"]')).toBeVisible()
-    await expect(page.getByRole('button', { name: 'PDF', exact: true })).toBeVisible()
+    await expect(page.getByTestId('download-pdf')).toBeVisible()
     await expect(page.locator('#personal-name')).toBeVisible()
     await expect(page.getByTestId('editor-sign-in-wall')).toHaveCount(0)
 

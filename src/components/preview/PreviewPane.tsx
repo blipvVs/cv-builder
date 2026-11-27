@@ -1,5 +1,17 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Check, Maximize2, Minus, Pencil, Plus, Printer, ShieldCheck, TriangleAlert, Wand2 } from 'lucide-react'
+import {
+  Check,
+  FileDown,
+  Loader2,
+  Maximize2,
+  Minus,
+  Pencil,
+  Plus,
+  Printer,
+  ShieldCheck,
+  TriangleAlert,
+  Wand2,
+} from 'lucide-react'
 import { DocumentRenderer } from '@/components/templates/DocumentRenderer'
 import { InlineEditProvider } from '@/components/preview/inlineEditing'
 import { InlineFormatBar } from '@/components/preview/InlineFormatBar'
@@ -8,8 +20,9 @@ import { useResumeStore } from '@/store/useResumeStore'
 import { useUiStore } from '@/store/useUiStore'
 import { PAGE_DIMENSIONS, PAGE_LIMIT, TEMPLATES } from '@/lib/constants'
 import { clamp, pageHeightPx, pageWidthPx, safeFilename } from '@/lib/utils'
-import { estimatePageCount } from '@/lib/pagination'
+import { planPagination, paginationBudget } from '@/lib/pagination'
 import { printResumePdf } from '@/lib/pdfExport'
+import { runSaveResumePdf } from '@/lib/savePdf'
 import { Dropdown, DropdownContent, DropdownItem, DropdownTrigger } from '@/components/ui/dropdown'
 import { Button } from '@/components/ui/button'
 import { toast } from '@/components/ui/toast'
@@ -33,6 +46,7 @@ export function PreviewPane() {
   const inlineEdit = useUiStore((state) => state.inlineEdit)
   const setInlineEdit = useUiStore((state) => state.setInlineEdit)
   const editorWidth = useUiStore((state) => state.editorWidth)
+  const pdfBusy = useUiStore((state) => state.pdfBusy)
 
   const stageRef = useRef<HTMLDivElement>(null)
   const contentRef = useRef<HTMLDivElement>(null)
@@ -103,15 +117,13 @@ export function PreviewPane() {
       ? (Number.parseFloat(docStyle.paddingTop) || 0) +
         (Number.parseFloat(docStyle.paddingBottom) || 0)
       : 0
-    const budget = Math.max(pageHeight - verticalPadding, pageHeight / 2)
+    const budget = paginationBudget(pageHeight, verticalPadding)
     // A document that fits one real page is one page, whatever the conservative
     // budget says: this is the shape the owner reported (1 on screen, 2 printed)
     // and it must never over-count.
     const fitsOnePage = node.offsetHeight <= pageHeight
     setPageBudget(fitsOnePage ? pageHeight : budget)
-    setMeasuredPages(
-      fitsOnePage ? 1 : estimatePageCount(blocks, node.offsetHeight, budget),
-    )
+    setMeasuredPages(planPagination(blocks, node.offsetHeight, pageHeight, budget).pages)
   }, [pageHeight])
 
   useEffect(() => {
@@ -296,6 +308,10 @@ export function PreviewPane() {
     }
   }, [data.personal.fullName, theme.pageSize, t])
 
+  const savePdf = useCallback(() => {
+    void runSaveResumePdf(t)
+  }, [t])
+
   useEffect(() => {
     const handler = () => {
       void printPdf()
@@ -370,6 +386,21 @@ export function PreviewPane() {
           >
             <Wand2 size={14} aria-hidden="true" />
           </button>
+          <button
+            className="icon-btn icon-btn--pdf"
+            aria-label={pdfBusy ? t('pdf.working') : t('pdf.downloadTitle')}
+            title={t('pdf.downloadHint')}
+            onClick={savePdf}
+            disabled={pdfBusy}
+            data-testid="download-pdf-preview"
+          >
+            {pdfBusy ? (
+              <Loader2 size={14} className="icon-btn__spin" aria-hidden="true" />
+            ) : (
+              <FileDown size={14} aria-hidden="true" />
+            )}
+          </button>
+          <span className="stage-divider" aria-hidden="true" />
           <button
             className="icon-btn"
             aria-label={t('preview.printVector')}

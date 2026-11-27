@@ -21,6 +21,8 @@ interface UiState {
   editorWidth: number
   /** Measured page count of the active resume; 0 while it cannot be measured. */
   pageCount: number
+  /** A one-click PDF export is running; both export buttons show it. */
+  pdfBusy: boolean
   lastSavedAt: number | null
   saveState: SaveState
   saveError: SaveError
@@ -34,6 +36,7 @@ interface UiState {
   setInlineEdit: (enabled: boolean) => void
   setEditorWidth: (width: number) => void
   setPageCount: (count: number) => void
+  setPdfBusy: (busy: boolean) => void
   setLastSaved: (timestamp: number) => void
   setSaveState: (state: SaveState) => void
   setSaveError: (error: SaveError) => void
@@ -54,6 +57,7 @@ export const useUiStore = create<UiState>()(
       inlineEdit: true,
       editorWidth: 468,
       pageCount: 0,
+      pdfBusy: false,
       lastSavedAt: null,
       saveState: 'idle',
       saveError: null,
@@ -68,6 +72,7 @@ export const useUiStore = create<UiState>()(
       setInlineEdit: (inlineEdit) => set({ inlineEdit }),
       setEditorWidth: (editorWidth) => set({ editorWidth }),
       setPageCount: (pageCount) => set({ pageCount }),
+      setPdfBusy: (pdfBusy) => set({ pdfBusy }),
       setLastSaved: (lastSavedAt) => set({ lastSavedAt, saveState: 'saved', saveError: null }),
       setSaveState: (saveState) => set({ saveState }),
       setSaveError: (saveError) => set({ saveError }),
