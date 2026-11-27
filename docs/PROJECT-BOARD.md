@@ -1,7 +1,7 @@
 # cv-builder — 執行看板
 
-> 最後更新：2026-11-27 v0.4 文案輪（公開、免費、無付費方案、BMC、開源文案已套用並部署：`master` `9c0174d`、Worker `7f08aeb1`、首頁 `index-D212htBA.js`）。
-> v0.4 行為輪（unlimited CV、空白骨架、`/support` 首頁殼）：`master` `1d3fb44` 前身 `bc307a1`、Worker `cfdd1120`、首頁 `index-rjn6JbsJ.js`。
+> 最後更新：2026-11-27 開源連結上線（`master` `806ea64`、Worker `972b47f0`、首頁 `index-BwaQGcrT.js`；GitHub 連結／Open source 窄帶／FAQ／support repo 入口全部出現）。
+> v0.4 文案輪：`master` `4b3adca`、Worker `7f08aeb1`、首頁 `index-D212htBA.js`。
 > 第八輪（landing 輪播控制列改成跨語系一致的 2×2，`feat/landing-mock-polish`，**未合併、未部署**，等業主說「部署」）。
 > 第四輪（**文案修正 `fix/public-copy` 已合併（`1cab306`）並部署到正式站**：Worker `605903fb-8be1-4ce7-ab0b-71ad78d7fd04`、首頁 `index-B6qDaW0c.js`；i18n 5 語系已在 localcvbuilder.com 可用，M3 i18n 上線。仍等業主在 dashboard 關掉 Cloudflare RUM 注入（`beacon.min.js` 實查仍在）。M1 全表仍是 12／13）
 > 這份看板是「現在做什麼」；產品定位與完整規劃在 [launch-plan.md](./launch-plan.md)。
@@ -20,7 +20,7 @@
 | 3 | New blank 有骨架 | Summary／Experience／Education／Skills 四塊標題可見、內容空、無假資料 | [x] `f9c4681` |
 | 4 | Section 標題加大加粗 | `.doc-h2` 800 字重、×1.15；Preview／Print／PDF 同一份 CSS；側欄不動 | [x] `f9c4681` |
 | 5 | 保留 Cloudflare RUM | CSP 放行 `static.cloudflareinsights.com`／`cloudflareinsights.com`；不放 `unsafe-inline`，取捨寫入 `docs/CSP.md §9`；測試忽略其注入 | [x] `f9c4681` |
-| 6 | 開源 | MIT `LICENSE`、`SECURITY.md`、README 開源段；GitHub 連結由 `GITHUB_LINK_ENABLED=false` 關閉（repo 仍 private） | [x] `39e5860`（連結待 repo 轉 public） |
+| 6 | 開源 | MIT `LICENSE`、`SECURITY.md`、README 開源段；repo 已 public，`GITHUB_LINK_ENABLED=true` | [x] `39e5860`／`806ea64`（nav／footer／landing 窄帶／FAQ／support 入口） |
 | 7 | 訪客可多份 | 與 #2 同；登入只決定 workspace namespace | [x] `f9c4681` |
 | 8 | New blank 後關對話框 | 模板選擇器與版本對話框一起關，新 CV 已選取 | [x] `f9c4681` |
 | 9 | 登出回 landing | 登出導向 `/`；只有「同時從此裝置移除」才刪本機 DB | [x] `f9c4681` |
@@ -43,6 +43,12 @@
 - JSON 字樣：9 條改為「backup file」，`rg JSON src/i18n/locales` = 0。
 - 驗證（`9c0174d`）：typecheck／typecheck:worker／build 綠；Chromium **194 passed / 0 failed / 33 skipped**；`V03_E2E=1` 十條 27 passed；`rg -i "beta|pricing|paywall|landing.compare" src public` = 0。
 - 正式站（Worker **`7f08aeb1-e168-4531-bbc7-bb642643913b`**、首頁 `index-D212htBA.js`，回滾點 `cfdd1120`）：live 18/18 passed（含 copy 6 條、`/support`、CSP、`/api/cv` 404、頁數 1/1、2/2、4/3+提示）。`/support` 已進 sitemap。
+
+**開源連結上線（2026-11-27，`806ea64`）**
+- repo 已 public（GitHub API `private:false`、MIT、LICENSE／README／SECURITY raw 200）；`GITHUB_LINK_ENABLED=true`。
+- 一次出現且不重複：header nav GitHub、footer GitHub＋MIT、landing Open source 窄帶（`#ats` 之後、`#privacy` 之前）、FAQ「Is the code open source?」、`/support` 的 repo 入口。footer Support／MIT 仍在。
+- 驗證（`806ea64`）：typecheck／typecheck:worker／build 綠；Chromium **195 passed / 0 failed / 33 skipped**；`V03_E2E=1` 27 passed；測試直接對 `https://github.com/ssgterrence/cv-builder` 發 request 斷言 **200**；landing 仍無 compare／pricing／paid 段；header 在 1440／1280／1024／900／820px 無水平溢出。
+- 正式站（Worker **`972b47f0-4df4-4d4c-b305-7965cf2a6107`**、首頁 `index-BwaQGcrT.js`，回滾點 `7f08aeb1`）：live **20/20 passed**；home 200、repo **200**、`/support` 200、`/api/cv` 404。
 
 **開源閘門**：secret 掃描 0 筆（227 commit objects 全掃、`.env`／`.dev.vars` 從未入庫）→ `.handoff/qa-secrets-v0.4.md`；repo 仍 private（GitHub API 404），轉 public 由業主授權，轉後把 `GITHUB_LINK_ENABLED` 改 `true` 重新部署。
 
