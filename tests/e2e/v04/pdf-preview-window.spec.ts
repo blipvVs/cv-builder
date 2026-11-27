@@ -67,7 +67,7 @@ test.describe('v0.4.3 — long CV sheets', () => {
     // Scrolling to a page that was blank brings its document in.
     const middle = Math.min(pages - 1, Math.floor(pages / 2))
     const middleTop = await pageOffsetTop(page, middle)
-    await scrollStageTo(page, middleTop - 100)
+    await scrollStageTo(page, middleTop - 240)
     await expect
       .poll(
         async () =>
@@ -122,6 +122,84 @@ test.describe('v0.4.3 — long CV sheets', () => {
       body: String(pages),
       contentType: 'text/plain',
     })
+  })
+
+  test('a sheet holding the caret stays mounted, then goes back to lazy', async ({ page }) => {
+    test.setTimeout(300_000)
+    await openGuestEditor(page)
+    await importFixture(page, LONG)
+
+    const pages = await previewPageCount(page)
+    expect(pages).toBeGreaterThan(3)
+
+    // Put the caret on the last page, far enough from the top that the window
+    // will definitely recycle it once focus leaves.
+    const middle = pages - 1
+    const middleTop = await pageOffsetTop(page, middle)
+    // Leave room under the floating stage toolbar, or it hit-tests the click.
+    await scrollStageTo(page, middleTop - 240)
+    const middleFlow = sheetBoxes(page).nth(middle).locator('.stage-pages__flow')
+    await expect.poll(async () => middleFlow.count(), { timeout: 30_000 }).toBe(1)
+    const field = middleFlow.locator('.inline-editable').first()
+    // Focus directly: the neighbouring page sheets overlap the stage, so a
+    // pointer click hit-tests the sheet on top. Focus is what this test needs.
+    await field.evaluate((node) => {
+      const element = node as HTMLElement
+      element.focus()
+      const selection = document.getSelection()
+      if (!selection) return
+      const range = document.createRange()
+      range.selectNodeContents(element)
+      selection.removeAllRanges()
+      selection.addRange(range)
+    })
+    await page.keyboard.type('Focus Hold Test')
+
+    // Scroll far away without pressing Enter: the caret sheet must not be
+    // recycled, or the uncommitted edit would be lost with the DOM node.
+    await scrollStageTo(page, 0)
+    await page.waitForTimeout(600)
+    await expect(
+      sheetBoxes(page).nth(middle).locator('.stage-pages__flow'),
+      'the sheet with the caret must stay mounted while the reader scrolls',
+    ).toHaveCount(1)
+    await expect(
+      sheetBoxes(page).nth(middle).locator('.stage-pages__flow'),
+    ).toContainText('Focus Hold Test')
+
+    // Once focus leaves, the sheet is an ordinary off-screen page again: it is
+    // recycled and only comes back when scrolled to.
+    await page.evaluate(() => {
+      const active = document.activeElement
+      if (active instanceof HTMLElement) active.blur()
+    })
+    await page.waitForTimeout(600)
+    await expect
+      .poll(
+        async () =>
+          sheetBoxes(page)
+            .nth(middle)
+            .locator('.stage-pages__flow')
+            .count(),
+        { timeout: 30_000 },
+      )
+      .toBe(0)
+
+    // Coming back re-mounts it, and the blur committed the text to the store.
+    await scrollStageTo(page, middleTop - 240)
+    await expect
+      .poll(
+        async () =>
+          sheetBoxes(page)
+            .nth(middle)
+            .locator('.stage-pages__flow')
+            .count(),
+        { timeout: 30_000 },
+      )
+      .toBe(1)
+    await expect(
+      sheetBoxes(page).nth(middle).locator('.stage-pages__flow'),
+    ).toContainText('Focus Hold Test')
   })
 
   test('an edit on a recycled sheet survives scrolling away and back', async ({ page }) => {
