@@ -171,11 +171,12 @@ test('a database that opens but refuses writes shows Not saved', async ({ page }
 })
 
 /**
- * KNOWN PRODUCT BUG (same missing `LocalDraftsClaim`): the move-out-of-guest
- * dialog never renders, so an unreadable account workspace can never be
- * exercised through the UI. Kept for the fix.
+ * An unreadable account workspace is not an empty one: the guest offer must
+ * refuse the move instead of telling the person their drafts are safe when the
+ * target could not be opened. Enabled in v0.4, where `LocalDraftsClaim` is
+ * actually mounted (in v0.3 the dialog never rendered, so this was fixme'd).
  */
-test.fixme('an unreadable account workspace refuses the move and keeps both copies', async ({ page }) => {
+test('an unreadable account workspace refuses the move and keeps both copies', async ({ page }) => {
   test.setTimeout(180_000)
   const guard = await attachConsoleGuard(page)
   const account = fakeSession({

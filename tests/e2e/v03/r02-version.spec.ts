@@ -41,10 +41,10 @@ test.describe('requirement 2 — one version number, everywhere', () => {
     expect(new Set(seen).size, `pages disagree: ${seen.join(', ')}`).toBe(1)
   })
 
-  test('the build under test is the v0.3.0 release', () => {
+  test('the build under test is the v0.4.0 release', () => {
     pendingV03('#2 release version')
     // This is the release gate, not a UI check: it fails until the version bump
     // lands, which is exactly what the owner asked to see.
-    expect(pkg.version).toBe('0.3.0')
+    expect(pkg.version).toBe('0.4.0')
   })
 })

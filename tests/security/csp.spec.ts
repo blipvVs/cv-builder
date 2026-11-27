@@ -163,7 +163,8 @@ test.describe('enforced CSP: zero violations', () => {
     await openEditor(page)
     await assertNoViolations(page, '/app 載入')
 
-    // 建立新履歷：TopBar 的版本按鈕 → New blank → 先選模板（v0.3 不允許從零開始）
+    // 建立新履歷：TopBar 的版本按鈕 → New blank → 先選模板。v0.4 建立成功後
+    // 兩個對話框都會關閉，所以要再開一次才看得到清單。
     await page.locator('.version-btn').click()
     await expect(page.getByRole('dialog')).toBeVisible()
     await page.getByRole('button', { name: 'New blank', exact: true }).click()
@@ -172,6 +173,8 @@ test.describe('enforced CSP: zero violations', () => {
     await picker.getByRole('radio').first().click()
     await picker.locator('[data-testid="draft-picker-confirm"]').click()
     await expect(picker).toBeHidden()
+    await expect(page.getByRole('dialog')).toHaveCount(0)
+    await page.locator('.version-btn').click()
     await expect(page.getByRole('dialog')).toContainText('Untitled Resume')
     await page.getByRole('button', { name: 'Close dialog' }).click()
     await expect(page.getByRole('dialog')).toBeHidden()
