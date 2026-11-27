@@ -1,6 +1,7 @@
 # cv-builder — 執行看板
 
-> 最後更新：2026-11-27 熱修 support 頁 CTA 對比（`7cabba5`，**已合併、已部署：Worker `57a49ab6`**，回滾點 `9bf56b30`）。
+> 最後更新：2026-11-27 v0.4.3 rev2 兩個 QA 阻塞已修（`368c157`，分支 `feat/pdf-preview-confirm`，**待複驗／未合併／未部署**）。
+> 前情：熱修 support 頁 CTA 對比（`7cabba5`，已合併、已部署：Worker `57a49ab6`，回滾點 `9bf56b30`）。
 > 前情：v0.4.2 追加輪（列印鈕下放到 640px，`e030d91`，Worker `9bf56b30`）。
 > 前情：v0.4.1（`6eb5e12`／`c5e33dd`，Worker `c23af304`）已上線：移除 GitHub／開源、一鍵 Save PDF。
 > 第八輪（landing 輪播控制列改成跨語系一致的 2×2，`feat/landing-mock-polish`，**未合併、未部署**，等業主說「部署」）。
@@ -27,7 +28,10 @@ rev2（業主 2026-11-27 定案）：**不設頁數上限**；超過 1 頁只提
 | 4 | 拿掉上限讀數、顯示全部頁 | 工具列只顯示 `{pages} page(s)`；`PREVIEW_SHEET_CAP = 30` 只防上百頁極端匯入，超出顯示 `+N more pages`；對話框與匯出都是全部頁數 | @程式開發 | [x] `c2b0cd6` |
 | 5 | 文案 5 語系 | 新增 `pdf.previewTitle`／`previewNote`／`save`／`preparing`／`failedInline`／`preview.moreSheets`，改寫 `overOne`／`overBody`／`design.budgetNote` 等；不得再出現「三頁／3 pages 上限」 | @程式開發 | [x] `c2b0cd6` |
 | 6 | 組長審查 | 審 diff；`typecheck`／`typecheck:worker`／`build` exit 0；自跑 WebKit＋Chromium：對話框 2 張 sheet、`pdf-save` 下載成功 1.6 MB／1.35 MB、匯出 2 頁與畫面一致、無 pageerror | @開發組長 | [x] 2026-11-27 |
-| 7 | e2e 與上線 | `tests/` 仍是舊契約（`2 / 3 pages`、`waitForEvent('download')` 直接掛在按鈕）：更新 `v04/save-pdf`、`v03/helpers`＋`r09`／`r10`、`production/v04-live`，補對話框 case，chromium＋webkit 全跑，合併 master、`wrangler deploy`、正式站複驗 | @測試上線 | [ ] |
+| 7 | e2e 與上線 | `tests/` 仍是舊契約（`2 / 3 pages`、`waitForEvent('download')` 直接掛在按鈕）：更新 `v04/save-pdf`、`v03/helpers`＋`r09`／`r10`、`production/v04-live`，補對話框 case，chromium＋webkit 全跑，合併 master、`wrangler deploy`、正式站複驗 | @測試上線 | [x] `397ccbe`（測試） |
+| 8 | QA 第一輪 | Chromium 全量 237 passed，唯二阻塞：①「縮小至符合」按了仍顯示 2 pages（`fitPage` 的 `+2px` 判定與 `planPagination` 的 `+0.5px` 不一致）②5 MB 匯入把 renderer 畫爆（`PREVIEW_SHEET_CAP` 3→30 讓每頁一份 DOM 全掛上）。未合併、未部署 | @測試上線 | [x] 2026-11-27 |
+| 9 | 修兩個阻塞 | 抽出 `measureDocument()` 當唯一量測：頁數標籤、提示條、`fitPage` 都讀它，按鈕只縮不放；sheet 改成「可見範圍±2 才掛 DocumentRenderer」，頁框／頁號／匯出頁數不變，`PREVIEW_SHEET_CAP` 移除（不再有 `+N more pages`，真的所有頁都在） | @開發組長 | [x] `368c157` |
+| 10 | 複驗與上線 | 全量 chromium＋webkit、合併 master、`wrangler deploy`、正式站實下載 PDF 與 1→2 頁提示複驗 | @測試上線 | [ ] |
 
 ## 熱修：support 頁「Buy me a coffee」字色（2026-11-27，已合併、已部署）
 
