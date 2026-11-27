@@ -149,7 +149,7 @@ test.describe('v0.4 copy — legal pages', () => {
     await expect(main).not.toContainText(/one CV\. A free sign-in/i)
     await expect(main).toHaveText(/has no paid plan/i)
     await expect(main).toContainText('Buy Me a Coffee')
-    await expect(main).toContainText('Effective 26 November 2026')
+    await expect(main).toContainText('Effective 27 November 2026')
   })
 
   test('terms describe the MIT licence and voluntary contributions', async ({ page }) => {

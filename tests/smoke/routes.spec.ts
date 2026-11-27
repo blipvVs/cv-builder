@@ -94,7 +94,7 @@ const ROUTES: RouteCase[] = [
       expect(await page.getByText('blipvvs@gmail.com').count()).toBe(0)
       // 生效日要與條款頁一致（同一常數）。
       await expect(page.locator('.site-eyebrow').first()).toHaveText(
-        /Effective 26 November 2026/,
+        /Effective 27 November 2026/,
       )
     },
   },
@@ -111,7 +111,7 @@ const ROUTES: RouteCase[] = [
         'governed by the laws of the Hong Kong Special Administrative Region',
       )
       await expect(page.locator('.site-eyebrow').first()).toHaveText(
-        /Effective 26 November 2026/,
+        /Effective 27 November 2026/,
       )
     },
   },

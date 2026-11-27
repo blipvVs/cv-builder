@@ -8,7 +8,7 @@ import type { MessageKey } from "@/i18n";
 export const CONTACT_EMAIL = "hello@localcvbuilder.com";
 export const SECURITY_EMAIL = "security@localcvbuilder.com";
 const OPERATOR = "LocalCVBuilder";
-const EFFECTIVE_DATE = "26 November 2026";
+const EFFECTIVE_DATE = "27 November 2026";
 
 type LegalKind = "privacy" | "terms" | "contact";
 
