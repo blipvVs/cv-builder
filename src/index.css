@@ -4251,40 +4251,6 @@ button:disabled {
   align-items: start;
 }
 
-/* v0.4 open-source band: one column, a hairline rule, no card shadow. It sits
-   between ATS and Privacy and must read as evidence, not as a sales block. */
-.landing-open {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 32px;
-  padding-top: 26px;
-  border-top: 1px solid var(--line);
-}
-.landing-open h2 {
-  margin: 8px 0 10px;
-  font-family: var(--font-display);
-  font-size: clamp(1.7rem, 3vw, 2.5rem);
-  line-height: 1.08;
-  letter-spacing: -0.02em;
-  font-weight: 600;
-}
-.landing-open p {
-  max-width: 620px;
-  margin: 0;
-  font-size: 14px;
-  line-height: 1.6;
-  color: var(--ink-2);
-}
-.landing-open .site-btn {
-  flex: none;
-}
-@media (max-width: 860px) {
-  .landing-open {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-}
 .landing-ats ul {
   display: grid;
   gap: 12px;
