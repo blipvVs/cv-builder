@@ -372,6 +372,14 @@ export function LandingPage() {
             <span className="site-eyebrow site-eyebrow--light">{t('landing.final.eyebrow')}</span>
             <h2>{t('landing.final.title')}</h2>
             <p>{t('landing.final.body')}</p>
+            <p className="mt-3 text-[13px]">
+              <a
+                href="/support"
+                className="text-inherit underline underline-offset-4 hover:text-white"
+              >
+                {t('footer.support')}
+              </a>
+            </p>
           </div>
           <a href="/app" className="site-btn site-btn--light">
             {t('landing.final.cta')}

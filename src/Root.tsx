@@ -3,6 +3,7 @@ import { LandingPage } from '@/pages/LandingPage'
 import { LegalPage } from '@/pages/LegalPage'
 import { LoginPage } from '@/pages/LoginPage'
 import { NotFoundPage } from '@/pages/NotFoundPage'
+import { SupportPage } from '@/pages/SupportPage'
 import {
   EditorAccessGate,
   EditorBootScreen,
@@ -59,6 +60,7 @@ function Routes() {
   if (normalized === '/privacy') return <LegalPage kind="privacy" />
   if (normalized === '/terms') return <LegalPage kind="terms" />
   if (normalized === '/contact') return <LegalPage kind="contact" />
+  if (normalized === '/support') return <SupportPage />
   if (normalized === '/login') return <LoginPage />
   if (normalized === '/') return <LandingPage />
 
