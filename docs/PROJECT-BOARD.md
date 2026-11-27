@@ -10,6 +10,25 @@
 
 ---
 
+## v0.4.3 需求輪（2026-11-27，PDF 先預覽再存檔＋單頁目標；rev2）
+
+業主回報：點 PDF 直接跳出「PDF 無法產生」；要的是先看到像列印的預覽、確認後再按「儲存為 PDF」或「列印」。另外超過 1 頁 A4 就必須提示，且不要顯示「1 / 3 pages」這種上限讀數；多頁內容允許保留，但要一直有自動調整按鈕。
+
+rev2（業主 2026-11-27 定案）：**不設頁數上限**；超過 1 頁只提示、不擋；預覽要看得到全部頁。
+
+任務單：`docs/handoff-pdf-preview.md`（基線 `98d22ad`）
+分支：`feat/pdf-preview-confirm` @ `c2b0cd6`
+
+| # | 工作 | 內容 | 負責 | 狀態 |
+| --- | --- | --- | --- | --- |
+| 1 | PDF 預覽對話框 | 點 PDF（top bar／手機選單／preview 工具列）先開 `PdfPreviewDialog`，逐頁顯示真實分頁；底部「列印」「儲存為 PDF」並存。「儲存」是真正的 `<a download href={blobUrl}>`（`pdf-save`），不再 `link.click()`；產生中停用、失敗留在對話框並引導改用列印 | @程式開發 | [x] `c2b0cd6` |
+| 2 | 匯出流程拆分 | `pdfExport.ts` 拆出 `buildResumePdf()`，`savePdf.ts` 加 `prepareResumePdf()` 與 `withPrintSurface()`；分頁演算法、文字層、3× raster 參數未動 | @程式開發 | [x] `c2b0cd6` |
+| 3 | 單頁目標、不設上限 | `PAGE_LIMIT` 3 → 1（constants／store／parser／ImportDialog 五處），UI 與計算改讀 `PAGE_TARGET = 1`，忽略 `theme.pageLimit`；`pages > 1` 一律出提示條＋「縮小至符合」，不阻擋任何操作 | @程式開發 | [x] `c2b0cd6` |
+| 4 | 拿掉上限讀數、顯示全部頁 | 工具列只顯示 `{pages} page(s)`；`PREVIEW_SHEET_CAP = 30` 只防上百頁極端匯入，超出顯示 `+N more pages`；對話框與匯出都是全部頁數 | @程式開發 | [x] `c2b0cd6` |
+| 5 | 文案 5 語系 | 新增 `pdf.previewTitle`／`previewNote`／`save`／`preparing`／`failedInline`／`preview.moreSheets`，改寫 `overOne`／`overBody`／`design.budgetNote` 等；不得再出現「三頁／3 pages 上限」 | @程式開發 | [x] `c2b0cd6` |
+| 6 | 組長審查 | 審 diff；`typecheck`／`typecheck:worker`／`build` exit 0；自跑 WebKit＋Chromium：對話框 2 張 sheet、`pdf-save` 下載成功 1.6 MB／1.35 MB、匯出 2 頁與畫面一致、無 pageerror | @開發組長 | [x] 2026-11-27 |
+| 7 | e2e 與上線 | `tests/` 仍是舊契約（`2 / 3 pages`、`waitForEvent('download')` 直接掛在按鈕）：更新 `v04/save-pdf`、`v03/helpers`＋`r09`／`r10`、`production/v04-live`，補對話框 case，chromium＋webkit 全跑，合併 master、`wrangler deploy`、正式站複驗 | @測試上線 | [ ] |
+
 ## 熱修：support 頁「Buy me a coffee」字色（2026-11-27，已合併、已部署）
 
 業主附圖回報：CTA 文字與金色底幾乎同色，看不見。
