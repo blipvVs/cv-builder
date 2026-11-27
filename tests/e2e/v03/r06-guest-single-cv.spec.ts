@@ -1,28 +1,22 @@
 import { expect, test } from '@playwright/test'
 import { fakeSession, stubSignedInSession, stubSignedOutSession } from '../../support/session'
-import {
-  draftCount,
-  draftsDialog,
-  limitHint,
-  openDrafts,
-  pendingV03,
-  PREVIEW,
-  GUEST_CAP,
-  DRAFT_CAP,
-} from './helpers'
+import { draftCount, draftsDialog, openDrafts, pendingV03, PREVIEW, GUEST_CAP } from './helpers'
 
 /**
- * Requirement 6 — everyone can open the editor; without an account you get one CV.
+ * Requirement 6 — everyone can open the editor; without an account you keep as
+ * many CVs as the browser can hold.
  *
- * Decided: `/app` has no sign-in wall. A visitor edits one CV in the `guest`
- * workspace; the second one is the point where the editor asks for an account.
- * Signing in unlocks the 5-draft account workspace.
+ * v0.3 stopped a signed-out visitor at one CV and asked for an account. v0.4
+ * removed that cap: the guest workspace is a workspace, not a trial. What still
+ * matters here is the hand-over — a visitor who signs in is offered the guest
+ * drafts (move, save a copy, or leave them) and the account keeps its own
+ * workspace either way.
  */
 
 const ACCOUNT = fakeSession({ userId: 'guest-then-user', email: 'guest@localcvbuilder.test' })
 
 test.describe('requirement 6 — guest editing, account binding', () => {
-  test('a signed-out visitor lands in the editor with exactly one draft', async ({ page }) => {
+  test('a signed-out visitor lands in the editor with a CV and no cap', async ({ page }) => {
     pendingV03('#6')
     await stubSignedOutSession(page)
     await page.goto('/app', { waitUntil: 'domcontentloaded' })
@@ -31,32 +25,31 @@ test.describe('requirement 6 — guest editing, account binding', () => {
       timeout: 60_000,
     })
     const { count, limit } = await draftCount(page)
-    expect(limit, 'the guest budget').toBe(GUEST_CAP)
-    expect(count).toBeLessThanOrEqual(GUEST_CAP)
+    expect(limit, 'the guest budget is unlimited in v0.4').toBe(GUEST_CAP)
+    expect(limit).toBe(Number.POSITIVE_INFINITY)
+    expect(count).toBeGreaterThanOrEqual(1)
   })
 
-  test('the second guest CV is refused with a sign-in hint', async ({ page }) => {
+  test('a second and third guest CV are created, not refused', async ({ page }) => {
     pendingV03('#6')
     await stubSignedOutSession(page)
     await page.goto('/app', { waitUntil: 'domcontentloaded' })
     await expect(page.locator(PREVIEW)).toBeVisible({ timeout: 60_000 })
 
-    const before = await draftCount(page)
-    const dialog = await openDrafts(page)
-    const duplicate = dialog.getByRole('button', { name: /Duplicate / }).first()
-    if (await duplicate.isVisible().catch(() => false)) {
-      await duplicate.click()
-    } else {
-      await dialog.getByRole('button', { name: /New blank/ }).click()
+    const before = (await draftCount(page)).count
+    for (let index = 1; index <= 2; index += 1) {
+      const dialog = await openDrafts(page)
+      await dialog.getByRole('button', { name: /Duplicate / }).first().click()
+      await expect.poll(async () => (await draftCount(page)).count).toBe(before + index)
+      await page.keyboard.press('Escape')
     }
 
-    await expect(limitHint(page), 'the cap was hit with no explanation').toBeVisible()
-    await expect(limitHint(page)).toContainText(/sign in|log in|登入|ログイン|로그인/i)
-    const after = await draftCount(page)
-    expect(after.count, 'a second guest CV slipped through').toBe(before.count)
+    // Nothing anywhere explains a limit, because there is none.
+    await expect(page.locator('[data-testid="draft-limit-hint"]')).toHaveCount(0)
+    await expect(page.getByText(/1 CV|5 CV limit|reached its/i)).toHaveCount(0)
   })
 
-  test('signing in unlocks more than one CV and switching between them', async ({ page }) => {
+  test('signing in offers the guest drafts and keeps switching between CVs', async ({ page }) => {
     pendingV03('#6')
     await stubSignedOutSession(page)
     await page.goto('/app', { waitUntil: 'domcontentloaded' })
@@ -78,7 +71,7 @@ test.describe('requirement 6 — guest editing, account binding', () => {
     await expect(page.locator(PREVIEW)).toBeVisible({ timeout: 60_000 })
 
     const start = await draftCount(page)
-    expect(start.limit, 'the signed-in budget').toBe(DRAFT_CAP)
+    expect(start.limit, 'the signed-in budget').toBe(Number.POSITIVE_INFINITY)
 
     const dialog = await openDrafts(page)
     await dialog.getByRole('button', { name: /Duplicate / }).first().click()
@@ -86,7 +79,6 @@ test.describe('requirement 6 — guest editing, account binding', () => {
 
     // Two drafts are listed and the other one can be opened: the row itself is
     // the button (the separate "Open now" action no longer exists).
-    // `draftCount` closes the dialog after reading, so open it again.
     await openDrafts(page)
     const otherRow = draftsDialog(page)
       .locator('.version-row__main:not([aria-current="true"])')

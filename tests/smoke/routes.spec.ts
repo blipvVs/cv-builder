@@ -50,13 +50,14 @@ const ROUTES: RouteCase[] = [
     title: /cv-builder/i,
     canonical: null,
     expectVisible: async (page) => {
-      // v0.3: no sign-in wall. A signed-out visitor edits one CV in the guest
-      // workspace, and the top bar names that limit instead of blocking.
+      // v0.4: no sign-in wall and no draft cap. A signed-out visitor edits as
+      // many CVs as the browser can store, and the top bar names the count.
       await expect(page.locator('.stage')).toBeVisible({ timeout: 60_000 })
       await expect(page.getByTestId('editor-sign-in-wall')).toHaveCount(0)
       await expect(page.locator('#personal-name')).toBeVisible()
-      await expect(page.getByTestId('app-version')).toHaveText('v0.3.0')
-      await expect(page.getByTestId('draft-count')).toContainText('1')
+      await expect(page.getByTestId('app-version')).toHaveText('v0.4.0')
+      await expect(page.getByTestId('draft-count')).toContainText(/\d+ CVs?/)
+      await expect(page.getByTestId('draft-count')).not.toContainText('/')
     },
   },
   {
@@ -68,9 +69,11 @@ const ROUTES: RouteCase[] = [
       await expect(page.getByRole('heading', { level: 1 })).toHaveText(
         /Sign in to cv-builder/,
       )
-      // The copy now says a CV works without an account; signing in raises the
-      // limit to five. It must not claim the editor is locked behind a login.
-      await expect(page.getByText(/One CV works without an account/i)).toBeVisible()
+      // The copy says the editor needs no account and that there is no CV
+      // limit; it must not claim the editor is locked behind a login.
+      await expect(
+        page.getByText(/The editor opens without an account, with no limit on how many CVs/i),
+      ).toBeVisible()
     },
   },
   {
@@ -199,9 +202,11 @@ test.describe('login page against the configured auth providers', () => {
     const body = page.locator('body')
 
     // A signed-out visitor must not be told an account is required: the page
-    // explains the one-CV guest editor and offers the editor directly as well
-    // as the way back to the site.
-    await expect(page.getByText(/One CV works without an account/i)).toBeVisible()
+    // says the guest editor has no CV limit and offers the editor directly as
+    // well as the way back to the site.
+    await expect(
+      page.getByText(/The editor opens without an account, with no limit on how many CVs/i),
+    ).toBeVisible()
     const straightToEditor = page.locator('a[href="/app"]')
     await expect(straightToEditor).toHaveCount(1)
     await expect(straightToEditor).toHaveText(/Open the editor/i)
@@ -244,9 +249,9 @@ test.describe('login page against the configured auth providers', () => {
 })
 
 /**
- * `/app` is the guest editor in v0.3: everyone may edit one local CV, and an
- * account only changes which local workspace is open and how many CVs fit.
- * The preview has no auth Worker, so each state is produced by answering
+ * `/app` is the guest editor in v0.4: everyone may edit local CVs with no
+ * account and no draft limit; an account only changes which local workspace is
+ * open. The preview has no auth Worker, so each state is produced by answering
  * `/api/auth/get-session` the way the Worker would — no skip, no env flag.
  */
 test.describe('editor access gate', () => {
@@ -255,7 +260,7 @@ test.describe('editor access gate', () => {
     magicLink: false,
   }
 
-  /** The guest workspace is mounted: one CV, no wall, no account data. */
+  /** The guest workspace is mounted: no wall, no account data. */
   async function expectGuestEditor(page: Page) {
     await expect(page.locator('.stage')).toBeVisible({ timeout: 60_000 })
     await expect(page.locator('#personal-name')).toBeVisible()
@@ -271,7 +276,7 @@ test.describe('editor access gate', () => {
 
     await expectGuestEditor(page)
     // The sign-in offer is a top-bar link, so it never blocks the page.
-    await expect(page.getByRole('link', { name: /Guest · 1 CV/i }).first()).toBeVisible()
+    await expect(page.getByRole('link', { name: /^Guest$/ }).first()).toBeVisible()
 
     const text = await page.locator('body').innerText()
     expect(text).not.toMatch(/RESEND_API_KEY|EMAIL_FROM|auth Worker|wrangler|npm run/i)
@@ -331,7 +336,7 @@ test.describe('editor access gate', () => {
     await expectGuestEditor(page)
   })
 
-  test('signing out returns the same /app to the guest workspace', async ({ page }) => {
+  test('signing out returns to the landing page', async ({ page }) => {
     await stubSignedInSession(page)
     await page.route('**/api/auth/sign-out', (route) =>
       route.fulfill({ status: 200, contentType: 'application/json', body: '{}' }),
@@ -346,9 +351,13 @@ test.describe('editor access gate', () => {
     await stubSignedOutSession(page)
 
     await page.getByRole('button', { name: 'Sign out' }).click()
-    await page.waitForURL(/\/app$/)
+    // v0.4: signing out leaves the editor for the public landing page. The
+    // guest workspace is still in this browser for next time, but it is not
+    // opened behind the person's back.
+    await page.waitForURL((url) => url.pathname === '/')
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('A CV that never')
+    await expect(page.locator('.stage')).toHaveCount(0)
 
-    await expectGuestEditor(page)
     // Signing out must not keep the account's workspace hint around.
     await expect
       .poll(() => page.evaluate(() => window.localStorage.getItem('cvbuilder.session-hint.v1')))

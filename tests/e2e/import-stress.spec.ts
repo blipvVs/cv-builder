@@ -206,18 +206,17 @@ test('⑧2 超過 15 MB → 在 File.size 就擋、訊息可行動、不寫 stor
   await guard.assertClean('⑧2 超過 15 MB')
 })
 
-test('⑧3 五個版本來回切換 → 內容與版本數正確（v0.3 上限 5）', async ({ page }) => {
+test('⑧3 多個版本來回切換 → 內容與版本數正確（v0.4 無上限）', async ({ page }) => {
   test.setTimeout(300_000)
   const guard = await attachConsoleGuard(page)
 
   await openEditor(page)
   const before = await readStore(page)
-  // v0.3 caps an account at five CVs. Two are seeded, so fill the remaining
-  // room through the real import dialog and stop exactly at the cap.
-  const room = 5 - before.count
-  expect(room, 'the seeded workspace already exceeds the v0.3 cap').toBeGreaterThan(0)
+  // v0.4 has no CV cap: add three through the real import dialog and expect
+  // every one of them to become a draft.
+  const add = 3
 
-  for (let index = 1; index <= room; index += 1) {
+  for (let index = 1; index <= add; index += 1) {
     const dialog = await beginImport(page)
     await upload(page, `version-${index}.json`, makeVersionResume(index))
     await expect(dialog.getByText(`Version ${index}`, { exact: false }).first()).toBeVisible({
@@ -229,25 +228,24 @@ test('⑧3 五個版本來回切換 → 內容與版本數正確（v0.3 上限 5
   }
 
   const loaded = await readStore(page)
-  expect(loaded.count, '版本數不是起始 + 匯入數').toBe(before.count + room)
+  expect(loaded.count, '版本數不是起始 + 匯入數').toBe(before.count + add)
   expect(loaded.names).toEqual(
-    expect.arrayContaining(Array.from({ length: room }, (_, index) => `version ${index + 1}`)),
+    expect.arrayContaining(Array.from({ length: add }, (_, index) => `version ${index + 1}`)),
   )
 
-  // The sixth attempt is refused by the same cap check, with a named reason.
-  const sixth = await beginImport(page)
-  await upload(page, 'version-sixth.json', makeVersionResume(99))
-  await expect(sixth.getByRole('alert')).toContainText(/already holds 5 CVs/i)
-  await expect(sixth.getByRole('button', { name: /Import & save draft|Open draft & continue/ }))
-    .toBeDisabled()
-  await page.keyboard.press('Escape')
-  await expect(sixth).toBeHidden()
-  expect((await readStore(page)).count).toBe(before.count + room)
+  // A further import is added too: there is no cap to refuse it.
+  const extra = await beginImport(page)
+  await upload(page, 'version-extra.json', makeVersionResume(99))
+  await extra
+    .getByRole('button', { name: /Import & save draft|Open draft & continue/ })
+    .click()
+  await expect(extra).toBeHidden()
+  expect((await readStore(page)).count).toBe(before.count + add + 1)
 
   // Switch through every imported draft, newest last so each click switches
   // away from the row that is currently open.
   const versionButton = page.locator('.version-btn')
-  for (let index = 1; index <= room; index += 1) {
+  for (let index = 1; index <= add; index += 1) {
     await versionButton.click()
     const dialog = page.getByRole('dialog')
     await expect(dialog).toBeVisible()
@@ -258,7 +256,8 @@ test('⑧3 五個版本來回切換 → 內容與版本數正確（v0.3 上限 5
   }
 
   const afterSwitching = await readStore(page)
-  expect(afterSwitching.count, '切換版本改變了版本數').toBe(loaded.count)
+  // Four imports landed in total (three measured + the extra one).
+  expect(afterSwitching.count, '切換版本改變了版本數').toBe(before.count + add + 1)
   // The store persists on a 400 ms debounce; poll instead of reading the
   // IndexedDB row the instant the dialog closes.
   await expect
@@ -269,7 +268,7 @@ test('⑧3 五個版本來回切換 → 內容與版本數正確（v0.3 上限 5
       },
       { timeout: 15_000 },
     )
-    .toBe(`version ${room}`)
+    .toBe(`version ${add}`)
   // v0.3 removed Export JSON from the general UI. The portable JSON shape is
   // pinned by tests/unit/version-snapshots.spec.ts instead.
   await versionButton.click()

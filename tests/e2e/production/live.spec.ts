@@ -36,12 +36,11 @@ const LIVE = process.env.LIVE_VERIFY === '1' && Boolean(process.env.PLAYWRIGHT_B
 test.skip(!LIVE, 'live check: set LIVE_VERIFY=1 with PLAYWRIGHT_BASE_URL')
 
 /**
- * A fixture of `N` experience entries, imported over the one guest draft.
+ * A fixture of `N` experience entries, imported over the open draft.
  *
- * A guest workspace holds one CV, and v0.3 correctly disables "Import & save
- * draft" at the cap. The import dialog still offers "Replace “<draft>”" for a
- * file whose name matches an existing draft, so the test uses that real path
- * instead of asking for a second CV.
+ * The file is given the draft's own name, so the import dialog offers
+ * "Replace “<draft>”" — the page-count assertions then measure one CV instead
+ * of growing the workspace on every call.
  */
 async function importExperience(page: import('@playwright/test').Page, experience: number) {
   const hits = recordApiCv(page)
@@ -78,37 +77,39 @@ async function pageNumbers(page: import('@playwright/test').Page, testInfo: impo
   return { preview, limit, sheets, pdf }
 }
 
-test.describe('live site — v0.3', () => {
-  test('guest editor opens, shows v0.3.0, and holds one CV', async ({ page }) => {
+test.describe('live site — v0.4', () => {
+  test('guest editor opens, shows v0.4.0, and keeps CVs without a cap', async ({ page }) => {
     test.setTimeout(180_000)
     const hits = recordApiCv(page)
     await page.goto('/app', { waitUntil: 'domcontentloaded' })
     await expect(page.locator(PREVIEW)).toBeVisible({ timeout: 90_000 })
     await expect(page.getByTestId('app-version')).toBeVisible()
-    await expect(versionLabel(page)).toHaveText(/^v0\.3\.0$/)
-    await expect(page.getByTestId('draft-count')).toContainText('1 / 1')
+    await expect(versionLabel(page)).toHaveText(/^v0\.4\.0$/)
+    await expect(page.getByTestId('draft-count')).toContainText(/\d+ CVs?/)
+    await expect(page.getByTestId('draft-count')).not.toContainText('/')
 
     const { count, limit } = await draftCount(page)
-    expect(limit, 'the guest budget on the live site').toBe(1)
-    expect(count).toBeLessThanOrEqual(1)
+    expect(limit, 'the guest budget on the live site is unlimited').toBe(Number.POSITIVE_INFINITY)
+    expect(count).toBeGreaterThanOrEqual(1)
     expect(hits, `cloud endpoints were called: ${hits.join(', ')}`).toEqual([])
   })
 
-  test('the second guest CV is refused with a sign-in hint', async ({ page }) => {
+  test('the second guest CV is created, not refused', async ({ page }) => {
     test.setTimeout(180_000)
     await openEditor(page)
     const before = await draftCount(page)
     const dialog = await openDrafts(page)
     await dialog.getByRole('button', { name: /New blank/ }).click()
 
-    await expect(
-      page.getByText(/Sign in to keep a second CV/i).first(),
-      'the cap was hit with no explanation',
-    ).toBeVisible()
-    await expect(templatePicker(page)).toHaveCount(0)
+    const picker = templatePicker(page)
+    await expect(picker, 'New blank was refused on the live site').toBeVisible()
+    await picker.getByRole('radio', { name: 'Executive' }).click()
+    await picker.getByTestId('draft-picker-confirm').click()
+    await expect(picker).toBeHidden()
+
     const after = await draftCount(page)
-    expect(after.count, 'a second guest CV slipped through').toBe(before.count)
-    expect(after.limit).toBe(1)
+    expect(after.count, 'the second guest CV was not added').toBe(before.count + 1)
+    expect(after.limit).toBe(Number.POSITIVE_INFINITY)
   })
 
   test('one section previews and prints one page', async ({ page }, testInfo) => {

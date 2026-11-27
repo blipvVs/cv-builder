@@ -68,3 +68,51 @@ test.describe('v0.4 F — the signed-out drafts offer', () => {
     await expect(guestDialog).toContainText('Untitled Resume')
   })
 })
+
+test.describe('v0.4 E — signing out keeps the workspace by default', () => {
+  test('without the remove checkbox the account CVs stay on this device', async ({ page }) => {
+    const account = fakeSession({ userId: 'v04-keep-user', email: 'keep@localcvbuilder.test' })
+    let signedIn = true
+    await page.route('**/api/auth/get-session*', (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify(signedIn ? account : null),
+      }),
+    )
+    await page.route('**/api/auth/sign-out*', (route) => {
+      signedIn = false
+      return route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ success: true }),
+      })
+    })
+
+    await page.goto('/app', { waitUntil: 'domcontentloaded' })
+    await expect(page.locator('.stage')).toBeVisible({ timeout: 60_000 })
+    const dismiss = page.getByRole('button', { name: 'Dismiss local storage notice' })
+    if (await dismiss.isVisible().catch(() => false)) await dismiss.click()
+    await page.locator('#personal-name').fill('Keep Me')
+    await page.getByRole('button', { name: 'Save draft now' }).click()
+    await expect(page.getByText('Draft saved locally.')).toBeVisible({ timeout: 15_000 })
+
+    await page.goto('/login?manage=1', { waitUntil: 'domcontentloaded' })
+    await expect(page.getByRole('checkbox', { name: /remove my CVs from this device/i })).not.toBeChecked()
+    await page.getByRole('button', { name: 'Sign out' }).click()
+    await page.waitForURL((url) => url.pathname === '/')
+
+    // Landing, not the guest editor, and the account database is untouched.
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+    const names = await page.evaluate(async () =>
+      (await indexedDB.databases()).map((database) => database.name ?? ''),
+    )
+    expect(names).toContain('cvbuilder.cv.u.v04-keep-user')
+
+    // Signing back in opens the same draft: nothing was removed.
+    signedIn = true
+    await page.goto('/app', { waitUntil: 'domcontentloaded' })
+    await expect(page.locator('.stage')).toBeVisible({ timeout: 60_000 })
+    await expect(page.locator('#personal-name')).toHaveValue('Keep Me', { timeout: 30_000 })
+  })
+})
