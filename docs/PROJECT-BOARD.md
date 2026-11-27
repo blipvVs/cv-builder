@@ -1,6 +1,7 @@
 # cv-builder — 執行看板
 
-> 最後更新：2026-11-27 v0.4.2 追加輪（列印鈕下放到 640px，`e030d91`，**已合併、已部署：Worker `9bf56b30`**）。
+> 最後更新：2026-11-27 熱修 support 頁 CTA 對比（`7cabba5`，**已合併、已部署：Worker `57a49ab6`**，回滾點 `9bf56b30`）。
+> 前情：v0.4.2 追加輪（列印鈕下放到 640px，`e030d91`，Worker `9bf56b30`）。
 > 前情：v0.4.1（`6eb5e12`／`c5e33dd`，Worker `c23af304`）已上線：移除 GitHub／開源、一鍵 Save PDF。
 > 第八輪（landing 輪播控制列改成跨語系一致的 2×2，`feat/landing-mock-polish`，**未合併、未部署**，等業主說「部署」）。
 >
@@ -8,6 +9,16 @@
 > 每完成一項就把 `[ ]` 改成 `[x]`，並在下面補一行日期與 commit。
 
 ---
+
+## 熱修：support 頁「Buy me a coffee」字色（2026-11-27，已合併、已部署）
+
+業主附圖回報：CTA 文字與金色底幾乎同色，看不見。
+
+| # | 工作 | 內容 | 狀態 |
+| --- | --- | --- | --- |
+| 1 | 修對比 | 根因是 `.legal-body a`（0,1,1）蓋過 `.site-btn--primary`（0,1,0），把 label 塗成 `var(--brand)` 再疊在 brand 底上，暗色模式等於隱形；`index.css` 補 `.legal-body a.site-btn*` 重新宣告各變體字色並取消 underline。淺色模式仍 `--on-brand` = 白字配深藍，不變 | [x] `7cabba5`（組長自修，分支 `fix/support-cta-contrast`） |
+| 2 | 驗證 | `npm run typecheck`／`npm run build` exit 0；正式站 `/support` 暗色模式實查：咖啡鈕字 `rgb(18,22,28)`／底 `rgb(200,169,110)`（約 8.2:1）、`text-decoration: none`；secondary「開啟編輯器」字 `rgb(236,235,229)`／底 `rgb(18,22,28)` | [x] 2026-11-27 |
+| 3 | 上線 | `master` fast-forward `da0a65a → 7cabba5`、已 push；`wrangler deploy` → Worker `57a49ab6-cfac-4998-8824-5512ba4f70c1`，回滾點 `9bf56b30`；入口 `index-Ox3S19Fa.css` | [x] 2026-11-27 |
 
 ## v0.4.2 需求輪（2026-11-27，列印與一鍵下載並存）
 
