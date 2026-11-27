@@ -193,7 +193,7 @@ export const ja: Dict = {
   'landing.faq.ats.a':
     '直接PDFには、テンプレートの上に選択可能な不可視テキスト層が入ります。完全なベクターPDFが必要なら「印刷／PDFとして保存」を使ってください。どちらも見た目のレイアウトを保ち、パーサーに本物のテキストを渡します。',
   'landing.faq.cost.q': '料金はいくらですか？',
-  'landing.faq.cost.a': '無料で使えます。すべてのテンプレートと書き出し方法が含まれ、CV 1 件ならアカウントも不要です。',
+  'landing.faq.cost.a': '無料で使えます。すべてのテンプレートと書き出し方法が含まれ、何件の CV でもアカウントは不要です。',
   'landing.final.eyebrow': '準備ができたら',
   'landing.final.title': 'CVを書く。データは手元に。',
   'landing.final.body': '8 つのテンプレートから選んで入力するか、今のファイルを読み込んでください。すべて編集・元に戻す・書き出しができ、CV はこのブラウザーに残ります。',
@@ -307,10 +307,8 @@ export const ja: Dict = {
   'auth.default': 'ログインが完了しませんでした。もう一度お試しください。書いた内容は失われていません。',
 
   'gate.boot': 'ローカルワークスペースを開いています…',
-  'gate.docTitle': '2 件目以降の CV を保存するにはログイン — cv-builder',
   'gate.beta': '無料・公開中',
   'gate.title': '自分専用のワークスペース、CV 件数は無制限',
-  'gate.lead': 'エディターはアカウントなしでも使えます。Google でログインすると、このブラウザーにアカウントごとのワークスペースができ、CV の件数に上限はありません。何もアップロードされません。',
   'gate.backHome': 'ホームページに戻る',
   'gate.offlineTitle': 'オフラインです。',
   'gate.offlineBody': '読み込み済みならオフラインでもエディターは使えます。ログインには接続が必要です。',
@@ -376,6 +374,7 @@ export const ja: Dict = {
   'topbar.versionTitle': 'バージョン',
   'topbar.draftCountTitle': '保存された CV はすべてこのブラウザー内にあります。件数の上限はなく、境界は保存容量だけです。',
   'topbar.draftCount': '{count} 件の CV',
+  'topbar.draftCountOne': '1 件の CV',
   'topbar.saving': '下書きを保存中…',
   'topbar.dirty': '未保存の変更',
   'topbar.saveError': '保存できません',
@@ -856,8 +855,8 @@ export const ja: Dict = {
   'guest.bringTitle': '{email} に移す',
   'guest.bringBody':
     'このブラウザーのアカウントで開き、ログアウト状態のワークスペースからは削除します。このブラウザーの別のアカウントには表示されません。',
-  'guest.exportTitle': 'コピーを保存してから削除',
-  'guest.exportBody': '各下書きをバックアップファイルとしてダウンロードし、確認後にこのブラウザーから削除します。ファイルはどのアカウントからでも再度読み込めます。',
+  'guest.exportTitle': 'コピーを保存',
+  'guest.exportBody': '各下書きをバックアップファイルとしてダウンロードします。何も削除されず、下書きはこのブラウザーにも残ります。ファイルはどのアカウントからでも再度読み込めます。',
   'guest.exportConfirmTitle': 'ファイルを保存しましたか？',
   'guest.exportConfirmBody':
     'ダウンロードが {count} 件始まりました。下の確認をするまで、このブラウザーからは何も削除されません。',

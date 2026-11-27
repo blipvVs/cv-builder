@@ -193,7 +193,7 @@ export const zhTW: Dict = {
   'landing.faq.ats.a':
     '直接 PDF 會在範本上加入一層可選取的隱形文字。若要完整向量 PDF，請用「列印／另存為 PDF」。兩種方式都保留視覺版面，並向解析器提供真正文字。',
   'landing.faq.cost.q': '要收費嗎？',
-  'landing.faq.cost.a': '免費使用。所有範本與匯出方式都包含在內，寫 1 份也不需要帳號。',
+  'landing.faq.cost.a': '免費使用。所有範本與匯出方式都包含在內，寫多少份都不需要帳號。',
   'landing.final.eyebrow': '準備好就開始',
   'landing.final.title': '寫好履歷，資料留在手上。',
   'landing.final.body': '從八款範本挑一個直接打字，或匯入你現有的檔案。全部可編輯、可復原、可匯出，履歷留在這個瀏覽器。',
@@ -301,10 +301,8 @@ export const zhTW: Dict = {
   'auth.default': '登入未能完成。請再試一次 — 你寫的內容沒有遺失。',
 
   'gate.boot': '正在開啟你的本地工作區…',
-  'gate.docTitle': '要保存多份履歷請登入 — cv-builder',
   'gate.beta': '免費 · 公開',
   'gate.title': '專屬工作區，履歷沒有上限',
-  'gate.lead': '編輯器免帳號就能使用。用 Google 登入後，這個瀏覽器會有每個帳號獨立的工作區，履歷份數沒有上限。什麼都不會上傳。',
   'gate.backHome': '返回首頁',
   'gate.offlineTitle': '你目前離線。',
   'gate.offlineBody': '載入過後，離線也能使用編輯器；登入才需要連線。',
@@ -370,6 +368,7 @@ export const zhTW: Dict = {
   'topbar.versionTitle': '版本',
   'topbar.draftCountTitle': '所有履歷都存在這個瀏覽器。份數沒有上限，唯一的邊界是儲存空間。',
   'topbar.draftCount': '{count} 份履歷',
+  'topbar.draftCountOne': '1 份履歷',
   'topbar.saving': '正在儲存草稿…',
   'topbar.dirty': '未儲存的變更',
   'topbar.saveError': '無法儲存',
@@ -842,8 +841,8 @@ export const zhTW: Dict = {
   'guest.bringTitle': '移進 {email}',
   'guest.bringBody':
     '草稿會在你的帳戶中開啟，並從登出狀態的工作區移除。同一瀏覽器的其他帳戶不會看到。',
-  'guest.exportTitle': '先存一份，再移除',
-  'guest.exportBody': '把每份草稿下載成備份檔，確認後才從這個瀏覽器移除。檔案可從任何帳號重新匯入。',
+  'guest.exportTitle': '儲存副本',
+  'guest.exportBody': '把每份草稿下載成備份檔，不會移除任何東西：草稿仍留在這個瀏覽器，檔案也可從任何帳號重新匯入。',
   'guest.exportConfirmTitle': '檔案存好了嗎？',
   'guest.exportConfirmBody':
     '已開始下載 {count} 個檔案。在你於下方確認前，這個瀏覽器不會刪除任何東西。',

@@ -203,7 +203,7 @@ export const en = {
   'landing.faq.ats.a':
     'The direct PDF includes a selectable, invisible text layer over the exact template. For a fully vector PDF, use Print / Save as PDF. Both paths keep the visual layout and expose real text to parsers.',
   'landing.faq.cost.q': 'How much will it cost?',
-  'landing.faq.cost.a': 'It is free to use. Every template and export path is included, and a single CV needs no account.',
+  'landing.faq.cost.a': 'It is free to use. Every template and export path is included, and no account is needed for any number of CVs.',
   'landing.final.eyebrow': 'Ready when you are',
   'landing.final.title': 'Write the CV. Keep the data.',
   'landing.final.body': 'Pick one of the eight templates and start typing, or import your current file. Everything is editable, undoable and exportable, and the CV stays in this browser.',
@@ -320,10 +320,8 @@ export const en = {
 
   // --- editor sign-in wall --------------------------------------------------
   'gate.boot': 'Opening your local workspace…',
-  'gate.docTitle': 'Sign in to keep more than one CV — cv-builder',
   'gate.beta': 'Free and open',
   'gate.title': 'Your own workspace, no CV limit',
-  'gate.lead': 'The editor works without an account. Signing in with Google gives this browser a workspace per account and no limit on CVs. Nothing is uploaded.',
   'gate.backHome': 'Back to the homepage',
   'gate.offlineTitle': 'You are offline.',
   'gate.offlineBody': 'The editor still works offline once it has loaded. Signing in needs a connection.',
@@ -394,6 +392,7 @@ export const en = {
   'topbar.versionTitle': 'Release version',
   'topbar.draftCountTitle': 'Every CV is saved in this browser. No limit — storage space is the only boundary.',
   'topbar.draftCount': '{count} CVs',
+  'topbar.draftCountOne': '1 CV',
   'topbar.saving': 'Saving draft…',
   'topbar.dirty': 'Unsaved changes',
   'topbar.saveError': 'Could not save',
@@ -888,8 +887,8 @@ export const en = {
   'guest.bringTitle': 'Move them into {email}',
   'guest.bringBody':
     'They open in your account on this browser and are removed from the signed-out workspace. Other accounts on this browser never see them.',
-  'guest.exportTitle': 'Save a copy, then remove them',
-  'guest.exportBody': 'Downloads each draft as a backup file, then asks you to confirm before removing them from this browser. The file can be imported again from any account.',
+  'guest.exportTitle': 'Save a copy',
+  'guest.exportBody': 'Downloads each draft as a backup file. Nothing is removed: the drafts stay in this browser too, and the file can be imported again from any account.',
   'guest.exportConfirmTitle': 'Are the files saved?',
   'guest.exportConfirmBody':
     'This browser has started {count} download(s). Nothing is removed until you confirm below.',

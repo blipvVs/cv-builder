@@ -178,7 +178,9 @@ export function TopBar({
           data-testid="draft-count"
           title={t("topbar.draftCountTitle")}
         >
-          {t("topbar.draftCount", { count: versionsCount })}
+          {versionsCount === 1
+            ? t("topbar.draftCountOne")
+            : t("topbar.draftCount", { count: versionsCount })}
         </span>
         {!session ? (
           <a href="/login" className="chip hide-md" title={t("topbar.guestTitle")}>

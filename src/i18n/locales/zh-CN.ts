@@ -193,7 +193,7 @@ export const zhCN: Dict = {
   'landing.faq.ats.a':
     '直接 PDF 会在模板上加入一层可选择的隐形文字。若要完整矢量 PDF，请用“打印／另存为 PDF”。两种方式都保留视觉版式，并向解析器提供真正文字。',
   'landing.faq.cost.q': '要收费吗？',
-  'landing.faq.cost.a': '免费使用。所有模板和导出方式都包含在内，写 1 份也不需要账户。',
+  'landing.faq.cost.a': '免费使用。所有模板和导出方式都包含在内，写多少份都不需要账户。',
   'landing.final.eyebrow': '准备好就开始',
   'landing.final.title': '写好简历，数据留在手上。',
   'landing.final.body': '从八款模板挑一个直接输入，或导入你现有的文件。全部可编辑、可撤销、可导出，简历留在这个浏览器。',
@@ -301,10 +301,8 @@ export const zhCN: Dict = {
   'auth.default': '登录未能完成。请再试一次 — 你写的内容没有丢失。',
 
   'gate.boot': '正在打开你的本地工作区…',
-  'gate.docTitle': '要保存多份简历请登录 — cv-builder',
   'gate.beta': '免费 · 公开',
   'gate.title': '专属工作区，简历没有上限',
-  'gate.lead': '编辑器免账户就能使用。用 Google 登录后，这个浏览器会有每个账户独立的工作区，简历份数没有上限。什么都不会上传。',
   'gate.backHome': '返回首页',
   'gate.offlineTitle': '你目前离线。',
   'gate.offlineBody': '加载过后，离线也能使用编辑器；登录才需要联网。',
@@ -370,6 +368,7 @@ export const zhCN: Dict = {
   'topbar.versionTitle': '版本',
   'topbar.draftCountTitle': '所有简历都存在这个浏览器。份数没有上限，唯一的边界是存储空间。',
   'topbar.draftCount': '{count} 份简历',
+  'topbar.draftCountOne': '1 份简历',
   'topbar.saving': '正在保存草稿…',
   'topbar.dirty': '未保存的更改',
   'topbar.saveError': '无法保存',
@@ -839,8 +838,8 @@ export const zhCN: Dict = {
   'guest.bringTitle': '移入 {email}',
   'guest.bringBody':
     '草稿会在你的账户中打开，并从登出状态的工作区移除。同一浏览器的其他账户不会看到。',
-  'guest.exportTitle': '先存一份，再移除',
-  'guest.exportBody': '把每份草稿下载成备份文件，确认后才从这个浏览器移除。文件可从任何账户重新导入。',
+  'guest.exportTitle': '保存副本',
+  'guest.exportBody': '把每份草稿下载成备份文件，不会移除任何东西：草稿仍留在这个浏览器，文件也可从任何账户重新导入。',
   'guest.exportConfirmTitle': '文件存好了吗？',
   'guest.exportConfirmBody':
     '已开始下载 {count} 个文件。在你于下方确认前，这个浏览器不会删除任何内容。',

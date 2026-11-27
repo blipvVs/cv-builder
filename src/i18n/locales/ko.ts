@@ -193,7 +193,7 @@ export const ko: Dict = {
   'landing.faq.ats.a':
     '직접 PDF에는 템플릿 위에 선택 가능한 보이지 않는 텍스트 레이어가 들어갑니다. 완전한 벡터 PDF가 필요하면 인쇄/PDF로 저장을 쓰세요. 두 경로 모두 시각적 레이아웃을 유지하고 파서에 실제 텍스트를 전달합니다.',
   'landing.faq.cost.q': '비용은 얼마인가요?',
-  'landing.faq.cost.a': '무료로 사용할 수 있습니다. 모든 템플릿과 내보내기 방법이 포함되며, 이력서 1개에는 계정도 필요 없습니다.',
+  'landing.faq.cost.a': '무료로 사용할 수 있습니다. 모든 템플릿과 내보내기 방법이 포함되며, 몇 개의 이력서든 계정이 필요 없습니다.',
   'landing.final.eyebrow': '준비되면',
   'landing.final.title': 'CV는 쓰고, 데이터는 간직하세요.',
   'landing.final.body': '8개 템플릿 중 하나를 골라 입력하거나 지금 쓰는 파일을 가져오세요. 모두 편집·되돌리기·내보내기가 가능하고 CV는 이 브라우저에 남습니다.',
@@ -305,10 +305,8 @@ export const ko: Dict = {
   'auth.default': '로그인이 완료되지 않았습니다. 다시 시도하세요. 작성한 내용은 사라지지 않았습니다.',
 
   'gate.boot': '로컬 작업 공간을 여는 중…',
-  'gate.docTitle': 'CV를 두 개 이상 보관하려면 로그인 — cv-builder',
   'gate.beta': '무료 · 공개',
   'gate.title': '나만의 워크스페이스, CV 개수 무제한',
-  'gate.lead': '편집기는 계정 없이도 쓸 수 있습니다. Google로 로그인하면 이 브라우저에 계정별 워크스페이스가 생기고 CV 개수에 제한이 없습니다. 아무것도 업로드되지 않습니다.',
   'gate.backHome': '홈페이지로 돌아가기',
   'gate.offlineTitle': '오프라인 상태입니다.',
   'gate.offlineBody': '한 번 불러온 뒤에는 오프라인에서도 편집기를 쓸 수 있습니다. 로그인에는 연결이 필요합니다.',
@@ -374,6 +372,7 @@ export const ko: Dict = {
   'topbar.versionTitle': '버전',
   'topbar.draftCountTitle': '모든 CV는 이 브라우저에 저장됩니다. 개수 제한은 없고 저장 공간만이 경계입니다.',
   'topbar.draftCount': 'CV {count}개',
+  'topbar.draftCountOne': 'CV 1개',
   'topbar.saving': '초안 저장 중…',
   'topbar.dirty': '저장되지 않은 변경',
   'topbar.saveError': '저장하지 못함',
@@ -851,8 +850,8 @@ export const ko: Dict = {
   'guest.bringTitle': '{email} 계정으로 옮기기',
   'guest.bringBody':
     '이 브라우저의 계정에서 열리고 로그아웃 상태 작업 공간에서는 삭제됩니다. 이 브라우저의 다른 계정에는 보이지 않습니다.',
-  'guest.exportTitle': '사본을 저장한 뒤 삭제',
-  'guest.exportBody': '각 초안을 백업 파일로 내려받고, 확인한 뒤 이 브라우저에서 삭제합니다. 파일은 어느 계정에서든 다시 가져올 수 있습니다.',
+  'guest.exportTitle': '사본 저장',
+  'guest.exportBody': '각 초안을 백업 파일로 내려받습니다. 삭제되는 것은 없으며 초안은 이 브라우저에도 남습니다. 파일은 어느 계정에서든 다시 가져올 수 있습니다.',
   'guest.exportConfirmTitle': '파일을 저장했나요?',
   'guest.exportConfirmBody':
     '내려받기가 {count}건 시작되었습니다. 아래에서 확인하기 전에는 이 브라우저에서 아무것도 삭제되지 않습니다.',
