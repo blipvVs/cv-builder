@@ -385,6 +385,7 @@ export const en = {
   'topbar.design': 'Design',
   'topbar.designSettings': 'Design settings',
   'topbar.uploadPdf': 'Upload a PDF',
+  'topbar.print': 'Print',
   'topbar.printSave': 'Print / Save as PDF',
   'topbar.saveDraft': 'Save draft now',
   'topbar.lightInterface': 'Light interface',

@@ -361,6 +361,7 @@ export const zhCN: Dict = {
   'topbar.design': '设计',
   'topbar.designSettings': '设计设置',
   'topbar.uploadPdf': '导入 PDF',
+  'topbar.print': '打印',
   'topbar.printSave': '打印／另存为 PDF',
   'topbar.saveDraft': '立即保存草稿',
   'topbar.lightInterface': '浅色界面',

@@ -366,6 +366,7 @@ export const ko: Dict = {
   'topbar.design': '디자인',
   'topbar.designSettings': '디자인 설정',
   'topbar.uploadPdf': 'PDF 가져오기',
+  'topbar.print': '인쇄',
   'topbar.printSave': '인쇄 / PDF로 저장',
   'topbar.saveDraft': '지금 초안 저장',
   'topbar.lightInterface': '밝은 인터페이스',

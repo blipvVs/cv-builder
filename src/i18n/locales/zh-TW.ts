@@ -361,6 +361,7 @@ export const zhTW: Dict = {
   'topbar.design': '設計',
   'topbar.designSettings': '設計設定',
   'topbar.uploadPdf': '匯入 PDF',
+  'topbar.print': '列印',
   'topbar.printSave': '列印／另存為 PDF',
   'topbar.saveDraft': '立即儲存草稿',
   'topbar.lightInterface': '淺色介面',

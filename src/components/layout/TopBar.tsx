@@ -178,17 +178,24 @@ export function TopBar({
       </button>
 
       <div className="ml-auto flex items-center gap-1">
-        <span className="chip hide-md" data-testid="app-version" title={t("topbar.versionTitle")}>
-          {APP_VERSION_LABEL}
+        {/* The header is exactly full at 1280px, so the two passive badges step
+            aside there to make room for the Print button; they return at
+            1400px and up. Every action stays visible. */}
+        <span className="hidden min-[1400px]:inline-flex">
+          <span className="chip hide-md" data-testid="app-version" title={t("topbar.versionTitle")}>
+            {APP_VERSION_LABEL}
+          </span>
         </span>
-        <span
-          className="chip hide-md tabular"
-          data-testid="draft-count"
-          title={t("topbar.draftCountTitle")}
-        >
-          {versionsCount === 1
-            ? t("topbar.draftCountOne")
-            : t("topbar.draftCount", { count: versionsCount })}
+        <span className="hidden min-[1400px]:inline-flex">
+          <span
+            className="chip hide-md tabular"
+            data-testid="draft-count"
+            title={t("topbar.draftCountTitle")}
+          >
+            {versionsCount === 1
+              ? t("topbar.draftCountOne")
+              : t("topbar.draftCount", { count: versionsCount })}
+          </span>
         </span>
         {!session ? (
           <a href="/login" className="chip hide-md" title={t("topbar.guestTitle")}>
@@ -420,6 +427,19 @@ export function TopBar({
             </DropdownItem>
           </DropdownContent>
         </Dropdown>
+
+        <Button
+          variant="secondary"
+          size="sm"
+          className="hide-md"
+          onClick={triggerVectorPdf}
+          title={t("topbar.printHint")}
+          aria-label={t("topbar.printVector")}
+          data-testid="print-pdf"
+        >
+          <Printer size={14} aria-hidden="true" />
+          <span className="hidden lg:inline">{t("topbar.print")}</span>
+        </Button>
 
         <Button
           variant="primary"

@@ -368,6 +368,7 @@ export const ja: Dict = {
   'topbar.design': 'デザイン',
   'topbar.designSettings': 'デザイン設定',
   'topbar.uploadPdf': 'PDFを読み込む',
+  'topbar.print': '印刷',
   'topbar.printSave': '印刷／PDFとして保存',
   'topbar.saveDraft': '今すぐ下書きを保存',
   'topbar.lightInterface': 'ライト表示',
