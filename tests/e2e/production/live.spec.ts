@@ -84,7 +84,7 @@ test.describe('live site — v0.4', () => {
     await page.goto('/app', { waitUntil: 'domcontentloaded' })
     await expect(page.locator(PREVIEW)).toBeVisible({ timeout: 90_000 })
     await expect(page.getByTestId('app-version')).toBeVisible()
-    await expect(versionLabel(page)).toHaveText(/^v0\.4\.0$/)
+    await expect(versionLabel(page)).toHaveText(/^v0\.4\.1$/)
     await expect(page.getByTestId('draft-count')).toContainText(/\d+ CVs?/)
     await expect(page.getByTestId('draft-count')).not.toContainText('/')
 

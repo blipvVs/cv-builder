@@ -63,6 +63,9 @@
 - 列印向量路徑不回歸：`tests/e2e/pdf-vector.spec.ts` 全過（`page.pdf()` 仍是 0 張點陣圖、0 個隱形文字、頁數＝標籤）。
 - 檔案大小（A4 seed，2 頁）：1.35 MB（每頁 ≈0.67 MB）；單頁 ≤1.5 MB、整份 ≤4 MB 由測試守住。
 
-## 4. 正式站
+## 4. 正式站（2026-11-27）
 
-見 `STATUS.md`（部署後補 Worker／首頁／回滾點）。
+- 部署：`npm run worker:deploy`（從 `master` `d741dc9` 建置）。
+- Worker **`c23af304-dc9c-4d2f-b3ac-d8da5e356e72`**，首頁 `index-pLbUalIf.js`，回滾點 `8233ff4e-608a-42ee-a2a9-0147afaa5ccd`（v0.4.0）。
+- `LIVE_VERIFY=1` 正式站 **13/13 passed**：landing／support／footer 0 筆 `github.com/ssgterrence`／`open source`／`MIT licensed`、`#open-source` 不存在、`/support` 只有 BMC、CSP 不變、`/api/cv` 404、**按下 Download PDF 真的下載得到檔案且文字層抽得出來（A4 595.28 × 841.89 pt）**。
+- 手動實查：home 200（`index-pLbUalIf.js`）、`/app` 200、`/support` 200、`/terms` 無 MIT／open source、`/api/cv` 404。

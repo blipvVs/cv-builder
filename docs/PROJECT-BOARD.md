@@ -26,7 +26,7 @@
 
 **驗證（Chromium）**：typecheck／typecheck:worker／build exit 0、`npm audit` 0；全量 **209 passed / 0 failed / 33 skipped**；`V03_E2E=1` **231 passed / 13 skipped / 0 failed**；WebKit 上新 7 條全過。
 **檔案大小**：A4 seed 2 頁 = 1.35 MB（約 0.67 MB／頁）。
-**正式站**：Worker `__WORKER__`、首頁 `__ENTRY__`、回滾點 `__ROLLBACK__`；live __LIVE__。
+**正式站**：Worker `c23af304-dc9c-4d2f-b3ac-d8da5e356e72`、首頁 `index-pLbUalIf.js`、回滾點 `8233ff4e-608a-42ee-a2a9-0147afaa5ccd`；live **13/13 passed**（landing／support／footer 無 GitHub 與開源字樣、`#open-source` 不存在、一鍵下載的 PDF 文字層抽得到且頁面是 A4 595.28×841.89 pt、`/app` 200、`/api/cv` 404、CSP 不變）；HTML 實查 home／support／terms 0 筆 `github.com/ssgterrence`／`open source`／`MIT licensed`，首頁載入 `index-pLbUalIf.js`。
 
 ## v0.4 需求輪（2026-11-27 業主定案，已合併並部署）
 

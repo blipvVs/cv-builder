@@ -4,14 +4,14 @@
 > 單一任務的細節寫在 `.handoff/<task>.md`，聊天只貼路徑。
 
 ## 現況
-- 正式站：https://localcvbuilder.com（Cloudflare Worker）**v0.4.1**，Worker `__WORKER__`，首頁 `__ENTRY__`；回滾點 `__ROLLBACK__`。
+- 正式站：https://localcvbuilder.com（Cloudflare Worker）**v0.4.1**，Worker `c23af304-dc9c-4d2f-b3ac-d8da5e356e72`，首頁 `index-pLbUalIf.js`；回滾點 `8233ff4e-608a-42ee-a2a9-0147afaa5ccd`。
 - 技術棧：Vite + React + TS、Worker、D1（cv-builder-auth）
-- **2026-11-27 v0.4.1 已上線**（`__MERGE__`）：**GitHub／開源全部移除**（repo 維持 private）、**一鍵 Download PDF**（top bar＋preview 各一顆，3× 點陣＋可抽取文字層，五語系 CJK 都抽得出來）。
+- **2026-11-27 v0.4.1 已上線**（`d741dc9`）：**GitHub／開源全部移除**（repo 維持 private）、**一鍵 Download PDF**（top bar＋preview 各一顆，3× 點陣＋可抽取文字層，五語系 CJK 都抽得出來）。
 - **2026-11-27 v0.4 已上線**：CV 份數 unlimited（登入與訪客）、New blank 骨架、section 標題加大加粗、new blank 後對話框關閉、登出回 landing、首次登入草稿可選搬、`/support` 頁、CSP 放行 Cloudflare RUM。
 - **2026-11-27 文案輪已上線**（`4b3adca`）：五語系 51 條、landing 比較段與價格連結移除、法律頁 8 段替換、JSON 字樣清除、`/support` 全文。
 - 待處理（非程式）：Buy Me a Coffee 帳號 `localcvbuilder` 尚未註冊（目前 404），註冊後按鈕即生效；法律頁生效日由業主確認。
 
-## v0.4.1（2026-11-27，`feat/v04-1-save-pdf`，已合併 `__MERGE__`、已部署）
+## v0.4.1（2026-11-27，`feat/v04-1-save-pdf`，已合併 `d741dc9`、已部署）
 - 工單：`.handoff/task-v0.4.1.md`；實作與選型紀錄：`.handoff/v04-1-pdf.md`。基線 `872e191`。
 - **一、GitHub／開源整段刪除**（`6eb5e12`）：`site.ts` 的 `GITHUB_URL`／`GITHUB_LINK_ENABLED`、nav／footer GitHub、footer「Open source · MIT licensed」、landing `#open-source` 窄帶與 FAQ、`/support` repo 入口、Terms §5 的 MIT 段（`docs/legal` 同步）、五語系 10 個 key＋3 個死 key、`.landing-open` CSS。LICENSE 留在 private repo。驗收 `rg -i "open source|ssgterrence|MIT licensed" src public docs/legal` = **0**。
 - **二、一鍵 Save PDF**（`c5e33dd`）：主按鈕 Download PDF（top bar＋preview 工具列）直接下載 `<姓名>_Resume_<日期>.pdf`；列印（向量）留作次要路徑。
@@ -23,7 +23,7 @@
   - 新 `tests/e2e/v04/save-pdf.spec.ts`（7 條）：頁數＝標籤（1／2／多頁）、A4＋Letter、8 模板、五語系 CJK（zh-TW／zh-CN／ja／ko，且無康熙部首）、產生中 disabled＋進度、toolbar 入口、檔案大小（每頁 ≤1.5 MB、整份 ≤4 MB）。
   - 新 `tests/unit/pagination.spec.ts`（6 條）：整塊推移／預算／尾頁算術。
   - 列印向量路徑不回歸：`tests/e2e/pdf-vector.spec.ts` 全過（0 張點陣圖、0 個隱形文字、頁數＝標籤）。
-- **正式站**：Worker `__WORKER__`、首頁 `__ENTRY__`、回滾點 `__ROLLBACK__`；live 實查 __LIVE__。
+- **正式站**：Worker `c23af304-dc9c-4d2f-b3ac-d8da5e356e72`、首頁 `index-pLbUalIf.js`、回滾點 `8233ff4e-608a-42ee-a2a9-0147afaa5ccd`；live 實查 **13/13 passed**（landing／support／footer 無 GitHub 與開源字樣、`#open-source` 不存在、一鍵下載的 PDF 文字層抽得到且頁面是 A4 595.28×841.89 pt、`/app` 200、`/api/cv` 404、CSP 不變）；HTML 實查 home／support／terms 0 筆 `github.com/ssgterrence`／`open source`／`MIT licensed`，首頁載入 `index-pLbUalIf.js`。
 
 ## v0.4 文案輪（2026-11-27，`1d3fb44`／merge `9c0174d`，已部署）
 - 來源：`.handoff/copy-v0.4.md`（對 `ee75930` 的修訂）。套用方式：51 個 block 由文件解析後寫入五份字典（14 新增、34 改值、3 改名），33 條 `landing.compare.*` 刪除；`COMPARISON`、比較段、兩個外部價格連結、`.landing-compare` CSS 一併移除。
