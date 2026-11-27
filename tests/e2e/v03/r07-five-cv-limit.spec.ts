@@ -18,7 +18,7 @@ import {
  * reason. v0.4 removed the cap: duplicate, New blank, Sample and import all
  * keep adding, and the counter is `N CVs` with no denominator. The only
  * boundary left is IndexedDB quota (see `storage-failure.spec.ts` and
- * `tests/e2e/v04/quota.spec.ts`).
+ * `tests/e2e/v04/limits.spec.ts`).
  *
  * This file used to be `r07-five-cv-limit.spec.ts`'s refusal suite; the name is
  * kept so the ten-requirement run still has an entry for #7.
@@ -50,7 +50,7 @@ test.describe('requirement 7 — no draft cap', () => {
     expect(limit).toBe(DRAFT_CAP)
     expect(limit).toBe(Number.POSITIVE_INFINITY)
     expect(count).toBeGreaterThanOrEqual(1)
-    await expect(page.locator('[data-testid="draft-count"]')).toContainText(`${count} CVs`)
+    await expect(page.locator('[data-testid="draft-count"]')).toContainText(new RegExp(`${count} CVs?`))
     await expect(page.locator('[data-testid="draft-count"]')).not.toContainText('/')
   })
 

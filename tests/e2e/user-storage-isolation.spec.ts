@@ -408,7 +408,7 @@ test('guest drafts survive "Save a copy" and "Not now"', async ({ page }) => {
   await expect(dialog.getByRole('button', { name: /Not now/ })).toBeFocused()
 
   // "Save a copy" only downloads: the guest drafts must still be here.
-  await page.getByRole('button', { name: /Save a copy, then remove them/i }).click()
+  await page.getByRole('button', { name: /^Save a copy$/i }).click()
   await expect.poll(() => storedDatabases(page)).toContain('cvbuilder.cv.guest')
 
   // "Not now" opens the account workspace without moving or deleting them.
