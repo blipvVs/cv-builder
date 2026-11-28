@@ -91,22 +91,40 @@ export function demoItemById(id: string): ResumeItem | undefined {
   return demoIndex().items.get(id)
 }
 
+let demoEntryIds: Set<string> | null = null
+
+/** The demo's own entry ids, which a copy of it keeps even after it is edited. */
+function demoEntryIdSet(): Set<string> {
+  if (!demoEntryIds) {
+    demoEntryIds = new Set(
+      createSampleResume().sections.flatMap((section) => section.items.map((item) => item.id)),
+    )
+  }
+  return demoEntryIds
+}
+
 /**
  * Whether a draft is the demo CV (or something built from it).
  *
  * A draft created straight from the sample (`origin: 'sample'`) stays demo-derived
  * even after the person replaces the name — the remaining untouched fields must
  * keep their placeholder look. A stored draft without `origin` (written before
- * the field existed) is recognised by the demo's name and inbox. A file import
- * never qualifies, even when it happens to contain the same name.
+ * the field existed) is recognised by the demo's name and inbox, or by carrying
+ * the demo's own entry ids: a demo copy whose name was already replaced still
+ * has them, while a draft built from scratch never does. A file import never
+ * qualifies, even when it happens to contain the same name.
  */
 export function isDemoDerived(data: ResumeData, meta?: DemoMeta): boolean {
   if (meta?.importedAt || meta?.sourceType) return false
   if (meta?.origin === 'sample') return true
-  return (
+  if (
     data.personal.fullName === 'Elena Marchetti' &&
     data.personal.email === 'elena.marchetti@hey.com'
-  )
+  ) {
+    return true
+  }
+  const ids = demoEntryIdSet()
+  return data.sections.some((section) => section.items.some((item) => ids.has(item.id)))
 }
 
 /** `true` while `value` is still exactly the demo's words for this path. */
