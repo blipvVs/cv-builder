@@ -1,6 +1,7 @@
 # cv-builder — 執行看板
 
-> 最後更新：2026-11-28 v0.4.5 **預設 CV 改成空白＋提示文字**（`master` = `74673d5`，**已上線**：Worker `06cc94f0`，回滾點 `0c753c73`，入口 `assets/index-OCrUxsrP.js`，正式站無痕複驗 14 passed／組長複核）：第一次進站不再給 Elena 示範稿，改成四個標題骨架＋空欄位；輸入即自己的內容，刪光提示文字回來；舊的未修改示範稿一次性升級；範例 CV 仍在 Drafts → `Sample`。
+> 最後更新：2026-11-28 v0.4.6 **預設頁＝示範內容但顯示為灰提示、打字即覆蓋**（進行中，分支 `feat/sample-placeholder`；尚未上線，線上仍是 v0.4.5）。
+> 上一版：v0.4.5 **預設 CV 改成空白＋提示文字**（`master` = `74673d5`，**已上線**：Worker `06cc94f0`，回滾點 `0c753c73`，入口 `assets/index-OCrUxsrP.js`，正式站無痕複驗 14 passed／組長複核）：第一次進站不再給 Elena 示範稿，改成四個標題骨架＋空欄位；輸入即自己的內容，刪光提示文字回來；舊的未修改示範稿一次性升級；範例 CV 仍在 Drafts → `Sample`。
 > 前情：v0.4.4 **清除所有資料**（`feat/reset-all-data`）已上線：草稿對話框「下載備份檔」旁新增清除鈕，Guest 也能一鍵回到預設並立即寫入 IndexedDB。
 > 前情：v0.4.3 rev2 **已上線**（`master` = `b736224`，merge `7af433f`；Worker `377030fa`，回滾點 `57a49ab6`，首頁 `assets/index-DJTspxx9.js`）。業主定案：首頁示範 CV 維持 1.5 頁，第一印象就看得到「超過一頁」提示，當功能示範。
 > 前情：熱修 support 頁 CTA 對比（`7cabba5`，已合併、已部署：Worker `57a49ab6`，回滾點 `9bf56b30`）。
@@ -12,6 +13,19 @@
 > 每完成一項就把 `[ ]` 改成 `[x]`，並在下面補一行日期與 commit。
 
 ---
+
+## v0.4.6 需求輪（2026-11-28，示範稿內容當提示文字）
+
+業主定案（v0.4.5 上線後修正方向）：**預設頁要有完整示範內容，但整份顯示成灰提示**——新使用者開站看到的是填滿的模板（不是空骨架），每一欄都是淡灰 placeholder；點進去直接打字就整段覆蓋，打自己的字用正常顏色；刪光某欄顯示短提示（`Your name`），不會把 Elena 變回來。只套用在示範來源草稿；New blank 與匯入稿不受影響。
+
+任務單：`.handoff/task-sample-placeholder.md`（2026-11-28 改版，取代先前同名任務單）
+
+| # | 工作 | 內容 | 負責 | 狀態 |
+| --- | --- | --- | --- | --- |
+| 1 | 預設頁改回示範內容 | `seededVersions()` 用 `createSampleResume()`、`SEED_LAYOUT = 3`；`hydrate()` 把「未被動過」的舊預設（示範稿簽名或 v0.4.5 空白框）一次性換成新預設；`resetWorkspace`／`resetActiveResume` 同步；`New blank` 不變 | @程式開發 | [ ] |
+| 2 | 示範欄位當提示文字 | `isDemoDerived()`＋逐欄與 `createSampleResume()` 比對 → `data-demo-field`＋淡色；input focus `select()`、preview contenteditable 全選、Tiptap 富文本 `selectAll()`。不改儲存格式與列印／PDF | @程式開發 | [ ] |
+| 3 | 驗收測試 | `tests/e2e/v04/sample-placeholder.spec.ts` 7 條（首頁提示狀態／表單與 preview 一鍵覆蓋／刪光顯示短提示／未編輯欄位仍提示／v0.4.5 空白框升級／空白與匯入稿不受影響）；`default-blank.spec.ts` 改成驗新行為或移除，不留矛盾 | @程式開發 | [ ] |
+| 4 | 全量複驗與上線 | 種子又變了，`save-pdf`／`session`／`user-storage-isolation`／`reset-all-data` 等 spec 要再對一次；全量 chromium＋webkit、正式站無痕複驗、部署（等業主點頭） | @測試上線 | [ ] 等第 1–3 列完成 |
 
 ## v0.4.5 需求輪（2026-11-28，預設 CV 只放提示文字）
 
