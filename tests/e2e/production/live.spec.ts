@@ -34,6 +34,14 @@ const LIVE = process.env.LIVE_VERIFY === '1' && Boolean(process.env.PLAYWRIGHT_B
 test.skip(!LIVE, 'live check: set LIVE_VERIFY=1 with PLAYWRIGHT_BASE_URL')
 
 /**
+ * `page.pdf()` is Chromium-only, so the page-count measurements run there. The
+ * WebKit run still covers everything the app itself draws (preview sheets and
+ * the jsPDF download), which is where a Safari regression would show up.
+ */
+const PRINT_PDF_IS_CHROMIUM =
+  'page.pdf() is Chromium-only; page counts are measured in the Chromium run'
+
+/**
  * A fixture of `N` experience entries, imported over the open draft.
  *
  * The file is given the draft's own name, so the import dialog offers
@@ -109,7 +117,8 @@ test.describe('live site — v0.4', () => {
     expect(after.limit).toBe(Number.POSITIVE_INFINITY)
   })
 
-  test('one section previews and prints one page', async ({ page }, testInfo) => {
+  test('one section previews and prints one page', async ({ page, browserName }, testInfo) => {
+    test.skip(browserName === 'webkit', PRINT_PDF_IS_CHROMIUM)
     test.setTimeout(240_000)
     await openEditor(page)
     const hits = await importExperience(page, 1)
@@ -121,7 +130,8 @@ test.describe('live site — v0.4', () => {
     expect(hits, `cloud endpoints were called: ${hits.join(', ')}`).toEqual([])
   })
 
-  test('twelve sections preview and print the same pages', async ({ page }, testInfo) => {
+  test('twelve sections preview and print the same pages', async ({ page, browserName }, testInfo) => {
+    test.skip(browserName === 'webkit', PRINT_PDF_IS_CHROMIUM)
     test.setTimeout(300_000)
     await openEditor(page)
     const hits = await importExperience(page, 12)
@@ -137,7 +147,9 @@ test.describe('live site — v0.4', () => {
 
   test('thirty sections stay multi-page, warn, and print every page', async ({
     page,
+    browserName,
   }, testInfo) => {
+    test.skip(browserName === 'webkit', PRINT_PDF_IS_CHROMIUM)
     test.setTimeout(360_000)
     await openEditor(page)
     const hits = await importExperience(page, 30)

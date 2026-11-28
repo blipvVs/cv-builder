@@ -7,9 +7,10 @@ import { previewPageCount, previewPageLabel } from '../v03/helpers'
 /**
  * v0.4.3 live checks — the two things only the deployed build can prove.
  *
- * v0.4.5 opens a first visit on a blank frame, so both tests add the demo CV
- * from Drafts & resumes first: the 1.5-page sample is what puts the one-page
- * warning on screen, and the PDF button opens the preview dialog.
+ * v0.4.6 opens a first visit on the demo CV — now drawn as placeholders — so
+ * both tests still add the demo from Drafts & resumes explicitly: the 1.5-page
+ * sample is what puts the one-page warning on screen, and the PDF button opens
+ * the preview dialog.
  */
 
 const LIVE = process.env.LIVE_VERIFY === '1' && Boolean(process.env.PLAYWRIGHT_BASE_URL)

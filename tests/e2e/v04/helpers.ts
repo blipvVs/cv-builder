@@ -47,8 +47,8 @@ export async function draftCount(page: Page): Promise<number> {
 /**
  * Adds the demo CV as a draft the way a person does: Drafts & resumes → Sample.
  *
- * v0.4.5 opens a first visit on the blank frame, so a test that needs the demo
- * person/employer must add it itself instead of assuming it was seeded.
+ * v0.4.6 already seeds the demo as the first page, so this adds a second copy;
+ * a test that needs a demo person/employer independent of the seed uses it.
  */
 export async function addSampleDraft(page: Page) {
   const dialog = await openDrafts(page)
