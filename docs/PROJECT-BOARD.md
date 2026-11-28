@@ -1,6 +1,6 @@
 # cv-builder — 執行看板
 
-> 最後更新：2026-11-28 v0.4.6 **預設頁＝示範內容但顯示為灰提示、打字即覆蓋**（進行中，分支 `feat/sample-placeholder`；尚未上線，線上仍是 v0.4.5）。
+> 最後更新：2026-11-28 v0.4.6 **預設頁＝示範內容但顯示為灰提示、打字即覆蓋**（**已上線**：`master` = `0671392`，Worker `bae81c1d`，回滾點 `06cc94f0`，入口 `assets/index-B1i3r8UR.js`，正式站無痕複驗 chromium 26／webkit 23 passed）。
 > 上一版：v0.4.5 **預設 CV 改成空白＋提示文字**（`master` = `74673d5`，**已上線**：Worker `06cc94f0`，回滾點 `0c753c73`，入口 `assets/index-OCrUxsrP.js`，正式站無痕複驗 14 passed／組長複核）：第一次進站不再給 Elena 示範稿，改成四個標題骨架＋空欄位；輸入即自己的內容，刪光提示文字回來；舊的未修改示範稿一次性升級；範例 CV 仍在 Drafts → `Sample`。
 > 前情：v0.4.4 **清除所有資料**（`feat/reset-all-data`）已上線：草稿對話框「下載備份檔」旁新增清除鈕，Guest 也能一鍵回到預設並立即寫入 IndexedDB。
 > 前情：v0.4.3 rev2 **已上線**（`master` = `b736224`，merge `7af433f`；Worker `377030fa`，回滾點 `57a49ab6`，首頁 `assets/index-DJTspxx9.js`）。業主定案：首頁示範 CV 維持 1.5 頁，第一印象就看得到「超過一頁」提示，當功能示範。
@@ -26,8 +26,11 @@
 | 2 | 示範欄位當提示文字 | `isDemoDerived()`＋逐欄與 `createSampleResume()` 比對 → `data-demo-field`＋淡色；input focus `select()`、preview contenteditable 全選、Tiptap 富文本 `selectAll()`。不改儲存格式與列印／PDF | @程式開發 | [x] `339d8bf`（QA 複驗：`src/` 於 `46cf4a0..` 範圍無改動，行為由 8 條 spec 覆蓋） |
 | 3 | 驗收測試 | `tests/e2e/v04/sample-placeholder.spec.ts` 7 條（首頁提示狀態／表單與 preview 一鍵覆蓋／刪光顯示短提示／未編輯欄位仍提示／v0.4.5 空白框升級／空白與匯入稿不受影響）；`default-blank.spec.ts` 改成驗新行為或移除，不留矛盾 | @程式開發 | [x] `8a3de54`＋`7591c66`（共 8 條；`default-blank.spec.ts` 已移除，無矛盾 spec） |
 | 4 | 全量複驗與上線 | 種子又變了，`save-pdf`／`session`／`user-storage-isolation`／`reset-all-data` 等 spec 要再對一次；全量 chromium＋webkit、正式站無痕複驗、部署（等業主點頭） | @測試上線 | [x] 測試完成 2026-11-28（`.handoff/qa-v046-demo-placeholder.md`）：`typecheck`／`build` exit 0；chromium＋webkit 458 passed／92 skipped／0 failed；`sample-placeholder` 16 passed（8×2）一字未改；修 2 檔（`reset-all-data`、`user-storage-isolation`），只動 `tests/`。**未合併、未部署**，等業主點頭 |
+| 5 | 合併與部署 | `git merge --ff-only` 進 `master`、在合併後重跑 typecheck／build、記回滾點後 `wrangler deploy`、push、正式站無痕複驗（含 `production` spec 依新首頁調整） | @測試上線 | [x] `0671392`（ff，未 squash）→ Worker `bae81c1d-53fe-4284-915a-00b8b4aba737`，回滾點 `06cc94f0`，入口 `assets/index-B1i3r8UR.js`／`index-CYPb5XYx.css`；`typecheck`／`build` exit 0；production chromium **26 passed**、webkit **23 passed／3 skipped**（`page.pdf()` Chromium-only）；無痕複驗見 `.handoff/qa-v046-deploy.md` |
 
 完成紀錄 2026-11-28 12:10 HKT（@測試上線）：分支 `feat/sample-placeholder` @ `7591c66` 測試完成。全量 `playwright` chromium＋webkit **458 passed／92 skipped／0 failed**；`typecheck`／`build` exit 0。種子改回示範稿造成的 3 條預期紅已更新：`reset-all-data` 改驗「清除後回到示範稿＋灰提示、`1 CV`、reload 仍乾淨」，`user-storage-isolation` 2 條改驗新帳號／claim 後為 `Elena Marchetti`＋`data-demo-field="true"`。`src/` 零改動。iOS／Android 實機與正式站複驗待部署後處理。
+
+完成紀錄 2026-11-28 13:05 HKT（@測試上線）：**v0.4.6 已上線。** `faeea08..0671392` ff 合併並 push（合併後重跑 `typecheck`／`build` exit 0），`wrangler deploy` → Worker `bae81c1d`，回滾點 `06cc94f0`，入口 `assets/index-B1i3r8UR.js`。正式站無痕 production spec：chromium **26 passed**、webkit **23 passed／3 skipped**（`page.pdf()` 只支援 Chromium，已在 spec 標註）。實測重點：首頁完整示範稿全灰、`#personal-name` = `Elena Marchetti` + `data-demo-field`；點進去直接打 `Ada Lovelace` 值就是 `Ada Lovelace`（無 `AdaElena`）、其餘欄位仍灰；刪光 → `Your full name`、reload 仍空；舊示範稿（名字已改）其餘欄位仍灰；Drafts → Sample、清除所有資料回灰提示示範稿 `1 CV`；三頁皆 200、CSP／XFO／nosniff／HSTS 都在。新增 `v046-live.spec.ts`、移除矛盾的 `v045-live.spec.ts`，只動 `tests/` 與本看板。未驗：iOS／Android 實機（IME 覆蓋與刪除回復）。
 
 ## v0.4.5 需求輪（2026-11-28，預設 CV 只放提示文字）
 
