@@ -42,7 +42,9 @@
 | --- | --- | --- | --- | --- |
 | 1 | 修確認文案 | 五個語系 `storage.resetBody` 改成「還原成預設示範內容（每一欄都顯示為提示文字）」 | @開發組長 | [x] `4562962` |
 | 2 | 版號對齊 | `package.json`／`package-lock.json` → `0.4.7`；`tests/smoke/routes.spec.ts` 改由 `package.json` 取版號；`tests/e2e/v03/r02-version.spec.ts` release gate → `0.4.7` | @開發組長 | [x] `4562962`（`typecheck`／`build` exit 0） |
-| 3 | 全量＋部署 | 全量 chromium＋webkit、ff 合併、部署（回滾點 `bae81c1d`）、正式站複驗版號 `v0.4.7` 與新確認文案 | @測試上線 | [ ] 待辦 |
+| 3 | 全量＋部署 | 全量 chromium＋webkit、ff 合併、部署（回滾點 `bae81c1d`）、正式站複驗版號 `v0.4.7` 與新確認文案 | @測試上線 | [x] `5be36b5`（全量 462 passed／106 skipped／0 failed；Worker `ddb10a6c-72cf-4a49-801d-3bc45d5f9dd8`；入口 `assets/index-DaL5L6d4.js`＋`index-CYPb5XYx.css`；正式站 production chromium 26／webkit 23+3 skip 全綠，`v047-live` 6 條新驗版號與確認文案；回報 `.handoff/qa-v047-deploy.md`） |
+
+**完成紀錄（2026-11-28）**：`fix/reset-copy-and-version` fast-forward 合併進 `master`（`461fd92..5be36b5`）。部署前線上 Worker `bae81c1d-53fe-4284-915a-00b8b4aba737`（100%）為回滾點；部署後 `ddb10a6c-72cf-4a49-801d-3bc45d5f9dd8`。正式站 `/app` 版本 chip 與 `/` footer 都是 `v0.4.7`；`清除所有資料` 確認框已是五語系新文案（英：the default sample comes back, with every field shown as placeholder text）。回歸項目（灰提示首頁、打字覆蓋、刪光提示、reload 仍空、清除後回灰提示示範稿 1 CV）在 chromium 與 webkit 無痕 context 全數重跑通過。未驗：iOS Safari／Android Chrome 實機。
 
 ## v0.4.5 需求輪（2026-11-28，預設 CV 只放提示文字）
 
