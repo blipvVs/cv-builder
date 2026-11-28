@@ -1,6 +1,6 @@
 # cv-builder — 執行看板
 
-> 最後更新：2026-11-28 v0.4.5 **預設 CV 改成空白＋提示文字**（`master` = `748f1e9`，**已上線**：Worker `06cc94f0`，回滾點 `0c753c73`，入口 `assets/index-OCrUxsrP.js`，正式站無痕複驗 9 passed）：第一次進站不再給 Elena 示範稿，改成四個標題骨架＋空欄位；輸入即自己的內容，刪光提示文字回來；舊的未修改示範稿一次性升級；範例 CV 仍在 Drafts → `Sample`。
+> 最後更新：2026-11-28 v0.4.5 **預設 CV 改成空白＋提示文字**（`master` = `74673d5`，**已上線**：Worker `06cc94f0`，回滾點 `0c753c73`，入口 `assets/index-OCrUxsrP.js`，正式站無痕複驗 14 passed／組長複核）：第一次進站不再給 Elena 示範稿，改成四個標題骨架＋空欄位；輸入即自己的內容，刪光提示文字回來；舊的未修改示範稿一次性升級；範例 CV 仍在 Drafts → `Sample`。
 > 前情：v0.4.4 **清除所有資料**（`feat/reset-all-data`）已上線：草稿對話框「下載備份檔」旁新增清除鈕，Guest 也能一鍵回到預設並立即寫入 IndexedDB。
 > 前情：v0.4.3 rev2 **已上線**（`master` = `b736224`，merge `7af433f`；Worker `377030fa`，回滾點 `57a49ab6`，首頁 `assets/index-DJTspxx9.js`）。業主定案：首頁示範 CV 維持 1.5 頁，第一印象就看得到「超過一頁」提示，當功能示範。
 > 前情：熱修 support 頁 CTA 對比（`7cabba5`，已合併、已部署：Worker `57a49ab6`，回滾點 `9bf56b30`）。
