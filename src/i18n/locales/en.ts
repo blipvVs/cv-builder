@@ -877,7 +877,7 @@ export const en = {
   'storage.reset': 'Clear all data',
   'storage.resetTitle': 'Clear all data?',
   'storage.resetBody':
-    'Every CV in this browser workspace is deleted — all drafts, their autosaved changes and previous versions — and an empty CV with placeholder fields comes back.',
+    'Every CV in this browser workspace is deleted — all drafts, their autosaved changes and previous versions — and the default sample comes back, with every field shown as placeholder text.',
   'storage.resetNote':
     'This cannot be undone: there is no server copy. Download a backup file first if you want to keep anything.',
   'storage.resetConfirm': 'Delete everything',

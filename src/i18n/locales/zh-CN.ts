@@ -826,7 +826,7 @@ export const zhCN: Dict = {
   'storage.reset': '清除所有数据',
   'storage.resetTitle': '清除所有数据？',
   'storage.resetBody':
-    '这个浏览器工作区里的简历会全部删除：所有草稿、自动保存的更改与之前的版本，然后恢复成一份字段全是提示文字的空简历。',
+    '这个浏览器工作区里的简历会全部删除：所有草稿、自动保存的更改与之前的版本，然后恢复成默认示范内容（每一栏都显示为提示文字）。',
   'storage.resetNote': '没有服务器副本，所以无法恢复。想保留内容请先下载备份文件。',
   'storage.resetConfirm': '全部删除',
   'storage.resetDone': '已清除此浏览器中的所有简历数据。',

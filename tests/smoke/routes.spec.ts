@@ -30,6 +30,11 @@ interface RouteCase {
   expectVisible: (page: Page) => Promise<void>
 }
 
+/** 版本號的來源是 package.json（見 src/lib/version.ts），不寫死。 */
+const PKG = JSON.parse(
+  readFileSync(new URL('../../package.json', import.meta.url), 'utf8'),
+) as { version: string }
+
 const ROUTES: RouteCase[] = [
   {
     path: '/',
@@ -55,7 +60,7 @@ const ROUTES: RouteCase[] = [
       await expect(page.locator('.stage')).toBeVisible({ timeout: 60_000 })
       await expect(page.getByTestId('editor-sign-in-wall')).toHaveCount(0)
       await expect(page.locator('#personal-name')).toBeVisible()
-      await expect(page.getByTestId('app-version')).toHaveText('v0.4.1')
+      await expect(page.getByTestId('app-version')).toHaveText(`v${PKG.version}`)
       await expect(page.getByTestId('draft-count')).toContainText(/\d+ CVs?/)
       await expect(page.getByTestId('draft-count')).not.toContainText('/')
     },

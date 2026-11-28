@@ -829,7 +829,7 @@ export const zhTW: Dict = {
   'storage.reset': '清除所有資料',
   'storage.resetTitle': '清除所有資料？',
   'storage.resetBody':
-    '這個瀏覽器工作區裡的履歷會全部刪除：所有草稿、自動儲存的變更與先前版本，然後還原成一份欄位全是提示文字的空履歷。',
+    '這個瀏覽器工作區裡的履歷會全部刪除：所有草稿、自動儲存的變更與先前版本，然後還原成預設示範內容（每一欄都顯示為提示文字）。',
   'storage.resetNote': '沒有伺服器副本，所以無法復原。想保留內容請先下載備份檔。',
   'storage.resetConfirm': '全部刪除',
   'storage.resetDone': '已清除這個瀏覽器裡的所有履歷資料。',
