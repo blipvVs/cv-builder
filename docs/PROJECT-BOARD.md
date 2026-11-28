@@ -22,8 +22,8 @@
 
 | # | 工作 | 內容 | 負責 | 狀態 |
 | --- | --- | --- | --- | --- |
-| 1 | 預設頁改回示範內容 | `seededVersions()` 用 `createSampleResume()`、`SEED_LAYOUT = 3`；`hydrate()` 把「未被動過」的舊預設（示範稿簽名或 v0.4.5 空白框）一次性換成新預設；`resetWorkspace`／`resetActiveResume` 同步；`New blank` 不變 | @程式開發 | [ ] |
-| 2 | 示範欄位當提示文字 | `isDemoDerived()`＋逐欄與 `createSampleResume()` 比對 → `data-demo-field`＋淡色；input focus `select()`、preview contenteditable 全選、Tiptap 富文本 `selectAll()`。不改儲存格式與列印／PDF | @程式開發 | [ ] |
+| 1 | 預設頁改回示範內容 | `seededVersions()` 用 `createSampleResume()`、`SEED_LAYOUT = 3`；`hydrate()` 把「未被動過」的舊預設（示範稿簽名或 v0.4.5 空白框）一次性換成新預設；`resetWorkspace`／`resetActiveResume` 同步；`New blank` 不變 | @程式開發 | [x] `339d8bf` |
+| 2 | 示範欄位當提示文字 | `isDemoDerived()`＋逐欄與 `createSampleResume()` 比對 → `data-demo-field`＋淡色；input focus `select()`、preview contenteditable 全選、Tiptap 富文本 `selectAll()`。不改儲存格式與列印／PDF | @程式開發 | [x] `339d8bf` |
 | 3 | 驗收測試 | `tests/e2e/v04/sample-placeholder.spec.ts` 7 條（首頁提示狀態／表單與 preview 一鍵覆蓋／刪光顯示短提示／未編輯欄位仍提示／v0.4.5 空白框升級／空白與匯入稿不受影響）；`default-blank.spec.ts` 改成驗新行為或移除，不留矛盾 | @程式開發 | [ ] |
 | 4 | 全量複驗與上線 | 種子又變了，`save-pdf`／`session`／`user-storage-isolation`／`reset-all-data` 等 spec 要再對一次；全量 chromium＋webkit、正式站無痕複驗、部署（等業主點頭） | @測試上線 | [ ] 等第 1–3 列完成 |
 
