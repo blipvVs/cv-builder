@@ -1,6 +1,6 @@
 # cv-builder — 執行看板
 
-> 最後更新：2026-11-28 v0.4.5 **預設 CV 改成空白＋提示文字**（`feat/placeholder-default-cv` @ `6afff8c`，測試全綠 448 passed／0 failed，**未部署，等業主點頭**）：第一次進站不再給 Elena 示範稿，改成四個標題骨架＋空欄位；輸入即自己的內容，刪光提示文字回來；舊的未修改示範稿一次性升級；範例 CV 仍在 Drafts → `Sample`。
+> 最後更新：2026-11-28 v0.4.5 **預設 CV 改成空白＋提示文字**（`master` = `748f1e9`，**已上線**：Worker `06cc94f0`，回滾點 `0c753c73`，入口 `assets/index-OCrUxsrP.js`，正式站無痕複驗 9 passed）：第一次進站不再給 Elena 示範稿，改成四個標題骨架＋空欄位；輸入即自己的內容，刪光提示文字回來；舊的未修改示範稿一次性升級；範例 CV 仍在 Drafts → `Sample`。
 > 前情：v0.4.4 **清除所有資料**（`feat/reset-all-data`）已上線：草稿對話框「下載備份檔」旁新增清除鈕，Guest 也能一鍵回到預設並立即寫入 IndexedDB。
 > 前情：v0.4.3 rev2 **已上線**（`master` = `b736224`，merge `7af433f`；Worker `377030fa`，回滾點 `57a49ab6`，首頁 `assets/index-DJTspxx9.js`）。業主定案：首頁示範 CV 維持 1.5 頁，第一印象就看得到「超過一頁」提示，當功能示範。
 > 前情：熱修 support 頁 CTA 對比（`7cabba5`，已合併、已部署：Worker `57a49ab6`，回滾點 `9bf56b30`）。
@@ -18,7 +18,7 @@
 業主要求：預設 CV 頁面不要預填別人的資料，改成「提示文字」——想編輯就直接打字，刪光後提示文字回來，不用先清掉整份範例 CV。只套用在預設（新空白）這條路徑，範例草稿與匯入稿不變。
 
 任務單：`.handoff/task-blank-default-tests.md`
-分支：`feat/placeholder-default-cv` @ `6afff8c`（未合併、未部署；QA 回報 `.handoff/qa-v045-blank-default.md`）
+分支：`feat/placeholder-default-cv` @ `81f1b8b` → 已 ff 合併進 `master`（`874cfbd..81f1b8b`）並 push（QA 回報 `.handoff/qa-v045-blank-default.md`）
 
 | # | 工作 | 內容 | 負責 | 狀態 |
 | --- | --- | --- | --- | --- |
@@ -28,7 +28,9 @@
 | 4 | 清除資料文案 | `storage.resetBody` 5 語系：清除後回來的是「欄位全是提示文字的空履歷」，不是範例 CV | @開發組長 | [x] `46cf4a0` |
 | 5 | 新 E2E | `tests/e2e/v04/default-blank.spec.ts`：沒示範人名／公司／學校、四個標題在、`::before` 是提示文字；打字→blur 顯示內容、全選刪除→提示回來且文件無殘留；舊 payload（無 `seed`、單份未改示範稿）在新分頁載入後變空白框。chromium＋webkit 6 passed | @開發組長 | [x] 2026-11-28 |
 | 6 | 既有 spec 更新 | 種子內容改變，這些要改成「先 Drafts → Sample 再斷言」或改讀空白框：`v04/reset-all-data`（等 Elena）、`v04/save-pdf`（`SEED_NAME`）、`v04/session`（`Frontend Resume`→`My Resume`）、`v04/pdf-preview`（縮小至符合要 1.5 頁）、`pdf-vector`、`user-storage-isolation`。`reset-all-data` 390px 那條的動畫量測 flake 已由組長修掉 | @測試上線 | [x] `6afff8c`（9 檔、只動 `tests/`，`src/` 0 改動；`helpers.ts` 新增 `addSampleDraft()`；`default-blank.spec.ts` 一字未改） |
-| 7 | 全量驗證與上線 | `typecheck`／`build` exit 0；chromium＋webkit 全量 0 failed；業主點頭後 `wrangler deploy`（先記現行 Worker `0c753c73` 當回滾點），正式站無痕實測「空白框＋提示文字／打字可編輯／刪光提示回來／Sample 還在／清除後回空白」，更新 `production/*-live` | @測試上線 | [ ] 測試綠：448 passed／78 skipped／0 failed（13.8 分）；組長複核 `typecheck`＋`build` exit 0、`default-blank`＋`reset-all-data`＋`save-pdf` chromium 12 passed。**等業主一句「部署」**；部署後 `production/v043-live` 需先加 Sample |
+| 7 | 全量驗證與上線 | `typecheck`／`build` exit 0；chromium＋webkit 全量 0 failed；業主點頭後 `wrangler deploy`（先記現行 Worker `0c753c73` 當回滾點），正式站無痕實測「空白框＋提示文字／打字可編輯／刪光提示回來／Sample 還在／清除後回空白」，更新 `production/*-live` | @測試上線 | [x] 2026-11-28 已上線：`master` ff 到 `81f1b8b` 後 `typecheck`／`build` exit 0；Worker `06cc94f0`（回滾點 `0c753c73`）；入口 `assets/index-OCrUxsrP.js`；`production/v045-live` 7 passed＋`production/v043-live`（先加 Sample）2 passed，全部無痕；測試 commit `748f1e9` |
+
+完成紀錄 2026-11-28 11:05 HKT（@測試上線）：`git merge --ff-only` 合併 `feat/placeholder-default-cv` → `master` `81f1b8b`，push `874cfbd..81f1b8b`；`wrangler deploy` 上線 Worker `06cc94f0-1617-4481-8ce9-ab9edfcfb91a`（回滾點 `0c753c73-feef-497b-8943-5d2d09f528ea`）；`/`、`/app`、`/login` 均 200，入口 JS hash `index-OCrUxsrP.js`（部署前 `index-Bs8sLk_h.js`）。本例沒有 D1 migration。
 
 ---
 
