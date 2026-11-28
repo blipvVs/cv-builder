@@ -23,9 +23,11 @@
 | # | 工作 | 內容 | 負責 | 狀態 |
 | --- | --- | --- | --- | --- |
 | 1 | 預設頁改回示範內容 | `seededVersions()` 用 `createSampleResume()`、`SEED_LAYOUT = 3`；`hydrate()` 把「未被動過」的舊預設（示範稿簽名或 v0.4.5 空白框）一次性換成新預設；`resetWorkspace`／`resetActiveResume` 同步；`New blank` 不變 | @程式開發 | [x] `339d8bf` |
-| 2 | 示範欄位當提示文字 | `isDemoDerived()`＋逐欄與 `createSampleResume()` 比對 → `data-demo-field`＋淡色；input focus `select()`、preview contenteditable 全選、Tiptap 富文本 `selectAll()`。不改儲存格式與列印／PDF | @程式開發 | [x] `339d8bf` |
-| 3 | 驗收測試 | `tests/e2e/v04/sample-placeholder.spec.ts` 7 條（首頁提示狀態／表單與 preview 一鍵覆蓋／刪光顯示短提示／未編輯欄位仍提示／v0.4.5 空白框升級／空白與匯入稿不受影響）；`default-blank.spec.ts` 改成驗新行為或移除，不留矛盾 | @程式開發 | [ ] |
-| 4 | 全量複驗與上線 | 種子又變了，`save-pdf`／`session`／`user-storage-isolation`／`reset-all-data` 等 spec 要再對一次；全量 chromium＋webkit、正式站無痕複驗、部署（等業主點頭） | @測試上線 | [ ] 等第 1–3 列完成 |
+| 2 | 示範欄位當提示文字 | `isDemoDerived()`＋逐欄與 `createSampleResume()` 比對 → `data-demo-field`＋淡色；input focus `select()`、preview contenteditable 全選、Tiptap 富文本 `selectAll()`。不改儲存格式與列印／PDF | @程式開發 | [x] `339d8bf`（QA 複驗：`src/` 於 `46cf4a0..` 範圍無改動，行為由 8 條 spec 覆蓋） |
+| 3 | 驗收測試 | `tests/e2e/v04/sample-placeholder.spec.ts` 7 條（首頁提示狀態／表單與 preview 一鍵覆蓋／刪光顯示短提示／未編輯欄位仍提示／v0.4.5 空白框升級／空白與匯入稿不受影響）；`default-blank.spec.ts` 改成驗新行為或移除，不留矛盾 | @程式開發 | [x] `8a3de54`＋`7591c66`（共 8 條；`default-blank.spec.ts` 已移除，無矛盾 spec） |
+| 4 | 全量複驗與上線 | 種子又變了，`save-pdf`／`session`／`user-storage-isolation`／`reset-all-data` 等 spec 要再對一次；全量 chromium＋webkit、正式站無痕複驗、部署（等業主點頭） | @測試上線 | [x] 測試完成 2026-11-28（`.handoff/qa-v046-demo-placeholder.md`）：`typecheck`／`build` exit 0；chromium＋webkit 458 passed／92 skipped／0 failed；`sample-placeholder` 16 passed（8×2）一字未改；修 2 檔（`reset-all-data`、`user-storage-isolation`），只動 `tests/`。**未合併、未部署**，等業主點頭 |
+
+完成紀錄 2026-11-28 12:10 HKT（@測試上線）：分支 `feat/sample-placeholder` @ `7591c66` 測試完成。全量 `playwright` chromium＋webkit **458 passed／92 skipped／0 failed**；`typecheck`／`build` exit 0。種子改回示範稿造成的 3 條預期紅已更新：`reset-all-data` 改驗「清除後回到示範稿＋灰提示、`1 CV`、reload 仍乾淨」，`user-storage-isolation` 2 條改驗新帳號／claim 後為 `Elena Marchetti`＋`data-demo-field="true"`。`src/` 零改動。iOS／Android 實機與正式站複驗待部署後處理。
 
 ## v0.4.5 需求輪（2026-11-28，預設 CV 只放提示文字）
 
