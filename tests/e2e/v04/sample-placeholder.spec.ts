@@ -333,6 +333,39 @@ test.describe('v0.4.6 — the default CV is the demo, shown as placeholders', ()
     await next.close()
   })
 
+  test('a demo copy whose name was already replaced keeps its other fields pale', async ({
+    page,
+    context,
+  }) => {
+    await openGuestEditor(page)
+
+    // A draft seeded before v0.4.6 has no `origin`: the demo's own entry ids are
+    // what still identify it after the person typed their own name.
+    const stored = await readStoredState(page)
+    if (!stored) throw new Error('no stored state')
+    const versions = stored.versions as Array<Record<string, unknown>>
+    const active = versions.find((version) => version.id === stored.activeVersionId)
+    if (!active) throw new Error('no active version')
+    const data = active.data as { personal: Record<string, unknown> }
+    data.personal.fullName = 'Ada Lovelace'
+    delete active.origin
+    await writeStoredState(page, stored)
+
+    const next = await context.newPage()
+    await stubSignedOutSession(next)
+    await next.goto('/app', { waitUntil: 'domcontentloaded' })
+    await expect(next.locator(STAGE)).toBeVisible({ timeout: 60_000 })
+
+    await expect(next.locator('#personal-name')).toHaveValue('Ada Lovelace')
+    await expect(next.locator('#personal-name')).not.toHaveAttribute('data-demo-field', 'true')
+    await expect(next.locator('#personal-headline')).toHaveAttribute('data-demo-field', 'true')
+    await expect(next.locator(`${STAGE_DOC} .doc-role`).first()).toHaveAttribute(
+      'data-demo-field',
+      'true',
+    )
+    await next.close()
+  })
+
   test('a New blank draft and an imported file keep normal text', async ({ page }) => {
     await openGuestEditor(page)
 
