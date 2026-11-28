@@ -23,7 +23,7 @@
 | 3 | 文案 5 語系 | `storage.reset`／`resetTitle`／`resetBody`／`resetNote`／`resetConfirm`／`resetDone`／`resetDoneUnsaved`；寫明「沒有伺服器副本、無法復原、想留就先下載備份」 | @開發組長 | [x] |
 | 4 | 頁尾排版 | 四顆動作鈕改成同一個 `flex-wrap` 容器、右側「範例／新空白」用 `ml-auto`；1440 時下載與清除同一列，390 時自動換行且無水平溢出 | @開發組長 | [x] |
 | 5 | 驗證 | `npm run typecheck`／`npm run build` exit 0；新 `tests/e2e/v04/reset-all-data.spec.ts` chromium＋webkit 4 passed（取消不刪、確認後 2→1 份、樣本 CV 回來、reload 後仍為清除後狀態、390px 不溢出）；`multi-cv-ui`／`limits`／`import-overwrite-snapshot`／`r08` 9 passed 1 skipped | @開發組長 | [x] |
-| 6 | 上線 | `master` merge `7b6e20c` 已 push；`npm run build`＋`wrangler deploy` → Worker `1933fdb2-7334-493e-9d8b-38e5b26ae835`；正式站 Guest 實測：按鈕在「下載備份檔」右側同列（y 相同）、確認框文案正常、按「全部刪除」後 2 份→1 份、樣本 CV 回來、reload 後仍是 1 份 | @開發組長 | [x] 2026-11-28 |
+| 6 | 上線 | `master` merge `7b6e20c` 已 push；`npm run build`＋`wrangler deploy` → Worker `0c753c73-feef-497b-8943-5d2d09f528ea`（初版 `1933fdb2-7334-493e-9d8b-38e5b26ae835`）；正式站 Guest 實測：按鈕在「下載備份檔」右側同列（y 相同）、確認框文案正常、按「全部刪除」後 2 份→1 份、樣本 CV 回來、reload 後仍是 1 份 | @開發組長 | [x] 2026-11-28 |
 
 ## v0.4.3 需求輪（2026-11-27，PDF 先預覽再存檔＋單頁目標；rev2）
 
