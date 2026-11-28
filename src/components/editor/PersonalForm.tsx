@@ -127,7 +127,7 @@ export function PersonalForm() {
             id="personal-name"
             value={personal.fullName}
             autoComplete="name"
-            placeholder="Elena Marchetti"
+            placeholder="Your full name"
             onChange={(event) => updatePersonal({ fullName: event.target.value })}
           />
         </Field>
@@ -137,7 +137,7 @@ export function PersonalForm() {
             id="personal-headline"
             value={personal.headline}
             autoComplete="organization-title"
-            placeholder="Senior Product Engineer"
+            placeholder="Your job title"
             onChange={(event) => updatePersonal({ headline: event.target.value })}
           />
         </Field>
@@ -168,7 +168,7 @@ export function PersonalForm() {
             type="tel"
             autoComplete="tel"
             value={personal.phone}
-            placeholder="+31 6 1234 5678"
+            placeholder="+1 555 0100"
             onChange={(event) => updatePersonal({ phone: event.target.value })}
           />
         </Field>
@@ -178,7 +178,7 @@ export function PersonalForm() {
             id="personal-location"
             autoComplete="address-level2"
             value={personal.location}
-            placeholder="Amsterdam, NL"
+            placeholder="City, Country"
             onChange={(event) => updatePersonal({ location: event.target.value })}
           />
         </Field>

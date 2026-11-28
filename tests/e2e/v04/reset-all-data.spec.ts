@@ -73,6 +73,11 @@ test.describe('v0.4.4 — clear all data', () => {
     await page.setViewportSize({ width: 390, height: 844 })
 
     const reset = dialog.getByTestId('reset-all-data')
+    // The dialog scales in; a box measured mid-animation sits a pixel or two
+    // outside the viewport, which is not an overflow.
+    await dialog.evaluate((node) =>
+      Promise.all(node.getAnimations({ subtree: true }).map((animation) => animation.finished)),
+    )
     await expect(reset).toBeVisible()
     const box = await reset.boundingBox()
     expect(box).not.toBeNull()

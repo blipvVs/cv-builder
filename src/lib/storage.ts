@@ -41,6 +41,9 @@ export interface StoredState {
   version: 1
   versions: ResumeVersion[]
   activeVersionId: string
+  /** Which seeded layout this workspace was last upgraded to (see the store's
+   *  `SEED_LAYOUT`). Older payloads have no marker and are upgraded once. */
+  seed?: number
   /** Set when the payload was copied out of the pre-scoping database. */
   origin?: 'unscoped-migration'
   migratedAt?: number

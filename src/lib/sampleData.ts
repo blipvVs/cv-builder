@@ -317,6 +317,25 @@ export function createBlankResume(): ResumeData {
   }
 }
 
+/**
+ * Whether a stored draft is still the demo document earlier builds seeded on a
+ * first visit, untouched.
+ *
+ * The editor now opens on the blank frame above, so a workspace that still
+ * holds only this demo is swapped over once (see `hydrate`). The match is
+ * deliberately narrow — the demo's own name, email and section list — so a
+ * document the person has made their own never qualifies.
+ */
+export function isSeedDemoResume(data: ResumeData): boolean {
+  const { personal, sections } = data
+  if (personal.fullName !== 'Elena Marchetti') return false
+  if (personal.email !== 'elena.marchetti@hey.com') return false
+  return (
+    sections.map((section) => section.type).join(',') ===
+    'summary,experience,education,skills,projects,certifications,awards,languages,volunteering'
+  )
+}
+
 /** A second seeded version so the multi-resume manager has something to show. */
 export function createFullStackResume(): ResumeData {
   const data = structuredClone(createSampleResume())

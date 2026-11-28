@@ -2,7 +2,13 @@ import { arrayMove } from '@dnd-kit/sortable'
 import { temporal } from 'zundo'
 import { create } from 'zustand'
 import { DEFAULT_THEME, SECTION_LABELS } from '@/lib/constants'
-import { createBlankResume, createFullStackResume, createItem, createSampleResume, createSection } from '@/lib/sampleData'
+import {
+  createBlankResume,
+  createItem,
+  createSampleResume,
+  createSection,
+  isSeedDemoResume,
+} from '@/lib/sampleData'
 import type {
   ImportSource,
   PersonalDetails,
@@ -110,30 +116,32 @@ function defaultItemFor(section: ResumeSection): ResumeItem {
   return base
 }
 
+/**
+ * Seeded layout version. Bumped when the shape a first visit gets changes, so
+ * a stored workspace is upgraded once instead of being re-checked on every
+ * boot. v2 = the blank frame with placeholder fields (v1 seeded the demo CV).
+ */
+const SEED_LAYOUT = 2
+
 function seededVersions(): { versions: ResumeVersion[]; activeVersionId: string; data: ResumeData; theme: ThemeConfig } {
   const now = Date.now()
-  const accountWorkspace = getBootScope().kind === 'user'
-  const frontend: ResumeVersion = {
-    id: 'ver_frontend',
-    name: 'Frontend Resume',
+  // A first visit opens a blank frame: section titles and empty fields whose
+  // placeholders disappear as soon as the person types. No demo employer,
+  // school or skill is ever put in front of someone who has not asked for it —
+  // the sample CV is one click away in Drafts & resumes instead.
+  const blank: ResumeVersion = {
+    id: 'ver_default',
+    name: 'My Resume',
     updatedAt: now,
-    data: createSampleResume(),
+    data: createBlankResume(),
     theme: { ...DEFAULT_THEME, pageLimit: 1 },
-  }
-  const fullstack: ResumeVersion = {
-    id: 'ver_fullstack',
-    name: 'Full-Stack Resume',
-    updatedAt: now - 1000 * 60 * 60 * 26,
-    data: createFullStackResume(),
-    theme: { ...DEFAULT_THEME, template: 'modern', accentColor: '#334155', pageLimit: 1 },
+    origin: 'blank',
   }
   return {
-    // A signed-out workspace seeds one sample CV; accounts get a second one so
-    // the manager has more than a single row to show.
-    versions: accountWorkspace ? [frontend, fullstack] : [frontend],
-    activeVersionId: frontend.id,
-    data: structuredClone(frontend.data),
-    theme: { ...frontend.theme },
+    versions: [blank],
+    activeVersionId: blank.id,
+    data: structuredClone(blank.data),
+    theme: { ...blank.theme },
   }
 }
 
@@ -142,7 +150,7 @@ function hydrate(): { versions: ResumeVersion[]; activeVersionId: string; data: 
     const stored = getPreloadedState()
     if (!stored) return seededVersions()
     // One-page resumes only — ignore older stored budgets of 0 or 2.
-    const versions = stored.versions.map((version) => ({
+    let versions: ResumeVersion[] = stored.versions.map((version) => ({
       ...version,
       data: {
         ...version.data,
@@ -153,6 +161,36 @@ function hydrate(): { versions: ResumeVersion[]; activeVersionId: string; data: 
       },
       theme: { ...DEFAULT_THEME, ...version.theme, pageLimit: 1 as const },
     }))
+    // Builds before v0.4.5 seeded the demo CV. Replace it with the blank frame
+    // once (`seed` is written back by the next save), but only while it is
+    // still the untouched demo — real drafts and imports are never rewritten.
+    if (stored.seed !== SEED_LAYOUT) {
+      const demoIds = new Set(
+        versions
+          .filter(
+            (version) =>
+              !version.importedAt && !version.sourceType && isSeedDemoResume(version.data),
+          )
+          .map((version) => version.id),
+      )
+      if (demoIds.size > 0 && demoIds.size === versions.length) {
+        return { ...seededVersions() }
+      }
+      if (demoIds.size > 0) {
+        const taken = versions.filter((v) => !demoIds.has(v.id)).map((v) => v.name)
+        const blankName = uniqueVersionName('My Resume', taken)
+        versions = versions.map((version) =>
+          demoIds.has(version.id)
+            ? {
+                ...version,
+                name: blankName,
+                data: createBlankResume(),
+                theme: { ...DEFAULT_THEME, pageLimit: 1 },
+              }
+            : version,
+        )
+      }
+    }
     const active = versions.find((version) => version.id === stored.activeVersionId) ?? versions[0]
     if (!active?.data?.personal || !Array.isArray(active.data.sections)) return seededVersions()
     return {
@@ -600,7 +638,7 @@ export const useResumeStore = create<ResumeState>()(
       },
 
       resetActiveResume: () => {
-        set({ data: createSampleResume(), theme: { ...DEFAULT_THEME, pageLimit: 1 } })
+        set({ data: createBlankResume(), theme: { ...DEFAULT_THEME, pageLimit: 1 } })
       },
 
       /**
@@ -872,6 +910,7 @@ export async function saveSnapshot(): Promise<boolean> {
     version: 1,
     versions,
     activeVersionId: state.activeVersionId,
+    seed: SEED_LAYOUT,
   }
   // 30-day cleanup happens here, after both guards above: a long-lived tab
   // otherwise keeps an expired copy forever, and cleanup before the guards
