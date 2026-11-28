@@ -1,6 +1,7 @@
 # cv-builder — 執行看板
 
-> 最後更新：2026-11-28 v0.4.4 **清除所有資料**（`feat/reset-all-data`）：草稿對話框「下載備份檔」旁新增清除鈕，Guest 也能一鍵回到預設並立即寫入 IndexedDB。
+> 最後更新：2026-11-28 v0.4.5 **預設 CV 改成空白＋提示文字**（`feat/placeholder-default-cv` @ `46cf4a0`）：第一次進站不再給 Elena 示範稿，改成四個標題骨架＋空欄位；輸入即自己的內容，刪光提示文字回來；舊的未修改示範稿一次性升級；範例 CV 仍在 Drafts → `Sample`。
+> 前情：v0.4.4 **清除所有資料**（`feat/reset-all-data`）已上線：草稿對話框「下載備份檔」旁新增清除鈕，Guest 也能一鍵回到預設並立即寫入 IndexedDB。
 > 前情：v0.4.3 rev2 **已上線**（`master` = `b736224`，merge `7af433f`；Worker `377030fa`，回滾點 `57a49ab6`，首頁 `assets/index-DJTspxx9.js`）。業主定案：首頁示範 CV 維持 1.5 頁，第一印象就看得到「超過一頁」提示，當功能示範。
 > 前情：熱修 support 頁 CTA 對比（`7cabba5`，已合併、已部署：Worker `57a49ab6`，回滾點 `9bf56b30`）。
 > 前情：v0.4.2 追加輪（列印鈕下放到 640px，`e030d91`，Worker `9bf56b30`）。
@@ -9,6 +10,25 @@
 >
 > 這份看板是「現在做什麼」；產品定位與完整規劃在 [launch-plan.md](./launch-plan.md)。
 > 每完成一項就把 `[ ]` 改成 `[x]`，並在下面補一行日期與 commit。
+
+---
+
+## v0.4.5 需求輪（2026-11-28，預設 CV 只放提示文字）
+
+業主要求：預設 CV 頁面不要預填別人的資料，改成「提示文字」——想編輯就直接打字，刪光後提示文字回來，不用先清掉整份範例 CV。只套用在預設（新空白）這條路徑，範例草稿與匯入稿不變。
+
+任務單：`.handoff/task-blank-default-tests.md`
+分支：`feat/placeholder-default-cv` @ `46cf4a0`（未合併、未部署）
+
+| # | 工作 | 內容 | 負責 | 狀態 |
+| --- | --- | --- | --- | --- |
+| 1 | 預設 seed 改空白框 | `seededVersions()` 改成一份 `createBlankResume()`（`My Resume`、`origin: 'blank'`、4 個 skeleton section）；Guest 與新帳號都一樣，不再 seed `Frontend Resume`／`Full-Stack Resume` | @開發組長 | [x] `46cf4a0` |
+| 2 | 舊示範稿一次性升級 | `StoredState.seed`（`SEED_LAYOUT = 2`）：只有「完全沒改過的示範稿」（`isSeedDemoResume()`：Elena／`elena.marchetti@hey.com`／九個 section）才換成空白框，混在真草稿裡就只換那一份；有 `importedAt`／`sourceType` 的匯入稿永不動。下次存檔寫回 marker，不重跑 | @開發組長 | [x] `46cf4a0` |
+| 3 | 提示文字去個人化 | `PersonalForm` 的 `Elena Marchetti`／`Senior Product Engineer`／`Amsterdam, NL` 換成 `Your full name`／`Your job title`／`City, Country`；`item.placeholder.*`（公司／學校／職稱／學位／語言／熟練度）5 語系改成中性指示文字 | @開發組長 | [x] `46cf4a0` |
+| 4 | 清除資料文案 | `storage.resetBody` 5 語系：清除後回來的是「欄位全是提示文字的空履歷」，不是範例 CV | @開發組長 | [x] `46cf4a0` |
+| 5 | 新 E2E | `tests/e2e/v04/default-blank.spec.ts`：沒示範人名／公司／學校、四個標題在、`::before` 是提示文字；打字→blur 顯示內容、全選刪除→提示回來且文件無殘留；舊 payload（無 `seed`、單份未改示範稿）在新分頁載入後變空白框。chromium＋webkit 6 passed | @開發組長 | [x] 2026-11-28 |
+| 6 | 既有 spec 更新 | 種子內容改變，這些要改成「先 Drafts → Sample 再斷言」或改讀空白框：`v04/reset-all-data`（等 Elena）、`v04/save-pdf`（`SEED_NAME`）、`v04/session`（`Frontend Resume`→`My Resume`）、`v04/pdf-preview`（縮小至符合要 1.5 頁）、`pdf-vector`、`user-storage-isolation`。`reset-all-data` 390px 那條的動畫量測 flake 已由組長修掉 | @測試上線 | [ ] |
+| 7 | 全量驗證與上線 | `typecheck`／`build` exit 0；chromium＋webkit 全量 0 failed；業主點頭後 `wrangler deploy`（先記現行 Worker `0c753c73` 當回滾點），正式站無痕實測「空白框＋提示文字／打字可編輯／刪光提示回來／Sample 還在／清除後回空白」，更新 `production/*-live` | @測試上線 | [ ] |
 
 ---
 
