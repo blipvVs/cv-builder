@@ -6,7 +6,7 @@ import {
   previewSheetCount,
 } from '../../support/pdf-preview'
 import { importFixture, previewPageCount, previewPageLabel, resumeFixture } from '../v03/helpers'
-import { openGuestEditor } from './helpers'
+import { addSampleDraft, openGuestEditor } from './helpers'
 
 /**
  * v0.4.3 — the PDF dialog and the one-page warning.
@@ -126,6 +126,7 @@ test.describe('v0.4.3 — PDF preview dialog', () => {
     // A 12-entry CV is too long to compress to one page at the smallest type,
     // so it is not a valid input for this assertion.
     await openGuestEditor(page)
+    await addSampleDraft(page)
 
     const warning = page.locator('.page-warning')
     await expect(warning).toBeVisible()

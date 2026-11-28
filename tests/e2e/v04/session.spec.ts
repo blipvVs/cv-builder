@@ -53,7 +53,7 @@ test.describe('v0.4 F — the signed-out drafts offer', () => {
     const accountDialog = page.getByRole('dialog')
     await page.locator('.version-btn').click()
     await expect(accountDialog).toBeVisible()
-    await expect(accountDialog).toContainText('Frontend Resume')
+    await expect(accountDialog).toContainText('My Resume')
     await expect(accountDialog).not.toContainText('Untitled Resume')
     await page.keyboard.press('Escape')
 

@@ -18,7 +18,6 @@ import {
  */
 
 const PREVIEW = '[aria-label="Resume preview"]'
-const SAMPLE_NAME = 'Elena Marchetti'
 
 async function openEditor(page: Page) {
   await page.goto('/app', { waitUntil: 'domcontentloaded' })
@@ -119,8 +118,8 @@ test('two accounts on one page never share drafts', async ({ page }) => {
   await switchAccount(page, accountB)
   await page.reload({ waitUntil: 'domcontentloaded' })
   await expect(page.locator(PREVIEW)).toBeVisible({ timeout: 60_000 })
-  // B's workspace is new, so it shows the sample — never A's document.
-  await expect(page.locator('#personal-name')).toHaveValue(SAMPLE_NAME, { timeout: 30_000 })
+  // B's workspace is new, so it opens the blank frame — never A's document.
+  await expect(page.locator('#personal-name')).toHaveValue('', { timeout: 30_000 })
   await expect(page.locator('#personal-name')).not.toHaveValue('Account A Candidate')
   const hintAfterB = await page.evaluate(() =>
     JSON.parse(localStorage.getItem('cvbuilder.session-hint.v1') ?? 'null'),
@@ -287,7 +286,7 @@ test('the old shared database is offered at sign-in, copied, then removed', asyn
     localStorage.removeItem('cvbuilder.cv.schema')
     return { versions: state.versions?.length ?? 0 }
   })
-  expect(moved.versions).toBe(2)
+  expect(moved.versions).toBe(1)
 
   // A different account signs in on this browser: the shared database has no
   // owner, so the guest workspace picks it up and the gate asks.
@@ -296,7 +295,7 @@ test('the old shared database is offered at sign-in, copied, then removed', asyn
   await page.reload({ waitUntil: 'domcontentloaded' })
 
   await expect(page.getByRole('dialog')).toBeVisible({ timeout: 60_000 })
-  await expect(page.getByText('2 drafts')).toBeVisible()
+  await expect(page.getByText('1 draft')).toBeVisible()
   await page.getByRole('button', { name: /Move them into/ }).click()
 
   await expect(page.locator('#personal-name')).toHaveValue('Legacy Candidate', {
@@ -362,15 +361,20 @@ test('signing out with removal deletes that account and only that account', asyn
   // is what a person continuing their work would choose.
   await page.goto('/app', { waitUntil: 'domcontentloaded' })
   await expect(page.locator(PREVIEW)).toBeVisible({ timeout: 60_000 })
+  // The guest seed is persisted on a debounce. Signing in before it lands
+  // leaves the claim dialog nothing to offer (load-dependent WebKit flake), so
+  // flush the write first, exactly as the "Save draft now" button would.
+  await page.getByRole('button', { name: 'Save draft now' }).click()
+  await expect(page.getByText('Draft saved locally.')).toBeVisible({ timeout: 15_000 })
   signedIn = true
   await page.goto('/app', { waitUntil: 'domcontentloaded' })
   // The workspace seeded while signed out holds one draft, so the claim dialog
-  // comes first; the account continues with that same sample.
+  // comes first; the account continues with that same blank frame.
   const claim = page.getByRole('dialog')
   await expect(claim).toBeVisible({ timeout: 60_000 })
   await claim.getByRole('button', { name: /Move them into/ }).click()
   await expect(page.locator(PREVIEW)).toBeVisible({ timeout: 60_000 })
-  await expect(page.locator('#personal-name')).toHaveValue(SAMPLE_NAME, { timeout: 30_000 })
+  await expect(page.locator('#personal-name')).toHaveValue('', { timeout: 30_000 })
 
   // v0.3 removed the cloud copy entirely: the account page must not probe it.
   expect(cvRequests).toEqual([])

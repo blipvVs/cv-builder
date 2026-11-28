@@ -1,15 +1,25 @@
-import { expect, test } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
 import { attachConsoleGuard } from '../../support/console-guard'
 import { importFixture, resumeFixture } from '../v03/helpers'
 import { PREVIEW, draftCount, openDrafts, openGuestEditor } from './helpers'
+
+/** v0.4.5: a cleared workspace lands on the blank frame, not the demo CV. */
+async function expectBlankFrame(page: Page) {
+  const doc = page.locator(`${PREVIEW} .doc`)
+  await expect(doc).not.toContainText('Elena')
+  await expect(doc).not.toContainText('Doomed Person')
+  await expect(doc.locator('.doc-h2')).toHaveCount(4)
+  const name = page.locator(`${PREVIEW} .doc-name`).first()
+  await expect(name).toHaveText('')
+}
 
 /**
  * v0.4.4 — "Clear all data" beside "Download backup file".
  *
  * The point of the button is a real wipe: every draft, every autosaved change
  * and every previous snapshot, in the signed-out workspace as well. The page
- * must then land on the sample CV a first visit gets, and a reload must not
- * bring the cleared content back.
+ * must then land on the blank frame a first visit gets (v0.4.5 — no more demo
+ * person), and a reload must not bring the cleared content back.
  */
 test.describe('v0.4.4 — clear all data', () => {
   test('clears every guest draft and stays cleared after a reload', async ({ page }) => {
@@ -52,14 +62,12 @@ test.describe('v0.4.4 — clear all data', () => {
     await expect(page.getByText('All CV data cleared in this browser.')).toBeVisible()
     await expect(dialog).toBeHidden()
     await expect.poll(async () => draftCount(page)).toBe(1)
-    await expect(page.locator(PREVIEW)).toContainText('Elena Marchetti')
-    await expect(page.locator(PREVIEW)).not.toContainText('Doomed Person')
+    await expectBlankFrame(page)
 
     // The clear has to reach IndexedDB, not just the store: reload and look.
     await page.reload({ waitUntil: 'domcontentloaded' })
     await expect(page.locator(PREVIEW)).toBeVisible({ timeout: 60_000 })
-    await expect(page.locator(PREVIEW)).toContainText('Elena Marchetti')
-    await expect(page.locator(PREVIEW)).not.toContainText('Doomed Person')
+    await expectBlankFrame(page)
     expect(await draftCount(page)).toBe(1)
 
     await guard.assertClean('v0.4.4 clear all data')

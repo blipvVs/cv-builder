@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test'
 import { attachConsoleGuard } from '../support/console-guard'
 import { stubSignedInSession } from '../support/session'
 import { inspectPdf } from '../support/pdf-text'
+import { addSampleDraft } from './v04/helpers'
 
 /**
  * M1：真向量 PDF。
@@ -46,6 +47,9 @@ async function openEditor(page: import('@playwright/test').Page) {
   await expect(page.locator('[aria-label="Resume preview"]')).toBeVisible()
   const dismiss = page.getByRole('button', { name: 'Dismiss local storage notice' })
   if (await dismiss.isVisible().catch(() => false)) await dismiss.click()
+  // v0.4.5 seeds the blank frame; the demo content these text-layer checks
+  // read back is added from Drafts & resumes like a person would.
+  await addSampleDraft(page)
 }
 
 function uiPageCount(page: import('@playwright/test').Page) {

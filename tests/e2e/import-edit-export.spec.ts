@@ -76,8 +76,11 @@ const FIXTURE = {
   ],
 }
 
-test('e2e: 匯入 JSON → 改姓名 → 列印成 PDF（非 0 byte）', async ({ page }, testInfo) => {
+test('e2e: 匯入 JSON → 改姓名 → 列印成 PDF（非 0 byte）', async ({ page, browserName }, testInfo) => {
   test.setTimeout(180_000)
+  // `page.pdf()` is Chromium-only; the WebKit raster save path is covered by
+  // tests/e2e/v04/save-pdf.spec.ts, so this check skips there.
+  test.skip(browserName !== 'chromium', 'page.pdf() is only available in Chromium')
   const guard = await attachConsoleGuard(page)
 
   // The editor is behind a sign-in; the preview has no auth Worker, so the

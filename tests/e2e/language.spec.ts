@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test'
 import { attachConsoleGuard } from '../support/console-guard'
 import { stubSignedInSession } from '../support/session'
+import { addSampleDraft } from './v04/helpers'
 
 /**
  * Language switching, end to end.
@@ -61,6 +62,9 @@ test('the editor top bar switches language too', async ({ page }) => {
   await page.goto('/app')
 
   await expect(page.getByRole('button', { name: 'Design', exact: true })).toBeVisible()
+  // v0.4.5 seeds the blank frame, so the dated demo content this check reads
+  // has to be added from Drafts & resumes first.
+  await addSampleDraft(page)
 
   await page.getByRole('button', { name: 'Language', exact: true }).click()
   await page.getByRole('menuitem', { name: '简体中文' }).click()

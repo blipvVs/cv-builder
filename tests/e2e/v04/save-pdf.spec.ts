@@ -4,6 +4,7 @@ import { attachConsoleGuard } from '../../support/console-guard'
 import { stubSignedInSession } from '../../support/session'
 import { inspectPdf } from '../../support/pdf-text'
 import { PDF_SAVE_READY, savePdfFromPreview } from '../../support/pdf-preview'
+import { addSampleDraft } from './helpers'
 
 /**
  * v0.4.1 — one-click "Download PDF", v0.4.3 — check it first.
@@ -51,6 +52,9 @@ async function openEditor(page: import('@playwright/test').Page) {
   await expect(page.locator('[aria-label="Resume preview"]')).toBeVisible()
   const dismiss = page.getByRole('button', { name: 'Dismiss local storage notice' })
   if (await dismiss.isVisible().catch(() => false)) await dismiss.click()
+  // v0.4.5 seeds the blank frame, so the demo content these PDF checks pin is
+  // added explicitly, exactly as a person would from Drafts & resumes.
+  await addSampleDraft(page)
 }
 
 function uiPageCount(page: import('@playwright/test').Page) {

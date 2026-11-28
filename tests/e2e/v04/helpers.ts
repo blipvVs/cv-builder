@@ -44,6 +44,20 @@ export async function draftCount(page: Page): Promise<number> {
   return Number(match[1])
 }
 
+/**
+ * Adds the demo CV as a draft the way a person does: Drafts & resumes → Sample.
+ *
+ * v0.4.5 opens a first visit on the blank frame, so a test that needs the demo
+ * person/employer must add it itself instead of assuming it was seeded.
+ */
+export async function addSampleDraft(page: Page) {
+  const dialog = await openDrafts(page)
+  await dialog.getByRole('button', { name: 'Sample', exact: true }).click()
+  await page.keyboard.press('Escape')
+  await expect(dialog).toBeHidden()
+  await expect(page.locator(PREVIEW)).toContainText('Elena Marchetti')
+}
+
 /** Opens the template picker from the drafts dialog and creates a blank CV. */
 export async function createBlankFromDrafts(page: Page, template = 'Executive') {
   const dialog = await openDrafts(page)
