@@ -108,3 +108,31 @@ test.describe('dictionaries', () => {
     expect(japanese).not.toBe(translate('en', 'topbar.manageVersions', { name: 'テスト' }))
   })
 })
+
+test.describe('the reset dialog describes what actually comes back', () => {
+  // v0.4.7: clearing data lands on the sample shown as placeholder text, so the
+  // old "an empty CV comes back" wording was wrong in every language.
+  const emptyWording = [/empty CV/i, /空履歷/, /空简历/, /空の履歴書/, /빈 이력서/]
+
+  test('no locale promises an empty CV', () => {
+    for (const locale of LOCALES) {
+      const body = DICTIONARIES[locale]['storage.resetBody']
+      for (const pattern of emptyWording) {
+        expect(body, `${locale}: ${body}`).not.toMatch(pattern)
+      }
+    }
+  })
+
+  test('every locale says the sample comes back as placeholder text', () => {
+    const hints: Record<Locale, string> = {
+      en: 'placeholder',
+      'zh-TW': '提示文字',
+      'zh-CN': '提示文字',
+      ja: 'ヒント',
+      ko: '안내 문구',
+    }
+    for (const locale of LOCALES) {
+      expect(DICTIONARIES[locale]['storage.resetBody'], locale).toContain(hints[locale])
+    }
+  })
+})
