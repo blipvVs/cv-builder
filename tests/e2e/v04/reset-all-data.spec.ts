@@ -3,14 +3,20 @@ import { attachConsoleGuard } from '../../support/console-guard'
 import { importFixture, resumeFixture } from '../v03/helpers'
 import { PREVIEW, draftCount, openDrafts, openGuestEditor } from './helpers'
 
-/** v0.4.5: a cleared workspace lands on the blank frame, not the demo CV. */
-async function expectBlankFrame(page: Page) {
-  const doc = page.locator(`${PREVIEW} .doc`)
-  await expect(doc).not.toContainText('Elena')
+/**
+ * v0.4.6: a cleared workspace lands on the seeded demo CV, whose untouched
+ * fields are drawn as pale placeholders — not on a blank frame.
+ */
+async function expectDemoFrame(page: Page) {
+  const doc = page.locator(`${PREVIEW} .doc`).first()
+  await expect(doc).toContainText('Elena Marchetti')
   await expect(doc).not.toContainText('Doomed Person')
-  await expect(doc.locator('.doc-h2')).toHaveCount(4)
-  const name = page.locator(`${PREVIEW} .doc-name`).first()
-  await expect(name).toHaveText('')
+  for (const heading of ['Professional Summary', 'Work Experience', 'Education', 'Skills']) {
+    await expect(doc.locator('.doc-h2', { hasText: heading }).first()).toBeVisible()
+  }
+  const name = page.locator('#personal-name')
+  await expect(name).toHaveValue('Elena Marchetti')
+  await expect(name).toHaveAttribute('data-demo-field', 'true')
 }
 
 /**
@@ -18,8 +24,8 @@ async function expectBlankFrame(page: Page) {
  *
  * The point of the button is a real wipe: every draft, every autosaved change
  * and every previous snapshot, in the signed-out workspace as well. The page
- * must then land on the blank frame a first visit gets (v0.4.5 — no more demo
- * person), and a reload must not bring the cleared content back.
+ * must then land on the seeded demo CV shown as placeholders (v0.4.6 — what a
+ * first visit gets), and a reload must not bring the cleared content back.
  */
 test.describe('v0.4.4 — clear all data', () => {
   test('clears every guest draft and stays cleared after a reload', async ({ page }) => {
@@ -62,12 +68,12 @@ test.describe('v0.4.4 — clear all data', () => {
     await expect(page.getByText('All CV data cleared in this browser.')).toBeVisible()
     await expect(dialog).toBeHidden()
     await expect.poll(async () => draftCount(page)).toBe(1)
-    await expectBlankFrame(page)
+    await expectDemoFrame(page)
 
     // The clear has to reach IndexedDB, not just the store: reload and look.
     await page.reload({ waitUntil: 'domcontentloaded' })
     await expect(page.locator(PREVIEW)).toBeVisible({ timeout: 60_000 })
-    await expectBlankFrame(page)
+    await expectDemoFrame(page)
     expect(await draftCount(page)).toBe(1)
 
     await guard.assertClean('v0.4.4 clear all data')

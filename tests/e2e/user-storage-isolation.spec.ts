@@ -118,8 +118,12 @@ test('two accounts on one page never share drafts', async ({ page }) => {
   await switchAccount(page, accountB)
   await page.reload({ waitUntil: 'domcontentloaded' })
   await expect(page.locator(PREVIEW)).toBeVisible({ timeout: 60_000 })
-  // B's workspace is new, so it opens the blank frame — never A's document.
-  await expect(page.locator('#personal-name')).toHaveValue('', { timeout: 30_000 })
+  // B's workspace is new: it opens the seeded demo CV shown as placeholders —
+  // never A's document.
+  await expect(page.locator('#personal-name')).toHaveValue('Elena Marchetti', {
+    timeout: 30_000,
+  })
+  await expect(page.locator('#personal-name')).toHaveAttribute('data-demo-field', 'true')
   await expect(page.locator('#personal-name')).not.toHaveValue('Account A Candidate')
   const hintAfterB = await page.evaluate(() =>
     JSON.parse(localStorage.getItem('cvbuilder.session-hint.v1') ?? 'null'),
@@ -368,13 +372,17 @@ test('signing out with removal deletes that account and only that account', asyn
   await expect(page.getByText('Draft saved locally.')).toBeVisible({ timeout: 15_000 })
   signedIn = true
   await page.goto('/app', { waitUntil: 'domcontentloaded' })
-  // The workspace seeded while signed out holds one draft, so the claim dialog
-  // comes first; the account continues with that same blank frame.
+  // The workspace seeded while signed out holds one draft (the demo CV, shown
+  // as placeholders), so the claim dialog comes first; the account continues
+  // with that same demo document.
   const claim = page.getByRole('dialog')
   await expect(claim).toBeVisible({ timeout: 60_000 })
   await claim.getByRole('button', { name: /Move them into/ }).click()
   await expect(page.locator(PREVIEW)).toBeVisible({ timeout: 60_000 })
-  await expect(page.locator('#personal-name')).toHaveValue('', { timeout: 30_000 })
+  await expect(page.locator('#personal-name')).toHaveValue('Elena Marchetti', {
+    timeout: 30_000,
+  })
+  await expect(page.locator('#personal-name')).toHaveAttribute('data-demo-field', 'true')
 
   // v0.3 removed the cloud copy entirely: the account page must not probe it.
   expect(cvRequests).toEqual([])
