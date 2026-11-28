@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { expect, test } from '@playwright/test'
 import {
   draftCount,
@@ -11,6 +12,11 @@ import {
   templatePicker,
   versionLabel,
 } from '../v03/helpers'
+
+/** The version shown in the UI comes from package.json; never hard-code it. */
+const PKG = JSON.parse(
+  readFileSync(new URL('../../../package.json', import.meta.url), 'utf8'),
+) as { version: string }
 
 /**
  * Live verification against the deployed site.
@@ -83,13 +89,13 @@ async function pageNumbers(page: import('@playwright/test').Page, testInfo: impo
 }
 
 test.describe('live site — v0.4', () => {
-  test('guest editor opens, shows v0.4.1, and keeps CVs without a cap', async ({ page }) => {
+  test('guest editor opens, shows the package version, and keeps CVs without a cap', async ({ page }) => {
     test.setTimeout(180_000)
     const hits = recordApiCv(page)
     await page.goto('/app', { waitUntil: 'domcontentloaded' })
     await expect(page.locator(PREVIEW)).toBeVisible({ timeout: 90_000 })
     await expect(page.getByTestId('app-version')).toBeVisible()
-    await expect(versionLabel(page)).toHaveText(/^v0\.4\.1$/)
+    await expect(versionLabel(page)).toHaveText(new RegExp(`^v${PKG.version.replace(/\./g, '\\.')}$`))
     await expect(page.getByTestId('draft-count')).toContainText(/\d+ CVs?/)
     await expect(page.getByTestId('draft-count')).not.toContainText('/')
 
