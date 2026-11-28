@@ -836,6 +836,15 @@ export const ko: Dict = {
   'storage.export': '백업 파일 내려받기',
   'storage.downloaded': '백업을 내려받았습니다 — {file}',
   'storage.failed': '백업 파일을 내려받지 못했습니다. “초안 및 이력서”를 열고 다시 시도하세요.',
+  'storage.reset': '모든 데이터 지우기',
+  'storage.resetTitle': '모든 데이터를 지울까요?',
+  'storage.resetBody':
+    '이 브라우저 작업 공간의 이력서가 모두 삭제됩니다. 초안, 자동 저장된 변경 사항, 이전 버전까지 포함되며 예시 이력서로 돌아갑니다.',
+  'storage.resetNote': '서버 사본이 없어 되돌릴 수 없습니다. 남길 내용이 있다면 먼저 백업 파일을 내려받으세요.',
+  'storage.resetConfirm': '모두 삭제',
+  'storage.resetDone': '이 브라우저의 이력서 데이터를 모두 지웠습니다.',
+  'storage.resetDoneUnsaved':
+    '이 페이지에서는 지웠지만 브라우저 저장소를 갱신하지 못했습니다. 새로 고친 뒤 다시 지워 주세요. 데이터가 돌아옵니다.',
   'storage.dismiss': '로컬 저장 알림 닫기',
   'storage.fullTitle': '이 브라우저의 공간이 부족합니다',
   'storage.fullBody':

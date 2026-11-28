@@ -85,6 +85,9 @@ interface ResumeState {
     options: { sourceFileName?: string; sourceType?: ImportSource },
   ) => string | null
   resetActiveResume: () => void
+  /** Deletes every draft (and their previous snapshots) and restores the
+   *  workspace a first visit would open. The caller persists straight away. */
+  resetWorkspace: () => void
   /** `false` when the soft cap is reached — the caller must say so. */
   createVersion: (
     kind: 'blank' | 'duplicate' | 'sample',
@@ -598,6 +601,23 @@ export const useResumeStore = create<ResumeState>()(
 
       resetActiveResume: () => {
         set({ data: createSampleResume(), theme: { ...DEFAULT_THEME, pageLimit: 1 } })
+      },
+
+      /**
+       * A full clear has to replace the drafts, not edit them: previous
+       * snapshots hold copies of the old CV, so they must go with it. Seeding
+       * the same shapes a first visit gets means the page lands on something
+       * editable instead of an empty editor the person cannot leave.
+       */
+      resetWorkspace: () => {
+        const fresh = seededVersions()
+        set({
+          versions: fresh.versions,
+          activeVersionId: fresh.activeVersionId,
+          data: structuredClone(fresh.data),
+          theme: { ...fresh.theme },
+        })
+        clearHistory()
       },
 
       createVersion: (kind, options) => {

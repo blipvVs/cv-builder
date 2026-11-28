@@ -841,6 +841,16 @@ export const ja: Dict = {
   'storage.export': 'バックアップファイルをダウンロード',
   'storage.downloaded': 'バックアップをダウンロードしました — {file}',
   'storage.failed': 'バックアップファイルをダウンロードできませんでした。「下書きと履歴書」を開いてもう一度お試しください。',
+  'storage.reset': 'すべてのデータを削除',
+  'storage.resetTitle': 'すべてのデータを削除しますか？',
+  'storage.resetBody':
+    'このブラウザのワークスペースにある履歴書がすべて削除されます。下書き、自動保存された変更、以前のバージョンも含まれ、見本の履歴書に戻ります。',
+  'storage.resetNote':
+    'サーバー上の控えはないため、元に戻せません。残したい内容は先にバックアップファイルをダウンロードしてください。',
+  'storage.resetConfirm': 'すべて削除',
+  'storage.resetDone': 'このブラウザの履歴書データをすべて削除しました。',
+  'storage.resetDoneUnsaved':
+    'このページでは削除しましたが、ブラウザの保存領域を更新できませんでした。再読み込みしてもう一度削除してください。データが戻ります。',
   'storage.dismiss': 'ローカル保存の通知を閉じる',
   'storage.fullTitle': 'このブラウザーの空き容量が足りません',
   'storage.fullBody':
