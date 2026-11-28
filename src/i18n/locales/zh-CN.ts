@@ -823,6 +823,15 @@ export const zhCN: Dict = {
   'storage.export': '下载备份文件',
   'storage.downloaded': '已下载备份 — {file}',
   'storage.failed': '无法下载备份文件。请打开“草稿与简历”再试一次。',
+  'storage.reset': '清除所有数据',
+  'storage.resetTitle': '清除所有数据？',
+  'storage.resetBody':
+    '这个浏览器工作区里的简历会全部删除：所有草稿、自动保存的更改与之前的版本，然后恢复成示例简历。',
+  'storage.resetNote': '没有服务器副本，所以无法恢复。想保留内容请先下载备份文件。',
+  'storage.resetConfirm': '全部删除',
+  'storage.resetDone': '已清除此浏览器中的所有简历数据。',
+  'storage.resetDoneUnsaved':
+    '已在此页面清除，但浏览器无法更新本地存储。请重新加载后再清除一次，否则数据会回来。',
   'storage.dismiss': '关闭本地存储提示',
   'storage.fullTitle': '这个浏览器空间不足',
   'storage.fullBody':

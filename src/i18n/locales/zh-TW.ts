@@ -826,6 +826,15 @@ export const zhTW: Dict = {
   'storage.export': '下載備份檔',
   'storage.downloaded': '已下載備份 — {file}',
   'storage.failed': '無法下載備份檔。請開啟「草稿與履歷」再試一次。',
+  'storage.reset': '清除所有資料',
+  'storage.resetTitle': '清除所有資料？',
+  'storage.resetBody':
+    '這個瀏覽器工作區裡的履歷會全部刪除：所有草稿、自動儲存的變更與先前版本，然後還原成範例履歷。',
+  'storage.resetNote': '沒有伺服器副本，所以無法復原。想保留內容請先下載備份檔。',
+  'storage.resetConfirm': '全部刪除',
+  'storage.resetDone': '已清除這個瀏覽器裡的所有履歷資料。',
+  'storage.resetDoneUnsaved':
+    '已在此頁清除，但瀏覽器無法更新本機儲存。請重新載入後再清除一次，否則資料會回來。',
   'storage.dismiss': '關閉本地儲存提示',
   'storage.fullTitle': '這個瀏覽器空間不足',
   'storage.fullBody':

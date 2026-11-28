@@ -874,6 +874,16 @@ export const en = {
   'storage.export': 'Download backup file',
   'storage.downloaded': 'Backup downloaded — {file}',
   'storage.failed': 'Could not download a backup file. Open Drafts & resumes and try again.',
+  'storage.reset': 'Clear all data',
+  'storage.resetTitle': 'Clear all data?',
+  'storage.resetBody':
+    'Every CV in this browser workspace is deleted — all drafts, their autosaved changes and previous versions — and the sample CV comes back.',
+  'storage.resetNote':
+    'This cannot be undone: there is no server copy. Download a backup file first if you want to keep anything.',
+  'storage.resetConfirm': 'Delete everything',
+  'storage.resetDone': 'All CV data cleared in this browser.',
+  'storage.resetDoneUnsaved':
+    'Cleared on this page, but this browser could not update its storage. Reload and clear again, or the data comes back.',
   'storage.dismiss': 'Dismiss local storage notice',
   'storage.fullTitle': 'This browser is out of space',
   'storage.fullBody':

@@ -1,6 +1,7 @@
 # cv-builder — 執行看板
 
-> 最後更新：2026-11-27 v0.4.3 rev2 **已上線**（`master` = `b736224`，merge `7af433f`；Worker `377030fa`，回滾點 `57a49ab6`，首頁 `assets/index-DJTspxx9.js`）。業主定案：首頁示範 CV 維持 1.5 頁，第一印象就看得到「超過一頁」提示，當功能示範。
+> 最後更新：2026-11-28 v0.4.4 **清除所有資料**（`feat/reset-all-data`）：草稿對話框「下載備份檔」旁新增清除鈕，Guest 也能一鍵回到預設並立即寫入 IndexedDB。
+> 前情：v0.4.3 rev2 **已上線**（`master` = `b736224`，merge `7af433f`；Worker `377030fa`，回滾點 `57a49ab6`，首頁 `assets/index-DJTspxx9.js`）。業主定案：首頁示範 CV 維持 1.5 頁，第一印象就看得到「超過一頁」提示，當功能示範。
 > 前情：熱修 support 頁 CTA 對比（`7cabba5`，已合併、已部署：Worker `57a49ab6`，回滾點 `9bf56b30`）。
 > 前情：v0.4.2 追加輪（列印鈕下放到 640px，`e030d91`，Worker `9bf56b30`）。
 > 前情：v0.4.1（`6eb5e12`／`c5e33dd`，Worker `c23af304`）已上線：移除 GitHub／開源、一鍵 Save PDF。
@@ -10,6 +11,18 @@
 > 每完成一項就把 `[ ]` 改成 `[x]`，並在下面補一行日期與 commit。
 
 ---
+
+## v0.4.4 需求輪（2026-11-28，清除所有資料）
+
+業主要求：在「下載備份檔」旁邊加一顆清除／重設鈕，Guest（未登入）工作區也要能一鍵清掉全部資料、回到預設。
+
+| # | 工作 | 內容 | 負責 | 狀態 |
+| --- | --- | --- | --- | --- |
+| 1 | 清除鈕與確認框 | `VersionManagerDialog` 頁尾在 `backup-download` 右邊新增 `reset-all-data`（`Trash2`、hover 轉 danger），點了先開 `storage.resetTitle` 確認框（取消不刪任何東西），確認才動作 | @開發組長 | [x] |
+| 2 | store 全域重設 | `useResumeStore.resetWorkspace()`：用 `seededVersions()` 換掉整份工作區（草稿、`previous` 快照、主題），`clearHistory()` 清 undo stack，立刻 `saveSnapshot()` 寫進 IndexedDB，不靠 450ms 自動存檔 | @開發組長 | [x] |
+| 3 | 文案 5 語系 | `storage.reset`／`resetTitle`／`resetBody`／`resetNote`／`resetConfirm`／`resetDone`／`resetDoneUnsaved`；寫明「沒有伺服器副本、無法復原、想留就先下載備份」 | @開發組長 | [x] |
+| 4 | 頁尾排版 | 四顆動作鈕改成同一個 `flex-wrap` 容器、右側「範例／新空白」用 `ml-auto`；1440 時下載與清除同一列，390 時自動換行且無水平溢出 | @開發組長 | [x] |
+| 5 | 驗證 | `npm run typecheck`／`npm run build` exit 0；新 `tests/e2e/v04/reset-all-data.spec.ts` chromium＋webkit 4 passed（取消不刪、確認後 2→1 份、樣本 CV 回來、reload 後仍為清除後狀態、390px 不溢出）；`multi-cv-ui`／`limits`／`import-overwrite-snapshot`／`r08` 9 passed 1 skipped | @開發組長 | [x] |
 
 ## v0.4.3 需求輪（2026-11-27，PDF 先預覽再存檔＋單頁目標；rev2）
 

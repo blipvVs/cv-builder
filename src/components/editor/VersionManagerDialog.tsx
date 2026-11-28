@@ -53,6 +53,7 @@ export function VersionManagerDialog({
   const deleteVersion = useResumeStore((state) => state.deleteVersion);
   const createVersion = useResumeStore((state) => state.createVersion);
   const restoreSnapshot = useResumeStore((state) => state.restoreSnapshot);
+  const resetWorkspace = useResumeStore((state) => state.resetWorkspace);
   const lastSavedAt = useUiStore((state) => state.lastSavedAt);
 
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -60,6 +61,7 @@ export function VersionManagerDialog({
   const [templateOpen, setTemplateOpen] = useState(false);
   const [confirmId, setConfirmId] = useState<string | null>(null);
   const [restoreId, setRestoreId] = useState<string | null>(null);
+  const [resetOpen, setResetOpen] = useState(false);
   const [storageUsage, setStorageUsage] = useState<{
     used: string;
     quota: string;
@@ -176,6 +178,20 @@ export function VersionManagerDialog({
     }
   };
 
+  // Deliberately not undoable: the undo stack only carries the open document,
+  // so a Ctrl+Z here would put the old content back on screen while the drafts
+  // list already says it was deleted. The way back is the backup file.
+  const confirmReset = async () => {
+    setResetOpen(false);
+    resetWorkspace();
+    const saved = await saveSnapshot();
+    onOpenChange(false);
+    toast(
+      saved ? t("storage.resetDone") : t("storage.resetDoneUnsaved"),
+      saved ? "success" : "danger",
+    );
+  };
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
@@ -183,34 +199,45 @@ export function VersionManagerDialog({
         description={t("versions.description")}
         wide
         footer={
-          <>
-            <div className="flex items-center gap-1.5">
-              <Button
-                variant="secondary"
-                size="sm"
-                onClick={() => {
-                  void saveSnapshot().then((ok) => {
-                    toast(ok ? t("app.saved") : t("app.saveFailed"), ok ? "success" : "danger");
-                  });
-                }}
-              >
-                <Save size={13} aria-hidden="true" />
-                {t("versions.saveDraft")}
-              </Button>
-              <Button variant="ghost" size="sm" onClick={onOpenImport}>
-                {t("versions.uploadFile")}
-              </Button>
-              <Button
-                variant="ghost"
-                size="sm"
-                data-testid="backup-download"
-                onClick={downloadBackup}
-              >
-                <Download size={13} aria-hidden="true" />
-                {t("storage.export")}
-              </Button>
-            </div>
-            <div className="flex items-center gap-1.5">
+          <div className="flex w-full flex-wrap items-center gap-1.5">
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() => {
+                void saveSnapshot().then((ok) => {
+                  toast(ok ? t("app.saved") : t("app.saveFailed"), ok ? "success" : "danger");
+                });
+              }}
+            >
+              <Save size={13} aria-hidden="true" />
+              {t("versions.saveDraft")}
+            </Button>
+            <Button variant="ghost" size="sm" onClick={onOpenImport}>
+              {t("versions.uploadFile")}
+            </Button>
+            <Button
+              variant="ghost"
+              size="sm"
+              data-testid="backup-download"
+              onClick={downloadBackup}
+            >
+              <Download size={13} aria-hidden="true" />
+              {t("storage.export")}
+            </Button>
+            <Button
+              variant="ghost"
+              size="sm"
+              className="hover:!text-danger"
+              data-testid="reset-all-data"
+              onClick={() => setResetOpen(true)}
+            >
+              <Trash2 size={13} aria-hidden="true" />
+              {t("storage.reset")}
+            </Button>
+            {/* Kept in one wrapping row: at the dialog's width the four actions
+                beside the backup button must not push each other onto a line
+                of their own. The right pair drops below only when it must. */}
+            <div className="ml-auto flex items-center gap-1.5">
               <Button
                 variant="ghost"
                 size="sm"
@@ -228,7 +255,7 @@ export function VersionManagerDialog({
                 {t("versions.newBlank")}
               </Button>
             </div>
-          </>
+          </div>
         }
       >
         <div className="mb-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
@@ -478,6 +505,32 @@ export function VersionManagerDialog({
         >
           <p className="text-[11.5px] leading-relaxed text-ink-3">
             {t("versions.previousNote")}
+          </p>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={resetOpen} onOpenChange={setResetOpen}>
+        <DialogContent
+          title={t("storage.resetTitle")}
+          description={t("storage.resetBody")}
+          footer={
+            <>
+              <Button variant="ghost" size="sm" onClick={() => setResetOpen(false)}>
+                {t("common.cancel")}
+              </Button>
+              <Button
+                variant="danger"
+                size="sm"
+                data-testid="reset-all-data-confirm"
+                onClick={() => void confirmReset()}
+              >
+                {t("storage.resetConfirm")}
+              </Button>
+            </>
+          }
+        >
+          <p className="text-[11.5px] leading-relaxed text-ink-3">
+            {t("storage.resetNote")}
           </p>
         </DialogContent>
       </Dialog>
