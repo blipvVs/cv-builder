@@ -8,7 +8,8 @@ import type {
   ThemeConfig,
 } from '@/types/resume'
 import { FONT_OPTIONS, MARGIN_MM, fontStackFor } from '@/lib/constants'
-import { formatDateRange, formatDateValue, safePhotoDataUrl, stripHtml, withProtocol } from '@/lib/utils'
+import { cn, formatDateRange, formatDateValue, safePhotoDataUrl, stripHtml, withProtocol } from '@/lib/utils'
+import { demoItemById, demoTextMatches, useDemoDraft } from '@/lib/samplePlaceholder'
 import { useLocale, useT } from '@/i18n'
 import {
   InlineRichText,
@@ -197,9 +198,19 @@ export function DateRange({
   className?: string
 }) {
   const { locale } = useLocale()
+  const demo = useDemoDraft()
+  const inline = useInlineEdit()
   const label = formatDateRange(item.startDate, item.endDate, item.current, theme.dateFormat, locale)
+  const isDemo = Boolean(inline?.enabled) && demoDates(demo, item)
   if (!label) return null
-  return <span className={className}>{label}</span>
+  return (
+    <span
+      className={cn(className, isDemo && 'is-demo-text')}
+      data-demo-field={isDemo ? 'true' : undefined}
+    >
+      {label}
+    </span>
+  )
 }
 
 export function SingleDate({
@@ -212,9 +223,35 @@ export function SingleDate({
   className?: string
 }) {
   const { locale } = useLocale()
+  const demo = useDemoDraft()
+  const inline = useInlineEdit()
   const value = formatDateValue(item.endDate || item.startDate, theme.dateFormat, locale)
+  const isDemo = Boolean(inline?.enabled) && demoDates(demo, item)
   if (!value) return null
-  return <span className={className}>{value}</span>
+  return (
+    <span
+      className={cn(className, isDemo && 'is-demo-text')}
+      data-demo-field={isDemo ? 'true' : undefined}
+    >
+      {value}
+    </span>
+  )
+}
+
+/**
+ * A date the template formats itself (the raw value is a `YYYY-MM` string, so
+ * the shared text comparison cannot see it). The entry id is what ties it back
+ * to the demo; changing either date on a demo entry turns the pale mark off.
+ */
+function demoDates(demo: boolean, item: ResumeItem): boolean {
+  if (!demo) return false
+  const sample = demoItemById(item.id)
+  if (!sample) return false
+  return (
+    sample.startDate === item.startDate &&
+    sample.endDate === item.endDate &&
+    sample.current === item.current
+  )
 }
 
 export function EntryItem({
@@ -291,15 +328,42 @@ export function SkillGroups({
   variant: 'inline' | 'pills' | 'swiss' | 'sidebar'
 }) {
   const groups = section.items.filter((entry) => entry.visible && entry.skills.length > 0)
+  // Print renders without an inline-edit provider: the demo mark is an editing
+  // affordance only, never a colour change in the exported document.
+  const demo = useDemoDraft() && Boolean(useInlineEdit()?.enabled)
   return (
     <div className={variant === 'pills' ? 'doc-skill-groups' : undefined}>
       {groups.map((group) => (
         <div className="doc-skill-group" key={group.id}>
-          {group.title ? <span className="doc-skill-group__label">{group.title}:</span> : null}
+          {group.title ? (
+            <span
+              className={cn(
+                'doc-skill-group__label',
+                demoTextMatches(demo, `item:${section.id}:${group.id}:title`, group.title) &&
+                  'is-demo-text',
+              )}
+              data-demo-field={
+                demoTextMatches(demo, `item:${section.id}:${group.id}:title`, group.title)
+                  ? 'true'
+                  : undefined
+              }
+            >
+              {group.title}:
+            </span>
+          ) : null}
           <span className="doc-skill-list">
-            {group.skills.map((skill, index) =>
-              variant === 'pills' || variant === 'sidebar' ? (
-                <span className="doc-pill" key={skill.id}>
+            {group.skills.map((skill, index) => {
+              const demoSkill = demoTextMatches(
+                demo,
+                `item:${section.id}:${group.id}:skill:${skill.id}`,
+                skill.name,
+              )
+              return variant === 'pills' || variant === 'sidebar' ? (
+                <span
+                  className={cn('doc-pill', demoSkill && 'is-demo-text')}
+                  key={skill.id}
+                  data-demo-field={demoSkill ? 'true' : undefined}
+                >
                   {skill.name}
                   {skill.level !== 'hidden' ? (
                     <span className="doc-skill__level">&nbsp;· {skill.level}</span>
@@ -307,7 +371,10 @@ export function SkillGroups({
                 </span>
               ) : (
                 <Fragment key={skill.id}>
-                  <span className="doc-skill">
+                  <span
+                    className={cn('doc-skill', demoSkill && 'is-demo-text')}
+                    data-demo-field={demoSkill ? 'true' : undefined}
+                  >
                     {skill.name}
                     {skill.level !== 'hidden' ? (
                       <span className="doc-skill__level"> · {skill.level}</span>
@@ -319,8 +386,8 @@ export function SkillGroups({
                     </span>
                   ) : null}
                 </Fragment>
-              ),
-            )}
+              )
+            })}
           </span>
         </div>
       ))}

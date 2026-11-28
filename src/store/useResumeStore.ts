@@ -7,6 +7,7 @@ import {
   createItem,
   createSampleResume,
   createSection,
+  isPristineBlankResume,
   isSeedDemoResume,
 } from '@/lib/sampleData'
 import type {
@@ -119,29 +120,31 @@ function defaultItemFor(section: ResumeSection): ResumeItem {
 /**
  * Seeded layout version. Bumped when the shape a first visit gets changes, so
  * a stored workspace is upgraded once instead of being re-checked on every
- * boot. v2 = the blank frame with placeholder fields (v1 seeded the demo CV).
+ * boot. v3 = the demo CV, drawn as placeholders (v2 seeded the blank frame,
+ * v1 the demo CV with no placeholder treatment).
  */
-const SEED_LAYOUT = 2
+const SEED_LAYOUT = 3
 
 function seededVersions(): { versions: ResumeVersion[]; activeVersionId: string; data: ResumeData; theme: ThemeConfig } {
   const now = Date.now()
-  // A first visit opens a blank frame: section titles and empty fields whose
-  // placeholders disappear as soon as the person types. No demo employer,
-  // school or skill is ever put in front of someone who has not asked for it —
-  // the sample CV is one click away in Drafts & resumes instead.
-  const blank: ResumeVersion = {
+  // A first visit opens on the demo CV: the frame and the sample content give
+  // the page something to look at, and every field still holding the demo's
+  // words is drawn as a pale placeholder (see `samplePlaceholder`). The first
+  // keystroke replaces it; deleting a field leaves it empty, never demo text
+  // again. `origin: 'sample'` keeps that behaviour after the name is replaced.
+  const sample: ResumeVersion = {
     id: 'ver_default',
     name: 'My Resume',
     updatedAt: now,
-    data: createBlankResume(),
+    data: createSampleResume(),
     theme: { ...DEFAULT_THEME, pageLimit: 1 },
-    origin: 'blank',
+    origin: 'sample',
   }
   return {
-    versions: [blank],
-    activeVersionId: blank.id,
-    data: structuredClone(blank.data),
-    theme: { ...blank.theme },
+    versions: [sample],
+    activeVersionId: sample.id,
+    data: structuredClone(sample.data),
+    theme: { ...sample.theme },
   }
 }
 
@@ -161,31 +164,35 @@ function hydrate(): { versions: ResumeVersion[]; activeVersionId: string; data: 
       },
       theme: { ...DEFAULT_THEME, ...version.theme, pageLimit: 1 as const },
     }))
-    // Builds before v0.4.5 seeded the demo CV. Replace it with the blank frame
-    // once (`seed` is written back by the next save), but only while it is
-    // still the untouched demo — real drafts and imports are never rewritten.
+    // Builds before v0.4.6 seeded either the demo CV or (v0.4.5) the blank
+    // frame. Replace only the drafts that are still exactly one of those and
+    // were never edited (`seed` is written back by the next save). Real drafts
+    // and imports are never rewritten.
     if (stored.seed !== SEED_LAYOUT) {
-      const demoIds = new Set(
+      const seedIds = new Set(
         versions
           .filter(
             (version) =>
-              !version.importedAt && !version.sourceType && isSeedDemoResume(version.data),
+              !version.importedAt &&
+              !version.sourceType &&
+              (isSeedDemoResume(version.data) || isPristineBlankResume(version.data)),
           )
           .map((version) => version.id),
       )
-      if (demoIds.size > 0 && demoIds.size === versions.length) {
+      if (seedIds.size > 0 && seedIds.size === versions.length) {
         return { ...seededVersions() }
       }
-      if (demoIds.size > 0) {
-        const taken = versions.filter((v) => !demoIds.has(v.id)).map((v) => v.name)
-        const blankName = uniqueVersionName('My Resume', taken)
+      if (seedIds.size > 0) {
+        const taken = versions.filter((v) => !seedIds.has(v.id)).map((v) => v.name)
+        const sampleName = uniqueVersionName('My Resume', taken)
         versions = versions.map((version) =>
-          demoIds.has(version.id)
+          seedIds.has(version.id)
             ? {
                 ...version,
-                name: blankName,
-                data: createBlankResume(),
+                name: sampleName,
+                data: createSampleResume(),
                 theme: { ...DEFAULT_THEME, pageLimit: 1 },
+                origin: 'sample' as const,
               }
             : version,
         )
@@ -637,8 +644,12 @@ export const useResumeStore = create<ResumeState>()(
         return id
       },
 
+      /**
+       * Back to what a first visit opens — the demo CV with its placeholder
+       * treatment — not an empty frame. "New blank" is the way to get one.
+       */
       resetActiveResume: () => {
-        set({ data: createBlankResume(), theme: { ...DEFAULT_THEME, pageLimit: 1 } })
+        set({ data: createSampleResume(), theme: { ...DEFAULT_THEME, pageLimit: 1 } })
       },
 
       /**

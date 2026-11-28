@@ -269,6 +269,21 @@ body[data-preview-dragging='true'] {
   outline-offset: 3px;
 }
 
+/*
+ * v0.4.6 — demo text reads as a placeholder. Any field still holding the demo
+ * CV's own words is pale until the person types their own; every template
+ * inherits this one rule, and printing never carries the class.
+ */
+.doc .is-demo-text {
+  color: color-mix(in srgb, var(--doc-text) 34%, #ffffff) !important;
+}
+.doc .is-demo-text a,
+.doc .is-demo-text strong,
+.doc .is-demo-text em,
+.doc .is-demo-text .doc-skill__level {
+  color: inherit;
+}
+
 .doc-item-head {
   display: flex;
   align-items: baseline;

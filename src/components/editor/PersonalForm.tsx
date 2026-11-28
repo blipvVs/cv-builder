@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react'
+import type { FocusEvent } from 'react'
 import {
   Circle,
   Github,
@@ -25,6 +26,7 @@ import {
 } from '@/components/ui/dropdown'
 import { toast } from '@/components/ui/toast'
 import { compressImage } from '@/lib/utils'
+import { demoTextMatches, useDemoDraft } from '@/lib/samplePlaceholder'
 import { useT } from '@/i18n'
 
 const LINK_PRESETS = [
@@ -51,6 +53,24 @@ export function PersonalForm() {
 
   const presetLabel = (preset: (typeof LINK_PRESETS)[number]) =>
     preset.key === 'website' ? t('personal.website') : preset.label
+
+  // A field still holding the demo's words looks like a placeholder and is
+  // selected on focus, so the first keystroke replaces it instead of appending
+  // to "Elena Marchetti". Typing changes the value and the mark disappears.
+  const demo = useDemoDraft()
+  const demoProps = (path: string, value: string) =>
+    demoTextMatches(demo, path, value)
+      ? {
+          'data-demo-field': 'true',
+          className: 'is-demo-text',
+          onFocus: (event: FocusEvent<HTMLInputElement>) => {
+            // The click that focused the box places a caret; selecting on the
+            // next tick is what makes the first keystroke replace the demo text.
+            const input = event.currentTarget
+            window.setTimeout(() => input.select(), 0)
+          },
+        }
+      : {}
 
   const customLinks = personal.links ?? []
   const visiblePresets = LINK_PRESETS.filter(
@@ -129,6 +149,7 @@ export function PersonalForm() {
             autoComplete="name"
             placeholder="Your full name"
             onChange={(event) => updatePersonal({ fullName: event.target.value })}
+            {...demoProps('personal:fullName', personal.fullName)}
           />
         </Field>
 
@@ -139,6 +160,7 @@ export function PersonalForm() {
             autoComplete="organization-title"
             placeholder="Your job title"
             onChange={(event) => updatePersonal({ headline: event.target.value })}
+            {...demoProps('personal:headline', personal.headline)}
           />
         </Field>
 
@@ -159,6 +181,7 @@ export function PersonalForm() {
             aria-describedby={emailError ? 'personal-email-error' : undefined}
             onChange={(event) => updatePersonal({ email: event.target.value })}
             onBlur={validateEmail}
+            {...demoProps('personal:email', personal.email)}
           />
         </Field>
 
@@ -170,6 +193,7 @@ export function PersonalForm() {
             value={personal.phone}
             placeholder="+1 555 0100"
             onChange={(event) => updatePersonal({ phone: event.target.value })}
+            {...demoProps('personal:phone', personal.phone)}
           />
         </Field>
 
@@ -180,6 +204,7 @@ export function PersonalForm() {
             value={personal.location}
             placeholder="City, Country"
             onChange={(event) => updatePersonal({ location: event.target.value })}
+            {...demoProps('personal:location', personal.location)}
           />
         </Field>
       </div>
@@ -208,6 +233,7 @@ export function PersonalForm() {
                   value={personal[preset.key]}
                   placeholder={preset.placeholder}
                   onChange={(event) => updatePersonal({ [preset.key]: event.target.value })}
+                  {...demoProps(`personal:${preset.key}`, personal[preset.key])}
                 />
                 <button
                   type="button"

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { EditorContent, useEditor } from '@tiptap/react'
 import StarterKit from '@tiptap/starter-kit'
 import {
@@ -13,7 +13,7 @@ import {
   Underline as UnderlineIcon,
   Undo2,
 } from 'lucide-react'
-import { withProtocol } from '@/lib/utils'
+import { cn, withProtocol } from '@/lib/utils'
 import { ParagraphFontSize } from '@/lib/tiptapFontSize'
 import { useT } from '@/i18n'
 import type { MessageKey } from '@/i18n'
@@ -32,15 +32,20 @@ export function RichTextEditor({
   onChange,
   ariaLabel,
   placeholder,
+  demo = false,
 }: {
   value: string
   onChange: (html: string) => void
   ariaLabel: string
   placeholder?: string
+  /** The content is still the demo's own words: pale, and selected on focus. */
+  demo?: boolean
 }) {
   const t = useT()
   const resolvedPlaceholder = placeholder ?? t('rich.placeholder')
   const [fontSize, setFontSize] = useState('')
+  const demoRef = useRef(demo)
+  demoRef.current = demo
   const editor = useEditor({
     immediatelyRender: false,
     extensions: [
@@ -64,6 +69,14 @@ export function RichTextEditor({
         'aria-label': ariaLabel,
         'data-placeholder': resolvedPlaceholder,
       },
+    },
+    onFocus: ({ editor: instance }) => {
+      if (!demoRef.current) return
+      // A click places the caret after focus fires; selecting on the next tick
+      // is what makes the first keystroke replace the demo text whole.
+      window.setTimeout(() => {
+        if (!instance.isDestroyed) instance.commands.selectAll()
+      }, 0)
     },
     onUpdate: ({ editor: instance }) => {
       if (instance.isDestroyed) return
@@ -118,7 +131,10 @@ export function RichTextEditor({
   }
 
   return (
-    <div className="rich-shell">
+    <div
+      className={cn('rich-shell', demo && 'is-demo-text')}
+      data-demo-field={demo ? 'true' : undefined}
+    >
       <div
         className="rich-toolbar"
         role="toolbar"

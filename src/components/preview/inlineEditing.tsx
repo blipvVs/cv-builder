@@ -23,6 +23,7 @@ import type {
 import { useResumeStore } from '@/store/useResumeStore'
 import { fontStackFor } from '@/lib/constants'
 import { cn, sanitizeHtml } from '@/lib/utils'
+import { demoRichMatches, demoTextMatches, useDemoDraft } from '@/lib/samplePlaceholder'
 import { useT } from '@/i18n'
 
 function sectionStyle(section: ResumeSection): CSSProperties {
@@ -134,6 +135,23 @@ export function useInlineEdit() {
 
 type InlineTag = 'span' | 'div' | 'p' | 'h1' | 'h2'
 
+/**
+ * Select everything inside an inline editor on the tick after focus. The click
+ * that focused it would otherwise place a caret inside the demo text, so the
+ * selection has to happen once the click has finished.
+ */
+function selectContents(element: HTMLElement) {
+  window.setTimeout(() => {
+    if (!element.isConnected) return
+    const selection = window.getSelection()
+    if (!selection) return
+    const range = document.createRange()
+    range.selectNodeContents(element)
+    selection.removeAllRanges()
+    selection.addRange(range)
+  }, 0)
+}
+
 export function InlineText({
   id,
   value,
@@ -152,7 +170,9 @@ export function InlineText({
   placeholder?: string
 }) {
   const context = useInlineEdit()
+  const demo = useDemoDraft()
   const Tag = as as ElementType
+  const isDemo = Boolean(context?.enabled) && demoTextMatches(demo, id, value)
 
   if (!context?.enabled) {
     if (!value) return null
@@ -171,14 +191,16 @@ export function InlineText({
 
   return (
     <Tag
-      className={cn(className, 'inline-editable')}
+      className={cn(className, 'inline-editable', isDemo && 'is-demo-text')}
       style={style}
       contentEditable
       suppressContentEditableWarning
       spellCheck
       data-placeholder={placeholder}
+      data-demo-field={isDemo ? 'true' : undefined}
       onFocus={(event: FocusEvent<HTMLElement>) => {
         event.currentTarget.dataset.editing = 'true'
+        if (isDemo) selectContents(event.currentTarget)
       }}
       onBlur={(event: FocusEvent<HTMLElement>) => {
         delete event.currentTarget.dataset.editing
@@ -215,7 +237,9 @@ export function InlineRichText({
   className?: string
 }) {
   const context = useInlineEdit()
+  const demo = useDemoDraft()
   const clean = sanitizeHtml(html)
+  const isDemo = Boolean(id) && demoRichMatches(demo, id ?? '', clean)
   if (!clean) return null
 
   if (!context?.enabled || !id) {
@@ -229,12 +253,14 @@ export function InlineRichText({
 
   return (
     <div
-      className={cn('doc-rich', className, 'inline-editable', 'inline-rich')}
+      className={cn('doc-rich', className, 'inline-editable', 'inline-rich', isDemo && 'is-demo-text')}
       contentEditable
       suppressContentEditableWarning
       spellCheck
+      data-demo-field={isDemo ? 'true' : undefined}
       onFocus={(event) => {
         event.currentTarget.dataset.editing = 'true'
+        if (isDemo) selectContents(event.currentTarget)
       }}
       onBlur={(event) => {
         delete event.currentTarget.dataset.editing

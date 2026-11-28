@@ -1,9 +1,11 @@
 import { Bold, Italic } from 'lucide-react'
+import type { FocusEvent } from 'react'
 import { Input } from '@/components/ui/field'
 import { useResumeStore } from '@/store/useResumeStore'
 import type { ResumeItem, ResumeSection } from '@/types/resume'
 import { toMonthInput } from '@/lib/utils'
 import { RichTextEditor } from '@/components/editor/RichTextEditor'
+import { demoRichMatches, demoTextMatches, useDemoDraft } from '@/lib/samplePlaceholder'
 import { useT } from '@/i18n'
 import type { MessageKey } from '@/i18n'
 
@@ -34,6 +36,27 @@ export function ItemFields({ section, item }: { section: ResumeSection; item: Re
   const titleLabel = TITLES[section.type] ? t(TITLES[section.type]!) : t('item.title')
   const updateItem = useResumeStore((state) => state.updateItem)
   const patch = (value: Partial<ResumeItem>) => updateItem(section.id, item.id, value)
+
+  // Fields still holding the demo's own words read as placeholders and are
+  // selected on focus, so typing replaces the demo text instead of appending.
+  const demo = useDemoDraft()
+  const path = (field: string) => `item:${section.id}:${item.id}:${field}`
+  const demoProps = (field: string, value: string) =>
+    demoTextMatches(demo, path(field), value)
+      ? {
+          'data-demo-field': 'true',
+          className: 'is-demo-text',
+          onFocus: (event: FocusEvent<HTMLInputElement>) => {
+            const input = event.currentTarget
+            window.setTimeout(() => input.select(), 0)
+          },
+        }
+      : {}
+  // A month input has no text selection to offer: it is marked pale only.
+  const demoMonthProps = (field: string, value: string) =>
+    demoTextMatches(demo, path(field), value)
+      ? { 'data-demo-field': 'true', className: 'is-demo-text' }
+      : {}
 
   const type = section.type
   const isLanguage = type === 'languages'
@@ -86,6 +109,7 @@ export function ItemFields({ section, item }: { section: ResumeSection; item: Re
                     : t('item.placeholder.title')
             }
             onChange={(event) => patch({ title: event.target.value })}
+            {...demoProps('title', item.title)}
           />
         </div>
 
@@ -106,6 +130,7 @@ export function ItemFields({ section, item }: { section: ResumeSection; item: Re
                     : t('item.placeholder.optional')
             }
             onChange={(event) => patch({ subtitle: event.target.value })}
+            {...demoProps('subtitle', item.subtitle)}
           />
         </div>
 
@@ -119,6 +144,7 @@ export function ItemFields({ section, item }: { section: ResumeSection; item: Re
               value={item.location}
               placeholder={t('item.placeholder.location')}
               onChange={(event) => patch({ location: event.target.value })}
+              {...demoProps('location', item.location)}
             />
           </div>
         ) : null}
@@ -134,6 +160,7 @@ export function ItemFields({ section, item }: { section: ResumeSection; item: Re
               value={item.url}
               placeholder={t('item.placeholder.url')}
               onChange={(event) => patch({ url: event.target.value })}
+              {...demoProps('url', item.url)}
             />
           </div>
         ) : null}
@@ -148,6 +175,7 @@ export function ItemFields({ section, item }: { section: ResumeSection; item: Re
               type="month"
               value={toMonthInput(item.endDate || item.startDate)}
               onChange={(event) => patch({ endDate: event.target.value })}
+              {...demoMonthProps('endDate', item.endDate || item.startDate)}
             />
           </div>
         ) : null}
@@ -163,6 +191,7 @@ export function ItemFields({ section, item }: { section: ResumeSection; item: Re
                 type="month"
                 value={toMonthInput(item.startDate)}
                 onChange={(event) => patch({ startDate: event.target.value })}
+                {...demoMonthProps('startDate', item.startDate)}
               />
             </div>
             <div>
@@ -175,6 +204,7 @@ export function ItemFields({ section, item }: { section: ResumeSection; item: Re
                 value={toMonthInput(item.endDate)}
                 disabled={item.current}
                 onChange={(event) => patch({ endDate: event.target.value })}
+                {...demoMonthProps('endDate', item.endDate)}
               />
             </div>
             {showCurrent ? (
@@ -207,6 +237,7 @@ export function ItemFields({ section, item }: { section: ResumeSection; item: Re
             onChange={(html) => patch({ description: html })}
             ariaLabel={t('item.descriptionAria', { title: titleLabel })}
             placeholder={t('item.descriptionPlaceholder')}
+            demo={demoRichMatches(demo, path('description'), item.description)}
           />
         </div>
       ) : null}

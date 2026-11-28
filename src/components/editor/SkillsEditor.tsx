@@ -1,8 +1,10 @@
 import { useState } from 'react'
+import type { FocusEvent } from 'react'
 import { Plus, X } from 'lucide-react'
 import { useResumeStore } from '@/store/useResumeStore'
 import { Input } from '@/components/ui/field'
 import { SKILL_LEVELS } from '@/lib/constants'
+import { demoTextMatches, useDemoDraft } from '@/lib/samplePlaceholder'
 import type { ResumeItem, ResumeSection, SkillLevel } from '@/types/resume'
 import { useT } from '@/i18n'
 import { skillLevelLabel } from '@/i18n/content'
@@ -14,6 +16,19 @@ export function SkillGroupEditor({ section, item }: { section: ResumeSection; it
   const updateSkill = useResumeStore((state) => state.updateSkill)
   const removeSkill = useResumeStore((state) => state.removeSkill)
   const [draft, setDraft] = useState('')
+
+  const demo = useDemoDraft()
+  const demoProps = (path: string, value: string) =>
+    demoTextMatches(demo, path, value)
+      ? {
+          'data-demo-field': 'true',
+          className: 'is-demo-text',
+          onFocus: (event: FocusEvent<HTMLInputElement>) => {
+            const input = event.currentTarget
+            window.setTimeout(() => input.select(), 0)
+          },
+        }
+      : {}
 
   const commit = () => {
     const names = draft
@@ -35,6 +50,7 @@ export function SkillGroupEditor({ section, item }: { section: ResumeSection; it
           value={item.title}
           placeholder={t('skills.groupPlaceholder')}
           onChange={(event) => updateItem(section.id, item.id, { title: event.target.value })}
+          {...demoProps(`item:${section.id}:${item.id}:title`, item.title)}
         />
       </div>
 
@@ -51,6 +67,7 @@ export function SkillGroupEditor({ section, item }: { section: ResumeSection; it
                 onChange={(event) =>
                   updateSkill(section.id, item.id, skill.id, { name: event.target.value })
                 }
+                {...demoProps(`item:${section.id}:${item.id}:skill:${skill.id}`, skill.name)}
               />
               <select
                 className="select !w-[112px] !flex-none text-[11px]"

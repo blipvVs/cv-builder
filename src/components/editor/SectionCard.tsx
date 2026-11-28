@@ -32,6 +32,7 @@ import { ItemCard } from '@/components/editor/ItemCard'
 import { RichTextEditor } from '@/components/editor/RichTextEditor'
 import { toast } from '@/components/ui/toast'
 import { FONT_OPTIONS, SECTION_DENSITIES } from '@/lib/constants'
+import { demoRichMatches, useDemoDraft } from '@/lib/samplePlaceholder'
 import { useT } from '@/i18n'
 import { densityLabel } from '@/i18n/content'
 
@@ -50,6 +51,7 @@ export function SectionCard({ section, index }: { section: ResumeSection; index:
   const duplicateSection = useResumeStore((state) => state.duplicateSection)
   const removeSection = useResumeStore((state) => state.removeSection)
   const addItem = useResumeStore((state) => state.addItem)
+  const demo = useDemoDraft()
 
   const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } =
     useSortable({ id: section.id, data: { type: 'section' } })
@@ -359,6 +361,7 @@ export function SectionCard({ section, index }: { section: ResumeSection; index:
                 onChange={(html) => updateSection(section.id, { content: html })}
                 ariaLabel={t('section.summary')}
                 placeholder={t('sections.summaryPlaceholder')}
+                demo={demoRichMatches(demo, `section:${section.id}:content`, section.content)}
               />
             ) : (
               <>

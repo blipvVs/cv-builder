@@ -321,10 +321,10 @@ export function createBlankResume(): ResumeData {
  * Whether a stored draft is still the demo document earlier builds seeded on a
  * first visit, untouched.
  *
- * The editor now opens on the blank frame above, so a workspace that still
- * holds only this demo is swapped over once (see `hydrate`). The match is
- * deliberately narrow — the demo's own name, email and section list — so a
- * document the person has made their own never qualifies.
+ * v0.4.6 opens a first visit on that same demo again (drawn as placeholders), so
+ * a workspace holding this untouched demo is not rewritten. The match stays
+ * narrow — the demo's own name, email and section list — so a document the
+ * person has made their own never qualifies.
  */
 export function isSeedDemoResume(data: ResumeData): boolean {
   const { personal, sections } = data
@@ -333,6 +333,44 @@ export function isSeedDemoResume(data: ResumeData): boolean {
   return (
     sections.map((section) => section.type).join(',') ===
     'summary,experience,education,skills,projects,certifications,awards,languages,volunteering'
+  )
+}
+
+/**
+ * Whether a draft is the untouched blank frame v0.4.5 seeded: nothing typed in
+ * any field, no photo, and exactly the four skeleton sections.
+ *
+ * v0.4.6 restores the demo as the default, so a workspace that never moved past
+ * that blank frame is upgraded once (see `hydrate`). One character anywhere —
+ * or a photo, an added section, a reordered list — and this is false, so a draft
+ * the person actually worked on is never swapped for demo content.
+ */
+export function isPristineBlankResume(data: ResumeData): boolean {
+  const { personal, sections } = data
+  const personalEmpty = [
+    personal.fullName,
+    personal.headline,
+    personal.email,
+    personal.phone,
+    personal.location,
+    personal.website,
+    personal.linkedin,
+    personal.github,
+  ].every((value) => value.trim() === '')
+  if (!personalEmpty || personal.photo !== null) return false
+  if ((personal.links ?? []).some((link) => link.label.trim() || link.url.trim())) return false
+  if (sections.map((section) => section.type).join(',') !== 'summary,experience,education,skills') {
+    return false
+  }
+  return sections.every(
+    (section) =>
+      section.content.trim() === '' &&
+      section.items.every(
+        (entry) =>
+          [entry.title, entry.subtitle, entry.location, entry.startDate, entry.endDate, entry.url, entry.description].every(
+            (value) => value.trim() === '',
+          ) && entry.skills.length === 0,
+      ),
   )
 }
 
