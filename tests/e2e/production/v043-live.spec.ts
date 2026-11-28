@@ -1,15 +1,15 @@
 import { expect, test } from '@playwright/test'
 import { inspectPdf } from '../../support/pdf-text'
 import { PDF_SAVE_READY, previewSheetCount } from '../../support/pdf-preview'
-import { openGuestEditor } from '../v04/helpers'
+import { addSampleDraft, openGuestEditor } from '../v04/helpers'
 import { previewPageCount, previewPageLabel } from '../v03/helpers'
 
 /**
  * v0.4.3 live checks — the two things only the deployed build can prove.
  *
- * Both start from the default sample (1.5 pages) a first-time guest sees, so
- * they exercise exactly the state the owner lands in: the one-page warning is
- * already on screen, and the PDF button opens the preview dialog.
+ * v0.4.5 opens a first visit on a blank frame, so both tests add the demo CV
+ * from Drafts & resumes first: the 1.5-page sample is what puts the one-page
+ * warning on screen, and the PDF button opens the preview dialog.
  */
 
 const LIVE = process.env.LIVE_VERIFY === '1' && Boolean(process.env.PLAYWRIGHT_BASE_URL)
@@ -22,6 +22,7 @@ test.describe('live v0.4.3 — save a real PDF and shrink to one page', () => {
   }, testInfo) => {
     test.setTimeout(300_000)
     await openGuestEditor(page)
+    await addSampleDraft(page)
 
     const pages = await previewPageCount(page)
     expect(pages, 'the default sample runs past one page').toBeGreaterThan(1)
@@ -58,6 +59,7 @@ test.describe('live v0.4.3 — save a real PDF and shrink to one page', () => {
   }) => {
     test.setTimeout(300_000)
     await openGuestEditor(page)
+    await addSampleDraft(page)
 
     const warning = page.locator('.page-warning')
     await expect(warning, 'the default sample shows the one-page warning').toBeVisible()
