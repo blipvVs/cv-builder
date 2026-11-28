@@ -32,6 +32,18 @@
 
 完成紀錄 2026-11-28 13:05 HKT（@測試上線）：**v0.4.6 已上線。** `faeea08..0671392` ff 合併並 push（合併後重跑 `typecheck`／`build` exit 0），`wrangler deploy` → Worker `bae81c1d`，回滾點 `06cc94f0`，入口 `assets/index-B1i3r8UR.js`。正式站無痕 production spec：chromium **26 passed**、webkit **23 passed／3 skipped**（`page.pdf()` 只支援 Chromium，已在 spec 標註）。實測重點：首頁完整示範稿全灰、`#personal-name` = `Elena Marchetti` + `data-demo-field`；點進去直接打 `Ada Lovelace` 值就是 `Ada Lovelace`（無 `AdaElena`）、其餘欄位仍灰；刪光 → `Your full name`、reload 仍空；舊示範稿（名字已改）其餘欄位仍灰；Drafts → Sample、清除所有資料回灰提示示範稿 `1 CV`；三頁皆 200、CSP／XFO／nosniff／HSTS 都在。新增 `v046-live.spec.ts`、移除矛盾的 `v045-live.spec.ts`，只動 `tests/` 與本看板。未驗：iOS／Android 實機（IME 覆蓋與刪除回復）。
 
+## v0.4.7 熱修（2026-11-28，清除資料說明文字＋版號）
+
+上線後實測發現兩個小瑕疵，不影響功能：`清除所有資料` 的確認文案仍寫「還原成空履歷」（實際是還原成示範內容、每欄顯示為提示文字）；左上角版號還停在 `v0.4.1`（`package.json` 從 v0.4.1 之後沒跟著 bump）。
+
+分支：`fix/reset-copy-and-version` @ `4562962`（基底 `461fd92`）
+
+| # | 工作 | 內容 | 負責 | 狀態 |
+| --- | --- | --- | --- | --- |
+| 1 | 修確認文案 | 五個語系 `storage.resetBody` 改成「還原成預設示範內容（每一欄都顯示為提示文字）」 | @開發組長 | [x] `4562962` |
+| 2 | 版號對齊 | `package.json`／`package-lock.json` → `0.4.7`；`tests/smoke/routes.spec.ts` 改由 `package.json` 取版號；`tests/e2e/v03/r02-version.spec.ts` release gate → `0.4.7` | @開發組長 | [x] `4562962`（`typecheck`／`build` exit 0） |
+| 3 | 全量＋部署 | 全量 chromium＋webkit、ff 合併、部署（回滾點 `bae81c1d`）、正式站複驗版號 `v0.4.7` 與新確認文案 | @測試上線 | [ ] 待辦 |
+
 ## v0.4.5 需求輪（2026-11-28，預設 CV 只放提示文字）
 
 業主要求：預設 CV 頁面不要預填別人的資料，改成「提示文字」——想編輯就直接打字，刪光後提示文字回來，不用先清掉整份範例 CV。只套用在預設（新空白）這條路徑，範例草稿與匯入稿不變。
