@@ -28,7 +28,7 @@ The editor stores your resume versions, theme settings and interface preferences
 
 The hosted site is delivered by a static hosting provider. Like any web server, that provider may process request metadata such as your IP address, user agent, requested URL and timestamp for delivery, security and abuse prevention. Those requests do not carry your CV content.
 
-The marketing and legal pages load Google AdSense, which may set advertising cookies and read the address of the page you are on in order to choose an ad. Sections 5 and 6 describe what that involves and how consent works.
+Every page except the editor loads Google AdSense's script, and the marketing and legal pages also show an ad unit. The script may set advertising cookies and read the address of the page you are on in order to choose an ad. Sections 5 and 6 describe what that involves and how consent works.
 
 The editor is not one of those pages. **/app** is served with a Content Security Policy that blocks advertising code in the browser, so no ad runs there and no request goes from the editor to an ad network. A CV you are editing is never read by ad code. Section 9 covers that policy.
 
@@ -44,14 +44,14 @@ Deleting your account removes the identity and sessions, and also the CVs this b
 
 The editor stores your CVs and preferences in browser storage, which is not a cookie and is never sent to us. Signing in sets one strictly necessary session cookie; the editor sets nothing else.
 
-The marketing and legal pages carry Google AdSense, which may set Google advertising cookies — for example `__gads` and `__gpi` — and read them on later visits to measure and personalise ads. They are set on those pages only. Because **/app** blocks the ad script, no advertising cookie is set while you work on a CV.
+Every page except the editor carries the Google AdSense script, which may set Google advertising cookies — for example `__gads` and `__gpi` — and read them on later visits to measure and personalise ads. Because **/app** and the preview block the ad script, no advertising cookie is set while you work on a CV.
 
 In the European Economic Area, the United Kingdom and Switzerland, personalised ads are shown only after you agree in the consent message Google provides on the page, and you can change or withdraw that choice there at any time. Advertising cookies are also covered by your own Google ad settings, which you control at [myadcenter.google.com](https://myadcenter.google.com).
 
 ## 6. Service providers
 
 - **Cloudflare** — static hosting, CDN, DNS, D1 database and the auth Worker. Request metadata may be processed to deliver and protect the site.
-- **Google AdSense (Google LLC)** — advertising on the marketing and legal pages. Google may process cookie identifiers, IP address, the page address, and ad impressions and clicks to serve, cap and measure ads, and to personalise them where you have consented. Google handles this under its own [privacy policy](https://policies.google.com/privacy) and [explains how it uses information from sites that use its services](https://policies.google.com/technologies/partner-sites). The editor blocks this provider, so no CV is exposed to it.
+- **Google AdSense (Google LLC)** — advertising outside the editor. Google may process cookie identifiers, IP address, the page address, and ad impressions and clicks to serve, cap and measure ads, and to personalise them where you have consented. Google handles this under its own [privacy policy](https://policies.google.com/privacy) and [explains how it uses information from sites that use its services](https://policies.google.com/technologies/partner-sites). The editor blocks this provider, so no CV is exposed to it.
 - **Buy Me a Coffee** — optional tips. The support page links to buymeacoffee.com; the payment and any details you enter there are handled by Buy Me a Coffee under its own terms and privacy policy. We receive the amount and any name or message a supporter chooses to publish, never your CV or payment details.
 
 Email sign-in is not enabled, so no email delivery provider is listed. If we enable it, or add any other processor, this page will name the provider and the data it receives before it is switched on.

@@ -71,7 +71,8 @@ function Privacy() {
         and abuse prevention. Those requests do not carry your CV content.
       </p>
       <p>
-        The marketing and legal pages load Google AdSense, which may set
+        Every page except the editor loads Google AdSense's script, and the
+        marketing and legal pages also show an ad unit. The script may set
         advertising cookies and read the address of the page you are on in
         order to choose an ad. Sections 5 and 6 describe what that involves and
         how consent works.
@@ -110,12 +111,11 @@ function Privacy() {
         necessary session cookie; the editor sets nothing else.
       </p>
       <p>
-        The marketing and legal pages carry Google AdSense, which may set Google
-        advertising cookies — for example <code>__gads</code> and{" "}
+        Every page except the editor carries the Google AdSense script, which
+        may set Google advertising cookies — for example <code>__gads</code> and{" "}
         <code>__gpi</code> — and read them on later visits to measure and
-        personalise ads. They are set on those pages only. Because{" "}
-        <strong>/app</strong> blocks the ad script, no advertising cookie is
-        set while you work on a CV.
+        personalise ads. Because <strong>/app</strong> and the preview block the
+        ad script, no advertising cookie is set while you work on a CV.
       </p>
       <p>
         In the European Economic Area, the United Kingdom and Switzerland,
@@ -141,8 +141,8 @@ function Privacy() {
           protect the site.
         </li>
         <li>
-          <strong>Google AdSense (Google LLC)</strong> — advertising on the
-          marketing and legal pages. Google may process cookie identifiers, IP
+          <strong>Google AdSense (Google LLC)</strong> — advertising outside the
+          editor. Google may process cookie identifiers, IP
           address, the page address, and ad impressions and clicks to serve,
           cap and measure ads, and to personalise them where you have
           consented. Google handles this under its own{" "}
