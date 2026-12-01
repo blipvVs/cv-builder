@@ -47,6 +47,21 @@ export async function readCspViolations(page: import('@playwright/test').Page) {
 }
 
 /**
+ * `/app` is served with a CSP that blocks the AdSense loader from `index.html`
+ * (docs/CSP.md §10): the ad script must never run next to the CV. The browser
+ * reports exactly one `script-src` violation for that origin on every editor
+ * load, which is the intended state. `tests/security/adsense.spec.ts` is what
+ * proves the block; this predicate only keeps the zero-violation check from
+ * failing on a deliberate one.
+ */
+export function isAdsenseBlockedOnEditor(violation: CspViolation): boolean {
+  return (
+    violation.directive.startsWith('script-src') &&
+    (violation.blockedURI || '').includes('pagead2.googlesyndication.com')
+  )
+}
+
+/**
  * Cloudflare injects RUM (`/cdn-cgi/...`, static.cloudflareinsights.com) and a
  * challenge-platform bootstrap into pages served from its edge. The product
  * policy allows the RUM origins (see docs/CSP.md §9) and deliberately does not

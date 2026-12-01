@@ -24,9 +24,42 @@ const AUTH_WORKER_ABSENT = /\/api\/auth\//i
 const CLOUDFLARE_INJECTED =
   /cloudflareinsights\.com|\/cdn-cgi\/challenge-platform\/|static\.cloudflareinsights\.com/i
 
+/**
+ * The AdSense loader is in `index.html` for every page. `/app` is served with a
+ * CSP that blocks it on purpose (docs/CSP.md §10), so the browser logs one
+ * "Refused to load the script" error there — the intended state, not a
+ * regression. Everything else still has to be clean.
+ */
+const ADSENSE_BLOCKED = /pagead2\.googlesyndication\.com/i
+
 function isIgnoredNoise(text: string, location: string) {
   return AUTH_WORKER_ABSENT.test(text) || AUTH_WORKER_ABSENT.test(location) ||
-    CLOUDFLARE_INJECTED.test(text) || CLOUDFLARE_INJECTED.test(location)
+    CLOUDFLARE_INJECTED.test(text) || CLOUDFLARE_INJECTED.test(location) ||
+    ADSENSE_BLOCKED.test(text) || ADSENSE_BLOCKED.test(location)
+}
+
+/**
+ * Google's ad network, reached only from the marketing and legal pages.
+ *
+ * Tests answer it with an inert stub: CI and offline runs must not depend on
+ * Google being reachable, and the suite should not send page URLs to an ad
+ * network. The stub only provides the queue the page pushes into, so no
+ * creative, frame or beacon is ever created.
+ */
+const AD_NETWORK =
+  /^https:\/\/(?:[a-z0-9-]+\.)*(?:googlesyndication\.com|doubleclick\.net|adtrafficquality\.google|googletagservices\.com|adservice\.google\.com|fundingchoicesmessages\.google\.com)\//i
+
+export async function stubAdNetwork(page: Page) {
+  await page.route(AD_NETWORK, (route) => {
+    if (route.request().resourceType() === 'script') {
+      return route.fulfill({
+        status: 200,
+        contentType: 'application/javascript; charset=utf-8',
+        body: 'window.adsbygoogle = window.adsbygoogle || [];',
+      })
+    }
+    return route.fulfill({ status: 204, body: '' })
+  })
 }
 
 export interface PageGuard {
@@ -41,6 +74,10 @@ function describe(message: string, location: string) {
 }
 
 export async function attachConsoleGuard(page: Page): Promise<PageGuard> {
+  // Registered before the first goto: the ad loader is in index.html on every
+  // page, so this has to be in place before the document is fetched.
+  await stubAdNetwork(page)
+
   const consoleErrors: string[] = []
   const pageErrors: string[] = []
   const rejections: string[] = []

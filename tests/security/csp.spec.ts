@@ -1,11 +1,12 @@
 import { expect, test, type Page } from '@playwright/test'
-import { attachConsoleGuard } from '../support/console-guard'
+import { attachConsoleGuard, stubAdNetwork } from '../support/console-guard'
 import { installSignedInSession } from '../support/session'
 import {
   CSP_RUNNABLE,
   CSP_URL,
   collectCspViolations,
   describeViolation,
+  isAdsenseBlockedOnEditor,
   isCloudflareInjected,
   readCspViolations,
 } from '../support/csp'
@@ -68,10 +69,15 @@ const IMPORT_FIXTURE = {
 
 async function assertNoViolations(page: Page, step: string) {
   const all = await readCspViolations(page)
-  const violations = all.filter((violation) => !isCloudflareInjected(violation))
+  const onEditor = new URL(page.url()).pathname.startsWith('/app')
+  const violations = all.filter(
+    (violation) =>
+      !isCloudflareInjected(violation) &&
+      !(onEditor && isAdsenseBlockedOnEditor(violation)),
+  )
   const ignored = all.length - violations.length
   console.log(
-    `[csp] ${step}: ${violations.length} violation(s)${ignored ? `, ${ignored} Cloudflare-injected ignored` : ''}`,
+    `[csp] ${step}: ${violations.length} violation(s)${ignored ? `, ${ignored} edge-injected/intended ignored` : ''}`,
   )
   expect(
     violations.map(describeViolation),
@@ -98,10 +104,23 @@ test.describe('enforced CSP: zero violations', () => {
   test.use({ baseURL: CSP_URL, serviceWorkers: 'allow' })
 
   test.beforeEach(async ({ page }) => {
+    // The AdSense loader is in index.html on every page. The marketing and
+    // legal pages are allowed to load it; answer it with the inert stub so the
+    // suite stays offline and does not talk to Google. `/app` never gets that
+    // far (its CSP blocks the request), which is the point of the split.
+    await stubAdNetwork(page)
     await collectCspViolations(page)
   })
 
-  test('0. 收集器自我檢查：故意注入 inline script，必須抓到 violation', async ({ page }) => {
+  // The site pages do not need the service worker, and with one controlling
+  // the page WebKit fetches the AdSense script through the worker, outside
+  // Playwright's route interception — the real Google script would then run.
+  // Blocking the worker here keeps the inert stub authoritative and the suite
+  // offline; the editor and the service-worker test below still allow it.
+  test.describe('site pages', () => {
+    test.use({ serviceWorkers: 'block' })
+
+    test('0. 收集器自我檢查：故意注入 inline script，必須抓到 violation', async ({ page }) => {
     await page.goto('/', { waitUntil: 'domcontentloaded' })
     await page.evaluate(() => {
       const script = document.createElement('script')
@@ -124,6 +143,23 @@ test.describe('enforced CSP: zero violations', () => {
 
     await page.goto('/', { waitUntil: 'load' })
     await expect(page.getByRole('heading', { level: 1 })).toContainText('A CV that never')
+
+    // AdSense: the loader is in the served HTML, the site policy allows it, and
+    // the unit mounted below the hero pushed into the queue. A CSP that blocked
+    // the loader would leave `adsbygoogle` undefined, so this is the local proof
+    // of the site half of the split (the editor half is `adsense.spec.ts`).
+    await expect(
+      page.locator('script[src*="adsbygoogle.js?client=ca-pub-7950600836091508"]'),
+    ).toHaveCount(1)
+    await expect(page.locator('.adsbygoogle')).toHaveCount(1)
+    const adQueue = () =>
+      page.evaluate(
+        () => (window as unknown as { adsbygoogle?: unknown[] }).adsbygoogle?.length ?? -1,
+      )
+    await expect
+      .poll(adQueue, { message: 'CSP 擋掉了 AdSense，或 AdSlot 沒有 push', timeout: 10_000 })
+      .toBeGreaterThan(0)
+
     await assertNoViolations(page, '首頁載入')
 
     const toggle = page.locator('button[aria-label^="Switch to "]').first()
@@ -156,6 +192,7 @@ test.describe('enforced CSP: zero violations', () => {
       .toBe(startedDark)
     await assertNoViolations(page, '重新載入後主題還原')
     await guard.assertClean('CSP 首頁與主題')
+    })
   })
 
   test('2. /app 載入、建立空白履歷、八個模板各切一次', async ({ page }) => {
