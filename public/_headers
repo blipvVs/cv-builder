@@ -30,6 +30,18 @@
   ! Content-Security-Policy-Report-Only
   Content-Security-Policy-Report-Only: default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://cloudflareinsights.com; worker-src 'self' blob:; frame-src 'self' blob: data: about:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'; report-uri /api/csp-report
 
+# `/editor` is the editor's second alias (`isEditorPath` in
+# src/lib/accessGate.ts accepts `/app*` and `/editor*`). It renders the same
+# ResumeApp with the same CV in the DOM, so it must get the same strict policy.
+# Without this block the alias falls to the `/*` policy, the AdSense loader in
+# index.html runs, and Google reads the resume: the split only holds if every
+# editor path is listed here.
+/editor*
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://cloudflareinsights.com; worker-src 'self' blob:; frame-src 'self' blob: data: about:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'
+  ! Content-Security-Policy-Report-Only
+  Content-Security-Policy-Report-Only: default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://cloudflareinsights.com; worker-src 'self' blob:; frame-src 'self' blob: data: about:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'; report-uri /api/csp-report
+
 /index.html
   Cache-Control: no-cache
 

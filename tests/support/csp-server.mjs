@@ -92,18 +92,27 @@ function headersFor(pathname) {
 
 const AD_ORIGIN = 'pagead2.googlesyndication.com'
 
+// Every path that renders the editor with a CV in the DOM. `isEditorPath` in
+// src/lib/accessGate.ts accepts both aliases, and a path missing here would
+// silently fall back to the ad policy: the loader would run above the resume.
+// Keep this list in sync with src/lib/accessGate.ts (tests/unit/access-gate.spec.ts
+// pins the same paths).
+const EDITOR_PATHS = ['/app', '/app/', '/app/doc/1', '/editor', '/editor/', '/editor/doc/1']
+
 // Fail fast instead of letting the suite pass against the wrong policy.
-const editorPolicy = headersFor('/app').get('content-security-policy') ?? ''
 const sitePolicy = headersFor('/').get('content-security-policy') ?? ''
-if (!editorPolicy) throw new Error('public/_headers: /app has no enforced CSP')
 if (!sitePolicy) throw new Error('public/_headers: / has no enforced CSP')
-if (editorPolicy.includes(AD_ORIGIN)) {
-  throw new Error(
-    'public/_headers: /app inherits the AdSense policy — the /app* rule must come after /* and detach it with "! Content-Security-Policy"',
-  )
-}
 if (!sitePolicy.includes(AD_ORIGIN)) {
   throw new Error('public/_headers: / does not allow AdSense — check the /* policy')
+}
+for (const editorPath of EDITOR_PATHS) {
+  const editorPolicy = headersFor(editorPath).get('content-security-policy') ?? ''
+  if (!editorPolicy) throw new Error(`public/_headers: ${editorPath} has no enforced CSP`)
+  if (editorPolicy.includes(AD_ORIGIN)) {
+    throw new Error(
+      `public/_headers: ${editorPath} inherits the AdSense policy — its rule must come after /* and detach it with "! Content-Security-Policy"`,
+    )
+  }
 }
 
 const port = Number(process.env.CSP_PORT ?? 4174)

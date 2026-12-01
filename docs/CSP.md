@@ -212,7 +212,7 @@ script，包含 `/app`。
 
 | 路徑 | 政策 | AdSense |
 | --- | --- | --- |
-| `/app`、`/app/*` | 原本的嚴格版，一字未改 | 被封鎖，**0 請求** |
+| `/app`、`/app/*`、`/editor`、`/editor/*` | 原本的嚴格版，一字未改 | 被封鎖，**0 請求** |
 | 其餘（`/`、`/privacy`、`/terms`、`/contact`、`/support`、`/login`） | 放行 AdSense 最小集合 | 載入 |
 
 `public/_headers` 的寫法有三個必要細節：
@@ -223,6 +223,10 @@ script，包含 `/app`。
 2. **`! Header`**：`/app*` 先 `! Content-Security-Policy` 把寬鬆版拿掉，再設
    嚴格版。`!` 只刪「前面規則已加上的」header，所以不能把 `/app*` 放在前面。
 3. **`/app*` 的 splat 可匹配空字串**，所以 `/app` 本身也吃到嚴格版。
+4. **`/editor*` 要再寫一份**：`isEditorPath`（`src/lib/accessGate.ts`）把
+   `/editor` 當第二個別名，畫的是同一個編輯器和同一份 CV。`_headers` 一個規則
+   只能有一個 pattern，所以嚴格版那兩行要原樣重貼一次；漏了它，別名會落回
+   `/*` 的寬鬆政策，廣告程式就在履歷上方執行。
 
 放行的來源是 AdSense 官方清單的最小集合，`script-src` 仍然沒有
 `'unsafe-inline'`／`'unsafe-eval'`。`style-src`、`object-src`、`base-uri`、
@@ -237,11 +241,11 @@ script，包含 `/app`。
 - 行銷／法律頁的廣告請求在測試裡由 `stubAdNetwork`（`tests/support/console-guard.ts`）
   以惰性 stub 回應：CI 不依賴 Google 可達，也不會把頁面網址送給廣告網路。
 - `tests/support/csp-server.mjs` 直接解析 `public/_headers`，照檔案順序實作
-  「合併／`!` 刪除」，並在啟動時斷言 `/app` 不含 AdSense、`/` 含 AdSense；
-  規則寫反了會在跑第一條測試前就失敗。
+  「合併／`!` 刪除」，並在啟動時斷言 `/app*` 與 `/editor*` 的每個別名都不含
+  AdSense、`/` 含 AdSense；規則寫反了會在跑第一條測試前就失敗。
 
 ### 部署後要實測
 
 `_headers` 的合併與 `!` 語意是 Cloudflare 文件寫的行為，但**正式站一定要用
-`curl -sI` 分別抓 `/app` 與 `/` 確認**（任務單 §3）。若 `/app` 拿到的是寬鬆版，
-改成在 Worker 對 `/app*` 覆寫 CSP，並把 `/app*` 加進 `run_worker_first`。
+`curl -sI` 分別抓 `/`、`/app`、`/editor` 三條確認**（任務單 §3）。若 `/app` 拿到的是寬鬆版，
+改成在 Worker 對 `/app*`、`/editor*` 覆寫 CSP，並把兩者加進 `run_worker_first`。
