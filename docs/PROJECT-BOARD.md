@@ -14,6 +14,26 @@
 
 ---
 
+## v0.4.8 AdSense 輪（2026-12-01，全站 snippet＋編輯頁 CSP 封鎖）
+
+業主定案：要**確保 AdSense 真的能過審、能出廣告** → 採方案 A。snippet 放 `index.html` 的 `<head>`（每頁都有，審核看得到），`/app` 以 CSP 擋掉 `pagead2.googlesyndication.com`，編輯器不執行廣告程式、不發外連請求（保住「CV 不出瀏覽器」）。
+
+任務單：`.handoff/task-adsense-sitewide.md`
+分支：`feat/adsense-sitewide`（`dd538cb`＋`6d4f70c`，審查中）
+
+| # | 工作 | 內容 | 負責 | 狀態 |
+| --- | --- | --- | --- | --- |
+| 1 | snippet＋ads.txt | `index.html` head 加 AdSense script；新增 `public/ads.txt` | @程式開發 | [x] |
+| 2 | CSP 分流 | `public/_headers`：`/app*` 維持嚴格版，`/*` 放寬到 AdSense 最小集合；`_headers` 優先序部署後實測，不符則改 Worker 覆寫 | @程式開發 | [x] 審查補 `/editor*` |
+| 3 | 廣告單元 | `src/components/ads/AdSlot.tsx`，只放 landing 與法律頁；auto ads 關閉、`/app` 不放 | @程式開發 | [x] 等 `data-ad-slot` |
+| 4 | 法務與文案 | Privacy §1／§3／§5／§6 改寫、列 Google 為第三方廣告商、生效日 2026-12-01；撤掉「no third-party scripts」說法 | @產品上市 | [ ] 必須同版合併 |
+| 5 | 驗證 | `tests/security/adsense.spec.ts`：`/app` 對 Google 網域 **0 請求**；`/`、`/terms` 有 snippet；`/ads.txt` 200；CSP 既有 spec 全綠 | @測試上線 | [ ] 進行中 |
+| 6 | 上線 | preview header 實測 → 全量 chromium＋webkit → ff 合併 → 部署 → 正式站複驗（等業主點頭） | @測試上線 | [ ] |
+
+審查發現（已修）：`isEditorPath` 還接受 `/editor` 別名，原 `_headers` 只有 `/app*`，別名會落回寬鬆政策、廣告程式就在履歷上跑。已補 `/editor*` 嚴格版，`csp-server.mjs` 啟動斷言改為逐一驗 6 條 editor 路徑。
+
+業主待辦：AdSense 後台開 GDPR／EEA＋UK 同意訊息（Google 自家 CMP）、建一個回應式廣告單元給 `data-ad-slot`、確認 Auto ads 關閉。
+
 ## v0.4.6 需求輪（2026-11-28，示範稿內容當提示文字）
 
 業主定案（v0.4.5 上線後修正方向）：**預設頁要有完整示範內容，但整份顯示成灰提示**——新使用者開站看到的是填滿的模板（不是空骨架），每一欄都是淡灰 placeholder；點進去直接打字就整段覆蓋，打自己的字用正常顏色；刪光某欄顯示短提示（`Your name`），不會把 Elena 變回來。只套用在示範來源草稿；New blank 與匯入稿不受影響。
