@@ -1,6 +1,6 @@
 # cv-builder — 執行看板
 
-> 最後更新：2026-12-01 v0.4.8 **AdSense 全站 snippet＋編輯頁 CSP 封鎖**（**待部署**：`feat/legal-adsense`，法務與 CSP 已審過、spec 全綠；等 @測試上線 ff 合併部署）。
+> 最後更新：2026-12-01 v0.4.8 **AdSense 全站 snippet＋編輯頁 CSP 封鎖**（**已上線**：`master` = `b258aff`，Worker `5a00b5c8`，回滾點 `ddb10a6c`；正式站五條 header 驗收全過，`/app`、`/editor` 零 Google 請求）。
 > 上一版：v0.4.6 **預設頁＝示範內容但顯示為灰提示、打字即覆蓋**（**已上線**：`master` = `0671392`，Worker `bae81c1d`，回滾點 `06cc94f0`，入口 `assets/index-B1i3r8UR.js`，正式站無痕複驗 chromium 26／webkit 23 passed）。
 > 上一版：v0.4.5 **預設 CV 改成空白＋提示文字**（`master` = `74673d5`，**已上線**：Worker `06cc94f0`，回滾點 `0c753c73`，入口 `assets/index-OCrUxsrP.js`，正式站無痕複驗 14 passed／組長複核）：第一次進站不再給 Elena 示範稿，改成四個標題骨架＋空欄位；輸入即自己的內容，刪光提示文字回來；舊的未修改示範稿一次性升級；範例 CV 仍在 Drafts → `Sample`。
 > 前情：v0.4.4 **清除所有資料**（`feat/reset-all-data`）已上線：草稿對話框「下載備份檔」旁新增清除鈕，Guest 也能一鍵回到預設並立即寫入 IndexedDB。
@@ -29,13 +29,15 @@
 | 3 | 廣告單元 | `src/components/ads/AdSlot.tsx`，只放 landing 與法律頁；auto ads 關閉、`/app` 不放 | @程式開發 | [x] 等 `data-ad-slot` |
 | 4 | 法務與文案 | Privacy §1／§3／§5／§6 改寫、列 Google 為第三方廣告商、生效日 2026-12-01；撤掉「no third-party scripts」說法 | @產品上市 | [x] `feat/legal-adsense` |
 | 5 | 驗證 | `tests/security/adsense.spec.ts`：`/app` 對 Google 網域 **0 請求**；`/`、`/terms` 有 snippet；`/ads.txt` 200；CSP 既有 spec 全綠 | @測試上線 | [x] spec 10 條；組長重跑 chromium 10／webkit 10、`csp.spec` 14、`routes`＋`copy` 25，見 `.handoff/qa-adsense.md` |
-| 6 | 上線 | preview header 實測 → 全量 chromium＋webkit → ff 合併 → 部署 → 正式站複驗（等業主點頭） | @測試上線 | [ ] 已可合併：`feat/legal-adsense` `4c7131e`＋審查修正；部署後補正式站 `curl -sI` 五條 |
+| 6 | 上線 | preview header 實測 → 全量 chromium＋webkit → ff 合併 → 部署 → 正式站複驗（等業主點頭） | @測試上線 | [x] `b258aff` ff 進 `master`（未 squash）→ Worker `5a00b5c8-b940-4b98-9ddb-b0f9617b5ee8`，回滾點 `ddb10a6c`／git `105cb29`；正式站五條 `curl -sI` 全過，`/app`、`/editor` 零 Google 請求，見 `.handoff/qa-adsense-deploy.md` |
 
 審查發現（已修）：`isEditorPath` 還接受 `/editor` 別名，原 `_headers` 只有 `/app*`，別名會落回寬鬆政策、廣告程式就在履歷上跑。已補 `/editor*` 嚴格版，`csp-server.mjs` 啟動斷言改為逐一驗 6 條 editor 路徑。
 
 審查發現（法務，已修 2026-12-01）：Privacy §3／§5 原本寫「行銷與法律頁載入 AdSense」，但站台政策是 `/*`，`/login`、`/support` 一樣會載入 loader（只是沒掛廣告單元）。改成「Every page except the editor loads the AdSense script」，`docs/legal/PRIVACY.md` 同步；§1／Terms §8 講的是「顯示廣告」，只在四頁掛單元，維持原樣。見 `.handoff/review-legal-adsense.md`。
 
 業主待辦：AdSense 後台開 GDPR／EEA＋UK 同意訊息（Google 自家 CMP）、建一個回應式廣告單元給 `data-ad-slot`、確認 Auto ads 關閉。
+
+完成紀錄 2026-12-01 20:55 HKT（@測試上線）：**v0.4.8 已上線。** `b258aff` ff 合併進 `master` 並 push（合併後重跑 `typecheck`／`build` exit 0），`wrangler deploy` → Worker **`5a00b5c8-b940-4b98-9ddb-b0f9617b5ee8`**，回滾點 **`ddb10a6c`**（前一個 production version，2026-11-28）／git `105cb29`。部署前 `dist/` 無 `__restructure.json`、無金鑰字串。正式站實測：`/`、`/login`、`/support` 的 `script-src` 含 `pagead2.googlesyndication.com`（`adsbygoogle` 已載入、單元 280px）；`/app`、`/app/doc/1`、`/editor` 的 CSP 完全不含 Google／`adtrafficquality`／`doubleclick`，`window.adsbygoogle` = `undefined`、0 個廣告單元；四條 header 各只有一個 `default-src`（未被 comma 合併）；`/ads.txt` = `google.com, pub-7950600836091508, DIRECT, f08c47fec0942fa0`（`text/plain`）。全量 chromium＋webkit **481 passed／106 skipped／1 flaky**（webkit `offline-sw` 在整套負載下偶發 Playwright hit-target `non-finite`，隔離重跑分支 4/4、master 4/4 皆綠）。附帶查證：每頁那條 inline script violation 是 Cloudflare Web Analytics 自動注入（原本已記錄、屬 dashboard 設定），**不是** JSON-LD；JSON-LD 是非執行 script，實測不受 CSP 影響（`@type` 可正常解析），結構化資料無損。
 
 ## v0.4.6 需求輪（2026-11-28，示範稿內容當提示文字）
 
