@@ -5,6 +5,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="light dark" />
     <meta name="theme-color" content="#1e3a5f" />
+    <!-- Google AdSense loader. It sits in the head of every page so the AdSense
+         review can see it, but /app is served with a Content-Security-Policy
+         that blocks pagead2.googlesyndication.com: the editor never runs the ad
+         code and never sends a request to Google. See docs/CSP.md §10. -->
+    <script
+      async
+      src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7950600836091508"
+      crossorigin="anonymous"
+    ></script>
     <meta name="robots" content="index, follow" />
     <!-- SITE_ORIGIN is https://localcvbuilder.com, from src/lib/site.ts. These
          four URLs are literal because Vite copies static HTML verbatim;

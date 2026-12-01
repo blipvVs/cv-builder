@@ -13,6 +13,7 @@ import {
   Wand2,
   WifiOff,
 } from 'lucide-react'
+import { AdSlot } from '@/components/ads/AdSlot'
 import { ResumeShowcase } from '@/components/marketing/ResumeShowcase'
 import { SiteLayout } from '@/components/marketing/SiteShell'
 import { applyPageMeta } from '@/lib/pageMeta'
@@ -133,6 +134,10 @@ export function LandingPage() {
           </div>
         </div>
       </section>
+
+      <div className="landing-container">
+        <AdSlot />
+      </div>
 
       <section id="features" className="landing-section">
         <div className="landing-container">

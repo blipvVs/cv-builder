@@ -1,4 +1,16 @@
-# Security and cache headers for Cloudflare Pages.
+# Security and cache headers for Workers static assets.
+#
+# Two CSPs, split by path. Cloudflare JOINS headers that two matching rules
+# both set (a comma-joined CSP is the intersection of both policies), so the
+# narrower /app* rule first *detaches* the broad policy and sets its own. Rules
+# are applied in file order: the broad /* block must stay above /app*.
+#
+#   /*     the site: allows Google AdSense (landing, legal, login, support)
+#   /app*  the editor: the original strict policy, no AdSense, no Google at all
+#
+# Why: the AdSense loader is in index.html for every page so the review can see
+# it, and /app is what keeps the CV in the browser — no ad script may run or be
+# fetched there. docs/CSP.md §10 has the full reasoning.
 /*
   X-Content-Type-Options: nosniff
   X-Frame-Options: DENY
@@ -6,7 +18,16 @@
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
   Cross-Origin-Opener-Policy: same-origin-allow-popups
   Strict-Transport-Security: max-age=31536000; includeSubDomains; preload
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://static.cloudflareinsights.com https://pagead2.googlesyndication.com https://adservice.google.com https://partner.googleadservices.com https://tpc.googlesyndication.com https://www.googletagservices.com https://www.google.com https://fundingchoicesmessages.google.com https://*.adtrafficquality.google; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googlesyndication.com https://*.google.com https://*.gstatic.com https://*.googleusercontent.com https://*.doubleclick.net; font-src 'self' data:; connect-src 'self' https://cloudflareinsights.com https://*.googlesyndication.com https://*.google.com https://*.adtrafficquality.google https://*.doubleclick.net; worker-src 'self' blob:; frame-src 'self' blob: data: about: https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://www.google.com https://fundingchoicesmessages.google.com; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'
+  Content-Security-Policy-Report-Only: default-src 'self'; script-src 'self' https://static.cloudflareinsights.com https://pagead2.googlesyndication.com https://adservice.google.com https://partner.googleadservices.com https://tpc.googlesyndication.com https://www.googletagservices.com https://www.google.com https://fundingchoicesmessages.google.com https://*.adtrafficquality.google; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googlesyndication.com https://*.google.com https://*.gstatic.com https://*.googleusercontent.com https://*.doubleclick.net; font-src 'self' data:; connect-src 'self' https://cloudflareinsights.com https://*.googlesyndication.com https://*.google.com https://*.adtrafficquality.google https://*.doubleclick.net; worker-src 'self' blob:; frame-src 'self' blob: data: about: https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://www.google.com https://fundingchoicesmessages.google.com; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'; report-uri /api/csp-report
+
+# The editor, the preview and anything under /app. The strict policy is the
+# pre-AdSense one, byte for byte: no AdSense origin, no Google origin, so the
+# ad loader in index.html is blocked before it can read the CV.
+/app*
+  ! Content-Security-Policy
   Content-Security-Policy: default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://cloudflareinsights.com; worker-src 'self' blob:; frame-src 'self' blob: data: about:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'
+  ! Content-Security-Policy-Report-Only
   Content-Security-Policy-Report-Only: default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://cloudflareinsights.com; worker-src 'self' blob:; frame-src 'self' blob: data: about:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'; report-uri /api/csp-report
 
 /index.html

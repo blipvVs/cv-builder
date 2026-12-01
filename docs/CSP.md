@@ -1,6 +1,6 @@
 # CSP：強制政策、Report-Only 與違規聚合
 
-最後更新：2026-11-27（v0.4，Cloudflare RUM 放行；見 §9）
+最後更新：2026-12-01（v0.4.8，AdSense 上線：政策依路徑分兩套；見 §10）
 
 這一頁說明 `public/_headers` 裡那條 CSP 為什麼長這樣、Report-Only 收什麼、
 刻意不收什麼，以及一週後怎麼判斷能不能把報告模式收掉。
@@ -198,3 +198,50 @@ DOCX 內文）。RUM 的統計 beacon 與 challenge 的統計欄位都不影響 
 - 這條政策**不是**放寬 `'unsafe-inline'` 或 `'unsafe-eval'`；第 6 節「不為了
   讓報告變少而放寬 script-src」的規則仍然有效，這次是業主明示要保留的單一
   合法來源。
+
+## 10. 兩套政策：站台（含 AdSense）與編輯器（嚴格版）
+
+2026-12-01，業主決定用 Google AdSense 撐住免費服務。AdSense 要求
+`adsbygoogle.js` 出現在**每個**頁面的 HTML 裡（它抓的是伺服器回應的原始碼，
+動態注入會被判「找不到程式碼」）。所以 `index.html` 的 `<head>` 一律有那段
+script，包含 `/app`。
+
+這和「你的 CV 不離開瀏覽器」直接衝突：廣告程式會讀頁面 DOM 決定主題，而
+`/app` 的 DOM 就是履歷全文。解法是把廣告**請求**擋在瀏覽器層，不是把 script
+從 HTML 拿掉：
+
+| 路徑 | 政策 | AdSense |
+| --- | --- | --- |
+| `/app`、`/app/*` | 原本的嚴格版，一字未改 | 被封鎖，**0 請求** |
+| 其餘（`/`、`/privacy`、`/terms`、`/contact`、`/support`、`/login`） | 放行 AdSense 最小集合 | 載入 |
+
+`public/_headers` 的寫法有三個必要細節：
+
+1. **順序**：`/*` 在前、`/app*` 在後。Cloudflare 會把兩條規則都匹配到的同名
+   header **用逗號合併**；兩條 CSP 合併等於交集（最嚴的生效），那樣廣告在首頁
+   也會被擋掉。
+2. **`! Header`**：`/app*` 先 `! Content-Security-Policy` 把寬鬆版拿掉，再設
+   嚴格版。`!` 只刪「前面規則已加上的」header，所以不能把 `/app*` 放在前面。
+3. **`/app*` 的 splat 可匹配空字串**，所以 `/app` 本身也吃到嚴格版。
+
+放行的來源是 AdSense 官方清單的最小集合，`script-src` 仍然沒有
+`'unsafe-inline'`／`'unsafe-eval'`。`style-src`、`object-src`、`base-uri`、
+`frame-ancestors`、`form-action` 完全沒動。
+
+### 代價與測試怎麼處理
+
+- `/app` 每次載入會有**一筆** `script-src` 違規（`pagead2.googlesyndication.com`）
+  和一句 console error。那是刻意的，`tests/security/csp.spec.ts` 只過濾這一個
+  來源，其他任何違規仍然失敗；`tests/security/adsense.spec.ts` 用「0 筆外連」
+  驗證編輯器真的沒有送請求。
+- 行銷／法律頁的廣告請求在測試裡由 `stubAdNetwork`（`tests/support/console-guard.ts`）
+  以惰性 stub 回應：CI 不依賴 Google 可達，也不會把頁面網址送給廣告網路。
+- `tests/support/csp-server.mjs` 直接解析 `public/_headers`，照檔案順序實作
+  「合併／`!` 刪除」，並在啟動時斷言 `/app` 不含 AdSense、`/` 含 AdSense；
+  規則寫反了會在跑第一條測試前就失敗。
+
+### 部署後要實測
+
+`_headers` 的合併與 `!` 語意是 Cloudflare 文件寫的行為，但**正式站一定要用
+`curl -sI` 分別抓 `/app` 與 `/` 確認**（任務單 §3）。若 `/app` 拿到的是寬鬆版，
+改成在 Worker 對 `/app*` 覆寫 CSP，並把 `/app*` 加進 `run_worker_first`。

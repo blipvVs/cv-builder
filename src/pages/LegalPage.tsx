@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { ArrowLeft, Mail, ShieldCheck } from "lucide-react";
+import { AdSlot } from "@/components/ads/AdSlot";
 import { SiteLayout } from "@/components/marketing/SiteShell";
 import { applyPageMeta } from "@/lib/pageMeta";
 import { useT } from "@/i18n";
@@ -364,6 +365,7 @@ export function LegalPage({ kind }: { kind: LegalKind }) {
             {kind === "terms" ? <Terms /> : null}
             {kind === "contact" ? <Contact /> : null}
           </div>
+          <AdSlot />
         </div>
       </div>
     </SiteLayout>
