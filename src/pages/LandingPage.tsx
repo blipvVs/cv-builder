@@ -255,6 +255,10 @@ export function LandingPage() {
             <span className="site-eyebrow site-eyebrow--light">{t('landing.privacy.eyebrow')}</span>
             <h2>{t('landing.privacy.title')}</h2>
             <p>{t('landing.privacy.body')}</p>
+            <p className="landing-privacy__ads">
+              {t('landing.privacy.adsNote')}{' '}
+              <a href="/privacy">{t('landing.privacy.adsLink')} →</a>
+            </p>
             <ul className="landing-privacy__list">
               <li>
                 <Check size={15} aria-hidden="true" />

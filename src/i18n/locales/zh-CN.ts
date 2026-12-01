@@ -128,6 +128,9 @@ export const zhCN: Dict = {
   'landing.privacy.eyebrow': '本地优先的承诺',
   'landing.privacy.title': '你的职业经历不是我们的数据集。',
   'landing.privacy.body': '简历不会发送到服务器，所以任何服务器都读不到。工作副本存在浏览器的 IndexedDB；解析由 pdf.js 和 mammoth 在你的电脑上完成。没有备份上传、没有同步、没有跨设备副本。远程字体、跟踪脚本和广告网络都不在编辑器里。',
+  'landing.privacy.adsNote':
+    '这个页面会显示 Google AdSense 的广告。编辑器以 Content Security Policy 拦截广告代码，所以广告网络读不到你的简历。',
+  'landing.privacy.adsLink': '隐私政策',
   'landing.privacy.bullet1': '免账户，也没有份数上限 — 唯一的上限是这个浏览器的存储空间；每个账户有独立工作区。',
   'landing.privacy.bullet2': '照片在存储前会先在本地缩小。',
   'landing.privacy.bullet3': '什么都不上传——没有云端备份，也没有同步。',

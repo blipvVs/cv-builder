@@ -128,6 +128,9 @@ export const zhTW: Dict = {
   'landing.privacy.eyebrow': '本地優先的承諾',
   'landing.privacy.title': '你的職涯不是我們的資料集。',
   'landing.privacy.body': '履歷不會送往伺服器，所以任何伺服器都讀不到。工作副本存在瀏覽器的 IndexedDB；解析由 pdf.js 與 mammoth 在你的電腦上完成。沒有備份上傳、沒有同步、沒有跨裝置副本。遠端字型、追蹤腳本與廣告網絡都不在編輯器裡。',
+  'landing.privacy.adsNote':
+    '這一頁會顯示 Google AdSense 的廣告。編輯器以 Content Security Policy 擋掉廣告程式，所以廣告網絡讀不到你的履歷。',
+  'landing.privacy.adsLink': '隱私政策',
   'landing.privacy.bullet1': '免帳號，也沒有份數上限 — 唯一的上限是這個瀏覽器的儲存空間；每個帳號有獨立工作區。',
   'landing.privacy.bullet2': '相片在儲存前會先在本地縮小。',
   'landing.privacy.bullet3': '什麼都不上傳——沒有雲端備份，也沒有同步。',

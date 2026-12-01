@@ -1,10 +1,11 @@
 # Privacy Policy — 定稿文字（2026-11-25）
 
 狀態：**定稿**，對應 `src/pages/LegalPage.tsx` 的 `Privacy` 元件。頁面是唯一真實來源；本檔若與畫面不同，以畫面為準。
-生效日：**27 November 2026**（v0.4 文案：免登入與登入皆無份數上限、沒有付費方案）。不具法律意見；如需 PDPO／GDPR 的正式審閱，交由專業人士。
+生效日：**1 December 2026**（AdSense 版：行銷／法律頁放廣告、`/app` 以 CSP 封鎖廣告程式；免登入與登入皆無份數上限、沒有付費方案）。不具法律意見；如需 PDPO／GDPR 的正式審閱，交由專業人士。
 營運主體：**LocalCVBuilder**，香港特別行政區個人獨資（sole proprietorship）。公開地址只寫「Hong Kong SAR」；沒有街道地址、沒有公司註冊號，也不要補。
 信箱：`hello@localcvbuilder.com`（客服／隱私）、`security@localcvbuilder.com`（安全）。
 **mailbox routing pending owner confirmation** — 兩個信箱的 Cloudflare Email Routing 尚未完成驗證，對外已公布，但實際收信要等業主點驗證信。
+已接的服務：**Google AdSense（Google LLC）** — 僅行銷與法律頁；`/app` 由 CSP 擋掉 `pagead2.googlesyndication.com`，廣告程式不在編輯器執行。
 未接的服務（不要寫進頁面）：Resend（email sign-in 未啟用）、Sentry、Cloudflare Web Analytics、任何支付服務。
 
 ---
@@ -16,7 +17,7 @@ cv-builder is a local-first CV editor operated by LocalCVBuilder, a sole proprie
 - Your CVs, photos, drafts and theme stay in this browser’s storage, in a workspace per account. Nothing is uploaded unless you export a file yourself.
 - Importing a PDF, DOCX, TXT or JSON file happens on your device.
 - The editor opens without an account and keeps as many CVs as this browser can store. Signing in with Google gives each account its own workspace in this browser. Nothing is uploaded either way.
-- We do not sell personal data or use advertising cookies.
+- We show ads from Google AdSense on the marketing and legal pages. We do not sell your CV or your personal data.
 - Clearing site data deletes the local working copy. Download a backup file and keep it somewhere safe.
 
 ## 2. Data stored on your device
@@ -27,7 +28,11 @@ The editor stores your resume versions, theme settings and interface preferences
 
 The hosted site is delivered by a static hosting provider. Like any web server, that provider may process request metadata such as your IP address, user agent, requested URL and timestamp for delivery, security and abuse prevention. Those requests do not carry your CV content.
 
-The site does not include third-party advertising or cross-site tracking. If cookieless, privacy-friendly analytics are enabled, this page will name the provider and the data collected before they start.
+The marketing and legal pages load Google AdSense, which may set advertising cookies and read the address of the page you are on in order to choose an ad. Sections 5 and 6 describe what that involves and how consent works.
+
+The editor is not one of those pages. **/app** is served with a Content Security Policy that blocks advertising code in the browser, so no ad runs there and no request goes from the editor to an ad network. A CV you are editing is never read by ad code. Section 9 covers that policy.
+
+If cookieless, privacy-friendly analytics are enabled, this page will name the provider and the data collected before they start.
 
 ## 4. Accounts and local drafts
 
@@ -35,13 +40,18 @@ An account is optional. Without one you can write, keep and export as many CVs a
 
 Deleting your account removes the identity and sessions, and also the CVs this browser stored for that account. CVs belonging to other accounts in the same browser are not affected.
 
-## 5. Cookies
+## 5. Cookies and advertising
 
-The editor uses browser storage for preferences, not advertising cookies. Signing in sets a strictly necessary session cookie; nothing else is set by the editor. If non-essential cookies are introduced, we will ask for consent where required.
+The editor stores your CVs and preferences in browser storage, which is not a cookie and is never sent to us. Signing in sets one strictly necessary session cookie; the editor sets nothing else.
+
+The marketing and legal pages carry Google AdSense, which may set Google advertising cookies — for example `__gads` and `__gpi` — and read them on later visits to measure and personalise ads. They are set on those pages only. Because **/app** blocks the ad script, no advertising cookie is set while you work on a CV.
+
+In the European Economic Area, the United Kingdom and Switzerland, personalised ads are shown only after you agree in the consent message Google provides on the page, and you can change or withdraw that choice there at any time. Advertising cookies are also covered by your own Google ad settings, which you control at [myadcenter.google.com](https://myadcenter.google.com).
 
 ## 6. Service providers
 
 - **Cloudflare** — static hosting, CDN, DNS, D1 database and the auth Worker. Request metadata may be processed to deliver and protect the site.
+- **Google AdSense (Google LLC)** — advertising on the marketing and legal pages. Google may process cookie identifiers, IP address, the page address, and ad impressions and clicks to serve, cap and measure ads, and to personalise them where you have consented. Google handles this under its own [privacy policy](https://policies.google.com/privacy) and [explains how it uses information from sites that use its services](https://policies.google.com/technologies/partner-sites). The editor blocks this provider, so no CV is exposed to it.
 - **Buy Me a Coffee** — optional tips. The support page links to buymeacoffee.com; the payment and any details you enter there are handled by Buy Me a Coffee under its own terms and privacy policy. We receive the amount and any name or message a supporter chooses to publish, never your CV or payment details.
 
 Email sign-in is not enabled, so no email delivery provider is listed. If we enable it, or add any other processor, this page will name the provider and the data it receives before it is switched on.
@@ -56,7 +66,7 @@ Depending on where you live, you may have rights to access, correct, export, del
 
 ## 9. Security
 
-We use HTTPS, a restrictive Content Security Policy, dependency review and local-only document processing. No system is perfectly secure: if you use a shared computer, download a backup file and clear the site when you finish.
+We use HTTPS, a restrictive Content Security Policy, dependency review and local-only document processing. The marketing pages and the editor are served with different policies: the editor's policy blocks advertising code entirely, so a CV cannot be read by an ad script. No system is perfectly secure: if you use a shared computer, download a backup file and clear the site when you finish.
 
 ## 10. Children
 
@@ -88,3 +98,5 @@ Security reports: security@localcvbuilder.com
 | 資料保護主任（DPO） | 不寫 | 未指定；PDPO 不強制，規模也未到 |
 | 跨境轉移條款 | 不寫 | 目前只有 Cloudflare 全球邊緣；未做正式轉移評估前不宣稱 |
 | Cookie 名稱 | 頁面只寫「strictly necessary session cookie」 | 名稱待正式站實查後，才寫進 `DRAFT-cookie-and-subprocessors.md` 的專段 |
+| Google 廣告 cookie 清單 | 只寫 `__gads`／`__gpi` 這兩個代表例，用「for example」 | Google 會不定期增減名稱；逐一列舉一定會過時，寫成例子才不會變假 |
+| AdSense 同意管理平台 | 文字寫「Google 在頁面上提供的同意訊息」，不寫 CMP 產品名 | 名稱會隨 AdSense 後台改版；行為（同意後才放個人化廣告）才是要承諾的 |

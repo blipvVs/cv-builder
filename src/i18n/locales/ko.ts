@@ -128,6 +128,9 @@ export const ko: Dict = {
   'landing.privacy.eyebrow': '로컬 우선 약속',
   'landing.privacy.title': '당신의 경력은 우리의 데이터셋이 아닙니다.',
   'landing.privacy.body': '이력서는 서버로 전송되지 않으므로 서버가 읽을 수 없습니다. 작업 사본은 브라우저 안의 IndexedDB에 있고, 분석은 pdf.js와 mammoth가 기기에서 수행합니다. 백업 업로드, 동기화, 기기 간 사본은 없습니다. 원격 글꼴, 추적 스크립트, 광고 네트워크는 편집기에 포함되지 않습니다.',
+  'landing.privacy.adsNote':
+    '이 페이지에는 Google AdSense 광고가 표시됩니다. 편집기는 Content Security Policy로 광고 코드를 차단하므로 광고 네트워크가 이력서를 읽을 수 없습니다.',
+  'landing.privacy.adsLink': '개인정보 처리방침',
   'landing.privacy.bullet1': '계정이 필요 없고 이력서 개수 제한도 없습니다. 유일한 한도는 이 브라우저의 저장 공간입니다. 계정마다 별도 워크스페이스가 생깁니다.',
   'landing.privacy.bullet2': '사진은 저장 전에 기기에서 축소됩니다.',
   'landing.privacy.bullet3': '아무것도 업로드되지 않습니다. 클라우드 백업도 동기화도 없습니다.',

@@ -9,7 +9,7 @@ import type { MessageKey } from "@/i18n";
 export const CONTACT_EMAIL = "hello@localcvbuilder.com";
 export const SECURITY_EMAIL = "security@localcvbuilder.com";
 const OPERATOR = "LocalCVBuilder";
-const EFFECTIVE_DATE = "27 November 2026";
+const EFFECTIVE_DATE = "1 December 2026";
 
 type LegalKind = "privacy" | "terms" | "contact";
 
@@ -44,7 +44,10 @@ function Privacy() {
           browser can store. Signing in with Google gives each account its own
           workspace in this browser. Nothing is uploaded either way.
         </li>
-        <li>We do not sell personal data or use advertising cookies.</li>
+        <li>
+          We show ads from Google AdSense on the marketing and legal pages. We
+          do not sell your CV or your personal data.
+        </li>
         <li>
           Clearing site data deletes the local working copy. Download a backup
           file and keep it somewhere safe.
@@ -68,9 +71,21 @@ function Privacy() {
         and abuse prevention. Those requests do not carry your CV content.
       </p>
       <p>
-        The site does not include third-party advertising or cross-site
-        tracking. If cookieless, privacy-friendly analytics are enabled, this
-        page will name the provider and the data collected before they start.
+        The marketing and legal pages load Google AdSense, which may set
+        advertising cookies and read the address of the page you are on in
+        order to choose an ad. Sections 5 and 6 describe what that involves and
+        how consent works.
+      </p>
+      <p>
+        The editor is not one of those pages. <strong>/app</strong> is served
+        with a Content Security Policy that blocks advertising code in the
+        browser, so no ad runs there and no request goes from the editor to an
+        ad network. A CV you are editing is never read by ad code. Section 9
+        covers that policy.
+      </p>
+      <p>
+        If cookieless, privacy-friendly analytics are enabled, this page will
+        name the provider and the data collected before they start.
       </p>
 
       <h2>4. Accounts and local drafts</h2>
@@ -88,12 +103,34 @@ function Privacy() {
         the same browser are not affected.
       </p>
 
-      <h2>5. Cookies</h2>
+      <h2>5. Cookies and advertising</h2>
       <p>
-        The editor uses browser storage for preferences, not advertising
-        cookies. Signing in sets a strictly necessary session cookie; nothing
-        else is set by the editor. If non-essential cookies are introduced, we
-        will ask for consent where required.
+        The editor stores your CVs and preferences in browser storage, which is
+        not a cookie and is never sent to us. Signing in sets one strictly
+        necessary session cookie; the editor sets nothing else.
+      </p>
+      <p>
+        The marketing and legal pages carry Google AdSense, which may set Google
+        advertising cookies — for example <code>__gads</code> and{" "}
+        <code>__gpi</code> — and read them on later visits to measure and
+        personalise ads. They are set on those pages only. Because{" "}
+        <strong>/app</strong> blocks the ad script, no advertising cookie is
+        set while you work on a CV.
+      </p>
+      <p>
+        In the European Economic Area, the United Kingdom and Switzerland,
+        personalised ads are shown only after you agree in the consent message
+        Google provides on the page, and you can change or withdraw that choice
+        there at any time. Advertising cookies are also covered by your own
+        Google ad settings, which you control at{" "}
+        <a
+          href="https://myadcenter.google.com"
+          target="_blank"
+          rel="noreferrer noopener"
+        >
+          myadcenter.google.com
+        </a>
+        .
       </p>
 
       <h2>6. Service providers</h2>
@@ -102,6 +139,29 @@ function Privacy() {
           <strong>Cloudflare</strong> — static hosting, CDN, DNS, D1 database and
           the auth Worker. Request metadata may be processed to deliver and
           protect the site.
+        </li>
+        <li>
+          <strong>Google AdSense (Google LLC)</strong> — advertising on the
+          marketing and legal pages. Google may process cookie identifiers, IP
+          address, the page address, and ad impressions and clicks to serve,
+          cap and measure ads, and to personalise them where you have
+          consented. Google handles this under its own{" "}
+          <a
+            href="https://policies.google.com/privacy"
+            target="_blank"
+            rel="noreferrer noopener"
+          >
+            privacy policy
+          </a>{" "}
+          and{" "}
+          <a
+            href="https://policies.google.com/technologies/partner-sites"
+            target="_blank"
+            rel="noreferrer noopener"
+          >
+            explains how it uses information from sites that use its services
+          </a>
+          . The editor blocks this provider, so no CV is exposed to it.
         </li>
         <li>
           <strong>Buy Me a Coffee</strong> — optional tips. The support page
@@ -136,9 +196,11 @@ function Privacy() {
       <h2>9. Security</h2>
       <p>
         We use HTTPS, a restrictive Content Security Policy, dependency review
-        and local-only document processing. No system is perfectly secure: if
-        you use a shared computer, download a backup file and clear the site
-        when you finish.
+        and local-only document processing. The marketing pages and the editor
+        are served with different policies: the editor's policy blocks
+        advertising code entirely, so a CV cannot be read by an ad script. No
+        system is perfectly secure: if you use a shared computer, download a
+        backup file and clear the site when you finish.
       </p>
 
       <h2>10. Children</h2>
@@ -248,11 +310,12 @@ function Terms() {
       <h2>8. Price and contributions</h2>
       <p>
         cv-builder is free to use. Every template and export path is included;
-        there is no paid plan and no subscription. If a paid feature is ever
-        introduced, its price and terms will be published on this page before
-        anything is charged. Optional tips through the support page are
-        voluntary contributions: they do not buy any good or service and do not
-        change your access.
+        there is no paid plan and no subscription. Advertising appears on the
+        marketing and legal pages; the editor does not display ads. If a paid
+        feature is ever introduced, its price and terms will be published on
+        this page before anything is charged. Optional tips through the support
+        page are voluntary contributions: they do not buy any good or service
+        and do not change your access.
       </p>
 
       <h2>9. Changes and termination</h2>

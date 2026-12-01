@@ -128,6 +128,9 @@ export const ja: Dict = {
   'landing.privacy.eyebrow': 'ローカル優先の約束',
   'landing.privacy.title': 'あなたの職歴は、私たちのデータセットではありません。',
   'landing.privacy.body': '履歴書はサーバーへ送られないため、サーバー側から読むことはできません。作業コピーはブラウザー内の IndexedDB にあり、解析は pdf.js と mammoth が端末上で行います。バックアップのアップロード、同期、端末間のコピーはありません。リモートフォント、トラッキングスクリプト、広告ネットワークはエディターに含まれません。',
+  'landing.privacy.adsNote':
+    'このページには Google AdSense の広告が表示されます。エディターは Content Security Policy で広告コードを遮断するため、広告ネットワークが履歴書を読むことはありません。',
+  'landing.privacy.adsLink': 'プライバシーポリシー',
   'landing.privacy.bullet1': 'アカウントは不要で、CV の件数に上限はありません。上限はこのブラウザーの保存容量だけです。アカウントごとに独立したワークスペースになります。',
   'landing.privacy.bullet2': '写真は保存前に端末内で縮小されます。',
   'landing.privacy.bullet3': '何もアップロードされません。クラウドバックアップも同期もありません。',

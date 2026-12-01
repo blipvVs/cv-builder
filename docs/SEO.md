@@ -95,3 +95,4 @@ Sitemap: {{SITE_ORIGIN}}/sitemap.xml
 
 - 不做關鍵字堆疊、不買假評論、不做 `FAQPage` 結構化資料直到 FAQ 與頁面內容 1:1 對應（目前 FAQ 在 landing，可做，但等網域後一起）。
 - 不加 analytics script（cookieless 與否都還沒定案；定案前不送第三方）。
+- 唯一的第三方 script 例外是 Google AdSense（2026-12-01 業主決定）：只在行銷／法律頁執行，編輯器由 CSP 封鎖。因此頁面文案不要再寫「zero third-party scripts／本站不連外」，只能寫「the editor loads no ad code」。若日後開 analytics，要與 Privacy §3 同版更新。

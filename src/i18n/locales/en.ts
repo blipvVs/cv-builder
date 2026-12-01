@@ -138,6 +138,9 @@ export const en = {
   'landing.privacy.eyebrow': 'The local-first promise',
   'landing.privacy.title': 'Your career history is not our dataset.',
   'landing.privacy.body': 'Your CV is never sent to a server, so no server can read it. The working copy lives in IndexedDB inside your browser; parsing uses pdf.js and mammoth on your machine. There is no backup upload, no sync and no cross-device copy. Remote fonts, tracking scripts and ad networks are not part of the editor.',
+  'landing.privacy.adsNote':
+    'Ads from Google AdSense appear on this page. The editor runs a Content Security Policy that blocks ad code, so your CV is never read by an ad network.',
+  'landing.privacy.adsLink': 'Privacy policy',
   'landing.privacy.bullet1': 'No account is needed, and there is no limit on the number of CVs you keep — the only ceiling is this browser’s storage. Each account gets its own workspace.',
   'landing.privacy.bullet2': 'Photos are downscaled locally before they are stored.',
   'landing.privacy.bullet3': 'Nothing is uploaded — there is no cloud backup and no sync.',

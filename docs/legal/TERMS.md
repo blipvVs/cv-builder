@@ -1,7 +1,7 @@
 # Terms of Service — 定稿文字（2026-11-25）
 
 狀態：**定稿**，對應 `src/pages/LegalPage.tsx` 的 `Terms` 元件。頁面是唯一真實來源；本檔若與畫面不同，以畫面為準。
-生效日：**27 November 2026**（v0.4 文案：免登入與登入皆無份數上限、沒有付費方案）。不具法律意見。
+生效日：**1 December 2026**（AdSense 版：行銷／法律頁有廣告，編輯器沒有；免登入與登入皆無份數上限、沒有付費方案）。不具法律意見。
 營運主體：**LocalCVBuilder**，香港特別行政區個人獨資（sole proprietorship）。公開地址只寫「Hong Kong SAR」；沒有街道地址、沒有公司註冊號。
 準據法與管轄：**香港特別行政區法律**；爭議由**香港法院專屬管轄**（保留消費者所在地強制規定的權利）。
 信箱：`hello@localcvbuilder.com`（條款問題）、`security@localcvbuilder.com`（安全）。
@@ -44,7 +44,7 @@ To the maximum extent permitted by law, we are not liable for indirect, incident
 
 ## 8. Price and contributions
 
-cv-builder is free to use. Every template and export path is included; there is no paid plan and no subscription. If a paid feature is ever introduced, its price and terms will be published on this page before anything is charged. Optional tips through the support page are voluntary contributions: they do not buy any good or service and do not change your access.
+cv-builder is free to use. Every template and export path is included; there is no paid plan and no subscription. Advertising appears on the marketing and legal pages; the editor does not display ads. If a paid feature is ever introduced, its price and terms will be published on this page before anything is charged. Optional tips through the support page are voluntary contributions: they do not buy any good or service and do not change your access.
 
 ## 9. Changes and termination
 
