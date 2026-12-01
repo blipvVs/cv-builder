@@ -1,4 +1,3 @@
-import pdfWorker from 'pdfjs-dist/build/pdf.worker.min.mjs?url'
 import { DEFAULT_THEME, FONT_OPTIONS, TEMPLATES } from '@/lib/constants'
 import { readResumeDocumentJson } from '@/lib/schemaMigrations'
 import { createItem, createSection } from '@/lib/sampleData'
@@ -18,13 +17,18 @@ import type {
   ThemeConfig,
 } from '@/types/resume'
 import type { MessageKey } from '@/i18n/core'
+import {
+  detectColumns,
+  layoutHintFrom,
+  suggestTemplate,
+  type ColumnLayout,
+  type GeometryCell,
+  type LayoutHint,
+  type ParsedLine,
+  type TemplateSuggestion,
+} from '@/utils/pdfLayout'
 
-export interface ParsedLine {
-  text: string
-  x: number
-  y: number
-  page: number
-}
+export type { LayoutHint, ParsedLine, TemplateSuggestion }
 
 export interface ParseResult {
   data: ResumeData
@@ -32,6 +36,9 @@ export interface ParseResult {
   stats: { lines: number; sections: number; items: number }
   warnings: MessageKey[]
   source: 'pdf' | 'docx' | 'json' | 'text'
+  /** What the coordinates said about the source layout (empty for text/DOCX). */
+  layoutHint: LayoutHint
+  suggestion: TemplateSuggestion
 }
 
 const SECTION_ALIASES: Record<string, SectionType> = {
@@ -539,13 +546,35 @@ function splitBlocks(lines: ParsedLine[]): Block[] {
   return blocks
 }
 
-export function parseResumeText(rawLines: string[], source: 'pdf' | 'docx' | 'text' = 'text'): ParseResult {
+export function parseResumeText(
+  rawLines: string[] | ParsedLine[],
+  source: 'pdf' | 'docx' | 'text' = 'text',
+): ParseResult {
   const warnings: MessageKey[] = []
-  const lines = rawLines
-    .map((line) => line.replace(/\u00ad/g, '').replace(/\s+/g, ' ').trim())
-    .filter((line, index, array) => !(line === '' && array[index - 1] === ''))
+  const lines: ParsedLine[] = rawLines
+    .map((entry) => (typeof entry === 'string' ? { text: entry, x: 0, y: 0, page: 1 } : { ...entry }))
+    .map((line) => ({
+      ...line,
+      text: line.text.replace(/\u00ad/g, '').replace(/\s+/g, ' ').trim(),
+    }))
+    .filter((line, index, array) => !(line.text === '' && array[index - 1]?.text === ''))
 
-  const blocks = splitBlocks(lines.map((text) => ({ text, x: 0, y: 0, page: 1 })))
+  // Only real PDF coordinates produce a column layout; DOCX/text lines are
+  // plain strings and never claim to know one.
+  const columns = detectColumns(
+    lines
+      .filter((line) => line.pageWidth && line.pageWidth > 0)
+      .map<GeometryCell>((line) => ({
+        text: line.text,
+        x: line.x,
+        width: 0,
+        y: line.y,
+        page: line.page,
+        pageWidth: line.pageWidth ?? 0,
+      })),
+  )
+
+  const blocks = splitBlocks(orderForReading(lines, columns))
   const headerBlock = blocks.find((block) => block.type === 'header')
   const personal = parsePersonal(headerBlock?.lines ?? [], warnings)
 
@@ -598,8 +627,8 @@ export function parseResumeText(rawLines: string[], source: 'pdf' | 'docx' | 'te
   }
 
   if (!sections.length) {
-    const fallbackLines = lines.filter((line) => line.trim() && !EMAIL_RE.test(line) && !URL_RE.test(line))
-    const items = fallbackLines.slice(0, 12).map((line) => createItem({ title: stripBullet(line) }))
+    const fallbackLines = lines.filter((line) => line.text.trim() && !EMAIL_RE.test(line.text) && !URL_RE.test(line.text))
+    const items = fallbackLines.slice(0, 12).map((line) => createItem({ title: stripBullet(line.text) }))
     if (items.length) {
       sections.push(createSection('custom', 'Imported Content', { layout: 'bullets', items }))
       itemCount += items.length
@@ -607,17 +636,132 @@ export function parseResumeText(rawLines: string[], source: 'pdf' | 'docx' | 'te
     }
   }
 
+  // The parser's mapping is lossy by design in places (a line before the first
+  // heading, an unknown heading, a contact label). Anything the sections do not
+  // contain is appended here instead of disappearing: a bigger document is a
+  // far better outcome than a silently smaller one.
+  const recovered = recoverMissingLines(lines, personal, sections)
+  if (recovered) {
+    sections.push(recovered)
+    itemCount += recovered.items.length
+  }
+
   if (lines.length === 0) {
     warnings.push('import.warn.noText')
   }
 
+  const layoutHint = {
+    ...layoutHintFrom(
+      columns,
+      sections.map((section) => section.type),
+    ),
+    // Coordinates were measured even when they did not form a recognisable
+    // two-column grid; the review screen still has enough to offer a choice.
+    hasGeometry: lines.some((line) => Boolean(line.pageWidth && line.pageWidth > 0)),
+  }
+  const suggestion = suggestTemplate(layoutHint)
+  const theme: ThemeConfig = suggestion.applied
+    ? { ...DEFAULT_THEME, template: suggestion.applied }
+    : { ...DEFAULT_THEME }
+
   return {
     data: { personal, sections },
-    theme: { ...DEFAULT_THEME },
+    theme,
     stats: { lines: lines.length, sections: sections.length, items: itemCount },
     warnings,
     source,
+    layoutHint,
+    suggestion,
   }
+}
+
+/**
+ * A two-column PDF is extracted as interleaved rows. Reading the main column
+ * first and then the rail keeps each section's lines together, while anything
+ * above the first heading (name, contact) stays the header block.
+ */
+function orderForReading(lines: ParsedLine[], columns: ColumnLayout | null): ParsedLine[] {
+  if (!columns) return lines
+  const firstHeader = lines.findIndex((line) => line.page === 1 && detectHeader(line.text))
+  if (firstHeader <= 0) return lines
+  const headerZone = lines.slice(0, firstHeader)
+  const rest = lines.slice(firstHeader)
+  const railIsLeft = columns.railSide === 'left'
+  const inRail = (line: ParsedLine) =>
+    railIsLeft ? line.x < columns.splitX : line.x >= columns.splitX
+  const main = rest.filter((line) => !inRail(line))
+  const rail = rest.filter(inRail)
+  return [...headerZone, ...main, ...rail]
+}
+
+const MONTH_TOKENS = new Set([
+  'jan', 'january', 'feb', 'february', 'mar', 'march', 'apr', 'april', 'may', 'jun', 'june',
+  'jul', 'july', 'aug', 'august', 'sep', 'sept', 'september', 'oct', 'october', 'nov',
+  'november', 'dec', 'december',
+])
+
+function comparisonTokens(text: string): string[] {
+  return text.normalize('NFKC').toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? []
+}
+
+function outputText(personal: PersonalDetails, sections: ResumeSection[]): string {
+  const parts: string[] = [
+    personal.fullName,
+    personal.headline,
+    personal.email,
+    personal.phone,
+    personal.location,
+    personal.website,
+    personal.linkedin,
+    personal.github,
+    ...(personal.links ?? []).flatMap((link) => [link.label, link.url]),
+  ]
+  for (const section of sections) {
+    parts.push(section.title, section.content)
+    for (const item of section.items) {
+      parts.push(
+        item.title,
+        item.subtitle,
+        item.location,
+        item.startDate,
+        item.endDate,
+        item.description,
+        ...item.skills.map((skill) => skill.name),
+      )
+    }
+  }
+  return parts.join(' ')
+}
+
+function recoverMissingLines(
+  lines: ParsedLine[],
+  personal: PersonalDetails,
+  sections: ResumeSection[],
+): ResumeSection | null {
+  const known = new Set(comparisonTokens(outputText(personal, sections)))
+  if (sections.some((section) => section.items.some((item) => item.current))) {
+    for (const token of ['present', 'current', 'now', 'ongoing']) known.add(token)
+  }
+
+  const missing: string[] = []
+  const seen = new Set<string>()
+  for (const line of lines) {
+    const text = line.text.trim()
+    if (!text) continue
+    const tokens = comparisonTokens(text).filter((token) => token.length >= 2 && !MONTH_TOKENS.has(token))
+    if (!tokens.length) continue
+    if (tokens.every((token) => known.has(token))) continue
+    const key = tokens.join(' ')
+    if (seen.has(key)) continue
+    seen.add(key)
+    missing.push(text)
+  }
+
+  if (!missing.length) return null
+  return createSection('custom', 'Other information', {
+    layout: 'bullets',
+    items: missing.map((text) => createItem({ title: text })),
+  })
 }
 
 function defaultTitleFor(type: SectionType) {
@@ -636,47 +780,100 @@ function defaultTitleFor(type: SectionType) {
   return titles[type]
 }
 
-async function extractPdfLines(file: File): Promise<string[]> {
+function joinCells(cells: GeometryCell[]): string {
+  let line = ''
+  let previousEnd = -Infinity
+  for (const cell of cells) {
+    if (line && cell.x - previousEnd > 2) line += ' '
+    line += cell.text
+    previousEnd = cell.x + cell.width
+  }
+  return line.replace(/\s+/g, ' ').trim()
+}
+
+async function extractPdfLines(file: File): Promise<ParsedLine[]> {
   const pdfjs = await import('pdfjs-dist')
+  // Loaded here rather than at module scope so the parser can still be
+  // imported by unit tests outside Vite (which cannot resolve `?url`).
+  const pdfWorker = (await import('pdfjs-dist/build/pdf.worker.min.mjs?url')).default
   pdfjs.GlobalWorkerOptions.workerSrc = pdfWorker
   const buffer = await file.arrayBuffer()
   const document = await pdfjs.getDocument({ data: buffer }).promise
-  const output: string[] = []
+  const pages: GeometryCell[][] = []
+  const widths: number[] = []
 
   for (let pageNumber = 1; pageNumber <= document.numPages; pageNumber += 1) {
     const page = await document.getPage(pageNumber)
+    const viewport = page.getViewport({ scale: 1 })
+    widths[pageNumber - 1] = viewport.width
     const content = await page.getTextContent()
-    const rows = new Map<number, { x: number; width: number; text: string }[]>()
-
+    const cells: GeometryCell[] = []
     for (const item of content.items) {
       if (!('str' in item)) continue
       const text = item.str.trim()
       if (!text) continue
       const transform = item.transform as number[]
-      const x = transform[4]
-      const y = transform[5]
-      const key = Math.round(y / 3)
+      cells.push({
+        text,
+        x: transform[4],
+        width: item.width,
+        y: transform[5],
+        page: pageNumber,
+        pageWidth: viewport.width,
+      })
+    }
+    pages.push(cells)
+  }
+
+  await document.destroy()
+
+  // A split-sidebar PDF puts the rail and the body on the same baseline. The
+  // old extractor glued both cells into one line ("Skills Experience"), which
+  // both corrupted the text and hid the section structure. With a detected
+  // column split each side becomes its own line, so nothing is concatenated
+  // and the parser can still read it.
+  const columns = detectColumns(pages.flat())
+  const output: ParsedLine[] = []
+
+  pages.forEach((cells, index) => {
+    const pageNumber = index + 1
+    const rows = new Map<number, GeometryCell[]>()
+    for (const cell of cells) {
+      const key = Math.round(cell.y / 3)
       const row = rows.get(key) ?? []
-      row.push({ x, width: item.width, text })
+      row.push(cell)
       rows.set(key, row)
     }
 
     const sortedKeys = [...rows.keys()].sort((a, b) => b - a)
     for (const key of sortedKeys) {
       const row = rows.get(key)!.sort((a, b) => a.x - b.x)
-      let line = ''
-      let previousEnd = -Infinity
-      for (const cell of row) {
-        if (line && cell.x - previousEnd > 2) line += ' '
-        line += cell.text
-        previousEnd = cell.x + cell.width
+      const groups: GeometryCell[][] = []
+      if (columns) {
+        const left = row.filter((cell) => cell.x < columns.splitX)
+        const right = row.filter((cell) => cell.x >= columns.splitX)
+        if (left.length) groups.push(left)
+        if (right.length) groups.push(right)
+      } else {
+        groups.push(row)
       }
-      output.push(line.replace(/\s+/g, ' ').trim())
+      for (const group of groups) {
+        const text = joinCells(group)
+        if (!text) continue
+        output.push({
+          text,
+          x: group[0].x,
+          y: group[0].y,
+          page: pageNumber,
+          pageWidth: widths[index],
+        })
+      }
     }
-    if (pageNumber < document.numPages) output.push('')
-  }
+    if (pageNumber < document.numPages) {
+      output.push({ text: '', x: 0, y: 0, page: pageNumber, pageWidth: widths[index] })
+    }
+  })
 
-  await document.destroy()
   return output
 }
 
@@ -704,18 +901,29 @@ export async function parseResumeFile(file: File): Promise<ParseResult> {
     const theme = normalizeTheme(document.record.theme)
     const data = normalizeResumeData(document.record)
     const itemCount = data.sections.reduce((total, section) => total + section.items.length, 0)
+    const layoutHint = layoutHintFrom(
+      null,
+      data.sections.map((section) => section.type),
+    )
     return {
       data,
       theme,
       stats: { lines: 0, sections: data.sections.length, items: itemCount },
       warnings: [],
       source: 'json',
+      layoutHint,
+      suggestion: {
+        applied: null,
+        recommended: theme.template,
+        score: 0,
+        confident: false,
+      },
     }
   }
 
   if (extension === 'pdf') {
     const lines = await extractPdfLines(file)
-    if (!lines.some((line) => line.trim())) {
+    if (!lines.some((line) => line.text.trim())) {
       throw new Error(
         'This PDF contains no selectable text — it is an image-only export (screenshot or flattened design). Upload a text-based PDF or DOCX, or import a cv-builder JSON backup instead.',
       )

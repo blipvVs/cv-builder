@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useRef } from 'react'
 import {
   SortableContext,
   useSortable,
@@ -18,6 +18,7 @@ import {
 } from 'lucide-react'
 import type { ResumeSection } from '@/types/resume'
 import { useResumeStore } from '@/store/useResumeStore'
+import { useUiStore } from '@/store/useUiStore'
 import { Button } from '@/components/ui/button'
 import { Slider } from '@/components/ui/controls'
 import { Input } from '@/components/ui/field'
@@ -38,13 +39,17 @@ import { densityLabel } from '@/i18n/content'
 
 export function SectionCard({ section, index }: { section: ResumeSection; index: number }) {
   const t = useT()
-  const [open, setOpen] = useState(
-    () =>
-      section.type === 'summary' ||
-      section.type === 'experience' ||
-      section.items.length === 0 ||
-      section.items.some((entry) => !entry.title.trim() && !entry.subtitle.trim() && !entry.description),
-  )
+  // The card used to own this state, so unmounting the editor on a tab switch
+  // (or hiding it on mobile) collapsed every section. It lives in the UI store
+  // now, keyed by section id: in-session it survives, a reload does not.
+  const defaultOpen =
+    section.type === 'summary' ||
+    section.type === 'experience' ||
+    section.items.length === 0 ||
+    section.items.some((entry) => !entry.title.trim() && !entry.subtitle.trim() && !entry.description)
+  const open = useUiStore((state) => state.sectionOpen[section.id] ?? defaultOpen)
+  const setSectionOpen = useUiStore((state) => state.setSectionOpen)
+  const toggleOpen = () => setSectionOpen(section.id, !open)
   const titleRef = useRef<HTMLInputElement>(null)
   const updateSection = useResumeStore((state) => state.updateSection)
   const toggleSection = useResumeStore((state) => state.toggleSection)
@@ -96,7 +101,7 @@ export function SectionCard({ section, index }: { section: ResumeSection; index:
         <button
           type="button"
           className="section-title cursor-pointer border-0 bg-transparent p-0 text-left"
-          onClick={() => setOpen((value) => !value)}
+          onClick={toggleOpen}
           aria-expanded={open}
         >
           {section.title}
@@ -135,7 +140,7 @@ export function SectionCard({ section, index }: { section: ResumeSection; index:
             <DropdownItem
               className="menu__item"
               onSelect={() => {
-                setOpen(true)
+                setSectionOpen(section.id, true)
                 window.setTimeout(() => {
                   titleRef.current?.focus()
                   titleRef.current?.select()
@@ -149,7 +154,7 @@ export function SectionCard({ section, index }: { section: ResumeSection; index:
                 className="menu__item"
                 onSelect={() => {
                   addItem(section.id)
-                  setOpen(true)
+                  setSectionOpen(section.id, true)
                 }}
               >
                 {isGroup ? t('sections.addGroup') : t('sections.addEntry')}
@@ -188,7 +193,7 @@ export function SectionCard({ section, index }: { section: ResumeSection; index:
           className="icon-btn icon-btn--sm"
           aria-label={open ? t('sections.collapse') : t('sections.expand')}
           aria-expanded={open}
-          onClick={() => setOpen((value) => !value)}
+          onClick={toggleOpen}
         >
           <ChevronDown
             size={14}

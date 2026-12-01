@@ -754,6 +754,10 @@ export const zhCN: Dict = {
   'versions.sample': '示例',
   'versions.newBlank': '新空白',
   'versions.chooseTemplate': '先选一个版型',
+  'versions.recommended': '推荐',
+  'import.chooseLayout': '选择最接近的版式',
+  'import.chooseLayoutLead':
+    '这份文件的版式没有完全对应到八种之一。请选最接近的；无论选哪个，文字都会全部导入。',
   'versions.chooseTemplateLead':    '每份空白简历都从八个模板之一开始。选好后就能直接在纸面上打字。',
   'versions.useTemplate': '使用这个模板',
   'versions.signInForMore': '这个工作区只能放 1 份简历。登录后就能保留第 2 份。',

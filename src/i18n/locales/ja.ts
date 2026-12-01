@@ -769,6 +769,10 @@ export const ja: Dict = {
   'versions.sample': 'サンプル',
   'versions.newBlank': '新しい白紙',
   'versions.chooseTemplate': 'レイアウトを選ぶ',
+  'versions.recommended': 'おすすめ',
+  'import.chooseLayout': '最も近いレイアウトを選択',
+  'import.chooseLayoutLead':
+    'このファイルのレイアウトは8種類のどれとも完全には一致しませんでした。最も近いものを選んでください。どれを選んでもテキストはすべて取り込まれます。',
   'versions.chooseTemplateLead':    '空白の履歴書は 8 つのレイアウトのどれかから始まります。選ぶとそのまま紙面に入力できます。',
   'versions.useTemplate': 'このレイアウトを使う',
   'versions.signInForMore': 'このワークスペースに保存できる履歴書は 1 件です。ログインすると 2 件目を保存できます。',

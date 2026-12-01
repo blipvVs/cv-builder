@@ -21,6 +21,14 @@ interface UiState {
   editorWidth: number
   /** Measured page count of the active resume; 0 while it cannot be measured. */
   pageCount: number
+  /**
+   * Expanded/collapsed section cards, keyed by section id. Kept in memory only
+   * (never persisted) so a tab switch inside one session keeps the editor
+   * state while a reload still starts from the content heuristics.
+   */
+  sectionOpen: Record<string, boolean>
+  /** Last scroll offset of the editor panel, restored when it is shown again. */
+  editorScrollTop: number
   /** A one-click PDF export is running; both export buttons show it. */
   pdfBusy: boolean
   lastSavedAt: number | null
@@ -36,6 +44,8 @@ interface UiState {
   setInlineEdit: (enabled: boolean) => void
   setEditorWidth: (width: number) => void
   setPageCount: (count: number) => void
+  setSectionOpen: (id: string, open: boolean) => void
+  setEditorScrollTop: (top: number) => void
   setPdfBusy: (busy: boolean) => void
   setLastSaved: (timestamp: number) => void
   setSaveState: (state: SaveState) => void
@@ -57,6 +67,8 @@ export const useUiStore = create<UiState>()(
       inlineEdit: true,
       editorWidth: 468,
       pageCount: 0,
+      sectionOpen: {},
+      editorScrollTop: 0,
       pdfBusy: false,
       lastSavedAt: null,
       saveState: 'idle',
@@ -72,6 +84,9 @@ export const useUiStore = create<UiState>()(
       setInlineEdit: (inlineEdit) => set({ inlineEdit }),
       setEditorWidth: (editorWidth) => set({ editorWidth }),
       setPageCount: (pageCount) => set({ pageCount }),
+      setSectionOpen: (id, open) =>
+        set((state) => ({ sectionOpen: { ...state.sectionOpen, [id]: open } })),
+      setEditorScrollTop: (editorScrollTop) => set({ editorScrollTop }),
       setPdfBusy: (pdfBusy) => set({ pdfBusy }),
       setLastSaved: (lastSavedAt) => set({ lastSavedAt, saveState: 'saved', saveError: null }),
       setSaveState: (saveState) => set({ saveState }),

@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import { ArrowRight, FileUp, Sparkles } from 'lucide-react'
 import { useResumeStore } from '@/store/useResumeStore'
 import { useUiStore } from '@/store/useUiStore'
@@ -27,8 +27,32 @@ export function EditorPanel({ onOpenImport }: { onOpenImport: () => void }) {
   const data = useResumeStore((state) => state.data)
   const editorWidth = useUiStore((state) => state.editorWidth)
   const setEditorWidth = useUiStore((state) => state.setEditorWidth)
+  const mobileView = useUiStore((state) => state.mobileView)
+  const setEditorScrollTop = useUiStore((state) => state.setEditorScrollTop)
+  const scrollRef = useRef<HTMLDivElement>(null)
   const completion = useMemo(() => computeCompletion(data), [data])
   const blank = useMemo(() => isEmptyResume(data), [data])
+
+  // Restore the editor's scroll offset after it mounts or after the mobile
+  // Edit/Preview switch hides it (`display: none` resets scrollTop) and shows
+  // it again. One frame is enough: the section cards are already painted.
+  useLayoutEffect(() => {
+    const frame = window.requestAnimationFrame(() => {
+      const node = scrollRef.current
+      if (!node) return
+      const target = useUiStore.getState().editorScrollTop
+      if (Math.abs(node.scrollTop - target) > 1) node.scrollTop = target
+    })
+    return () => window.cancelAnimationFrame(frame)
+  }, [mobileView])
+
+  const onScroll = () => {
+    const node = scrollRef.current
+    // While the panel is hidden its clientHeight is 0 and browsers clamp
+    // scrollTop to 0; saving that would erase the position we want back.
+    if (!node || node.clientHeight === 0) return
+    setEditorScrollTop(node.scrollTop)
+  }
 
   useEffect(() => {
     const clampWidth = () => {
@@ -63,7 +87,7 @@ export function EditorPanel({ onOpenImport }: { onOpenImport: () => void }) {
         </p>
       </div>
 
-      <div className="editor-panel__body scroll-area">
+      <div className="editor-panel__body scroll-area" ref={scrollRef} onScroll={onScroll}>
         {blank ? (
           <button type="button" className="import-cta" onClick={onOpenImport}>
             <span className="import-cta__icon" aria-hidden="true">
