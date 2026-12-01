@@ -4,6 +4,7 @@
 > 單一任務的細節寫在 `.handoff/<task>.md`，聊天只貼路徑。
 
 ## 現況
+- **2026-12-01 quick fix**（`fix/cv-editor-quickfix-2026-12-01`，未 push）：切換分頁／手機 Edit–Preview 後保留每個 section 的展開狀態與編輯器捲動位置；PDF 匯入改用座標辨識 Split Sidebar、對不上時在 review 用版式選擇器（標推薦）、所有來源文字保證落進某個 section（備援 `Other information`）。
 - 正式站：https://localcvbuilder.com（Cloudflare Worker）**v0.4.1**，Worker `c23af304-dc9c-4d2f-b3ac-d8da5e356e72`，首頁 `index-pLbUalIf.js`；回滾點 `8233ff4e-608a-42ee-a2a9-0147afaa5ccd`。
 - 技術棧：Vite + React + TS、Worker、D1（cv-builder-auth）
 - **2026-11-27 v0.4.1 已上線**（`d741dc9`）：**GitHub／開源全部移除**（repo 維持 private）、**一鍵 Download PDF**（top bar＋preview 各一顆，3× 點陣＋可抽取文字層，五語系 CJK 都抽得出來）。

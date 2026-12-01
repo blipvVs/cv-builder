@@ -764,6 +764,10 @@ export const ko: Dict = {
   'versions.sample': '예시',
   'versions.newBlank': '새 빈 문서',
   'versions.chooseTemplate': '레이아웃 선택',
+  'versions.recommended': '추천',
+  'import.chooseLayout': '가장 비슷한 레이아웃 선택',
+  'import.chooseLayoutLead':
+    '이 파일의 레이아웃은 여덟 가지 중 어느 것과도 정확히 일치하지 않았습니다. 가장 비슷한 것을 고르세요. 어떤 것을 골라도 텍스트는 모두 가져옵니다.',
   'versions.chooseTemplateLead':    '모든 빈 이력서는 8가지 레이아웃 중 하나에서 시작합니다. 고르면 바로 종이에 입력할 수 있습니다.',
   'versions.useTemplate': '이 레이아웃 사용',
   'versions.signInForMore': '이 작업 공간에는 이력서를 1개만 저장할 수 있습니다. 로그인하면 두 번째 이력서를 보관할 수 있습니다.',

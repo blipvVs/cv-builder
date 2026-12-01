@@ -757,6 +757,10 @@ export const zhTW: Dict = {
   'versions.sample': '範例',
   'versions.newBlank': '新空白',
   'versions.chooseTemplate': '先選一個版型',
+  'versions.recommended': '建議',
+  'import.chooseLayout': '選擇最接近的版式',
+  'import.chooseLayoutLead':
+    '這份檔案的版式沒有完全對應到八種其中之一。請選最接近的；不論選哪一個，文字都會全部匯入。',
   'versions.chooseTemplateLead':    '每份空白履歷都從八個版型之一開始。選好後就能直接在紙面上打字。',
   'versions.useTemplate': '使用這個版型',
   'versions.signInForMore': '這個工作區只能放 1 份 CV。登入後就能保留第 2 份。',

@@ -800,6 +800,10 @@ export const en = {
   'versions.sample': 'Sample',
   'versions.newBlank': 'New blank',
   'versions.chooseTemplate': 'Choose a starting layout',
+  'versions.recommended': 'Recommended',
+  'import.chooseLayout': 'Choose the closest layout',
+  'import.chooseLayoutLead':
+    "This file's layout did not match one of the eight exactly. Pick the closest one — all the text is imported either way.",
   'versions.chooseTemplateLead':    'Every blank resume starts from one of the eight layouts. Pick one, then type straight into the page.',
   'versions.useTemplate': 'Use this template',
   'versions.signInForMore': 'Sign in to keep a second CV — this workspace holds one.',

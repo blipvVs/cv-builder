@@ -17,7 +17,7 @@ import { uniqueVersionName } from "@/lib/versionLimits";
 import { toast } from "@/components/ui/toast";
 import { parseResumeFile } from "@/utils/resumeParser";
 import type { ParseResult } from "@/utils/resumeParser";
-import type { ResumeVersion, TemplateId } from "@/types/resume";
+import type { ResumeVersion, TemplateId, ThemeConfig } from "@/types/resume";
 import { useT } from "@/i18n";
 
 type Stage = "idle" | "parsing" | "review" | "error";
@@ -68,6 +68,10 @@ export function ImportDialog({
   const [savedDraftId, setSavedDraftId] = useState<string | null>(null);
   const [draftSaveFailed, setDraftSaveFailed] = useState(false);
   const [templateOpen, setTemplateOpen] = useState(false);
+  const [importTemplateOpen, setImportTemplateOpen] = useState(false);
+  const [recommendedTemplate, setRecommendedTemplate] = useState<TemplateId | null>(null);
+  const [pendingTheme, setPendingTheme] = useState<ThemeConfig | null>(null);
+  const draftSaveStarted = useRef(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const handledRef = useRef<File | null>(null);
   const requestRef = useRef(0);
@@ -112,6 +116,10 @@ export function ImportDialog({
     setConflict(null);
     setSavedDraftId(null);
     setDraftSaveFailed(false);
+    setImportTemplateOpen(false);
+    setRecommendedTemplate(null);
+    setPendingTheme(null);
+    draftSaveStarted.current = false;
     handledRef.current = null;
     if (inputRef.current) inputRef.current.value = "";
   };
@@ -125,6 +133,65 @@ export function ImportDialog({
     }
     if (resetTimerRef.current) clearTimeout(resetTimerRef.current);
     resetTimerRef.current = window.setTimeout(reset, 220);
+  };
+
+  /**
+   * A JSON backup brings its own theme. A PDF/DOCX does not: a confident layout
+   * match is applied silently, and an unmatched one starts from the closest
+   * candidate while the review screen asks which layout to use.
+   */
+  const themeForParsed = (parsed: ParseResult): ThemeConfig => {
+    if (parsed.source === "json") return parsed.theme;
+    return {
+      ...currentTheme,
+      template: parsed.suggestion.applied ?? parsed.suggestion.recommended,
+      pageLimit: 1 as const,
+    };
+  };
+
+  const saveImportDraftOnce = async (
+    parsed: ParseResult,
+    sourceFileName: string,
+    theme: ThemeConfig,
+  ) => {
+    if (draftSaveStarted.current) return;
+    draftSaveStarted.current = true;
+    const targetName = nameFromFile(sourceFileName, parsed, t("import.importedName"));
+    const id = saveImportDraft(parsed.data, theme, targetName, {
+      sourceFileName,
+      sourceType: parsed.source,
+    });
+    // A null id means the draft could not be added at all; allow a retry from
+    // the picker instead of pretending it was saved.
+    if (!id) {
+      draftSaveStarted.current = false;
+      return;
+    }
+    setSavedDraftId(id);
+    const saved = await saveSnapshot();
+    setDraftSaveFailed(!saved);
+  };
+
+  /** The review screen asks only for PDFs whose geometry did not match. */
+  const needsLayoutChoice = (parsed: ParseResult) =>
+    parsed.source === "pdf" &&
+    parsed.layoutHint.hasGeometry &&
+    !parsed.suggestion.confident;
+
+  const applyImportTemplate = (template: TemplateId) => {
+    setImportTemplateOpen(false);
+    const theme: ThemeConfig = { ...(pendingTheme ?? currentTheme), template };
+    setPendingTheme(theme);
+    if (result) void saveImportDraftOnce(result, fileName, theme);
+  };
+
+  const closeImportTemplate = (open: boolean) => {
+    setImportTemplateOpen(open);
+    // Dismissing the picker must still keep the imported text: fall back to
+    // the recommended layout rather than leaving the draft unsaved.
+    if (!open && pendingTheme && result) {
+      void saveImportDraftOnce(result, fileName, pendingTheme);
+    }
   };
 
   const handleFile = async (file: File | undefined) => {
@@ -152,22 +219,17 @@ export function ImportDialog({
         return;
       }
 
-      const theme =
-        parsed.source === "json"
-          ? parsed.theme
-          : { ...currentTheme, pageLimit: 1 as const };
-      const id = saveImportDraft(parsed.data, theme, targetName, {
-        sourceFileName: file.name,
-        sourceType: parsed.source,
-      });
-      // A null id means the draft could not be added to the store at all; do
-      // not write a snapshot that would claim it was saved.
-      if (!id) return;
-      // Mark it saved before the (async) write so the review screen shows the
-      // saved state while the write is still in flight.
-      setSavedDraftId(id);
-      const saved = await saveSnapshot();
-      setDraftSaveFailed(!saved);
+      const theme = themeForParsed(parsed);
+      if (needsLayoutChoice(parsed)) {
+        // Ask before the draft lands: the picker sits on the review screen and
+        // the text is already kept in `result`, so nothing can be lost if the
+        // person closes it (we then save with the recommended layout).
+        setPendingTheme(theme);
+        setRecommendedTemplate(parsed.suggestion.recommended);
+        setImportTemplateOpen(true);
+        return;
+      }
+      await saveImportDraftOnce(parsed, file.name, theme);
     } catch (caught) {
       if (requestId !== requestRef.current) return;
       setError(
@@ -272,9 +334,7 @@ export function ImportDialog({
 
     importResume(
       result.data,
-      result.source === "json"
-        ? result.theme
-        : { ...currentTheme, pageLimit: 1 as const },
+      themeForParsed(result),
       targetName,
       {
         sourceFileName: fileName,
@@ -686,6 +746,15 @@ export function ImportDialog({
         open={templateOpen}
         onOpenChange={setTemplateOpen}
         onPick={createBlank}
+      />
+
+      <TemplatePickerDialog
+        open={importTemplateOpen}
+        onOpenChange={closeImportTemplate}
+        onPick={applyImportTemplate}
+        recommended={recommendedTemplate}
+        title={t("import.chooseLayout")}
+        description={t("import.chooseLayoutLead")}
       />
     </Dialog>
   );

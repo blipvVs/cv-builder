@@ -17,23 +17,33 @@ export function TemplatePickerDialog({
   open,
   onOpenChange,
   onPick,
+  recommended = null,
+  title,
+  description,
 }: {
   open: boolean
   onOpenChange: (open: boolean) => void
   onPick: (template: TemplateId) => void
+  /**
+   * Best candidate for an imported file. Pre-selected and starred; an import
+   * asks because the text is already safe, only the layout is a guess.
+   */
+  recommended?: TemplateId | null
+  title?: string
+  description?: string
 }) {
   const t = useT()
   const [selected, setSelected] = useState<TemplateId | null>(null)
 
   useEffect(() => {
-    if (open) setSelected(null)
-  }, [open])
+    if (open) setSelected(recommended ?? null)
+  }, [open, recommended])
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
-        title={t('versions.chooseTemplate')}
-        description={t('versions.chooseTemplateLead')}
+        title={title ?? t('versions.chooseTemplate')}
+        description={description ?? t('versions.chooseTemplateLead')}
         wide
       >
         <div data-testid="draft-picker">
@@ -57,6 +67,7 @@ export function TemplatePickerDialog({
                     : 'border-line bg-surface-2 hover:border-line-strong hover:bg-surface-3'
                 }`}
                 data-template={template.id}
+                data-recommended={recommended === template.id || undefined}
                 onClick={() => setSelected(template.id)}
               >
                 <span
@@ -72,8 +83,13 @@ export function TemplatePickerDialog({
                   <span className="mt-0.5 block text-[11.5px] leading-relaxed text-ink-2">
                     {templateDescription(t, template.id)}
                   </span>
-                  <span className="mt-1.5 block font-mono text-[9.5px] uppercase tracking-[0.08em] text-ink-3">
+                  <span className="mt-1.5 flex items-center gap-2 font-mono text-[9.5px] uppercase tracking-[0.08em] text-ink-3">
                     {atsLabel(t, template.ats)}
+                    {recommended === template.id ? (
+                      <span className="chip chip--success !py-0 text-[9px] normal-case tracking-normal">
+                        {t('versions.recommended')}
+                      </span>
+                    ) : null}
                   </span>
                 </span>
               </button>
