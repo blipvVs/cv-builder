@@ -78,6 +78,7 @@ const SECTION_ALIASES: Record<string, SectionType> = {
   'skills and tools': 'skills',
   projects: 'projects',
   'selected projects': 'projects',
+  project: 'projects',
   'key projects': 'projects',
   'personal projects': 'projects',
   portfolio: 'projects',
@@ -214,9 +215,24 @@ interface EntryDraft {
 function draftEntries(lines: string[]): EntryDraft[] {
   const entries: EntryDraft[] = []
   let current: EntryDraft | null = null
+  // Short, sentence-less lines seen after a dated entry. In a sidebar CV the
+  // date of an entry can come last, so the next entry's title sits above its
+  // date; those lines belong to the entry the next date opens, not to the
+  // previous entry's bullets.
+  let pendingMeta: string[] = []
   const hasAnyDate = lines.some((line) => RANGE_RE.test(line) || SINGLE_DATE_RE.test(line))
 
+  const flushPending = () => {
+    if (!current || !pendingMeta.length) {
+      pendingMeta = []
+      return
+    }
+    for (const meta of pendingMeta) current.bullets.push({ text: meta, isBullet: false })
+    pendingMeta = []
+  }
+
   const flush = () => {
+    flushPending()
     if (current && (current.heading.length || current.bullets.length)) entries.push(current)
     current = null
   }
@@ -234,6 +250,7 @@ function draftEntries(lines: string[]): EntryDraft[] {
 
     if (isBullet) {
       if (!current) current = { heading: [], bullets: [] }
+      flushPending()
       current.bullets.push({ text, isBullet: true })
       continue
     }
@@ -241,9 +258,12 @@ function draftEntries(lines: string[]): EntryDraft[] {
     if (range || singleDate) {
       if (current && current.heading.length > 0 && !currentHasRange && current.bullets.length === 0) {
         current.heading.push(line)
+        pendingMeta = []
       } else {
+        const carry = pendingMeta
+        pendingMeta = []
         flush()
-        current = { heading: [line], bullets: [] }
+        current = { heading: [...carry, line], bullets: [] }
       }
       continue
     }
@@ -255,9 +275,12 @@ function draftEntries(lines: string[]): EntryDraft[] {
 
     if (currentHasRange) {
       const looksLikeMeta = line.length <= 60 && !/[.!?]$/.test(line)
-      if (current.bullets.length === 0 && current.heading.length < 3 && looksLikeMeta) {
+      if (looksLikeMeta && current.bullets.length === 0 && current.heading.length < 3) {
         current.heading.push(line)
+      } else if (looksLikeMeta) {
+        pendingMeta.push(line)
       } else {
+        flushPending()
         current.bullets.push({ text, isBullet: false })
       }
       continue
@@ -355,6 +378,17 @@ function draftsToItems(entries: EntryDraft[], sectionType: SectionType): ResumeI
       if (sectionType === 'certifications' && !item.endDate) {
         item.endDate = extractSingleDate(headingText)
       }
+      if (sectionType === 'certifications') {
+        // The date belongs in the date field, not repeated inside the issuer
+        // line ("Microsoft · Feb 2026" plus 2026-02 in the date column).
+        const dateText = headingText.match(SINGLE_DATE_RE)?.[0]
+        if (dateText) {
+          item.subtitle = item.subtitle
+            .replace(dateText, '')
+            .replace(/[|·,\s]+$/, '')
+            .trim()
+        }
+      }
       if (sectionType === 'languages') {
         const match = title.match(/^(.*?)\s*[—–-]\s*(.+)$/) ?? title.match(/^(.*?)\s*\(([^)]+)\)\s*$/)
         if (match) {
@@ -365,6 +399,172 @@ function draftsToItems(entries: EntryDraft[], sectionType: SectionType): ResumeI
       return item
     })
     .filter((item) => item.title || item.subtitle || item.description)
+}
+
+/** Is this line a bullet label such as "Scope: …" or "Tech: …"? */
+function isLabelLine(line: string): boolean {
+  return /^[A-Z0-9][^:]{0,60}:/.test(line)
+}
+
+interface ProjectDraft {
+  title: string
+  token: string
+  separator: 'symbol' | 'dash' | 'space' | null
+  subtitle: string
+  company: string
+  location: string
+  body: string[]
+}
+
+const DATE_END = new RegExp(`(?:${DATE_TOKEN}|present|current|now|ongoing)`, 'i')
+const PROJECT_TITLE_MAX = 120
+
+/** Split a project/job heading into its title and trailing date, if any. */
+function splitProjectTitle(
+  line: string,
+): { title: string; token: string; separator: ProjectDraft['separator'] } | null {
+  if (line.length > PROJECT_TITLE_MAX || /[.!?]$/.test(line) || isLabelLine(line)) return null
+  const symbol = line.match(new RegExp(`^(.*?)\\s*[·•|]\\s*(${DATE_END.source})\\s*$`, 'i'))
+  if (symbol) return { title: symbol[1].trim(), token: symbol[2].trim(), separator: 'symbol' }
+  const dash = line.match(new RegExp(`^(.*?)\\s+[–—-]\\s+(${DATE_END.source})\\s*$`, 'i'))
+  if (dash) return { title: dash[1].trim(), token: dash[2].trim(), separator: 'dash' }
+  const space = line.match(new RegExp(`^(.*?)\\s+(${DATE_END.source})\\s*$`, 'i'))
+  if (space) return { title: space[1].trim(), token: space[2].trim(), separator: 'space' }
+  return null
+}
+
+const isCompanyLine = (line: string) =>
+  line.length >= 2 && line.length <= 70 && !/[.!?:]/.test(line) && !/[·•|]/.test(line)
+
+const isLocationLine = (line: string) =>
+  line.length >= 2 && line.length <= 40 && !/[.!?:]/.test(line)
+
+/** Merge wrapped lines, then keep "Tech:" apart from the bullet list. */
+function projectDescription(lines: string[]): string {
+  const blocks: string[] = []
+  for (const line of lines) {
+    const label = isLabelLine(line)
+    const previous = blocks[blocks.length - 1]
+    const previousIsTech = Boolean(previous && /^tech\s*:/i.test(previous))
+    if (previous && !previousIsTech && !/[.!?:]$/.test(previous) && !label) {
+      blocks[blocks.length - 1] = `${previous} ${line}`
+    } else {
+      blocks.push(line)
+    }
+  }
+  const tech = blocks.filter((line) => /^tech\s*:/i.test(line))
+  const bullets = blocks.filter((line) => !/^tech\s*:/i.test(line))
+  const html: string[] = tech.map((line) => `<p>${escapeHtml(line)}</p>`)
+  if (bullets.length) {
+    html.push(`<ul>${bullets.map((line) => `<li>${escapeHtml(line)}</li>`).join('')}</ul>`)
+  }
+  return html.join('')
+}
+
+/**
+ * A projects block very often contains several projects with no date of their
+ * own, separated only by "Tech:" lines, and it can also hide a job whose role
+ * sits after the projects of the previous employer ("Programmer Jul 2022" then
+ * company and city). Grouping them keeps one bullet set per project instead of
+ * turning every wrapped line into an item, and the job is handed back to the
+ * experience section.
+ */
+function parseProjectBlock(lines: string[]): { items: ResumeItem[]; jobs: ResumeItem[] } {
+  const drafts: ProjectDraft[] = []
+  let current: ProjectDraft | null = null
+
+  const start = (
+    title: string,
+    token: string,
+    separator: ProjectDraft['separator'],
+  ): ProjectDraft => {
+    const draft: ProjectDraft = {
+      title,
+      token,
+      separator,
+      subtitle: '',
+      company: '',
+      location: '',
+      body: [],
+    }
+    drafts.push(draft)
+    return draft
+  }
+
+  for (const rawLine of lines) {
+    const line = rawLine.trim()
+    if (!line) continue
+    const titled = splitProjectTitle(line)
+    if (titled) {
+      current = start(titled.title, titled.token, titled.separator)
+      continue
+    }
+    if (!current) {
+      current = start(line, '', null)
+      continue
+    }
+    const jobCandidate =
+      current.separator === 'space' &&
+      Boolean(current.token) &&
+      !/present|current|now|ongoing/i.test(current.token)
+    if (jobCandidate && !current.company && isCompanyLine(line)) {
+      current.company = line
+      continue
+    }
+    if (jobCandidate && current.company && !current.location && isLocationLine(line)) {
+      current.location = line
+      continue
+    }
+    if (
+      !current.subtitle &&
+      !current.body.length &&
+      !isLabelLine(line) &&
+      !/[.!?]$/.test(line) &&
+      line.length <= PROJECT_TITLE_MAX
+    ) {
+      current.subtitle = line.replace(/[\s·•|]+$/, '')
+      continue
+    }
+    current.body.push(line)
+  }
+
+  const items: ResumeItem[] = []
+  const jobs: ResumeItem[] = []
+  for (const draft of drafts) {
+    if (!draft.title) continue
+    const isJob =
+      draft.separator === 'space' && Boolean(draft.token) && Boolean(draft.company)
+    const description = projectDescription(draft.body)
+    const ongoing = /present|current|now|ongoing/i.test(draft.token)
+    const storedDate = draft.token && !ongoing ? toStoredDate(draft.token) : ''
+
+    if (isJob) {
+      const subtitle = [draft.company, draft.location].filter(Boolean).join(' · ')
+      jobs.push(
+        createItem({
+          title: draft.title,
+          subtitle,
+          location: draft.location,
+          startDate: storedDate,
+          // A role that only prints a start month is still the current job.
+          current: Boolean(storedDate),
+          description,
+        }),
+      )
+      continue
+    }
+
+    items.push(
+      createItem({
+        title: draft.title,
+        subtitle: draft.subtitle,
+        startDate: storedDate,
+        current: ongoing,
+        description,
+      }),
+    )
+  }
+  return { items, jobs }
 }
 
 function escapeHtml(text: string) {
@@ -398,14 +598,29 @@ function parseSummary(lines: string[]): string {
 function parseSkillGroups(lines: string[]): ResumeItem[] {
   const groups: ResumeItem[] = []
   const looseSkills: string[] = []
+  let open: ResumeItem | null = null
   for (const rawLine of lines) {
     const line = rawLine.trim()
     if (!line) continue
+    // A label on its own line ("Languages:", "Frameworks :") opens the group
+    // whose chips follow; without this the label became a skill of its own and
+    // every chip after it collapsed into one "Core Skills" bucket.
+    const labelOnly = line.match(/^([^:]{2,48}?)\s*:\s*$/)
+    if (labelOnly) {
+      open = createItem({ title: labelOnly[1].trim() })
+      groups.push(open)
+      continue
+    }
     const colon = line.match(/^([^:]{2,48}):\s*(.+)$/)
     if (colon) {
       const group = createItem({ title: colon[1].trim() })
       group.skills = splitSkills(colon[2])
       groups.push(group)
+      open = group
+      continue
+    }
+    if (open) {
+      open.skills.push(...splitSkills(line))
     } else {
       looseSkills.push(...line.split(/\s*[,•|·]\s*/).filter(Boolean))
     }
@@ -421,21 +636,33 @@ function parseSkillGroups(lines: string[]): ResumeItem[] {
 const LEVELS: SkillLevel[] = ['beginner', 'intermediate', 'advanced', 'expert']
 
 function splitSkills(value: string) {
-  return value
+  const tokens = value
     .split(/\s*[,•|·;]\s*/)
     .map((token) => token.trim())
     .filter(Boolean)
-    .map((token) => {
-      const levelMatch = token.match(/^(.*?)\s*\(([^)]+)\)$/)
-      const level = levelMatch
-        ? LEVELS.find((entry) => levelMatch[2].toLowerCase().includes(entry))
-        : undefined
-      return {
-        id: uid('skill'),
-        name: cleanSkillName(levelMatch ? levelMatch[1] : token),
-        level: (level ?? 'hidden') as SkillLevel,
-      }
+
+  const skills: { id: string; name: string; level: SkillLevel }[] = []
+  for (const token of tokens) {
+    const levelName = token.toLowerCase().replace(/[^a-z]/g, '')
+    // "Python · beginner" splits into two tokens; the level belongs to the
+    // chip before it, not to a skill literally named "beginner".
+    if (LEVELS.includes(levelName as SkillLevel) && skills.length) {
+      skills[skills.length - 1].level = levelName as SkillLevel
+      continue
+    }
+    const levelMatch = token.match(/^(.*?)\s*\(([^)]+)\)$/)
+    const level = levelMatch
+      ? LEVELS.find((entry) => levelMatch[2].toLowerCase().includes(entry))
+      : undefined
+    // "SQL(ORM)" and "Vue(2/3)" are names, not proficiency levels; only strip
+    // the parentheses when they actually spell a level.
+    skills.push({
+      id: uid('skill'),
+      name: cleanSkillName(level && levelMatch ? levelMatch[1] : token),
+      level: (level ?? 'hidden') as SkillLevel,
     })
+  }
+  return skills
 }
 
 function cleanSkillName(name: string) {
@@ -505,10 +732,18 @@ function parsePersonal(headerLines: string[], warnings: MessageKey[]): PersonalD
     if (digits.length >= 8 && digits.length <= 15) personal.phone = phoneMatch[0].trim()
   }
 
-  const locationMatch = stripped.match(
-    /\b[A-Z][\p{L}.'-]+(?:\s+[A-Z][\p{L}.'-]+)*,\s*(?:[A-Z]{2}|[A-Z][\p{L}.'-]+(?:\s+[A-Z][\p{L}.'-]+)*)\b/u,
-  )
-  if (locationMatch && locationMatch[0].length < 60) personal.location = locationMatch[0].trim()
+  // Location is matched line by line: joining the lines first let a name and a
+  // city on neighbouring lines merge into one bogus location.
+  for (const line of lines) {
+    const candidate = line.match(/^[A-Z][\p{L}.'-]+(?:\s+[\p{L}.'-]+)*,\s*\S.*$/u)
+    if (!candidate) continue
+    const value = candidate[0].trim()
+    if (value.length >= 60) continue
+    if (/\d|@|https?:|www\./i.test(value)) continue
+    if (personal.fullName && value.includes(personal.fullName)) continue
+    personal.location = value
+    break
+  }
 
   const phoneDigits = personal.phone.replace(/\D/g, '')
   const headlineCandidate = lines.find((line) => {
@@ -537,7 +772,15 @@ function splitBlocks(lines: ParsedLine[]): Block[] {
   const blocks: Block[] = [{ type: 'header', title: '', lines: [] }]
   for (const line of lines) {
     const header = detectHeader(line.text)
-    if (header) {
+    // Inside a skills block a bare "Languages:" / "Frameworks :" is a group
+    // label, not the start of a new section (sidebars label their chip stacks
+    // that way).
+    const current = blocks[blocks.length - 1]
+    const isSkillGroupLabel =
+      header !== null &&
+      current.type === 'skills' &&
+      /^[^:]{2,48}?\s*:\s*$/.test(line.text.trim())
+    if (header && !isSkillGroupLabel) {
       blocks.push({ type: header.type, title: header.title, lines: [] })
     } else {
       blocks[blocks.length - 1].lines.push(line.text)
@@ -567,7 +810,7 @@ export function parseResumeText(
       .map<GeometryCell>((line) => ({
         text: line.text,
         x: line.x,
-        width: 0,
+        width: line.width ?? 0,
         y: line.y,
         page: line.page,
         pageWidth: line.pageWidth ?? 0,
@@ -580,6 +823,10 @@ export function parseResumeText(
 
   const sections: ResumeSection[] = []
   let itemCount = 0
+  // Roles found inside a projects block (usually the next job, printed after
+  // the previous employer's projects) are re-attached to Work Experience once
+  // every block has been read, so they keep their place at the end of it.
+  const pendingJobs: ResumeItem[] = []
 
   for (const block of blocks) {
     if (block.type === 'header') continue
@@ -603,17 +850,42 @@ export function parseResumeText(
     }
 
     if (block.type === 'languages') {
-      const items = contentLines.map((line) => {
+      const items: ResumeItem[] = []
+      for (const line of contentLines) {
+        const levelOnly = line.match(/^[—–-]\s*(.+)$/)
+        // "English" and "— Fluent" are separate text lines in a sidebar; the
+        // dash line is the level of the language above it.
+        if (levelOnly && items.length) {
+          if (!items[items.length - 1].subtitle) items[items.length - 1].subtitle = levelOnly[1].trim()
+          continue
+        }
         const [name, ...rest] = line.split(/\s+[—–-]\s+/)
         const parenthetical = name.match(/^(.*?)\s*\(([^)]+)\)\s*$/)
         const title = (parenthetical ? parenthetical[1] : name).trim()
         const level = parenthetical ? parenthetical[2].trim() : rest.join(' — ').replace(/^[-—–\s]+/, '').trim()
-        return createItem({ title, subtitle: level })
-      })
+        items.push(createItem({ title, subtitle: level }))
+      }
       const filtered = items.filter((entry) => entry.title)
       if (!filtered.length) continue
       sections.push(createSection('languages', 'Languages', { items: filtered }))
       itemCount += filtered.length
+      continue
+    }
+
+    if (block.type === 'projects') {
+      const parsed = parseProjectBlock(block.lines)
+      if (parsed.items.length) {
+        // Several "Projects"/"Project" headings in one CV describe one section;
+        // keep them together instead of creating a section per heading.
+        let section = sections.find((entry) => entry.type === 'projects')
+        if (!section) {
+          section = createSection('projects', block.title || defaultTitleFor('projects'), { items: [] })
+          sections.push(section)
+        }
+        section.items.push(...parsed.items)
+        itemCount += parsed.items.length
+      }
+      pendingJobs.push(...parsed.jobs)
       continue
     }
 
@@ -624,6 +896,17 @@ export function parseResumeText(
     if (block.type === 'custom') section.layout = 'timeline'
     sections.push(section)
     itemCount += items.length
+  }
+
+  if (pendingJobs.length) {
+    let experience = sections.find((entry) => entry.type === 'experience')
+    if (!experience) {
+      experience = createSection('experience', defaultTitleFor('experience'), { items: [] })
+      const at = sections.findIndex((entry) => entry.type === 'projects')
+      sections.splice(at < 0 ? sections.length : at, 0, experience)
+    }
+    experience.items.push(...pendingJobs)
+    itemCount += pendingJobs.length
   }
 
   if (!sections.length) {
@@ -727,6 +1010,7 @@ function outputText(personal: PersonalDetails, sections: ResumeSection[]): strin
         item.endDate,
         item.description,
         ...item.skills.map((skill) => skill.name),
+        ...item.skills.map((skill) => skill.level),
       )
     }
   }
@@ -748,6 +1032,9 @@ function recoverMissingLines(
   for (const line of lines) {
     const text = line.text.trim()
     if (!text) continue
+    // A heading is not "lost" just because its singular/plural differs from
+    // the section title it produced (a "Project" heading becomes "Projects").
+    if (detectHeader(text)) continue
     const tokens = comparisonTokens(text).filter((token) => token.length >= 2 && !MONTH_TOKENS.has(token))
     if (!tokens.length) continue
     if (tokens.every((token) => known.has(token))) continue
@@ -780,15 +1067,74 @@ function defaultTitleFor(type: SectionType) {
   return titles[type]
 }
 
-function joinCells(cells: GeometryCell[]): string {
+function joinCells(cells: GeometryCell[], chipMode = false): string {
   let line = ''
   let previousEnd = -Infinity
   for (const cell of cells) {
-    if (line && cell.x - previousEnd > 2) line += ' '
+    if (line) {
+      const gap = cell.x - previousEnd
+      // In a rail each skill is its own cell with a visible gap between them;
+      // a plain space would merge "TypeScript SQL Python" into one skill. The
+      // "·" separator is split again when skills are read.
+      line += chipMode && gap > 4 ? ' · ' : ' '
+    }
     line += cell.text
     previousEnd = cell.x + cell.width
   }
   return line.replace(/\s+/g, ' ').trim()
+}
+
+export function linesFromPdfPages(pages: GeometryCell[][], widths: number[]): ParsedLine[] {
+  const columns = detectColumns(pages.flat())
+  const output: ParsedLine[] = []
+
+  pages.forEach((cells, index) => {
+    const pageNumber = index + 1
+    const rows = new Map<number, GeometryCell[]>()
+    for (const cell of cells) {
+      const key = Math.round(cell.y / 3)
+      const row = rows.get(key) ?? []
+      row.push(cell)
+      rows.set(key, row)
+    }
+
+    const sortedKeys = [...rows.keys()].sort((a, b) => b - a)
+    for (const key of sortedKeys) {
+      const row = rows.get(key)!.sort((a, b) => a.x - b.x)
+      const groups: GeometryCell[][] = []
+      if (columns) {
+        const left = row.filter((cell) => cell.x < columns.splitX)
+        const right = row.filter((cell) => cell.x >= columns.splitX)
+        if (left.length) groups.push(left)
+        if (right.length) groups.push(right)
+      } else {
+        groups.push(row)
+      }
+      for (const group of groups) {
+        const rail =
+          columns !== null &&
+          (columns.railSide === 'left'
+            ? group[0].x < columns.splitX
+            : group[0].x >= columns.splitX)
+        const text = joinCells(group, rail)
+        if (!text) continue
+        const right = Math.max(...group.map((cell) => cell.x + cell.width))
+        output.push({
+          text,
+          x: group[0].x,
+          y: group[0].y,
+          page: pageNumber,
+          pageWidth: widths[index],
+          width: Math.max(0, right - group[0].x),
+        })
+      }
+    }
+    if (pageNumber < pages.length) {
+      output.push({ text: '', x: 0, y: 0, page: pageNumber, pageWidth: widths[index] })
+    }
+  })
+
+  return output
 }
 
 async function extractPdfLines(file: File): Promise<ParsedLine[]> {
@@ -826,55 +1172,7 @@ async function extractPdfLines(file: File): Promise<ParsedLine[]> {
   }
 
   await document.destroy()
-
-  // A split-sidebar PDF puts the rail and the body on the same baseline. The
-  // old extractor glued both cells into one line ("Skills Experience"), which
-  // both corrupted the text and hid the section structure. With a detected
-  // column split each side becomes its own line, so nothing is concatenated
-  // and the parser can still read it.
-  const columns = detectColumns(pages.flat())
-  const output: ParsedLine[] = []
-
-  pages.forEach((cells, index) => {
-    const pageNumber = index + 1
-    const rows = new Map<number, GeometryCell[]>()
-    for (const cell of cells) {
-      const key = Math.round(cell.y / 3)
-      const row = rows.get(key) ?? []
-      row.push(cell)
-      rows.set(key, row)
-    }
-
-    const sortedKeys = [...rows.keys()].sort((a, b) => b - a)
-    for (const key of sortedKeys) {
-      const row = rows.get(key)!.sort((a, b) => a.x - b.x)
-      const groups: GeometryCell[][] = []
-      if (columns) {
-        const left = row.filter((cell) => cell.x < columns.splitX)
-        const right = row.filter((cell) => cell.x >= columns.splitX)
-        if (left.length) groups.push(left)
-        if (right.length) groups.push(right)
-      } else {
-        groups.push(row)
-      }
-      for (const group of groups) {
-        const text = joinCells(group)
-        if (!text) continue
-        output.push({
-          text,
-          x: group[0].x,
-          y: group[0].y,
-          page: pageNumber,
-          pageWidth: widths[index],
-        })
-      }
-    }
-    if (pageNumber < document.numPages) {
-      output.push({ text: '', x: 0, y: 0, page: pageNumber, pageWidth: widths[index] })
-    }
-  })
-
-  return output
+  return linesFromPdfPages(pages, widths)
 }
 
 async function extractDocxLines(file: File): Promise<string[]> {

@@ -1,0 +1,112 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 5 0 R >> >> /Contents 4 0 R >>
+endobj
+4 0 obj
+<< /Length 5155 >>
+stream
+BT /F1 10 Tf 1 0 0 1 27 816 Tm (jordan.lake@example.com) Tj ET
+BT /F1 10 Tf 1 0 0 1 27 804 Tm (+61 400 123 456) Tj ET
+BT /F1 10 Tf 1 0 0 1 27 792 Tm (Melbourne, Victoria, Australia) Tj ET
+BT /F1 10 Tf 1 0 0 1 27 780 Tm (linkedin.com/in/jordan-lake) Tj ET
+BT /F1 10 Tf 1 0 0 1 27 768 Tm (github.com/jordanlake) Tj ET
+BT /F1 10 Tf 1 0 0 1 224 800 Tm (Jordan Lake) Tj ET
+BT /F1 10 Tf 1 0 0 1 224 782 Tm (Platform Engineer) Tj ET
+BT /F1 10 Tf 1 0 0 1 224 760 Tm (PROFESSIONAL SUMMARY) Tj ET
+BT /F1 10 Tf 1 0 0 1 224 742 Tm (Platform engineer with six years building reliable backend services for) Tj ET
+BT /F1 10 Tf 1 0 0 1 224 728 Tm (payment platforms. Comfortable owning a service end to end and pairing) Tj ET
+BT /F1 10 Tf 1 0 0 1 224 714 Tm (with product teams on delivery.) Tj ET
+BT /F1 10 Tf 1 0 0 1 224 700 Tm (Also mentors two engineers and reviews design documents for the wider team.) Tj ET
+BT /F1 10 Tf 1 0 0 1 224 680 Tm (WORK EXPERIENCE) Tj ET
+BT /F1 10 Tf 1 0 0 1 224 662 Tm (Staff Platform Engineer) Tj ET
+BT /F1 10 Tf 1 0 0 1 495 662 Tm (Mar 2021 - Present) Tj ET
+BT /F1 10 Tf 1 0 0 1 224 648 Tm (Northwind Systems) Tj ET
+BT /F1 10 Tf 1 0 0 1 224 634 Tm (Remote) Tj ET
+BT /F1 10 Tf 1 0 0 1 232 618 Tm (Owned the ledger import pipeline and cut settlement failures by half.) Tj ET
+BT /F1 10 Tf 1 0 0 1 232 604 Tm (Introduced schema checks that caught bad upstream data before release.) Tj ET
+BT /F1 10 Tf 1 0 0 1 224 588 Tm (Projects) Tj ET
+BT /F1 10 Tf 1 0 0 1 224 572 Tm (Ledger Import Service - Feb 2024) Tj ET
+BT /F1 10 Tf 1 0 0 1 224 558 Tm (Tech: Node.js, PostgreSQL, Queue) Tj ET
+BT /F1 10 Tf 1 0 0 1 232 544 Tm (Rebuilt the importer around a queue with retries and dead-letter handling.) Tj ET
+BT /F1 10 Tf 1 0 0 1 232 530 Tm (Cut replay failures from three percent to point two with idempotent writes.) Tj ET
+BT /F1 10 Tf 1 0 0 1 224 516 Tm (Queue Dashboard - Mar 2023) Tj ET
+BT /F1 10 Tf 1 0 0 1 224 502 Tm (Tech: React, TypeScript, Charts) Tj ET
+BT /F1 10 Tf 1 0 0 1 232 488 Tm (Shipped an operator view showing queue depth and stuck messages.) Tj ET
+BT /F1 10 Tf 1 0 0 1 224 470 Tm (Senior Backend Engineer Apr 2019) Tj ET
+BT /F1 10 Tf 1 0 0 1 224 456 Tm (Blue Harbour) Tj ET
+BT /F1 10 Tf 1 0 0 1 224 442 Tm (Sydney) Tj ET
+BT /F1 10 Tf 1 0 0 1 232 428 Tm (Built the first version of the ledger importer and its reporting jobs.) Tj ET
+BT /F1 10 Tf 1 0 0 1 232 414 Tm (Supported the migration from cron jobs to the queue-based runner.) Tj ET
+BT /F1 10 Tf 1 0 0 1 224 398 Tm (Project) Tj ET
+BT /F1 10 Tf 1 0 0 1 224 384 Tm (Data Migration Playbook) Tj ET
+BT /F1 10 Tf 1 0 0 1 224 370 Tm (Internal runbook for moving legacy exports) Tj ET
+BT /F1 10 Tf 1 0 0 1 224 356 Tm (Tech: SQL, Python) Tj ET
+BT /F1 10 Tf 1 0 0 1 232 342 Tm (Documented the rollback steps used in three migrations.) Tj ET
+BT /F1 10 Tf 1 0 0 1 224 326 Tm (Projects) Tj ET
+BT /F1 10 Tf 1 0 0 1 224 312 Tm (Metrics Explorer Present) Tj ET
+BT /F1 10 Tf 1 0 0 1 224 298 Tm (Personal dashboard for service metrics) Tj ET
+BT /F1 10 Tf 1 0 0 1 224 284 Tm (Tech: React, TypeScript) Tj ET
+BT /F1 10 Tf 1 0 0 1 232 270 Tm (Rendered charts from the same tracing data the toolkit emits.) Tj ET
+BT /F1 10 Tf 1 0 0 1 19 700 Tm (EDUCATION) Tj ET
+BT /F1 10 Tf 1 0 0 1 19 682 Tm (Master of Software Engineering) Tj ET
+BT /F1 10 Tf 1 0 0 1 19 668 Tm (Riverside University) Tj ET
+BT /F1 10 Tf 1 0 0 1 19 654 Tm (Melbourne) Tj ET
+BT /F1 10 Tf 1 0 0 1 19 640 Tm (Feb 2018 - Nov 2019) Tj ET
+BT /F1 10 Tf 1 0 0 1 19 620 Tm (Bachelor of Computer Science) Tj ET
+BT /F1 10 Tf 1 0 0 1 19 606 Tm (Northgate University) Tj ET
+BT /F1 10 Tf 1 0 0 1 19 592 Tm (Sydney) Tj ET
+BT /F1 10 Tf 1 0 0 1 19 578 Tm (Feb 2014 - Nov 2017) Tj ET
+BT /F1 10 Tf 1 0 0 1 19 550 Tm (SKILLS) Tj ET
+BT /F1 10 Tf 1 0 0 1 19 532 Tm (Languages:) Tj ET
+BT /F1 10 Tf 1 0 0 1 22 518 Tm (Python) Tj ET
+BT /F1 10 Tf 1 0 0 1 66 518 Tm (Go) Tj ET
+BT /F1 10 Tf 1 0 0 1 92 518 Tm (SQL) Tj ET
+BT /F1 10 Tf 1 0 0 1 124 518 Tm (advanced) Tj ET
+BT /F1 10 Tf 1 0 0 1 19 504 Tm (Frameworks:) Tj ET
+BT /F1 10 Tf 1 0 0 1 22 490 Tm (React) Tj ET
+BT /F1 10 Tf 1 0 0 1 72 490 Tm (Vue) Tj ET
+BT /F1 10 Tf 1 0 0 1 110 490 Tm (Redux) Tj ET
+BT /F1 10 Tf 1 0 0 1 150 490 Tm (Vite) Tj ET
+BT /F1 10 Tf 1 0 0 1 22 476 Tm (Node.js) Tj ET
+BT /F1 10 Tf 1 0 0 1 70 476 Tm (Fastify) Tj ET
+BT /F1 10 Tf 1 0 0 1 120 476 Tm (Redis) Tj ET
+BT /F1 10 Tf 1 0 0 1 19 462 Tm (Tools & Platforms:) Tj ET
+BT /F1 10 Tf 1 0 0 1 22 448 Tm (Docker) Tj ET
+BT /F1 10 Tf 1 0 0 1 72 448 Tm (Git) Tj ET
+BT /F1 10 Tf 1 0 0 1 104 448 Tm (CI/CD) Tj ET
+BT /F1 10 Tf 1 0 0 1 19 420 Tm (CERTIFICATIONS) Tj ET
+BT /F1 10 Tf 1 0 0 1 19 402 Tm (Cloud Architect) Tj ET
+BT /F1 10 Tf 1 0 0 1 19 388 Tm (Example Cloud) Tj ET
+BT /F1 10 Tf 1 0 0 1 19 374 Tm (Mar 2023) Tj ET
+BT /F1 10 Tf 1 0 0 1 19 356 Tm (Kubernetes Administrator) Tj ET
+BT /F1 10 Tf 1 0 0 1 19 342 Tm (Example Foundation) Tj ET
+BT /F1 10 Tf 1 0 0 1 19 328 Tm (Jul 2022) Tj ET
+BT /F1 10 Tf 1 0 0 1 19 300 Tm (LANGUAGES) Tj ET
+BT /F1 10 Tf 1 0 0 1 19 282 Tm (English) Tj ET
+BT /F1 10 Tf 1 0 0 1 19 268 Tm (- Native) Tj ET
+BT /F1 10 Tf 1 0 0 1 19 254 Tm (French) Tj ET
+BT /F1 10 Tf 1 0 0 1 19 240 Tm (- Conversational) Tj ET
+endstream
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000247 00000 n 
+0000005454 00000 n 
+trailer
+<< /Size 6 /Root 1 0 R >>
+startxref
+5551
+%%EOF

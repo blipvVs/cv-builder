@@ -108,3 +108,6 @@
 - 驗證：`typecheck`／`typecheck:worker`／`build` 全綠；5 份字典 815 key 對齊；v0.3 十條 E2E 21/25（4 條為測試定位器問題）；`/api/cv*` 實跑 404、頁面載入 0 筆請求。
 - 未套用 migration 0002（`cv_documents` 不再需要）；正式站部署後要複驗 #4／#5。
 - 待辦：測試上線更新 22 條寫死舊行為的舊 spec（登入牆、30 份上限、直接建立空白、JSON 匯出）；業主 dashboard 關 RUM。
+
+## 2026-12-02 07:xx 更新（真實 split-sidebar PDF 匯入）
+- `fix/import-layout-real-pdf`：`detectColumns` 改空白帶偵測（cell `[x,x+width]` 佔用剖面），技能 chip rail 不再因起始 x 太密而漏判；`ParsedLine` 帶 width 讓第二次偵測一致；Skills 群組標籤、level、學歷日期在下方的 entry 邊界、Languages 兩行合併一起修好。真檔自動套 Split Sidebar、Summary 有內容、Skills 3 組在左欄、0 文字遺失。Chromium 277 passed / 29 skipped / 0 failed。

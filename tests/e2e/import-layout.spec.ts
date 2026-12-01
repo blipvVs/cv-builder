@@ -58,6 +58,88 @@ const UNMATCHED_TEXT = [
   'Available on request',
 ]
 
+/**
+ * real-world-sidebar.pdf has the shape that broke in production: rail chips at
+ * many different x positions, a ~55pt gutter, dates printed under their titles
+ * and a section heading ("Projects") in the middle of the body. Every word in
+ * this list is invented.
+ */
+const REAL_WORLD_TEXT = [
+  'Jordan Lake',
+  'Platform Engineer',
+  'jordan.lake@example.com',
+  '+61 400 123 456',
+  'Melbourne Victoria Australia',
+  'linkedin.com/in/jordan-lake',
+  'github.com/jordanlake',
+  'Professional Summary',
+  'Platform engineer with six years building reliable backend services',
+  'payment platforms Comfortable owning a service end to end',
+  'Also mentors two engineers and reviews design documents',
+  'Work Experience',
+  'Staff Platform Engineer',
+  'Northwind Systems',
+  'Remote',
+  'Owned the ledger import pipeline and cut settlement failures by half',
+  'Introduced schema checks that caught bad upstream data before release',
+  'Ledger Import Service',
+  'Tech Node.js PostgreSQL Queue',
+  'Rebuilt the importer around a queue with retries and dead-letter handling',
+  'Cut replay failures from three percent to point two with idempotent writes',
+  'Queue Dashboard',
+  'Tech React TypeScript Charts',
+  'Shipped an operator view showing queue depth and stuck messages',
+  'Senior Backend Engineer',
+  'Blue Harbour',
+  'Sydney',
+  'Built the first version of the ledger importer and its reporting jobs',
+  'Supported the migration from cron jobs to the queue-based runner',
+  'Data Migration Playbook',
+  'Internal runbook for moving legacy exports',
+  'Tech SQL Python',
+  'Documented the rollback steps used in three migrations',
+  'Metrics Explorer',
+  'Personal dashboard for service metrics',
+  'Rendered charts from the same tracing data the toolkit emits',
+  'Education',
+  'Master of Software Engineering',
+  'Riverside University',
+  '2018',
+  '2019',
+  'Bachelor of Computer Science',
+  'Northgate University',
+  '2014',
+  '2017',
+  'Skills',
+  'Languages',
+  'Python',
+  'Go',
+  'SQL',
+  'Frameworks',
+  'React',
+  'Vue',
+  'Redux',
+  'Vite',
+  'Node.js',
+  'Fastify',
+  'Redis',
+  'Tools & Platforms',
+  'Docker',
+  'Git',
+  'CI/CD',
+  'Certifications',
+  'Cloud Architect',
+  'Example Cloud',
+  'Kubernetes Administrator',
+  'Example Foundation',
+  '2023',
+  '2022',
+  'English',
+  'Native',
+  'French',
+  'Conversational',
+]
+
 async function openEditor(page: Page) {
   await stubSignedInSession(page)
   await page.goto('/app', { waitUntil: 'domcontentloaded' })
@@ -81,7 +163,9 @@ async function upload(page: Page, name: string) {
   })
 }
 
-/** Stored workspace, flattened to text so sections cannot hide a lost word. */
+/**
+ * Stored workspace, flattened to text so sections cannot hide a lost word.
+ */
 async function storedText(page: Page): Promise<string> {
   return page.evaluate(async (databaseName) => {
     return new Promise<string>((resolve) => {
@@ -106,6 +190,28 @@ async function storedText(page: Page): Promise<string> {
       }
     })
   }, STUB_DATABASE)
+}
+
+interface StoredItem {
+  title: string
+  subtitle: string
+  description: string
+  startDate: string
+  endDate: string
+  current: boolean
+}
+
+interface StoredSection {
+  type: string
+  title: string
+  content: string
+  items: StoredItem[]
+}
+
+function activeSections(stored: string): StoredSection[] {
+  const state = JSON.parse(stored)
+  const version = state.versions.find((entry: { id: string }) => entry.id === state.activeVersionId)
+  return version.data.sections as StoredSection[]
 }
 
 function normalize(text: string) {
@@ -189,5 +295,86 @@ test.describe('PDF import keeps the source layout and all of its text', () => {
 
     expectWords(await storedText(page), UNMATCHED_TEXT)
     await guard.assertClean('PDF layout import')
+  })
+
+  test('real-world-sidebar.pdf is applied without asking and keeps its sections', async ({ page }) => {
+    test.setTimeout(120_000)
+    const guard = await attachConsoleGuard(page)
+    await openEditor(page)
+    const dialog = await openImporter(page)
+    await upload(page, 'real-world-sidebar.pdf')
+
+    await expect(dialog.getByText('Jordan Lake', { exact: false })).toBeVisible({ timeout: 30_000 })
+    // The gutter is real even though the chips start at a dozen x positions,
+    // so the review screen must not ask which layout to use.
+    await expect(page.locator('[data-testid="draft-picker"]')).toHaveCount(0)
+
+    await dialog
+      .getByRole('button', { name: /Open draft & continue|Import & save draft/ })
+      .click()
+    await expect(dialog).toBeHidden()
+
+    await expect(page.locator('.doc--sidebar').first()).toBeVisible({ timeout: 20_000 })
+
+    const stored = await storedText(page)
+    expectWords(stored, REAL_WORLD_TEXT)
+
+    // The summary survives, the three skill groups survive, and nothing had to
+    // be pushed into an "Other information" bucket.
+    expect(stored).toContain('Platform engineer with six years')
+    expect(stored).toContain('Frameworks')
+    expect(stored).toContain('Tools & Platforms')
+    expect(stored).toContain('Kubernetes Administrator')
+    expect(stored).not.toContain('Other information')
+
+    const sections = activeSections(stored)
+    const ofType = (type: string) => sections.filter((section) => section.type === type)
+
+    // Two roles: the second one is printed below the projects and used to be
+    // swallowed by them.
+    const experience = ofType('experience')
+    expect(experience).toHaveLength(1)
+    expect(experience[0].items.map((item) => item.title)).toEqual([
+      'Staff Platform Engineer',
+      'Senior Backend Engineer',
+    ])
+    expect(experience[0].items[1].subtitle).toBe('Blue Harbour · Sydney')
+    expect(experience[0].items[1].startDate).toBe('2019-04')
+    expect(experience[0].items[1].current).toBe(true)
+
+    // Three headings, one section, four projects; each keeps its Tech line and
+    // all of its bullets together.
+    const projects = ofType('projects')
+    expect(projects).toHaveLength(1)
+    expect(projects[0].items.map((item) => item.title)).toEqual([
+      'Ledger Import Service',
+      'Queue Dashboard',
+      'Data Migration Playbook',
+      'Metrics Explorer',
+    ])
+    expect(projects[0].items[0].startDate).toBe('2024-02')
+    expect(projects[0].items[0].description).toContain('Tech: Node.js, PostgreSQL, Queue')
+    expect(projects[0].items[0].description).toContain('Rebuilt the importer around a queue')
+    expect(projects[0].items[0].description).toContain('Cut replay failures')
+    expect(projects[0].items[3].current).toBe(true)
+    expect(projects[0].items[2].description).toContain('Tech: SQL, Python')
+
+    // A certificate's date lives in the date field only, never repeated in the
+    // issuer line.
+    const certifications = ofType('certifications')[0].items
+    expect(certifications).toHaveLength(2)
+    for (const certificate of certifications) expect(certificate.subtitle).not.toMatch(/20\d\d/)
+
+    expect(ofType('education')[0].items).toHaveLength(2)
+    expect(ofType('skills')[0].items).toHaveLength(3)
+    expect(ofType('languages')[0].items).toHaveLength(2)
+
+    // Skills live in the rail, not under the body content.
+    const rail = page.locator('.doc--sidebar .doc-rail').first()
+    await expect(rail.getByText('Python', { exact: false })).toBeVisible()
+    await expect(rail.getByText('Docker', { exact: false })).toBeVisible()
+    await expect(page.locator('.doc--sidebar .doc-main').first()).toContainText('Staff Platform Engineer')
+
+    await guard.assertClean('real-world PDF import')
   })
 })

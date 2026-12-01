@@ -12,6 +12,12 @@ export interface ParsedLine {
   page: number
   /** Printable width of the page the line sits on; 0 when unknown. */
   pageWidth?: number
+  /**
+   * Measured width of the line. PDF lines carry the extent their cells cover,
+   * so a later pass can rebuild the occupied columns without the raw cells.
+   * Zero or missing means "no geometry" (DOCX/text).
+   */
+  width?: number
 }
 
 /** A cell of raw text before row grouping. */
@@ -59,41 +65,64 @@ export interface TemplateSuggestion {
 const CONTACT_RE = /@|https?:\/\/|www\.|\+\d[\d\s().-]{6,}\d/i
 
 /**
- * Find a document-wide column split from PDF cell coordinates.
+ * Split positions where the page has a vertical band that no cell crosses.
  *
- * The split only exists when a wide x gap separates two stacks of lines that
- * both carry real content. A single-column CV's right-aligned dates also sit
- * far to the right, so the rail must hold a meaningful share of the text
- * (15–45%): dates are a few percent and are rejected. Anything doubtful
- * returns null, and the importer then keeps the plain reading order instead of
- * guessing a layout.
+ * The old detector compared neighbouring text starts and needed a 15% gap,
+ * which never appears in a rail built from skill chips (starts at 19/22/27/45…)
+ * even though the rail and the body are separated by a real gutter. Measuring
+ * the occupied [x, x+width] intervals finds that gutter directly.
  */
-export function detectColumns(cells: GeometryCell[]): ColumnLayout | null {
-  const valid = cells.filter((cell) => cell.text.trim() && cell.pageWidth > 0)
-  if (!valid.length) return null
-  const page1 = valid.filter((cell) => cell.page === 1)
-  const sample = page1.length >= 8 ? page1 : valid
-  const pageWidth = sample[0].pageWidth
-  const xs = [...new Set(sample.map((cell) => Math.round(cell.x)))].sort((a, b) => a - b)
-
-  let best: { splitX: number; left: GeometryCell[]; right: GeometryCell[] } | null = null
-  for (let index = 0; index < xs.length - 1; index += 1) {
-    const gap = xs[index + 1] - xs[index]
-    if (gap < pageWidth * 0.15) continue
-    const splitX = (xs[index] + xs[index + 1]) / 2
-    const left = sample.filter((cell) => cell.x < splitX)
-    const right = sample.filter((cell) => cell.x >= splitX)
-    if (left.length < 5 || right.length < 5) continue
-    if (!best || Math.min(left.length, right.length) > Math.min(best.left.length, best.right.length)) {
-      best = { splitX, left, right }
-    }
+function bandSplits(sample: GeometryCell[], pageWidth: number): number[] {
+  const bins = new Uint8Array(Math.ceil(pageWidth) + 2)
+  for (const cell of sample) {
+    const start = Math.max(0, Math.floor(cell.x))
+    const end = Math.min(bins.length, Math.ceil(cell.x + cell.width))
+    for (let x = start; x < end; x += 1) bins[x] = 1
   }
-  if (!best) return null
+
+  const splits: number[] = []
+  let start = -1
+  for (let x = 0; x <= bins.length; x += 1) {
+    const occupied = x < bins.length && bins[x] === 1
+    if (!occupied) {
+      if (start < 0) start = x
+      continue
+    }
+    if (start < 0) continue
+    const width = x - start
+    const centre = start + width / 2
+    const wideEnough = width >= pageWidth * 0.03
+    const insidePage = centre >= pageWidth * 0.25 && centre <= pageWidth * 0.75
+    if (wideEnough && insidePage) splits.push(centre)
+    start = -1
+  }
+  return splits
+}
+
+/** Split positions from gaps between text starts; used when no widths exist. */
+function gapSplits(sample: GeometryCell[], pageWidth: number): number[] {
+  const xs = [...new Set(sample.map((cell) => Math.round(cell.x)))].sort((a, b) => a - b)
+  const splits: number[] = []
+  for (let index = 0; index < xs.length - 1; index += 1) {
+    if (xs[index + 1] - xs[index] < pageWidth * 0.15) continue
+    splits.push((xs[index] + xs[index + 1]) / 2)
+  }
+  return splits
+}
+
+function columnAt(
+  sample: GeometryCell[],
+  splitX: number,
+  pageWidth: number,
+): ColumnLayout | null {
+  const left = sample.filter((cell) => cell.x < splitX)
+  const right = sample.filter((cell) => cell.x >= splitX)
+  if (left.length < 5 || right.length < 5) return null
 
   const characters = (list: GeometryCell[]) =>
     list.reduce((total, cell) => total + cell.text.trim().length, 0)
-  const leftChars = characters(best.left)
-  const rightChars = characters(best.right)
+  const leftChars = characters(left)
+  const rightChars = characters(right)
   const total = leftChars + rightChars
   if (!total) return null
 
@@ -102,17 +131,58 @@ export function detectColumns(cells: GeometryCell[]): ColumnLayout | null {
   const share = railChars / total
   if (share < 0.15 || share > 0.45) return null
   // Both stacks must have several lines; one date column does not a rail make.
-  const railCells = railIsLeft ? best.left : best.right
+  const railCells = railIsLeft ? left : right
   if (railCells.length < 6) return null
 
-  const railWidth = railIsLeft ? best.splitX : pageWidth - best.splitX
+  const railWidth = railIsLeft ? splitX : pageWidth - splitX
+  if (railWidth / pageWidth > 0.45) return null
+
   return {
-    splitX: best.splitX,
+    splitX,
     pageWidth,
     railSide: railIsLeft ? 'left' : 'right',
     ratio: railWidth / pageWidth,
     contactInRail: railCells.some((cell) => CONTACT_RE.test(cell.text)),
   }
+}
+
+/**
+ * Find a document-wide column split from PDF cell coordinates.
+ *
+ * A split only exists when a vertical band free of text separates two stacks
+ * that both carry real content. A single-column CV's right-aligned dates also
+ * sit far to the right, so the rail must hold a meaningful share of the text
+ * (15–45%) and be at most 45% of the page wide: dates are a few percent and
+ * are rejected. Anything doubtful returns null, and the importer then keeps
+ * the plain reading order instead of guessing a layout.
+ */
+export function detectColumns(cells: GeometryCell[]): ColumnLayout | null {
+  const valid = cells.filter((cell) => cell.text.trim() && cell.pageWidth > 0)
+  if (!valid.length) return null
+  const page1 = valid.filter((cell) => cell.page === 1)
+  const sample = page1.length >= 8 ? page1 : valid
+  const pageWidth = sample[0].pageWidth
+
+  const measured = sample.filter((cell) => cell.width > 0).length
+  const splits =
+    measured >= Math.max(6, sample.length * 0.6)
+      ? bandSplits(sample, pageWidth)
+      : gapSplits(sample, pageWidth)
+
+  let best: ColumnLayout | null = null
+  let bestBalance = -Infinity
+  for (const splitX of splits) {
+    const layout = columnAt(sample, splitX, pageWidth)
+    if (!layout) continue
+    const left = sample.filter((cell) => cell.x < splitX).length
+    const right = sample.length - left
+    const balance = Math.min(left, right)
+    if (balance > bestBalance) {
+      best = layout
+      bestBalance = balance
+    }
+  }
+  return best
 }
 
 export function layoutHintFrom(
