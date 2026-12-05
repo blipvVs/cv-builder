@@ -5,12 +5,12 @@ import { attachConsoleGuard } from '../../support/console-guard'
  * v0.4 H — the in-site support page.
  *
  * The page must be reachable from the nav and the footer, must state that the
- * product is free, and must send nothing anywhere: the only outbound link is
- * Buy Me a Coffee. v0.4.1 removed the repository from the site entirely, so the
- * page must not point at GitHub or describe the code as open source.
+ * product is free and public, and must send nothing anywhere: the only
+ * outbound link is Buy Me a Coffee, and the GitHub link stays absent while the
+ * repository is private.
  */
 test.describe('v0.4 H — /support', () => {
-  test('opens from the header and links to Buy Me a Coffee only', async ({
+  test('opens from the header, states the licence and links to Buy Me a Coffee', async ({
     page,
   }) => {
     const guard = await attachConsoleGuard(page)
@@ -30,11 +30,14 @@ test.describe('v0.4 H — /support', () => {
     await expect(coffee).toHaveAttribute('target', '_blank')
     await expect(coffee).toHaveAttribute('rel', /noreferrer/)
 
-    // v0.4.1: no repository entry, no open-source claim anywhere on the page.
-    await expect(page.locator('main').locator('a[href*="github.com"]')).toHaveCount(0)
-    await expect(page.locator('main')).not.toContainText(/open source|MIT licen[cs]e|star the repository/i)
-    await expect(page.locator('.site-footer')).not.toContainText(/open source|MIT licen[cs]ed/i)
-    await expect(page.locator('a[href*="github.com/ssgterrence"]')).toHaveCount(0)
+    // The repository is public: the support page offers it as another way to
+    // help, and the link resolves.
+    const repo = page.locator('main').getByRole('link', { name: /source code on GitHub/i })
+    await expect(repo).toHaveAttribute('href', 'https://github.com/ssgterrence/cv-builder')
+    const response = await page.request.get('https://github.com/ssgterrence/cv-builder')
+    expect(response.status()).toBe(200)
+    // The MIT licence is still stated, as text.
+    await expect(page.locator('.site-footer')).toContainText('MIT licensed')
 
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
       'href',

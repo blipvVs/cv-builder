@@ -50,11 +50,10 @@ field, so the Node version is only enforced by CI and Pages.
 ## Open source
 
 cv-builder is free to use and open source under the [MIT licence](LICENSE). The source
-lives at <https://github.com/ssgterrence/cv-builder>; **that repository is not public yet**,
-so the site deliberately does not link to it until the pre-public checklist in
-[SECURITY.md](SECURITY.md) has been run (full-history secret scan, build output scan) and
-the owner has flipped it public. The single switch is `GITHUB_LINK_ENABLED` in
-`src/lib/site.ts`.
+lives at <https://github.com/ssgterrence/cv-builder> and the repository is public, so the
+site links to it from the header, the footer, the landing page and the support page. The
+link is gated by `GITHUB_LINK_ENABLED` in `src/lib/site.ts`; set it to `false` and
+redeploy if the repository ever goes private again, so the site never points at a 404.
 
 There is no paid tier, no commercial edition and no hosted sync: every template, export and
 draft is included, and the only support the project asks for is an optional, outbound
