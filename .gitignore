@@ -19,3 +19,5 @@ playwright-report/
 
 *.tsbuildinfo
 local
+# Agent tooling config (local only, never published)
+.opencode/
