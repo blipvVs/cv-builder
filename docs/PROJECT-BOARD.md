@@ -222,12 +222,12 @@ rev2（業主 2026-11-27 定案）：**不設頁數上限**；超過 1 頁只提
 - 正式站（Worker **`7f08aeb1-e168-4531-bbc7-bb642643913b`**、首頁 `index-D212htBA.js`，回滾點 `cfdd1120`）：live 18/18 passed（含 copy 6 條、`/support`、CSP、`/api/cv` 404、頁數 1/1、2/2、4/3+提示）。`/support` 已進 sitemap。
 
 **開源連結上線（2026-11-27，`806ea64`）**
-- repo 已 public（GitHub API `private:false`、MIT、LICENSE／README／SECURITY raw 200）；`GITHUB_LINK_ENABLED=true`。
+- repo 於 2026-11-27 轉為 public（GitHub API `private:false`、MIT、LICENSE／README／SECURITY raw 200）；`GITHUB_LINK_ENABLED=true`。
 - 一次出現且不重複：header nav GitHub、footer GitHub＋MIT、landing Open source 窄帶（`#ats` 之後、`#privacy` 之前）、FAQ「Is the code open source?」、`/support` 的 repo 入口。footer Support／MIT 仍在。
 - 驗證（`806ea64`）：typecheck／typecheck:worker／build 綠；Chromium **195 passed / 0 failed / 33 skipped**；`V03_E2E=1` 27 passed；測試直接對 `https://github.com/ssgterrence/cv-builder` 發 request 斷言 **200**；landing 仍無 compare／pricing／paid 段；header 在 1440／1280／1024／900／820px 無水平溢出。
 - 正式站（Worker **`972b47f0-4df4-4d4c-b305-7965cf2a6107`**、首頁 `index-BwaQGcrT.js`，回滾點 `7f08aeb1`）：live **20/20 passed**；home 200、repo **200**、`/support` 200、`/api/cv` 404。
 
-**開源閘門**：secret 掃描 0 筆（227 commit objects 全掃、`.env`／`.dev.vars` 從未入庫）→ `.handoff/qa-secrets-v0.4.md`；repo 仍 private（GitHub API 404），轉 public 由業主授權，轉後把 `GITHUB_LINK_ENABLED` 改 `true` 重新部署。
+**開源閘門**：secret 掃描 0 筆（227 commit objects 全掃、`.env`／`.dev.vars` 從未入庫）→ `.handoff/qa-secrets-v0.4.md`。repo 現況 **private**（2026-12-05 未登入訪問 `https://github.com/ssgterrence/cv-builder` 回 404）；`GITHUB_LINK_ENABLED=true` 已於 `6553ea6` 開啟，四個入口照常渲染，待業主把 repo 轉 public 後即恢復可用。
 
 ## v0.3 需求輪（2026-11-26 業主定案，已完成並準備上線）
 

@@ -899,7 +899,7 @@ export const zhTW: Dict = {
   'import.keepBothBlocked':
     '這次匯入沒有存下來 — 瀏覽器儲存空間可能已滿。請關閉這個視窗、下載備份，到「草稿與履歷」刪掉不需要的草稿，再重新匯入；或現在就取代「{name}」。',
   'import.blockedNewImport': '這次匯入已在這裡開啟，但沒有存下來：瀏覽器儲存空間可能已滿。請下載備份，到「草稿與履歷」刪掉一份履歷（或清出這個裝置的空間），再重新匯入這個檔案。',
-  'site.githubTitle': 'GitHub 上的 cv-builder 原始碼（另開新視窗）',
+  'site.githubTitle': 'GitHub 上的 cv-builder 原始碼（新分頁）',
   'footer.freeToUse': '免費 · 沒有付費方案',
   'footer.supportNote': '贊助完全自願，不會解鎖任何功能。',
   'landing.faq.openSource.q': '程式碼是開源的嗎？',

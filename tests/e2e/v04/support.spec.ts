@@ -5,9 +5,8 @@ import { attachConsoleGuard } from '../../support/console-guard'
  * v0.4 H — the in-site support page.
  *
  * The page must be reachable from the nav and the footer, must state that the
- * product is free and public, and must send nothing anywhere: the only
- * outbound link is Buy Me a Coffee, and the GitHub link stays absent while the
- * repository is private.
+ * product is free and public, and must send nothing anywhere: the outbound
+ * links are Buy Me a Coffee and the GitHub repository with its licence.
  */
 test.describe('v0.4 H — /support', () => {
   test('opens from the header, states the licence and links to Buy Me a Coffee', async ({
