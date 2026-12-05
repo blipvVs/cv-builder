@@ -17,10 +17,11 @@ export const SITE_NAME = 'cv-builder'
  * Public source repository. The link is rendered only while the repo is
  * public: a 404 GitHub page on a free product reads as a broken promise.
  *
- * 2026-11-27: the repository is public (MIT LICENSE, README and SECURITY.md on
- * master) and the full-history secret scan found 0 secrets, so the switch is
- * on. Turning it off hides the nav/footer links, the landing band, the FAQ
- * entry and the /support link together.
+ * 2026-12-05: the owner asked for the repository to be public again. Keep the
+ * switch on only while it actually resolves; turning it off hides the
+ * nav/footer links, the landing band, the FAQ entry and the /support link
+ * together. The full-history secret scan and the build-output scan in
+ * SECURITY.md are the precondition for making it public.
  */
 export const GITHUB_URL = 'https://github.com/ssgterrence/cv-builder'
 export const GITHUB_LINK_ENABLED = true

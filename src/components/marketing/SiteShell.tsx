@@ -135,12 +135,7 @@ export function SiteFooter() {
             </a>
           ) : null}
           {GITHUB_LINK_ENABLED ? (
-            <a
-              href={`${GITHUB_URL}/blob/main/LICENSE`}
-              target="_blank"
-              rel="noreferrer noopener"
-              aria-label={t('site.githubTitle')}
-            >
+            <a href={`${GITHUB_URL}/blob/main/LICENSE`} target="_blank" rel="noreferrer noopener">
               {t('footer.license')}
             </a>
           ) : (
