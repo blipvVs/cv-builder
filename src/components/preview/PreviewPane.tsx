@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import type { MouseEvent as ReactMouseEvent } from 'react'
 import {
   Check,
   FileDown,
@@ -91,6 +92,7 @@ export function PreviewPane() {
   const inlineEdit = useUiStore((state) => state.inlineEdit)
   const setInlineEdit = useUiStore((state) => state.setInlineEdit)
   const editorWidth = useUiStore((state) => state.editorWidth)
+  const focusEditorSection = useUiStore((state) => state.focusEditorSection)
 
   const stageRef = useRef<HTMLDivElement>(null)
   const [stageNode, setStageNode] = useState<HTMLDivElement | null>(null)
@@ -339,6 +341,19 @@ export function PreviewPane() {
 
   const openPdf = useCallback(() => setPdfOpen(true), [])
 
+  /**
+   * Clicking a block on the paper brings the same block in the left panel into
+   * view. The nearest marker wins, so clicking one entry scrolls to the section
+   * that holds it, and clicking the name header scrolls to "Profile".
+   */
+  const onCanvasClick = (event: ReactMouseEvent<HTMLDivElement>) => {
+    const block = (event.target as HTMLElement | null)?.closest<HTMLElement>(
+      '[data-section-id]',
+    )
+    const id = block?.dataset.sectionId
+    if (id) focusEditorSection(id)
+  }
+
   useEffect(() => {
     const handler = () => setPdfOpen(true)
     window.addEventListener('cvbuilder:pdf-preview', handler)
@@ -510,7 +525,7 @@ export function PreviewPane() {
         </div>
         ) : null}
 
-        <div className="stage-scroll scroll-area" ref={attachStage}>
+        <div className="stage-scroll scroll-area" ref={attachStage} onClick={onCanvasClick}>
           <div className="stage-inner">
             {/* True pagination: one sheet per page. Every sheet holds the same
                 document, shifted up by its page offset and clipped to the page

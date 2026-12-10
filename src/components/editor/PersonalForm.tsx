@@ -25,6 +25,7 @@ import {
   DropdownTrigger,
 } from '@/components/ui/dropdown'
 import { toast } from '@/components/ui/toast'
+import { PERSONAL_SECTION_ID } from '@/lib/constants'
 import { compressImage } from '@/lib/utils'
 import { demoTextMatches, useDemoDraft } from '@/lib/samplePlaceholder'
 import { useT } from '@/i18n'
@@ -131,7 +132,7 @@ export function PersonalForm() {
   }
 
   return (
-    <section aria-labelledby="personal-heading">
+    <section aria-labelledby="personal-heading" data-section-id={PERSONAL_SECTION_ID}>
       <div className="editor-subhead">
         <span className="eyebrow" id="personal-heading">
           {t('personal.profile')}

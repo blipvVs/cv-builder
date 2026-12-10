@@ -83,6 +83,7 @@ export function SectionCard({ section, index }: { section: ResumeSection; index:
       style={style}
       data-dragging={isDragging}
       data-hidden={!section.visible}
+      data-section-id={section.id}
     >
       <div className="section-head">
         <button

@@ -74,6 +74,13 @@ export const TEMPLATES: TemplateDefinition[] = [
 export const CJK_FALLBACK = "'Noto Sans TC Variable'"
 export const CJK_SERIF_FALLBACK = "'Noto Serif TC Variable'"
 
+/**
+ * The CV header (name, headline, photo, contact) is not a stored section, but it
+ * is a place the left panel can be scrolled to. It shares the `data-section-id`
+ * marker with the real sections under this one pseudo id.
+ */
+export const PERSONAL_SECTION_ID = 'personal'
+
 export const FONT_OPTIONS: FontOption[] = [
   {
     id: 'inter',

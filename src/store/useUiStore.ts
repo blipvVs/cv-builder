@@ -8,6 +8,16 @@ export type SaveState = 'idle' | 'dirty' | 'saving' | 'saved' | 'error'
 /** Why the last save failed, when the reason changes what the person can do. */
 export type SaveError = 'quota' | null
 
+/**
+ * A block the person clicked on the preview canvas. The editor panel scrolls to
+ * it; `token` is bumped on every click so clicking the same block twice still
+ * scrolls back to it.
+ */
+export interface EditorFocusRequest {
+  id: string
+  token: number
+}
+
 interface UiState {
   theme: AppTheme
   editorTab: EditorTab
@@ -29,6 +39,8 @@ interface UiState {
   sectionOpen: Record<string, boolean>
   /** Last scroll offset of the editor panel, restored when it is shown again. */
   editorScrollTop: number
+  /** The block last clicked on the canvas, if any. */
+  editorFocus: EditorFocusRequest | null
   /** A one-click PDF export is running; both export buttons show it. */
   pdfBusy: boolean
   lastSavedAt: number | null
@@ -46,6 +58,8 @@ interface UiState {
   setPageCount: (count: number) => void
   setSectionOpen: (id: string, open: boolean) => void
   setEditorScrollTop: (top: number) => void
+  /** Ask the editor panel to scroll the matching block into view. */
+  focusEditorSection: (id: string) => void
   setPdfBusy: (busy: boolean) => void
   setLastSaved: (timestamp: number) => void
   setSaveState: (state: SaveState) => void
@@ -69,6 +83,7 @@ export const useUiStore = create<UiState>()(
       pageCount: 0,
       sectionOpen: {},
       editorScrollTop: 0,
+      editorFocus: null,
       pdfBusy: false,
       lastSavedAt: null,
       saveState: 'idle',
@@ -87,6 +102,10 @@ export const useUiStore = create<UiState>()(
       setSectionOpen: (id, open) =>
         set((state) => ({ sectionOpen: { ...state.sectionOpen, [id]: open } })),
       setEditorScrollTop: (editorScrollTop) => set({ editorScrollTop }),
+      focusEditorSection: (id) =>
+        set((state) => ({
+          editorFocus: { id, token: (state.editorFocus?.token ?? 0) + 1 },
+        })),
       setPdfBusy: (pdfBusy) => set({ pdfBusy }),
       setLastSaved: (lastSavedAt) => set({ lastSavedAt, saveState: 'saved', saveError: null }),
       setSaveState: (saveState) => set({ saveState }),

@@ -18,6 +18,7 @@ import {
   PreviewSection,
   SectionHeading,
 } from '@/components/preview/inlineEditing'
+import { PERSONAL_SECTION_ID } from '@/lib/constants'
 import { withProtocol } from '@/lib/utils'
 import { useT } from '@/i18n'
 
@@ -29,7 +30,7 @@ export function ExecutiveTemplate({ data, theme }: { data: ResumeData; theme: Th
       style={documentStyle(theme)}
       data-density={theme.lineHeight < 1.32 ? 'compact' : 'comfortable'}
     >
-      <header className="doc-header">
+      <header className="doc-header" data-section-id={PERSONAL_SECTION_ID}>
         <Photo personal={data.personal} />
         <PersonalName personal={data.personal} />
         <PersonalHeadline personal={data.personal} />
@@ -54,7 +55,7 @@ export function ModernTemplate({ data, theme }: { data: ResumeData; theme: Theme
       style={documentStyle(theme)}
       data-density={theme.lineHeight < 1.32 ? 'compact' : 'comfortable'}
     >
-      <header className="doc-header">
+      <header className="doc-header" data-section-id={PERSONAL_SECTION_ID}>
         <Photo personal={data.personal} />
         <PersonalName personal={data.personal} />
         <PersonalHeadline personal={data.personal} />
@@ -83,7 +84,7 @@ export function SidebarTemplate({ data, theme }: { data: ResumeData; theme: Them
       style={documentStyle(theme)}
       data-density={theme.lineHeight < 1.32 ? 'compact' : 'comfortable'}
     >
-      <aside className="doc-rail">
+      <aside className="doc-rail" data-section-id={PERSONAL_SECTION_ID}>
         <Photo personal={data.personal} />
         <ContactList personal={data.personal} theme={theme} className="doc-rail-contact" />
         {railSections.map((section) => (
@@ -95,7 +96,7 @@ export function SidebarTemplate({ data, theme }: { data: ResumeData; theme: Them
       </aside>
 
       <div className="doc-main">
-        <header className="doc-main-header">
+        <header className="doc-main-header" data-section-id={PERSONAL_SECTION_ID}>
           <PersonalName personal={data.personal} />
           <PersonalHeadline personal={data.personal} />
         </header>
@@ -119,7 +120,7 @@ export function SwissTemplate({ data, theme }: { data: ResumeData; theme: ThemeC
       style={documentStyle(theme)}
       data-density={theme.lineHeight < 1.32 ? 'compact' : 'comfortable'}
     >
-      <header className="doc-header">
+      <header className="doc-header" data-section-id={PERSONAL_SECTION_ID}>
         <div>
           <PersonalName personal={data.personal} />
           <PersonalHeadline personal={data.personal} />
@@ -148,7 +149,7 @@ export function CompactTemplate({ data, theme }: { data: ResumeData; theme: Them
       style={documentStyle(theme)}
       data-density={theme.lineHeight < 1.32 ? 'compact' : 'comfortable'}
     >
-      <header className="doc-header">
+      <header className="doc-header" data-section-id={PERSONAL_SECTION_ID}>
         <div className="doc-header__id">
           <PersonalName personal={data.personal} />
           <PersonalHeadline personal={data.personal} />
@@ -175,7 +176,7 @@ export function BannerTemplate({ data, theme }: { data: ResumeData; theme: Theme
       style={documentStyle(theme)}
       data-density={theme.lineHeight < 1.32 ? 'compact' : 'comfortable'}
     >
-      <header className="doc-header">
+      <header className="doc-header" data-section-id={PERSONAL_SECTION_ID}>
         <div className="doc-header__id">
           <PersonalName personal={data.personal} />
           <PersonalHeadline personal={data.personal} />
@@ -202,7 +203,7 @@ export function EditorialTemplate({ data, theme }: { data: ResumeData; theme: Th
       style={documentStyle(theme)}
       data-density={theme.lineHeight < 1.32 ? 'compact' : 'comfortable'}
     >
-      <header className="doc-header">
+      <header className="doc-header" data-section-id={PERSONAL_SECTION_ID}>
         <Photo personal={data.personal} />
         <PersonalName personal={data.personal} />
         <PersonalHeadline personal={data.personal} />
@@ -307,7 +308,7 @@ export function TimelineTemplate({ data, theme }: { data: ResumeData; theme: The
       style={documentStyle(theme)}
       data-density={theme.lineHeight < 1.32 ? 'compact' : 'comfortable'}
     >
-      <header className="doc-header">
+      <header className="doc-header" data-section-id={PERSONAL_SECTION_ID}>
         <div className="doc-header__id">
           <PersonalName personal={data.personal} />
           <PersonalHeadline personal={data.personal} />
