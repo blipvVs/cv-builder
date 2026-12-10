@@ -941,4 +941,22 @@ export const ko: Dict = {
   'pdf.preparing': '준비 중…',
   'pdf.failedInline': '이 브라우저에서는 PDF를 만들 수 없습니다. 인쇄 → PDF로 저장을 사용하세요.',
   'import.backupRestored': '백업을 인식했습니다. 파일의 스타일 설정도 함께 복원됩니다.',
+
+  // --- 버전마다 한 번만 띄우는 새 소식 ---------------------------------------
+  'whatsNew.badge': '이번 버전의 새 소식',
+  'whatsNew.title': '새로워진 점',
+  'whatsNew.lead':
+    '편집이 조금 더 가벼워지는 작은 개선 세 가지입니다. 닫으면 다음 버전 전까지 다시 뜨지 않습니다.',
+  'whatsNew.canvas.title': '누른 곳으로 바로 이동',
+  'whatsNew.canvas.body':
+    '이력서의 블록을 누르면 왼쪽 편집 패널이 해당 섹션으로 스크롤됩니다. 긴 초안의 마지막 부분을 고쳐도 위로 되돌아갈 필요가 없습니다.',
+  'whatsNew.versions.title': '크게 고치기 전에 한 번 저장',
+  'whatsNew.versions.body':
+    '‘초안 및 이력서’에서 이름을 붙여 저장하므로 지난주 문장도 클릭 한 번으로 되돌릴 수 있습니다.',
+  'whatsNew.pdf.title': 'ATS가 읽을 수 있는 PDF',
+  'whatsNew.pdf.body':
+    '내보낸 파일은 실제 텍스트 레이어를 유지해, 이미지로 추측하지 않고 한 단어씩 읽힙니다.',
+  'whatsNew.cta': '내 이력서로 돌아가기',
+  'whatsNew.close': '새 소식 닫기',
+  'whatsNew.foot': '이 안내는 버전마다 한 번만 표시되며, 이 브라우저에서 읽음으로 표시됩니다.',
 }

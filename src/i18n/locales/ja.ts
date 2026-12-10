@@ -947,4 +947,22 @@ export const ja: Dict = {
   'pdf.preparing': '準備中…',
   'pdf.failedInline': 'このブラウザでは PDF を生成できませんでした。「印刷 → PDF に保存」を使ってください。',
   'import.backupRestored': 'バックアップを認識しました。ファイルのスタイル設定も復元されます。',
+
+  // --- バージョンごとに一度だけ出すお知らせ ---------------------------------
+  'whatsNew.badge': '今回の新機能',
+  'whatsNew.title': '新しくなったところ',
+  'whatsNew.lead':
+    '編集が少し軽くなる、3つの小さな改善です。閉じると次のバージョンまで表示されません。',
+  'whatsNew.canvas.title': 'クリックした場所へ、すぐ移動',
+  'whatsNew.canvas.body':
+    '履歴書のブロックをクリックすると、左のエディターがそのセクションまでスクロールします。長い下書きの最後を直しても、上に戻る必要はありません。',
+  'whatsNew.versions.title': '大きく直す前に、ひとつ保存',
+  'whatsNew.versions.body':
+    '「下書きと履歴書」で名前を付けて保存できるので、先週の表現もワンクリックで戻せます。',
+  'whatsNew.pdf.title': 'ATS が読める PDF のまま',
+  'whatsNew.pdf.body':
+    '書き出した PDF は本物のテキスト層を保つので、読み取り側は画像から推測せず、一語ずつ読めます。',
+  'whatsNew.cta': '履歴書に戻る',
+  'whatsNew.close': '新機能のお知らせを閉じる',
+  'whatsNew.foot': 'このお知らせはバージョンごとに1回だけ表示され、このブラウザーで既読になります。',
 }

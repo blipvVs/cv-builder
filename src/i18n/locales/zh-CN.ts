@@ -927,4 +927,20 @@ export const zhCN: Dict = {
   'pdf.preparing': '准备中…',
   'pdf.failedInline': '这个浏览器无法生成 PDF，请改用“打印 → 另存为 PDF”。',
   'import.backupRestored': '已识别备份文件，文件中的样式设置也会一并恢复。',
+
+  // --- 每个版本只出现一次的更新说明 -----------------------------------------
+  'whatsNew.badge': '本版新增',
+  'whatsNew.title': '有什么新东西',
+  'whatsNew.lead': '三个让编辑更顺手的小改进。关掉之后，下次改版前不会再打扰你。',
+  'whatsNew.canvas.title': '点哪里，就跳到哪里',
+  'whatsNew.canvas.body':
+    '点简历上的任何区块，左侧编辑面板会自动滚到那一节；长稿改到最后一段，也不用再手动滑回上面。',
+  'whatsNew.versions.title': '大改前先留一份',
+  'whatsNew.versions.body':
+    '“草稿与简历”可以每份 CV 存一个具名版本，上周的写法随时找得回来。',
+  'whatsNew.pdf.title': 'PDF 的文字 ATS 读得到',
+  'whatsNew.pdf.body': '导出的文件保留真正的文字层，系统是逐字读取，不是看图猜字。',
+  'whatsNew.cta': '回到我的简历',
+  'whatsNew.close': '关闭版本说明',
+  'whatsNew.foot': '每个版本只显示一次，已在这个浏览器标记为已读。',
 }

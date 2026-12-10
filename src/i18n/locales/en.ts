@@ -975,6 +975,24 @@ export const en = {
   'pdf.preparing': 'Preparing…',
   'pdf.failedInline': 'The PDF could not be generated in this browser. Use Print → Save as PDF instead.',
   'import.backupRestored': 'Backup recognised. Styling settings from the file will be restored too.',
+
+  // --- one-per-release bulletin ---------------------------------------------
+  'whatsNew.badge': 'New in this version',
+  'whatsNew.title': 'What’s new',
+  'whatsNew.lead':
+    'Three little upgrades that make the editor quicker. Close this and it stays quiet until the next version.',
+  'whatsNew.canvas.title': 'Click the page, land in the field',
+  'whatsNew.canvas.body':
+    'Tap any block on your CV and the editor scrolls to that section — no more scrolling back up from the bottom of a long draft.',
+  'whatsNew.versions.title': 'A snapshot before a big rewrite',
+  'whatsNew.versions.body':
+    'Drafts & resumes keeps a named copy of each CV, so last week’s wording is always one click away.',
+  'whatsNew.pdf.title': 'PDFs that ATS can actually read',
+  'whatsNew.pdf.body':
+    'Exports keep a real text layer, so parsers read every word instead of guessing at a picture.',
+  'whatsNew.cta': 'Back to my CV',
+  'whatsNew.close': 'Close what’s new',
+  'whatsNew.foot': 'Shown once per version, and marked as read in this browser.',
 } as const
 
 export type MessageKey = keyof typeof en

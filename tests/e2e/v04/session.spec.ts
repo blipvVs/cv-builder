@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { fakeSession, stubSignedInSession, stubSignedOutSession } from '../../support/session'
+import { fakeSession, seedReadRelease, stubSignedInSession, stubSignedOutSession } from '../../support/session'
 import { createBlankFromDrafts, draftCount, openGuestEditor } from './helpers'
 
 /**
@@ -88,6 +88,7 @@ test.describe('v0.4 E — signing out keeps the workspace by default', () => {
         body: JSON.stringify({ success: true }),
       })
     })
+    await seedReadRelease(page)
 
     await page.goto('/app', { waitUntil: 'domcontentloaded' })
     await expect(page.locator('.stage')).toBeVisible({ timeout: 60_000 })

@@ -9,6 +9,7 @@ import { Toaster, toast } from '@/components/ui/toast'
 import { ImportDialog } from '@/components/editor/ImportDialog'
 import { VersionManagerDialog } from '@/components/editor/VersionManagerDialog'
 import { StorageNotice } from '@/components/app/StorageNotice'
+import { WhatsNewDialog } from '@/components/app/WhatsNewDialog'
 import { StorageFullBanner } from '@/components/app/StorageFullBanner'
 import { useUiStore } from '@/store/useUiStore'
 import { applyPageMeta } from '@/lib/pageMeta'
@@ -177,6 +178,7 @@ export default function App() {
       </main>
 
       <Toaster />
+      <WhatsNewDialog />
       {dropping ? (
         <div className="drop-overlay" role="status" aria-live="polite">
           <div className="drop-overlay__card">

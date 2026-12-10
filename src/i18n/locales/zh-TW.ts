@@ -930,4 +930,21 @@ export const zhTW: Dict = {
   'pdf.preparing': '準備中…',
   'pdf.failedInline': '這個瀏覽器無法產生 PDF，請改用「列印 → 另存為 PDF」。',
   'import.backupRestored': '已辨識備份檔，檔案中的樣式設定也會一併還原。',
+
+  // --- 每版一次的更新說明 ---------------------------------------------------
+  'whatsNew.badge': '本版新增',
+  'whatsNew.title': '有什麼新東西',
+  'whatsNew.lead': '三個讓編輯更順手的小改進。關掉之後，下次改版前不會再打擾你。',
+  'whatsNew.canvas.title': '點哪裡，就跳到哪裡',
+  'whatsNew.canvas.body':
+    '點履歷上的任何區塊，左側編輯面板會自動捲到那一節；長稿改到最後一段，也不用再手動滑回上面。',
+  'whatsNew.versions.title': '大改前先留一份',
+  'whatsNew.versions.body':
+    '「草稿與履歷」可以為每份 CV 存一個具名版本，上週的寫法隨時找得回來。',
+  'whatsNew.pdf.title': 'PDF 的文字 ATS 讀得到',
+  'whatsNew.pdf.body':
+    '匯出的檔案保留真正的文字層，系統是逐字讀取，不是看圖猜字。',
+  'whatsNew.cta': '回到我的履歷',
+  'whatsNew.close': '關閉版本說明',
+  'whatsNew.foot': '每個版本只顯示一次，已在這個瀏覽器標記為已讀。',
 }

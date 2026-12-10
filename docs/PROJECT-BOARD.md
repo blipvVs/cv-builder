@@ -1,6 +1,7 @@
 # cv-builder — 執行看板
 
-> 最後更新：2026-12-01 v0.4.8 **AdSense 全站 snippet＋編輯頁 CSP 封鎖**（**已上線**：`master` = `b258aff`，Worker `5a00b5c8`，回滾點 `ddb10a6c`；正式站五條 header 驗收全過，`/app`、`/editor` 零 Google 請求）。
+> 最後更新：2026-12-10 v0.4.9 **每次改版一次的「更新說明」卡片**（**未合併、未部署**，等業主本機驗收；分支 `feat/whats-new`，驗證見 `.handoff/feat-whats-new.md`）。
+> 上一版：v0.4.8 **AdSense 全站 snippet＋編輯頁 CSP 封鎖**（**已上線**：`master` = `b258aff`，Worker `5a00b5c8`，回滾點 `ddb10a6c`；正式站五條 header 驗收全過，`/app`、`/editor` 零 Google 請求）。
 > 上一版：v0.4.6 **預設頁＝示範內容但顯示為灰提示、打字即覆蓋**（**已上線**：`master` = `0671392`，Worker `bae81c1d`，回滾點 `06cc94f0`，入口 `assets/index-B1i3r8UR.js`，正式站無痕複驗 chromium 26／webkit 23 passed）。
 > 上一版：v0.4.5 **預設 CV 改成空白＋提示文字**（`master` = `74673d5`，**已上線**：Worker `06cc94f0`，回滾點 `0c753c73`，入口 `assets/index-OCrUxsrP.js`，正式站無痕複驗 14 passed／組長複核）：第一次進站不再給 Elena 示範稿，改成四個標題骨架＋空欄位；輸入即自己的內容，刪光提示文字回來；舊的未修改示範稿一次性升級；範例 CV 仍在 Drafts → `Sample`。
 > 前情：v0.4.4 **清除所有資料**（`feat/reset-all-data`）已上線：草稿對話框「下載備份檔」旁新增清除鈕，Guest 也能一鍵回到預設並立即寫入 IndexedDB。
@@ -14,6 +15,19 @@
 > 每完成一項就把 `[ ]` 改成 `[x]`，並在下面補一行日期與 commit。
 
 ---
+
+## v0.4.9 更新說明輪（2026-12-10，每次改版出現一次）
+
+業主需求：使用者看過一次後標記已讀，之後不再出現，除非 app 版本改變；要好看、可愛；本機先看。
+
+任務單：`.handoff/feat-whats-new.md`
+
+| # | 工作 | 內容 | 負責 | 狀態 |
+| --- | --- | --- | --- | --- |
+| 1 | 卡片本體 | 五語系 `whatsNew.*`；Radix Dialog、0.6s 後浮出、CTA／X／Esc／點外部都記已讀；`cvbuilder.whats-new.v1` 存版號 | @開發組長 | [x] `WhatsNewDialog.tsx`＋`lib/whatsNew.ts`＋`App.tsx` |
+| 2 | 視覺 | 奶油漸層卡、虛線徽章、襯線標題、三張彩色圖示小卡、深色模式、reduced-motion；截圖 `qa/whats-new-light.png`／`-dark.png` | @開發組長 | [x] 淺色／深色實拍 |
+| 3 | 版本與測試 | bump `0.4.9`（0.4.8 已上線）；`whats-new.spec.ts` 2 條；測試 session stub 預設種已讀，避免擋既有 259 條 | @開發組長 | [x] `typecheck`／`build` exit 0；chromium 259 passed／28 skipped；新 spec chromium 2＋webkit 2 passed |
+| 4 | 全量＋合併＋部署 | 全量 chromium＋webkit、ff 合併、部署、正式站複驗版號與「首次出現一次」 | @測試上線 | [ ] 等業主本機驗收後再排 |
 
 ## v0.4.8 AdSense 輪（2026-12-01，全站 snippet＋編輯頁 CSP 封鎖）
 

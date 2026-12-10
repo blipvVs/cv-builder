@@ -1,4 +1,5 @@
 import type { BrowserContext, Page } from '@playwright/test'
+import { readFileSync } from 'node:fs'
 
 /**
  * Session stubs for the local suite.
@@ -9,6 +10,36 @@ import type { BrowserContext, Page } from '@playwright/test'
  * Worker would, so the editor flows keep exercising the app instead of the
  * gate. Production keeps using the real session.
  */
+
+const pkg = JSON.parse(
+  readFileSync(new URL('../../package.json', import.meta.url), 'utf8'),
+) as { version: string }
+
+/** The release the suite is running against, from `package.json`. */
+export const RELEASE_VERSION = pkg.version
+
+/** Where the editor records which release bulletin has been dismissed. */
+export const WHATS_NEW_KEY = 'cvbuilder.whats-new.v1'
+
+/**
+ * The one-per-release bulletin has its own spec (`tests/e2e/whats-new.spec.ts`).
+ * Every other editor test starts with the current version already read, so a
+ * dialog that appears on a fresh browser can never block a click mid-flow.
+ * A spec that wants to see it adds an init script after these helpers, which
+ * runs later and wins.
+ */
+export async function seedReadRelease(target: Page | BrowserContext) {
+  await target.addInitScript(
+    ({ key, version }) => {
+      try {
+        window.localStorage.setItem(key, version)
+      } catch {
+        /* storage blocked: the editor's own path already handles that */
+      }
+    },
+    { key: WHATS_NEW_KEY, version: RELEASE_VERSION },
+  )
+}
 
 const future = () => new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString()
 const past = () => new Date(Date.now() - 60 * 1000).toISOString()
@@ -82,12 +113,15 @@ async function json(target: RouteTarget, url: string, body: unknown) {
 export async function stubSignedInSession(
   target: RouteTarget,
   session: ReturnType<typeof fakeSession> = FAKE_SESSION,
+  { seedRelease = true }: { seedRelease?: boolean } = {},
 ) {
+  if (seedRelease) await seedReadRelease(target)
   await json(target, '**/api/auth/get-session*', session)
 }
 
 /** Explicitly signed out, so the wall is the only thing that can render. */
 export async function stubSignedOutSession(target: RouteTarget) {
+  await seedReadRelease(target)
   await json(target, '**/api/auth/get-session*', null)
 }
 
@@ -110,6 +144,7 @@ export async function installSignedInSession(
   context: BrowserContext,
   session: typeof FAKE_SESSION = FAKE_SESSION,
 ) {
+  await seedReadRelease(context)
   await context.addInitScript((payload) => {
     const original = window.fetch.bind(window)
     window.fetch = ((input: RequestInfo | URL, init?: RequestInit) => {
