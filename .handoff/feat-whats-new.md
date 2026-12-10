@@ -1,6 +1,6 @@
 # feat: 每次改版只出現一次的「更新說明」卡片（v0.4.9）
 
-日期：2026-12-10　負責：@開發組長　狀態：本機完成，未合併、未部署
+日期：2026-12-10　負責：@開發組長　狀態：已上線（v0.4.9，Worker `b3a5fe3e`，回滾點 `47b4bbaf`）
 
 ## 行為
 
@@ -15,7 +15,7 @@
 - 五語系文案（en／ja／ko／zh-TW／zh-CN），跟既有字典同一套 `MessageKey`，缺一鍵 `typecheck` 就會紅。
 - 圓角 26px 奶油色卡片、頂部暖色漸層、虛線「NEW IN THIS VERSION」徽章、襯線標題、三張彩色圖示小卡（錯開進場）、深藍主要按鈕；深色模式另有一套漸層與圖示底色。
 - 標題／說明用 Radix Dialog，焦點一開始落在卡片本身（避免載入時 X 出現藍色焦點圈），Tab 可到 X 與主要按鈕；`prefers-reduced-motion` 由既有全域規則關掉動畫。
-- 本機截圖：`qa/whats-new-light.png`、`qa/whats-new-dark.png`。
+- 本機截圖：`qa/whats-new-light.png`、`qa/whats-new-dark.png`；正式站 `qa/prod-whats-new.png`。
 
 ## 版本
 
@@ -61,6 +61,10 @@ localStorage.removeItem('cvbuilder.whats-new.v1')
 ```
 
 重新整理即可。`npm run dev` 也一樣，但 dev 版號同樣是 `0.4.9`。
+
+## 上線紀錄
+
+2026-12-10 20:20 HKT：`1f7df7d` ff 進 `master` 並 push，`wrangler deploy` → Worker `b3a5fe3e-a7e1-4eae-b585-f6e246f398a7`，回滾點 `47b4bbaf`。正式站 `/app` 實測 `v0.4.9`、卡片出現一次、關閉後 `cvbuilder.whats-new.v1 = 0.4.9`、reload 後 0 張、畫布點擊面板捲動 1603px、pageerror 0。全量 515 passed／60 skipped、1 條 webkit hit-target 假失敗（隔離重跑 5/5）。
 
 ## 風險／未做
 
