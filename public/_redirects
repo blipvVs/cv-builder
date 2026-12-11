@@ -1,0 +1,20 @@
+# Cloudflare Workers static assets — internal 200 rewrites (proxying).
+#
+# The editor is one client-rendered document with the path in the URL. Because
+# `dist/index.html` is now the prerendered landing page (scripts/prerender.mjs),
+# an editor deep link such as /app/doc/123 would otherwise be answered by the
+# SPA fallback with the marketing page and flash it before React mounts. These
+# two rules serve the editor's own shell (`dist/app.html` is what /app resolves
+# to) for every path under it, which is exactly what the SPA fallback used to
+# do before the landing page moved into index.html.
+#
+# The URL in the address bar does not change, and `_headers` still matches the
+# incoming path, so /app* and /editor* keep the strict no-AdSense CSP.
+#
+# Not a redirect: a 3xx here would change the URL and lose the document id.
+# `/editor` is an alias of `/app` (isEditorPath), but there is no `editor.html`;
+# /app is the document that exists, so every rule points at it. Static rules
+# come before the splat rules.
+/editor /app 200
+/app/* /app 200
+/editor/* /app 200

@@ -55,6 +55,20 @@ function networkFirst(request) {
     .catch(async () => (await caches.match(request)) ?? Response.error())
 }
 
+/** The editor's own entry document, served by Cloudflare from `dist/app.html`
+ *  (see scripts/prerender.mjs). Offline navigations under `/app*` and
+ *  `/editor*` must use it: `/index.html` is the prerendered marketing page and
+ *  would make an offline editor load request fonts the editor never cached.
+ *  `isEditorPath` in src/lib/accessGate.ts accepts the same paths. */
+function isEditorPath(pathname) {
+  return (
+    pathname === '/app' ||
+    pathname.startsWith('/app/') ||
+    pathname === '/editor' ||
+    pathname.startsWith('/editor/')
+  )
+}
+
 /** Delete every cache whose name is not on the whitelist. */
 function dropStaleCaches() {
   return caches
@@ -73,7 +87,7 @@ self.addEventListener('install', (event) => {
       .then((cache) =>
         // One at a time: a single missing file must not void the whole precache.
         Promise.all(
-          ['/', '/index.html', ...PUBLIC_FILES].map((path) =>
+          ['/', '/index.html', '/app', ...PUBLIC_FILES].map((path) =>
             cache.add(path).catch(() => undefined),
           ),
         ),
@@ -108,7 +122,12 @@ self.addEventListener('fetch', (event) => {
   if (request.mode === 'navigate') {
     event.respondWith(
       fetch(request).catch(async () => {
-        const cached = await caches.match('/index.html')
+        // Editor URLs fall back to the editor shell; anything else (the
+        // marketing pages, a deep link to a guide) uses the prerendered
+        // `/index.html`. The second lookup keeps a cache from before `/app`
+        // was precached working.
+        const shell = isEditorPath(url.pathname) ? '/app' : '/index.html'
+        const cached = (await caches.match(shell)) ?? (await caches.match('/index.html'))
         return cached ?? Response.error()
       }),
     )
