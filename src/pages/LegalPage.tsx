@@ -3,6 +3,7 @@ import { ArrowLeft, Mail, ShieldCheck } from "lucide-react";
 import { AdSlot } from "@/components/ads/AdSlot";
 import { SiteLayout } from "@/components/marketing/SiteShell";
 import { applyPageMeta } from "@/lib/pageMeta";
+import { staticTitle } from "@/lib/staticRoutes";
 import { useT } from "@/i18n";
 import type { MessageKey } from "@/i18n";
 
@@ -18,6 +19,13 @@ const TITLE_KEYS: Record<LegalKind, MessageKey> = {
   terms: "legal.terms",
   contact: "legal.contact",
 };
+
+/** Typed route literals: the head helper only knows real static pages. */
+const PAGE_PATH = {
+  privacy: "/privacy",
+  terms: "/terms",
+  contact: "/contact",
+} as const;
 
 function Privacy() {
   return (
@@ -413,9 +421,10 @@ export function LegalPage({ kind }: { kind: LegalKind }) {
   const title = t(TITLE_KEYS[kind]);
 
   useEffect(() => {
-    document.title = `${title} — cv-builder`;
+    // The prerender writes this same string into the static head.
+    document.title = staticTitle(t, PAGE_PATH[kind]);
     applyPageMeta({ path: `/${kind}` });
-  }, [kind, title]);
+  }, [kind, t]);
 
   return (
     <SiteLayout>

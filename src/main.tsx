@@ -1,5 +1,5 @@
 import { StrictMode } from 'react'
-import { createRoot } from 'react-dom/client'
+import { createRoot, hydrateRoot } from 'react-dom/client'
 import '@fontsource/inter/400.css'
 import '@fontsource/inter/500.css'
 import '@fontsource/inter/600.css'
@@ -31,6 +31,7 @@ import '@fontsource-variable/noto-sans-tc'
 import '@fontsource-variable/noto-serif-tc'
 import '@/index.css'
 import { parseSessionHint, SESSION_HINT_KEY } from '@/lib/accessGate'
+import { canHydratePrerendered } from '@/lib/prerender'
 import { bootstrapStorage, type BootResult } from '@/lib/storage'
 import { markSchemaCurrent, resolveBootScope, type StorageScope } from '@/lib/storageScope'
 
@@ -122,11 +123,19 @@ async function start() {
     const container = document.getElementById('root')
     if (!container) throw new Error('Root element is missing.')
 
-    createRoot(container).render(
+    const tree = (
       <StrictMode>
         <Root />
-      </StrictMode>,
+      </StrictMode>
     )
+
+    // The public pages are built as complete HTML (scripts/prerender.mjs). When
+    // this document is that markup for this URL, hydration reuses it instead of
+    // wiping it; every other case — the editor, a deep link through the SPA
+    // fallback, another locale or a dark preference — renders fresh, exactly as
+    // before. See src/lib/prerender.ts.
+    if (canHydratePrerendered(container)) hydrateRoot(container, tree)
+    else createRoot(container).render(tree)
 
     if (import.meta.env.PROD && 'serviceWorker' in navigator) {
       // `start()` awaits storage + a dynamic import, so on a fast load the

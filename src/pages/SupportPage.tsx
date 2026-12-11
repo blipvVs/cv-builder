@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { ArrowLeft, Coffee, ShieldCheck } from 'lucide-react'
 import { SiteLayout } from '@/components/marketing/SiteShell'
 import { applyPageMeta } from '@/lib/pageMeta'
+import { staticDescription, staticTitle } from '@/lib/staticRoutes'
 import { BUYMEACOFFEE_ENABLED, BUYMEACOFFEE_URL, GITHUB_LINK_ENABLED, GITHUB_URL } from '@/lib/site'
 import { useT } from '@/i18n'
 
@@ -17,11 +18,12 @@ export function SupportPage() {
   const t = useT()
 
   useEffect(() => {
-    document.title = t('support.metaTitle')
+    // Same helpers the build-time prerender uses. See src/lib/staticRoutes.ts.
+    document.title = staticTitle(t, '/support')
     applyPageMeta({ path: '/support' })
     document
       .querySelector('meta[name="description"]')
-      ?.setAttribute('content', t('support.lead'))
+      ?.setAttribute('content', staticDescription(t, '/support') ?? '')
   }, [t])
 
   return (

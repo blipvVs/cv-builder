@@ -2,6 +2,7 @@ import {
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useLayoutEffect,
   useMemo,
   useRef,
@@ -29,6 +30,12 @@ interface LocaleContextValue {
 
 const LocaleContext = createContext<LocaleContextValue | null>(null)
 
+/** `useLayoutEffect` does not exist in a build-time Node render; the effect is
+ *  only there to tag the document, so `useEffect` is the safe fallback and
+ *  React stops warning that it "does nothing on the server". */
+const useIsomorphicLayoutEffect =
+  typeof window === 'undefined' ? useEffect : useLayoutEffect
+
 /**
  * Owns the reader's language. The initial value is the stored choice, else the
  * first browser language we support, else English. Every mount re-applies
@@ -44,7 +51,7 @@ export function LocaleProvider({ children }: { children: ReactNode }) {
   // Layout effect, not effect: the first paint for a Japanese or Chinese
   // reader is already in that language, so `<html lang>` must be set before the
   // browser paints rather than one frame later.
-  useLayoutEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     setActiveLocale(locale)
     if (!chosenByHand.current) return
     try {

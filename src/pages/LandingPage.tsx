@@ -18,6 +18,7 @@ import { ResumeShowcase } from '@/components/marketing/ResumeShowcase'
 import { SiteLayout } from '@/components/marketing/SiteShell'
 import { applyPageMeta } from '@/lib/pageMeta'
 import { GITHUB_LINK_ENABLED, GITHUB_URL } from '@/lib/site'
+import { staticDescription, staticTitle } from '@/lib/staticRoutes'
 import { TEMPLATES } from '@/lib/constants'
 import { useT } from '@/i18n'
 import type { MessageKey } from '@/i18n'
@@ -67,10 +68,12 @@ export function LandingPage() {
   const t = useT()
 
   useEffect(() => {
-    document.title = t('landing.meta.title')
+    document.title = staticTitle(t, '/')
     applyPageMeta({ path: '/' })
     const description = document.querySelector('meta[name="description"]')
-    description?.setAttribute('content', t('landing.meta.description'))
+    // Same helper the build-time prerender uses, so the served head cannot
+    // drift from the one this effect writes. See src/lib/staticRoutes.ts.
+    description?.setAttribute('content', staticDescription(t, '/') ?? '')
   }, [t])
 
   const faqs: readonly string[] = [

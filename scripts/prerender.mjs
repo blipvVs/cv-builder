@@ -1,0 +1,120 @@
+/**
+ * Writes the public pages as complete HTML into `dist/`, after both Vite runs.
+ *
+ * `npm run build`:
+ *   1. `tsc -b` and `vite build` — the normal client bundle and `dist/index.html`
+ *   2. `vite build --ssr src/entry-server.tsx` — a Node-renderable bundle
+ *   3. this script:
+ *        - `dist/index.html` gets the landing page's markup inside `#root`
+ *        - `dist/privacy.html`, `terms.html`, `contact.html`, `support.html`
+ *          get theirs, with their own title / canonical / `og:url`
+ *        - `dist/app.html` and `dist/login.html` keep the untouched boot shell,
+ *          so the editor and sign-in pages still start from "Opening your local
+ *          workspace…" instead of flashing the landing page
+ *
+ * Cloudflare's default `auto-trailing-slash` HTML handling serves `/privacy`
+ * from `dist/privacy.html` (200, no redirect), and `vite preview` does the same
+ * through its own HTML fallback, so the checks the lead asked for run against
+ * exactly what production serves.
+ *
+ * The script fails the build when a page comes back without an `<h1>` or
+ * suspiciously small, so a silent regression cannot ship.
+ */
+import { readFile, writeFile } from 'node:fs/promises'
+import path from 'node:path'
+import { fileURLToPath, pathToFileURL } from 'node:url'
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
+const dist = path.join(root, 'dist')
+const ssrEntry = path.join(root, 'dist-ssr', 'entry-server.js')
+
+const { renderStaticPage, staticHead, STATIC_PATHS } = await import(pathToFileURL(ssrEntry).href)
+
+const shell = await readFile(path.join(dist, 'index.html'), 'utf8')
+
+// The boot shell is what /app, /login and the editor deep links used to get.
+// Keep the two named entry URLs identical to the pre-prerender document.
+for (const file of ['app.html', 'login.html']) {
+  await writeFile(path.join(dist, file), shell)
+}
+
+/** `<div id="root">…</div>` immediately before the `<noscript>` block. */
+const ROOT_BLOCK = /<div id="root">[\s\S]*?<\/div>(\s*<noscript>)/
+
+// Running this twice against the same dist/ would treat an already-prerendered
+// index.html as the shell and silently copy the landing page into every route.
+// The script only ever runs inside `npm run build`, after a fresh client build.
+if (!ROOT_BLOCK.test(shell)) {
+  throw new Error(
+    'dist/index.html is already prerendered; run `npm run build` instead of the script alone',
+  )
+}
+
+const origin = /<link rel="canonical" href="([^"]+)"/.exec(shell)?.[1]?.replace(/\/$/, '')
+if (!origin) throw new Error('dist/index.html has no canonical URL; cannot derive the origin')
+
+function escapeAttribute(value) {
+  return value.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')
+}
+
+/** Replace one attribute of the first tag matched by `pattern`. */
+function setAttribute(html, pattern, attribute, value) {
+  const match = pattern.exec(html)
+  if (!match) throw new Error(`prerender: no match for ${pattern}`)
+  const attributePattern = new RegExp(`(${attribute}=")[^"]*(")`)
+  if (!attributePattern.test(match[0])) {
+    throw new Error(`prerender: ${pattern} has no ${attribute}`)
+  }
+  const replaced = match[0].replace(attributePattern, `$1${escapeAttribute(value)}$2`)
+  return html.slice(0, match.index) + replaced + html.slice(match.index + match[0].length)
+}
+
+const head = {
+  title: /<title>[\s\S]*?<\/title>/,
+  description: /<meta\s+name="description"[\s\S]*?\/>/,
+  canonical: /<link rel="canonical"[^>]*\/>/,
+  ogUrl: /<meta\s+property="og:url"[\s\S]*?\/>/,
+  ogTitle: /<meta\s+property="og:title"[\s\S]*?\/>/,
+  twitterTitle: /<meta\s+name="twitter:title"[\s\S]*?\/>/,
+}
+
+const summary = []
+
+for (const route of STATIC_PATHS) {
+  const markup = renderStaticPage(route)
+  if (!markup.includes('<h1')) {
+    throw new Error(`prerender: ${route} rendered without an <h1>`)
+  }
+
+  const { title, description } = staticHead(route)
+  const url = `${origin}${route}`
+
+  let page = shell.replace(
+    ROOT_BLOCK,
+    (_match, noscript) =>
+      `<div id="root" data-prerendered="${route}">${markup}</div>${noscript}`,
+  )
+  page = page.replace(head.title, `<title>${escapeAttribute(title)}</title>`)
+  page = setAttribute(page, head.canonical, 'href', url)
+  page = setAttribute(page, head.ogUrl, 'content', url)
+  page = setAttribute(page, head.ogTitle, 'content', title)
+  page = setAttribute(page, head.twitterTitle, 'content', title)
+  if (description) page = setAttribute(page, head.description, 'content', description)
+
+  if (route === '/' && Buffer.byteLength(page) < 40_000) {
+    throw new Error(`prerender: the landing page is only ${Buffer.byteLength(page)} bytes`)
+  }
+
+  const file = route === '/' ? 'index.html' : `${route.slice(1)}.html`
+  await writeFile(path.join(dist, file), page)
+  summary.push({
+    route,
+    file: `dist/${file}`,
+    bytes: Buffer.byteLength(page),
+    h1: (page.match(/<h1[\s>]/g) ?? []).length,
+  })
+}
+
+for (const row of summary) {
+  console.log(`[prerender] ${row.route.padEnd(9)} ${row.file.padEnd(20)} ${row.bytes} bytes  h1=${row.h1}`)
+}
