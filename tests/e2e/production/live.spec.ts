@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { expect, test } from '@playwright/test'
+import { seedReadRelease } from '../../support/session'
 import {
   draftCount,
   openDrafts,
@@ -38,6 +39,17 @@ const PKG = JSON.parse(
 const LIVE = process.env.LIVE_VERIFY === '1' && Boolean(process.env.PLAYWRIGHT_BASE_URL)
 
 test.skip(!LIVE, 'live check: set LIVE_VERIFY=1 with PLAYWRIGHT_BASE_URL')
+
+/**
+ * The one-per-release bulletin is dismissed before the first navigation. It
+ * opens 600ms after the editor paints and covers the header in a fresh guest
+ * context, which these flows never see a click through; its own spec covers it
+ * (`tests/e2e/whats-new.spec.ts`). Same key and value the app reads
+ * (`src/lib/whatsNew.ts` + the release from `package.json`).
+ */
+test.beforeEach(async ({ page }) => {
+  await seedReadRelease(page)
+})
 
 /**
  * `page.pdf()` is Chromium-only, so the page-count measurements run there. The

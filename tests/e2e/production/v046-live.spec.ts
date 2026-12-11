@@ -1,4 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
+import { seedReadRelease } from '../../support/session'
 
 /**
  * v0.4.6 live checks — the first page is the whole demo CV, drawn as pale
@@ -13,6 +14,12 @@ import { expect, test, type Locator, type Page } from '@playwright/test'
 const LIVE = process.env.LIVE_VERIFY === '1' && Boolean(process.env.PLAYWRIGHT_BASE_URL)
 
 test.skip(!LIVE, 'live check: set LIVE_VERIFY=1 with PLAYWRIGHT_BASE_URL')
+
+// A fresh guest context opens the one-per-release bulletin 600ms in and it
+// covers these controls; seed the version as read (src/lib/whatsNew.ts).
+test.beforeEach(async ({ page }) => {
+  await seedReadRelease(page)
+})
 
 const STAGE = '.stage'
 const STAGE_DOC = '.stage .doc'

@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { expect, test } from '@playwright/test'
+import { seedReadRelease } from '../../support/session'
 
 /**
  * v0.4.7 live checks — the two things the owner saw after v0.4.6 shipped:
@@ -21,6 +22,12 @@ const EXPECTED = `v${PKG.version}`
 const LIVE = process.env.LIVE_VERIFY === '1' && Boolean(process.env.PLAYWRIGHT_BASE_URL)
 
 test.skip(!LIVE, 'live check: set LIVE_VERIFY=1 with PLAYWRIGHT_BASE_URL')
+
+// A fresh guest context opens the one-per-release bulletin 600ms in and it
+// covers these controls; seed the version as read (src/lib/whatsNew.ts).
+test.beforeEach(async ({ page }) => {
+  await seedReadRelease(page)
+})
 
 test.describe('live v0.4.7 — one version, and a reset that says what it does', () => {
   test('the editor chip shows the version from package.json', async ({ page }) => {
