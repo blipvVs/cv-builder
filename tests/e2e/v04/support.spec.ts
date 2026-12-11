@@ -9,7 +9,7 @@ import { attachConsoleGuard } from '../../support/console-guard'
  * links are Buy Me a Coffee and the GitHub repository with its licence.
  */
 test.describe('v0.4 H — /support', () => {
-  test('opens from the header, states the licence and links to Buy Me a Coffee', async ({
+  test('opens from the header, makes no licence claim and links to Buy Me a Coffee', async ({
     page,
   }) => {
     const guard = await attachConsoleGuard(page)
@@ -29,14 +29,11 @@ test.describe('v0.4 H — /support', () => {
     await expect(coffee).toHaveAttribute('target', '_blank')
     await expect(coffee).toHaveAttribute('rel', /noreferrer/)
 
-    // The repository is public: the support page offers it as another way to
-    // help, and the link resolves.
-    const repo = page.locator('main').getByRole('link', { name: /source code on GitHub/i })
-    await expect(repo).toHaveAttribute('href', 'https://github.com/ssgterrence/cv-builder')
-    const response = await page.request.get('https://github.com/ssgterrence/cv-builder')
-    expect(response.status()).toBe(200)
-    // The MIT licence is still stated, as text.
-    await expect(page.locator('.site-footer')).toContainText('MIT licensed')
+    // The repository is not advertised: no GitHub link and no licence claim,
+    // on the page or in the footer. See src/lib/site.ts.
+    await expect(page.locator('a[href*="github.com"]')).toHaveCount(0)
+    await expect(page.locator('body')).not.toContainText(/source code on GitHub/i)
+    await expect(page.locator('body')).not.toContainText(/open source|MIT licen[cs]ed/i)
 
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
       'href',

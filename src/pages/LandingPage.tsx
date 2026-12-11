@@ -17,7 +17,6 @@ import { AdSlot } from '@/components/ads/AdSlot'
 import { ResumeShowcase } from '@/components/marketing/ResumeShowcase'
 import { SiteLayout } from '@/components/marketing/SiteShell'
 import { applyPageMeta } from '@/lib/pageMeta'
-import { GITHUB_LINK_ENABLED, GITHUB_URL } from '@/lib/site'
 import { staticDescription, staticTitle } from '@/lib/staticRoutes'
 import { TEMPLATES } from '@/lib/constants'
 import { useT } from '@/i18n'
@@ -76,13 +75,7 @@ export function LandingPage() {
     description?.setAttribute('content', staticDescription(t, '/') ?? '')
   }, [t])
 
-  const faqs: readonly string[] = [
-    ...FAQS,
-    // The open-source answers and their links only exist once the repository is
-    // public; until then they would point at a 404. See src/lib/site.ts.
-    ...(GITHUB_LINK_ENABLED ? ['openSource'] : []),
-    'support',
-  ]
+  const faqs: readonly string[] = [...FAQS, 'support']
 
   return (
     <SiteLayout>
@@ -258,28 +251,6 @@ export function LandingPage() {
           </div>
         </div>
       </section>
-
-      {GITHUB_LINK_ENABLED ? (
-        <section id="open-source" className="landing-section">
-          <div className="landing-container landing-open">
-            <div>
-              <span className="site-eyebrow">{t('landing.open.eyebrow')}</span>
-              <h2>{t('landing.open.title')}</h2>
-              <p>{t('landing.open.body')}</p>
-            </div>
-            <a
-              href={GITHUB_URL}
-              className="site-btn site-btn--secondary"
-              target="_blank"
-              rel="noreferrer noopener"
-              aria-label={t('site.githubTitle')}
-            >
-              {t('landing.open.link')}
-              <ArrowRight size={14} aria-hidden="true" />
-            </a>
-          </div>
-        </section>
-      ) : null}
 
       <section id="privacy" className="landing-section landing-section--dark">
         <div className="landing-container landing-privacy">

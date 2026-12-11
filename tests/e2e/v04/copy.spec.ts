@@ -2,12 +2,16 @@ import { expect, test } from '@playwright/test'
 import { attachConsoleGuard } from '../../support/console-guard'
 
 /**
- * v0.4 #1 — the public copy: free, open source, no paid plan.
+ * v0.4 #1 — the public copy: free, no paid plan, no open-source claim.
  *
  * These assertions are the product promise, not decoration. They fail if a
  * comparison table, a price link, a beta label or a paywall word comes back,
  * and they pin the honest phrasing ("as many CVs as this browser can store")
  * instead of an absolute "unlimited".
+ *
+ * v0.4.9.x: the owner asked for the repository link and every open-source
+ * statement to leave the site again. A GitHub link on a private repository,
+ * and an MIT claim next to it, are both asserted gone.
  */
 
 test.describe('v0.4 copy — landing', () => {
@@ -20,7 +24,7 @@ test.describe('v0.4 copy — landing', () => {
     await expect(page.locator('body')).not.toContainText(/public beta/i)
     await expect(page.locator('body')).not.toContainText(/paywall/i)
 
-    await expect(page.locator('.site-pill')).toHaveText('Free · Open source · No account needed')
+    await expect(page.locator('.site-pill')).toHaveText('Free · No account needed')
     await expect(page.locator('.landing-lead')).toContainText(
       'Keep as many CVs as this browser can hold',
     )
@@ -28,14 +32,9 @@ test.describe('v0.4 copy — landing', () => {
     await guard.assertClean('v0.4 landing copy')
   })
 
-  test('FAQ lists the repository, the landing band sits between ATS and privacy, and the link is live', async ({
+  test('FAQ has no open-source entry, no landing band and no repository link', async ({
     page,
-    request,
   }) => {
-    // The repo is public: the link must be real, not just an href.
-    const repo = await request.get('https://github.com/ssgterrence/cv-builder')
-    expect(repo.status()).toBe(200)
-
     await page.goto('/', { waitUntil: 'load' })
     await page.locator('#faq').scrollIntoViewIfNeeded()
 
@@ -44,39 +43,25 @@ test.describe('v0.4 copy — landing', () => {
     await expect(page.getByText(/there is no paid tier and no subscription/i)).toBeVisible()
     await expect(page.getByText('How is the project funded?')).toBeVisible()
 
-    // The open-source question and its answer now exist.
-    await expect(page.getByText('Is the code open source?')).toBeVisible()
-    await page.getByText('Is the code open source?').click()
-    await expect(page.getByText(/under the MIT licence/i).first()).toBeVisible()
+    // The open-source question, its answer and the band are gone.
+    await expect(page.getByText('Is the code open source?')).toHaveCount(0)
+    await expect(page.locator('body')).not.toContainText(/MIT licen[cs]e/i)
+    await expect(page.locator('#open-source')).toHaveCount(0)
 
-    // One band, in the documented position: after #ats and before #privacy.
-    const band = page.locator('#open-source')
-    await expect(band).toHaveCount(1)
-    const order = await page.evaluate(() => {
-      const ids = [...document.querySelectorAll('section[id]')].map((node) => node.id)
-      return ids
-    })
-    const atsIndex = order.indexOf('ats')
-    const openIndex = order.indexOf('open-source')
-    const privacyIndex = order.indexOf('privacy')
-    expect(atsIndex).toBeGreaterThanOrEqual(0)
-    expect(openIndex).toBe(atsIndex + 1)
-    expect(privacyIndex).toBe(openIndex + 1)
+    // No repository link anywhere: header, footer or body copy.
+    await expect(page.locator('a[href*="github.com/ssgterrence"]')).toHaveCount(0)
+    await expect(page.locator('a[href*="github.com/blipvVs"]')).toHaveCount(0)
+    await expect(page.locator('.site-header').locator('a[href*="github.com"]')).toHaveCount(0)
+    await expect(page.locator('.site-footer').locator('a[href*="github.com"]')).toHaveCount(0)
 
-    // Header, footer and the band all point at the repository, once each.
-    await expect(page.locator('.site-nav').getByRole('link', { name: /source code on GitHub/i })).toHaveAttribute(
-      'href',
-      'https://github.com/ssgterrence/cv-builder',
+    // The rest of the page order is untouched: ATS, then privacy.
+    const order = await page.evaluate(() =>
+      [...document.querySelectorAll('section[id]')].map((node) => node.id),
     )
-    await expect(
-      page.locator('.site-footer').getByRole('link', { name: /GitHub/i }).first(),
-    ).toHaveAttribute('href', 'https://github.com/ssgterrence/cv-builder')
-    await expect(
-      band.getByRole('link', { name: /source code on GitHub/i }),
-    ).toHaveAttribute('href', 'https://github.com/ssgterrence/cv-builder')
+    expect(order.indexOf('privacy')).toBe(order.indexOf('ats') + 1)
   })
 
-  test('the header does not overflow once the GitHub link is present', async ({ page }) => {
+  test('the header does not overflow at common widths', async ({ page }) => {
     for (const width of [1440, 1280, 1024, 900, 820]) {
       await page.setViewportSize({ width, height: 900 })
       await page.goto('/', { waitUntil: 'load' })
@@ -87,12 +72,14 @@ test.describe('v0.4 copy — landing', () => {
     }
   })
 
-  test('footer states free / no paid plan, the MIT licence and the tip note', async ({ page }) => {
+  test('footer states free / no paid plan and the tip note, with no licence claim', async ({
+    page,
+  }) => {
     await page.goto('/', { waitUntil: 'load' })
     const footer = page.locator('.site-footer')
     await expect(footer).toContainText('Free · No paid plan')
-    await expect(footer).toContainText('Open source · MIT licensed')
     await expect(footer).toContainText('Tips are optional and unlock nothing.')
+    await expect(footer).not.toContainText(/open source|MIT licen[cs]ed/i)
     await expect(footer.getByRole('link', { name: 'Support' })).toHaveAttribute('href', '/support')
   })
 })
@@ -152,10 +139,10 @@ test.describe('v0.4 copy — legal pages', () => {
     await expect(main).toContainText('Effective 1 December 2026')
   })
 
-  test('terms describe the MIT licence and voluntary contributions', async ({ page }) => {
+  test('terms describe voluntary contributions and make no licence claim', async ({ page }) => {
     await page.goto('/terms', { waitUntil: 'load' })
     const main = page.locator('main')
-    await expect(main).toContainText('published under the MIT licence')
+    await expect(main).not.toContainText(/MIT licen[cs]e/i)
     await expect(main).toContainText('Price and contributions')
     await expect(main).toContainText('voluntary contributions')
     await expect(main).not.toContainText(/up to five/i)

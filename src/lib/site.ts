@@ -13,18 +13,11 @@ export const SITE_ORIGIN = 'https://localcvbuilder.com'
 
 export const SITE_NAME = 'cv-builder'
 
-/**
- * Public source repository. The link is rendered only while the repo is
- * public: a 404 GitHub page on a free product reads as a broken promise.
- *
- * 2026-12-05: the owner asked for the repository to be public again. Keep the
- * switch on only while it actually resolves; turning it off hides the
- * nav/footer links, the landing band, the FAQ entry and the /support link
- * together. The full-history secret scan and the build-output scan in
- * SECURITY.md are the precondition for making it public.
+/*
+ * 2026-12-11: the owner asked for the repository link and every open-source
+ * claim to come off the site again (the same request as 2026-11-27). The
+ * repository itself is not advertised anywhere; there is no switch to flip.
  */
-export const GITHUB_URL = 'https://github.com/ssgterrence/cv-builder'
-export const GITHUB_LINK_ENABLED = true
 
 /**
  * Buy Me a Coffee handle. The account is the owner's; the page only needs the

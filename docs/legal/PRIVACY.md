@@ -1,7 +1,7 @@
 # Privacy Policy — 定稿文字（2026-11-25）
 
 狀態：**定稿**，對應 `src/pages/LegalPage.tsx` 的 `Privacy` 元件。頁面是唯一真實來源；本檔若與畫面不同，以畫面為準。
-生效日：**1 December 2026**（AdSense 版：行銷／法律頁放廣告、`/app` 以 CSP 封鎖廣告程式；免登入與登入皆無份數上限、沒有付費方案、開源 MIT）。不具法律意見；如需 PDPO／GDPR 的正式審閱，交由專業人士。
+生效日：**1 December 2026**（AdSense 版：行銷／法律頁放廣告、`/app` 以 CSP 封鎖廣告程式；免登入與登入皆無份數上限、沒有付費方案）。不具法律意見；如需 PDPO／GDPR 的正式審閱，交由專業人士。
 營運主體：**LocalCVBuilder**，香港特別行政區個人獨資（sole proprietorship）。公開地址只寫「Hong Kong SAR」；沒有街道地址、沒有公司註冊號，也不要補。
 信箱：`hello@localcvbuilder.com`（客服／隱私）、`security@localcvbuilder.com`（安全）。
 **mailbox routing pending owner confirmation** — 兩個信箱的 Cloudflare Email Routing 尚未完成驗證，對外已公布，但實際收信要等業主點驗證信。
