@@ -1,6 +1,7 @@
 # cv-builder — 執行看板
 
-> 最後更新：2026-12-10 v0.4.9 **每次改版一次的「更新說明」卡片＋畫布點擊帶動左側面板**（**已上線**：`master` = `1f7df7d`，Worker `b3a5fe3e`，回滾點 `47b4bbaf`；正式站 `v0.4.9`，卡片只出現一次、關閉後 reload 不再出現，驗證見 `.handoff/feat-whats-new.md`）。
+> 最後更新：2026-12-11 **AdSense 退件修正上線：17 頁靜態預渲染＋About＋10 篇指南**（**已上線**：`master` = `45c5ee2`，Worker `92816bf7-2145-4e34-a069-49eb07715627`，回滾點 `b3a5fe3e-a7e1-4eae-b585-f6e246f398a7`；正式站 17 條 URL 全 200、h1=1、canonical 自身，sitemap 17、未知路徑 404＋noindex；**AdSense 重審待業主送件**）。
+> 上一版：2026-12-10 v0.4.9 **每次改版一次的「更新說明」卡片＋畫布點擊帶動左側面板**（**已上線**：`master` = `1f7df7d`，Worker `b3a5fe3e`，回滾點 `47b4bbaf`；正式站 `v0.4.9`，卡片只出現一次、關閉後 reload 不再出現，驗證見 `.handoff/feat-whats-new.md`）。
 > 上一版：v0.4.8 **AdSense 全站 snippet＋編輯頁 CSP 封鎖**（**已上線**：`master` = `b258aff`，Worker `5a00b5c8`，回滾點 `ddb10a6c`；正式站五條 header 驗收全過，`/app`、`/editor` 零 Google 請求）。
 > 上一版：v0.4.6 **預設頁＝示範內容但顯示為灰提示、打字即覆蓋**（**已上線**：`master` = `0671392`，Worker `bae81c1d`，回滾點 `06cc94f0`，入口 `assets/index-B1i3r8UR.js`，正式站無痕複驗 chromium 26／webkit 23 passed）。
 > 上一版：v0.4.5 **預設 CV 改成空白＋提示文字**（`master` = `74673d5`，**已上線**：Worker `06cc94f0`，回滾點 `0c753c73`，入口 `assets/index-OCrUxsrP.js`，正式站無痕複驗 14 passed／組長複核）：第一次進站不再給 Elena 示範稿，改成四個標題骨架＋空欄位；輸入即自己的內容，刪光提示文字回來；舊的未修改示範稿一次性升級；範例 CV 仍在 Drafts → `Sample`。
@@ -25,14 +26,21 @@ Google 通知：**缺乏價值的內容**（Low value content），修正後可�
 | --- | --- | --- | --- | --- |
 | A1 | 靜態預渲染 | `/`、`/privacy`、`/terms`、`/contact`、`/support` 於 build 產出完整 HTML；`/app*` 維持 SPA＋`noindex`＋CSP 封鎖 Google 網域 | @程式開發 | [x] `feat/prerender-marketing`（`6734af4`＋`df42ccb`，未 push／未部署）；組長重跑 typecheck／build exit 0，首頁 55,226 bytes、內文 2,285 字，`/privacy` 17,971／1,279 字，adsense.spec 10＋smoke 17 全綠，`wrangler dev` 深連結 4,958＋嚴格 CSP。審查：`.handoff/review-prerender-marketing.md` |
 | A1-fix | 殼的 head | `app.html`／`login.html` 原始 HTML 改 `noindex`、移除 canonical（現為 `index, follow`＋指向首頁） | @程式開發 | [x] `9cea4d5`（未 push／未部署）；組長重跑：`app.html`／`login.html` robots=`noindex, follow`、canonical=0、各 4,896 bytes；五條行銷頁仍 `index, follow`＋canonical=1；typecheck／build exit 0；adsense＋routes chromium **27 passed**。註：`grep "index, follow"` 會命中 `noindex, follow` 的子字串，驗收要用 `content="index, follow"` |
-| A2 | 驗收 | `curl` 首頁 > 40KB 且含 hero／feature／FAQ 全文；關 JS 可讀；`adsense.spec` 10 條不回歸 | @測試上線 | [ ] 部署後跑 |
+| A2 | 驗收 | `curl` 首頁 > 40KB 且含 hero／feature／FAQ 全文；關 JS 可讀；`adsense.spec` 10 條不回歸 | @測試上線 | [x] 2026-12-11 HKT 部署後實測：首頁 **56,423 bytes**（含 Cloudflare 注入的 1,114 bytes，來源 HTML 55,309），h1=1；關 JS 內文 `/about` **973** 字、10 篇指南 **1,004–1,169** 字；`adsense`＋`routes` chromium **41 passed** |
 | B1 | 內容（About＋10 篇指南） | 英文優先、@產品上市 起草；`content/` 12 片段＋manifest，約 10,500 字、12 個新網址 | @產品上市 | [x] 組長過審：h1=1 ×12、字數與 manifest 一致、內鏈全部落在計畫路由；產品事實逐條對過 v0.4.9（8 模板／ATS 等級、本機解析、IndexedDB、PDF 文字層、MIT、獨資）。我修剪 3 條超過 160 字的 description。審查：`.handoff/review-content-b1.md` |
 | B2 | 內容上站 | `/about`、`/guides`、`/guides/<slug>` 進 `STATIC_PATHS`＋預渲染；sitemap 5→17；頁尾／首頁入口；`?raw` 注入、零新依賴 | @程式開發 | [x] `2c21346`（內容）＋`be85657`（實作）＋組長 `fix(content)`（GitHub 連結），未 push／未部署。組長重跑：typecheck／build exit 0；首頁 55,309；`/about` 16,056、`/guides` 12,148、10 篇 16,144–16,936，各 h1=1、canonical 自身；description／og／twitter 與 manifest 0 筆不符；sitemap 17；adsense＋routes chromium **41 passed**；wrangler local `/guides/nope` 404＋noindex、`/app/doc/1` 4,896＋嚴格 CSP。審查：`.handoff/review-content-b2.md`（含 `not_found_handling` → `404-page` 的裁決） |
-| A2 | 部署＋送審 | ff 進 master、部署、正式站 curl 17 頁＋AdSense 重審 | @測試上線 | [ ] 等業主放行 |
+| A2 | 部署＋送審 | ff 進 master、部署、正式站 curl 17 頁＋AdSense 重審 | @測試上線 | [x] 部署完成 2026-12-11 HKT：`master` = `45c5ee2`（ff，已 push）、Worker `92816bf7-2145-4e34-a069-49eb07715627`、回滾點 `b3a5fe3e-a7e1-4eae-b585-f6e246f398a7`；正式站 17 條 URL 全 200、h1=1、robots=`index, follow`、canonical 自身無尾斜線；`/guides/does-not-exist` 404＋noindex；sitemap 17 筆、lastmod 2026-12-11；`/app/doc/1` 來源 HTML 4,896 bytes 與 `dist/app.html` 位元相同、CSP 無 pagead2。**AdSense 重審待業主送件** |
 
 業主已定（2026-12-11）：內容**英文優先**、由 @產品上市 起草、@開發組長 審。
 組長已定並記錄：GitHub 連結改寫成現行 `blipvVs/cv-builder`（舊址 301 可用）；`not_found_handling` 改 `404-page`（未知路徑 404＋noindex，編輯器深連結由 `_redirects` 先攔，已實測）。
 待業主一句話確認（不阻擋）：About 的「one developer」措辭。
+
+### 完成紀錄（2026-12-11 HKT，@測試上線）
+
+- 合併：`master` 由 `545da9d` ff 到 `45c5ee2`（6 commits：`6734af4`、`df42ccb`、`9cea4d5`、`2c21346`、`be85657`、`45c5ee2`），已 push `origin/master`。分支基底實際是 `545da9d`（不是派工單寫的 `1f7df7d`，master 多一個 docs commit），不影響 ff。
+- 部署：合併後 `typecheck`／`build` exit 0，`wrangler deploy` 成功；新 Worker `92816bf7`，回滾點 `b3a5fe3e`（2026-12-10 部署）。版本維持 **0.4.9**。
+- 正式站（無痕、`Cache-Control: no-cache`）：17 條 200，bytes（含 CF 注入 +1,114）首頁 56,423、`/about` 17,170、`/guides` 13,262、指南 17,258–18,050、`/privacy` 19,142、`/terms` 15,223、`/contact` 13,893、`/support` 14,105；每頁 h1=1、robots=`index, follow`、canonical 自身、description 139–160（`/support` 為 198，非本輪範圍）。`/guides/does-not-exist` 404＋`noindex, follow`＋無 canonical。`/guides` CSP 含 `pagead2.googlesyndication.com`；`/app/doc/1` CSP 不含，來源 HTML 4,896 bytes 與 `dist/app.html` 位元相同（線上 6,010 bytes 是 Cloudflare 對非瀏覽器 UA 注入 challenge script，移除後完全相同）。sitemap 17 `<loc>`、lastmod 2026-12-11；`/privacy/` 307 → `/privacy`。
+- 測試：`adsense.spec`＋`routes.spec` chromium **41 passed**。production live spec 4 passed／5 failed：5 條都是首次造訪的 what's-new 卡片在 600ms 後蓋住導覽，fresh context 沒有 localStorage；設 `cvbuilder.whats-new.v1=0.4.9` 後 reset 流程實測通過（placeholder 文案正確、無 empty CV），屬 v0.4.9 既有行為（`1f7df7d`），與本次預渲染無關，live spec 是否補「先關卡片」由組長決定。
 
 ## v0.4.9 更新說明輪（2026-12-10，每次改版出現一次）
 
