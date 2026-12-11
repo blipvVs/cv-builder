@@ -1,10 +1,16 @@
 import { renderToString } from 'react-dom/server'
+import type { ReactElement } from 'react'
 import { LocaleProvider } from '@/i18n'
 import { translatorFor } from '@/i18n/core'
+import { AboutPage } from '@/pages/AboutPage'
+import { GuidePage } from '@/pages/GuidePage'
+import { GuidesPage } from '@/pages/GuidesPage'
 import { LandingPage } from '@/pages/LandingPage'
 import { LegalPage } from '@/pages/LegalPage'
+import { NotFoundPage } from '@/pages/NotFoundPage'
 import { SupportPage } from '@/pages/SupportPage'
 import { useUiStore } from '@/store/useUiStore'
+import type { GuideSlug } from '@/lib/guides'
 import { staticDescription, staticTitle, type StaticPath } from '@/lib/staticRoutes'
 
 /**
@@ -20,20 +26,44 @@ import { staticDescription, staticTitle, type StaticPath } from '@/lib/staticRou
  * The editor (`/app*`, `/editor*`) is never rendered here.
  */
 export function renderStaticPage(path: StaticPath): string {
+  return renderLight(<LocaleProvider>{pageFor(path)}</LocaleProvider>)
+}
+
+/**
+ * The body of `dist/404.html`, which the assets layer serves for an unknown
+ * path. It is never hydrated (its marker cannot match a real pathname), so it
+ * only has to look right before JavaScript runs.
+ */
+export function renderNotFoundPage(): string {
+  return renderLight(
+    <LocaleProvider>
+      <NotFoundPage />
+    </LocaleProvider>,
+  )
+}
+
+function renderLight(element: ReactElement): string {
   // The build has no stored preference and no `matchMedia`. Pin the theme so
   // the server markup is deterministic; `main.tsx` only hydrates when the
   // reader's effective theme is also light, and falls back to a fresh render
   // otherwise. Without this, a dark-mode build machine would bake the sun
   // icon into a light-themed page.
   useUiStore.setState({ theme: 'light' })
-
-  return renderToString(<LocaleProvider>{pageFor(path)}</LocaleProvider>)
+  return renderToString(element)
 }
 
 function pageFor(path: StaticPath) {
+  if (path.startsWith('/guides/')) {
+    return <GuidePage slug={path.slice('/guides/'.length) as GuideSlug} />
+  }
+
   switch (path) {
     case '/':
       return <LandingPage />
+    case '/about':
+      return <AboutPage />
+    case '/guides':
+      return <GuidesPage />
     case '/privacy':
       return <LegalPage kind="privacy" />
     case '/terms':
@@ -42,6 +72,8 @@ function pageFor(path: StaticPath) {
       return <LegalPage kind="contact" />
     case '/support':
       return <SupportPage />
+    default:
+      throw new Error(`entry-server has no page for ${String(path)}`)
   }
 }
 
@@ -53,6 +85,10 @@ function pageFor(path: StaticPath) {
 export function staticHead(path: StaticPath): { title: string; description: string | null } {
   const t = translatorFor('en')
   return { title: staticTitle(t, path), description: staticDescription(t, path) }
+}
+
+export function staticNotFoundHead(): { title: string } {
+  return { title: translatorFor('en')('notfound.metaTitle') }
 }
 
 export { STATIC_PATHS } from '@/lib/staticRoutes'

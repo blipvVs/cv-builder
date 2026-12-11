@@ -35,6 +35,38 @@ const PKG = JSON.parse(
   readFileSync(new URL('../../package.json', import.meta.url), 'utf8'),
 ) as { version: string }
 
+/**
+ * The About page and the ten guides are generated from the reviewed manifest,
+ * so a new guide cannot be added to the site without a smoke case. The manifest
+ * is read as data here because the test tsconfig does not import JSON modules.
+ */
+interface ContentManifestPage {
+  route: string
+  kind: string
+  title: string
+  h1: string
+}
+
+const CONTENT = JSON.parse(
+  readFileSync(new URL('../../content/manifest.json', import.meta.url), 'utf8'),
+) as { pages: ContentManifestPage[] }
+
+function escapeRegExp(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+}
+
+const CONTENT_ROUTES: RouteCase[] = CONTENT.pages.map((entry) => ({
+  path: entry.route,
+  name: entry.kind,
+  title: new RegExp(escapeRegExp(entry.title)),
+  canonical: `${SITE_ORIGIN}${entry.route}`,
+  expectVisible: async (page) => {
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(entry.h1)
+    // Every content page must offer a way into the editor.
+    await expect(page.locator('a[href="/app"]').first()).toBeVisible()
+  },
+}))
+
 const ROUTES: RouteCase[] = [
   {
     path: '/',
@@ -135,6 +167,9 @@ const ROUTES: RouteCase[] = [
   },
 ]
 
+// The About page and the ten guides (content/manifest.json), in manifest order.
+ROUTES.push(...CONTENT_ROUTES)
+
 for (const route of ROUTES) {
   test(`smoke: ${route.path} (${route.name}) 渲染且 console 乾淨`, async ({ page }) => {
     const guard = await attachConsoleGuard(page)
@@ -171,6 +206,43 @@ for (const route of ROUTES) {
     await guard.assertClean(`smoke ${route.path}`)
   })
 }
+
+/**
+ * The content round added two crawler rules that the per-route loop cannot
+ * express: a slug nobody wrote must never look indexable, and the guide index
+ * must advertise itself rather than the landing page.
+ */
+test.describe('guides metadata', () => {
+  test('an unknown guide slug renders the 404 page and stays out of the index', async ({
+    page,
+  }) => {
+    const guard = await attachConsoleGuard(page)
+    await page.goto('/guides/does-not-exist', { waitUntil: 'domcontentloaded' })
+
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Page not found')
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
+      'content',
+      'noindex, follow',
+    )
+    await expect(page.locator('link[rel="canonical"]')).toHaveCount(0)
+
+    await guard.assertClean('unknown guide slug')
+  })
+
+  test('the guide index canonical points at /guides', async ({ page }) => {
+    await page.goto('/guides', { waitUntil: 'domcontentloaded' })
+
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('CV writing guides')
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+      'href',
+      `${SITE_ORIGIN}/guides`,
+    )
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
+      'content',
+      'index, follow',
+    )
+  })
+})
 
 /**
  * `/login` changes shape with what the Worker reports. The old smoke test
@@ -494,11 +566,14 @@ test.describe('built SEO files', () => {
     const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1])
     expect(locs).toEqual([
       `${SITE_ORIGIN}/`,
+      // About + the ten guides, in manifest order.
+      ...CONTENT.pages.map((entry) => `${SITE_ORIGIN}${entry.route}`),
       `${SITE_ORIGIN}/privacy`,
       `${SITE_ORIGIN}/terms`,
       `${SITE_ORIGIN}/contact`,
       `${SITE_ORIGIN}/support`,
     ])
+    expect(locs).toHaveLength(17)
 
     const robots = readFileSync(path.join(dist, 'robots.txt'), 'utf8')
     expect(robots).toContain(`Sitemap: ${SITE_ORIGIN}/sitemap.xml`)

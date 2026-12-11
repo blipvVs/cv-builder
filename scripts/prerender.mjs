@@ -20,7 +20,7 @@
  * The script fails the build when a page comes back without an `<h1>` or
  * suspiciously small, so a silent regression cannot ship.
  */
-import { readFile, writeFile } from 'node:fs/promises'
+import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
@@ -28,7 +28,8 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const dist = path.join(root, 'dist')
 const ssrEntry = path.join(root, 'dist-ssr', 'entry-server.js')
 
-const { renderStaticPage, staticHead, STATIC_PATHS } = await import(pathToFileURL(ssrEntry).href)
+const { renderStaticPage, renderNotFoundPage, staticHead, staticNotFoundHead, STATIC_PATHS } =
+  await import(pathToFileURL(ssrEntry).href)
 
 const shell = await readFile(path.join(dist, 'index.html'), 'utf8')
 
@@ -83,6 +84,9 @@ function setAttribute(html, pattern, attribute, value) {
 const head = {
   title: /<title>[\s\S]*?<\/title>/,
   description: /<meta\s+name="description"[\s\S]*?\/>/,
+  ogDescription: /<meta\s+property="og:description"[\s\S]*?\/>/,
+  twitterDescription: /<meta\s+name="twitter:description"[\s\S]*?\/>/,
+  robots: /<meta\s+name="robots"[^>]*\/>/,
   canonical: /<link rel="canonical"[^>]*\/>/,
   ogUrl: /<meta\s+property="og:url"[\s\S]*?\/>/,
   ogTitle: /<meta\s+property="og:title"[\s\S]*?\/>/,
@@ -90,6 +94,34 @@ const head = {
 }
 
 const summary = []
+
+/**
+ * `dist/404.html` is what the assets layer serves for an unknown path
+ * (`not_found_handling = "404-page"` in wrangler.toml). It must carry the 404
+ * copy and a `noindex` head, never the landing page's `index, follow` and
+ * canonical — otherwise Googlebot would count every typo as a duplicate home
+ * page. It is never hydrated: its marker cannot match a real pathname.
+ */
+{
+  const markup = renderNotFoundPage()
+  if (!markup.includes('<h1')) throw new Error('prerender: the 404 page rendered without an <h1>')
+
+  let page = shell.replace(
+    ROOT_BLOCK,
+    (_match, noscript) => `<div id="root" data-prerendered="/404">${markup}</div>${noscript}`,
+  )
+  page = page.replace(head.title, `<title>${escapeAttribute(staticNotFoundHead().title)}</title>`)
+  page = page.replace(/\s*<link rel="canonical"[^>]*\/>/, '')
+  page = page.replace(/\s*<meta\s+property="og:url"[\s\S]*?\/>/, '')
+  page = page.replace(head.robots, '<meta name="robots" content="noindex, follow" />')
+
+  if (!page.includes('content="noindex, follow"') || page.includes('rel="canonical"')) {
+    throw new Error('prerender: the 404 page still advertises itself for the index')
+  }
+
+  await writeFile(path.join(dist, '404.html'), page)
+  summary.push({ route: '/404', file: 'dist/404.html', bytes: Buffer.byteLength(page), h1: 1 })
+}
 
 for (const route of STATIC_PATHS) {
   const markup = renderStaticPage(route)
@@ -110,14 +142,23 @@ for (const route of STATIC_PATHS) {
   page = setAttribute(page, head.ogUrl, 'content', url)
   page = setAttribute(page, head.ogTitle, 'content', title)
   page = setAttribute(page, head.twitterTitle, 'content', title)
-  if (description) page = setAttribute(page, head.description, 'content', description)
+  if (description) {
+    page = setAttribute(page, head.description, 'content', description)
+    page = setAttribute(page, head.ogDescription, 'content', description)
+    page = setAttribute(page, head.twitterDescription, 'content', description)
+  }
 
-  if (route === '/' && Buffer.byteLength(page) < 40_000) {
-    throw new Error(`prerender: the landing page is only ${Buffer.byteLength(page)} bytes`)
+  const isContentPage = route === '/about' || route.startsWith('/guides/')
+  const isGuideIndex = route === '/guides'
+  const minimum = route === '/' ? 40_000 : isContentPage ? 15_000 : isGuideIndex ? 8_000 : 0
+  if (Buffer.byteLength(page) < minimum) {
+    throw new Error(`prerender: ${route} is only ${Buffer.byteLength(page)} bytes (expected ${minimum})`)
   }
 
   const file = route === '/' ? 'index.html' : `${route.slice(1)}.html`
-  await writeFile(path.join(dist, file), page)
+  const target = path.join(dist, file)
+  await mkdir(path.dirname(target), { recursive: true })
+  await writeFile(target, page)
   summary.push({
     route,
     file: `dist/${file}`,

@@ -1,8 +1,20 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://localcvbuilder.com/</loc><lastmod>2026-11-25</lastmod><changefreq>weekly</changefreq><priority>1.0</priority></url>
-  <url><loc>https://localcvbuilder.com/privacy</loc><lastmod>2026-11-25</lastmod><priority>0.3</priority></url>
-  <url><loc>https://localcvbuilder.com/terms</loc><lastmod>2026-11-25</lastmod><priority>0.3</priority></url>
-  <url><loc>https://localcvbuilder.com/contact</loc><lastmod>2026-11-25</lastmod><priority>0.3</priority></url>
-  <url><loc>https://localcvbuilder.com/support</loc><lastmod>2026-11-27</lastmod><priority>0.4</priority></url>
+  <url><loc>https://localcvbuilder.com/</loc><lastmod>2026-12-11</lastmod><changefreq>weekly</changefreq><priority>1.0</priority></url>
+  <url><loc>https://localcvbuilder.com/about</loc><lastmod>2026-12-11</lastmod><priority>0.6</priority></url>
+  <url><loc>https://localcvbuilder.com/guides</loc><lastmod>2026-12-11</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://localcvbuilder.com/guides/ats-cv-format</loc><lastmod>2026-12-11</lastmod><priority>0.8</priority></url>
+  <url><loc>https://localcvbuilder.com/guides/cv-length</loc><lastmod>2026-12-11</lastmod><priority>0.8</priority></url>
+  <url><loc>https://localcvbuilder.com/guides/work-experience-bullets</loc><lastmod>2026-12-11</lastmod><priority>0.8</priority></url>
+  <url><loc>https://localcvbuilder.com/guides/cv-summary-examples</loc><lastmod>2026-12-11</lastmod><priority>0.8</priority></url>
+  <url><loc>https://localcvbuilder.com/guides/cv-for-career-change</loc><lastmod>2026-12-11</lastmod><priority>0.8</priority></url>
+  <url><loc>https://localcvbuilder.com/guides/fresh-graduate-cv</loc><lastmod>2026-12-11</lastmod><priority>0.8</priority></url>
+  <url><loc>https://localcvbuilder.com/guides/templates</loc><lastmod>2026-12-11</lastmod><priority>0.8</priority></url>
+  <url><loc>https://localcvbuilder.com/guides/tailor-cv-to-job</loc><lastmod>2026-12-11</lastmod><priority>0.8</priority></url>
+  <url><loc>https://localcvbuilder.com/guides/cv-mistakes</loc><lastmod>2026-12-11</lastmod><priority>0.8</priority></url>
+  <url><loc>https://localcvbuilder.com/guides/local-vs-cloud-cv-builder</loc><lastmod>2026-12-11</lastmod><priority>0.8</priority></url>
+  <url><loc>https://localcvbuilder.com/privacy</loc><lastmod>2026-12-11</lastmod><priority>0.3</priority></url>
+  <url><loc>https://localcvbuilder.com/terms</loc><lastmod>2026-12-11</lastmod><priority>0.3</priority></url>
+  <url><loc>https://localcvbuilder.com/contact</loc><lastmod>2026-12-11</lastmod><priority>0.3</priority></url>
+  <url><loc>https://localcvbuilder.com/support</loc><lastmod>2026-12-11</lastmod><priority>0.4</priority></url>
 </urlset>

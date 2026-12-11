@@ -348,6 +348,9 @@ export function LandingPage() {
               </details>
             ))}
           </div>
+          <p className="landing-faq__more">
+            <a href="/guides">{t('landing.faq.guidesLink')}</a>
+          </p>
         </div>
       </section>
 

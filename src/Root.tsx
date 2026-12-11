@@ -1,9 +1,13 @@
 import { Suspense, lazy, useEffect, useState } from 'react'
+import { AboutPage } from '@/pages/AboutPage'
+import { GuidePage } from '@/pages/GuidePage'
+import { GuidesPage } from '@/pages/GuidesPage'
 import { LandingPage } from '@/pages/LandingPage'
 import { LegalPage } from '@/pages/LegalPage'
 import { LoginPage } from '@/pages/LoginPage'
 import { NotFoundPage } from '@/pages/NotFoundPage'
 import { SupportPage } from '@/pages/SupportPage'
+import { isGuideSlug } from '@/lib/guides'
 import {
   EditorAccessGate,
   EditorBootScreen,
@@ -61,6 +65,14 @@ function Routes() {
   if (normalized === '/terms') return <LegalPage kind="terms" />
   if (normalized === '/contact') return <LegalPage kind="contact" />
   if (normalized === '/support') return <SupportPage />
+  if (normalized === '/about') return <AboutPage />
+  if (normalized === '/guides') return <GuidesPage />
+  if (normalized.startsWith('/guides/')) {
+    const slug = normalized.slice('/guides/'.length)
+    // Exactly one path segment, and a reviewed one: anything else is a 404 and
+    // is never prerendered.
+    if (!slug.includes('/') && isGuideSlug(slug)) return <GuidePage slug={slug} />
+  }
   if (normalized === '/login') return <LoginPage />
   if (normalized === '/') return <LandingPage />
 

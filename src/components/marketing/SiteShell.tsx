@@ -113,12 +113,14 @@ export function SiteFooter() {
           <a href="/#templates">{t('footer.templates')}</a>
           <a href="/#features">{t('footer.features')}</a>
           <a href="/#faq">{t('footer.faq')}</a>
+          <a href="/guides">{t('footer.guides')}</a>
         </div>
         <div className="site-footer__col">
           <h2>{t('footer.trust')}</h2>
           <a href="/privacy">{t('footer.privacy')}</a>
           <a href="/terms">{t('footer.terms')}</a>
           <a href="/contact">{t('footer.contact')}</a>
+          <a href="/about">{t('footer.about')}</a>
           <a href="/login">{t('footer.signIn')}</a>
           <a href="/#privacy">{t('footer.howStorage')}</a>
           <a href="/support">{t('footer.support')}</a>
