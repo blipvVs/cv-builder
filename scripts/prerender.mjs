@@ -33,9 +33,20 @@ const { renderStaticPage, staticHead, STATIC_PATHS } = await import(pathToFileUR
 const shell = await readFile(path.join(dist, 'index.html'), 'utf8')
 
 // The boot shell is what /app, /login and the editor deep links used to get.
-// Keep the two named entry URLs identical to the pre-prerender document.
+// Its head is copied from the landing page, so the static `index, follow` and
+// the canonical pointing at `/` would advertise them as duplicates of the home
+// page before `applyPageMeta` ever runs. Mark them noindex and drop the
+// canonical here; the runtime meta still keeps them out of the index.
+const appShell = shell
+  .replace(/<meta\s+name="robots"[^>]*>/, '<meta name="robots" content="noindex, follow" />')
+  .replace(/\s*<link rel="canonical"[^>]*>/, '')
+
+if (!appShell.includes('content="noindex, follow"') || appShell.includes('rel="canonical"')) {
+  throw new Error('prerender: the app/login shell still carries the landing page index metadata')
+}
+
 for (const file of ['app.html', 'login.html']) {
-  await writeFile(path.join(dist, file), shell)
+  await writeFile(path.join(dist, file), appShell)
 }
 
 /** `<div id="root">…</div>` immediately before the `<noscript>` block. */
