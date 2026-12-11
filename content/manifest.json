@@ -1,0 +1,140 @@
+{
+  "version": 1,
+  "updated": "2026-12-11",
+  "locale": "en",
+  "origin": "https://localcvbuilder.com",
+  "pages": [
+    {
+      "route": "/about",
+      "file": "content/about.html",
+      "kind": "about",
+      "title": "About cv-builder — a local-first CV editor",
+      "description": "Who runs cv-builder, why the CV stays in your browser, how import, parsing and PDF export work, how the project is funded, and what it deliberately does not do.",
+      "h1": "About cv-builder",
+      "wordCount": 848,
+      "sitemapPriority": "0.6",
+      "related": ["/guides/local-vs-cloud-cv-builder", "/privacy", "/contact"]
+    },
+    {
+      "route": "/guides",
+      "file": "content/guides/index.html",
+      "kind": "guide-index",
+      "title": "CV writing guides — cv-builder",
+      "description": "Ten practical guides on ATS formatting, CV length, work experience bullets, summaries, career change, first CVs, templates and the local-first trade-off.",
+      "h1": "CV writing guides",
+      "wordCount": 235,
+      "sitemapPriority": "0.7",
+      "related": ["/", "/app"]
+    },
+    {
+      "route": "/guides/ats-cv-format",
+      "file": "content/guides/ats-cv-format.html",
+      "kind": "guide",
+      "title": "ATS-friendly CV formatting: what breaks a resume",
+      "description": "How an ATS extracts text from a PDF or DOCX, the three formatting failures that lose your job history, and a two-minute test you can run on your own file.",
+      "h1": "ATS-friendly CV formatting: what actually breaks a resume",
+      "wordCount": 1052,
+      "sitemapPriority": "0.8",
+      "related": ["/guides/cv-length", "/guides/templates", "/app"]
+    },
+    {
+      "route": "/guides/cv-length",
+      "file": "content/guides/cv-length.html",
+      "kind": "guide",
+      "title": "How long should a CV be? One page or two",
+      "description": "A working default by years of experience, the regional exceptions, what to cut first when you are over, and why most long CVs are badly ordered, not long.",
+      "h1": "CV length: one page or two?",
+      "wordCount": 996,
+      "sitemapPriority": "0.8",
+      "related": ["/guides/work-experience-bullets", "/guides/fresh-graduate-cv", "/app"]
+    },
+    {
+      "route": "/guides/work-experience-bullets",
+      "file": "content/guides/work-experience-bullets.html",
+      "kind": "guide",
+      "title": "Work experience bullets that say something",
+      "description": "Six before-and-after rewrites across operations, engineering, support, marketing, finance and teaching, plus what to do when you have no numbers to cite.",
+      "h1": "Work experience bullets that actually say something",
+      "wordCount": 915,
+      "sitemapPriority": "0.8",
+      "related": ["/guides/cv-summary-examples", "/guides/cv-mistakes", "/app"]
+    },
+    {
+      "route": "/guides/cv-summary-examples",
+      "file": "content/guides/cv-summary-examples.html",
+      "kind": "guide",
+      "title": "CV summary examples that work, and when to skip it",
+      "description": "Eight summary examples by situation — engineer, graduate, career changer, returner, manager — plus the phrases that fail and when no summary is better.",
+      "h1": "CV summary examples, and when to skip the section",
+      "wordCount": 891,
+      "sitemapPriority": "0.8",
+      "related": ["/guides/work-experience-bullets", "/guides/cv-length", "/app"]
+    },
+    {
+      "route": "/guides/cv-for-career-change",
+      "file": "content/guides/cv-for-career-change.html",
+      "kind": "guide",
+      "title": "A CV for a career change",
+      "description": "Naming the target role, framing transferable work in the new vocabulary, why the functional CV fails, and handling gaps or a step down without hiding them.",
+      "h1": "A CV for a career change",
+      "wordCount": 931,
+      "sitemapPriority": "0.8",
+      "related": ["/guides/work-experience-bullets", "/guides/cv-summary-examples", "/app"]
+    },
+    {
+      "route": "/guides/fresh-graduate-cv",
+      "file": "content/guides/fresh-graduate-cv.html",
+      "kind": "guide",
+      "title": "A first CV with no work experience",
+      "description": "How to order a graduate CV, turn coursework and part-time jobs into evidence, write a summary instead of an objective, and build one project when you have none.",
+      "h1": "A first CV with no work experience",
+      "wordCount": 940,
+      "sitemapPriority": "0.8",
+      "related": ["/guides/ats-cv-format", "/guides/cv-mistakes", "/app"]
+    },
+    {
+      "route": "/guides/templates",
+      "file": "content/guides/templates.html",
+      "kind": "guide",
+      "title": "Which CV template to use: the eight layouts",
+      "description": "What each cv-builder template is for, what the ATS grades mean, how to pick by sector and region, and which customisations break the grade.",
+      "h1": "Which CV template to use, and why the ATS grade matters",
+      "wordCount": 926,
+      "sitemapPriority": "0.8",
+      "related": ["/guides/ats-cv-format", "/guides/cv-length", "/app"]
+    },
+    {
+      "route": "/guides/tailor-cv-to-job",
+      "file": "content/guides/tailor-cv-to-job.html",
+      "kind": "guide",
+      "title": "Tailor a CV for one job in fifteen minutes",
+      "description": "A fifteen-minute method: read the posting like a parser, match evidence to must-haves, rewrite the top third, cut what does not match, and check the file.",
+      "h1": "Tailor a CV for one job in fifteen minutes",
+      "wordCount": 955,
+      "sitemapPriority": "0.8",
+      "related": ["/guides/cv-mistakes", "/guides/cv-for-career-change", "/app"]
+    },
+    {
+      "route": "/guides/cv-mistakes",
+      "file": "content/guides/cv-mistakes.html",
+      "kind": "guide",
+      "title": "Twelve CV mistakes and how to fix them",
+      "description": "Twelve mistakes that cost interviews — unreadable files, invented titles, undefendable numbers — each with the smallest fix, plus a five-minute pre-send pass.",
+      "h1": "Twelve CV mistakes, and the fix for each",
+      "wordCount": 944,
+      "sitemapPriority": "0.8",
+      "related": ["/guides/work-experience-bullets", "/guides/ats-cv-format", "/app"]
+    },
+    {
+      "route": "/guides/local-vs-cloud-cv-builder",
+      "file": "content/guides/local-vs-cloud-cv-builder.html",
+      "kind": "guide",
+      "title": "Local-first vs cloud CV builders",
+      "description": "Where cloud CV builders keep your document, what local-first changes, what you give up by choosing it, and the questions to ask any builder before you upload.",
+      "h1": "Local-first vs cloud CV builders: an honest comparison",
+      "wordCount": 878,
+      "sitemapPriority": "0.8",
+      "related": ["/privacy", "/guides/ats-cv-format", "/app"]
+    }
+  ]
+}

@@ -1,0 +1,87 @@
+<h1>ATS-friendly CV formatting: what actually breaks a resume</h1>
+
+<p class="legal-lead">An applicant tracking system does not "read" your CV the way a person does. It extracts text, in a particular order, and tries to guess which text is a job title and which is a date. Most formatting advice online is about looks. This guide is about extraction.</p>
+
+<h2>What an ATS actually does</h2>
+
+<p>When you upload a CV to a job portal, one of three things usually happens:</p>
+
+<ol>
+  <li><strong>The file is parsed on upload.</strong> Software converts your PDF or DOCX into plain text and a set of fields — name, email, employers, dates, education — and stores those fields in a database.</li>
+  <li><strong>The file is stored and read later.</strong> A recruiter opens the original file. Parsing still happened, but a human may never look at the parsed version.</li>
+  <li><strong>The file is only stored.</strong> No parsing, no ranking. Smaller employers often work this way.</li>
+</ol>
+
+<p>The first case is the one that hurts. If the parser gets it wrong, a recruiter searching the database for "project manager" may never see your CV, even though the words are on the page. Your application is not rejected — it is invisible.</p>
+
+<p>Parsers are more capable than they were a decade ago, but they share a weakness: they depend on the order in which text appears in the file, not on where it appears visually.</p>
+
+<h2>The three failures that matter</h2>
+
+<h3>1. Two columns</h3>
+
+<p>This is the big one. A parser reads a two-column page roughly top to bottom, left to right, so your sidebar skills get interleaved with your job history. A line that looks like this on screen:</p>
+
+<blockquote>
+  <p>Skills: Python, SQL &nbsp;|&nbsp; Experience: Analyst, 2021–2024</p>
+</blockquote>
+
+<p>can arrive as "Python Analyst SQL 2021 Experience 2024". The information is all there and none of it is usable.</p>
+
+<p>If a template uses two columns, the honest label is "review layout", not "ATS-friendly". cv-builder marks Split Sidebar exactly that way. Two-column CVs are fine when a human reads the file and nothing else; they are a gamble when a portal parses it.</p>
+
+<h3>2. Text that is not text</h3>
+
+<p>If your PDF was exported from a design tool as an image, the parser gets nothing at all. If it was exported with outlined text (fonts converted to curves), the same. If your headings are images, those headings vanish.</p>
+
+<p>A quick test: open the PDF, press <kbd>Ctrl</kbd>+<kbd>A</kbd> (or <kbd>Cmd</kbd>+<kbd>A</kbd>) and copy everything into a plain text editor. If the result looks like your CV, the text layer exists. If it looks like blank lines or gibberish, the file is a picture and no parser will save it.</p>
+
+<h3>3. Contact details in headers, footers or text boxes</h3>
+
+<p>Header and footer regions are ambiguous in the PDF specification, and different parsers treat them differently. Some skip them, some repeat them on every page, some append them at the end. Your email in a page header can end up at the bottom of the extracted text, or nowhere.</p>
+
+<p>The same applies to text boxes and floating shapes in Word: they are positioned outside the normal text flow, and extraction order for them is implementation-defined.</p>
+
+<h2>What survives, reliably</h2>
+
+<ul>
+  <li><strong>One column, one reading order.</strong> Section headings, then entries, then bullets, top to bottom.</li>
+  <li><strong>Real heading styles.</strong> In DOCX, use Word's Heading 1 / Heading 2 styles rather than bold body text. In PDF, real text with a distinct size and weight is a reasonable signal.</li>
+  <li><strong>Plain date formats.</strong> "March 2021 – June 2024" parses better than "03/21–06/24", and both parse better than a graphic timeline.</li>
+  <li><strong>Standard section names.</strong> "Experience", "Education", "Skills" are recognised in most systems and in several languages. Creative names like "My Journey" cost you.</li>
+  <li><strong>Real bullets.</strong> Standard bullet characters are fine. Icon fonts are not: a phone icon rendered from a font may extract as a letter or nothing at all.</li>
+  <li><strong>Standard fonts.</strong> Inter, Roboto, Source Sans, Lora and Merriweather are all safe. A display font with unusual glyph mapping is not.</li>
+</ul>
+
+<h2>DOCX versus PDF</h2>
+
+<p>Most portals accept both, and the general rule is: <strong>send what the listing asks for</strong>. When it says "PDF or DOCX", PDF is the safer choice because it renders identically for every reader, including the human who opens it later.</p>
+
+<p>DOCX parses slightly better in some older systems, because the file contains structural markup rather than a page description. But a badly built DOCX — tables, text boxes, headers — parses worse than a clean PDF. Format is not the deciding factor; structure is.</p>
+
+<p>Never send a scanned or photographed CV, and never send a link to a cloud document the recruiter has to request access to.</p>
+
+<h2>How to check your own file</h2>
+
+<p>You do not need a subscription service to test this. Two minutes is enough:</p>
+
+<ol>
+  <li>Copy all text from the PDF into a plain editor. Check that the order matches what you see.</li>
+  <li>Search the pasted text for your job title, your employer and your email. If any of them is missing or broken across lines, a parser will struggle too.</li>
+  <li>Check that dates appear next to the roles they belong to, not in a block at the end.</li>
+  <li>Open the file on a phone. If the layout collapses, the file is fragile in ways a parser may also notice.</li>
+</ol>
+
+<p>This test is not a simulation of any particular vendor. It catches the failures that are common to all of them.</p>
+
+<h2>How cv-builder handles it</h2>
+
+<p>Seven of the eight templates use a single reading order and are graded Good or Excellent. Split Sidebar is the exception and is labelled Review layout, because the label should describe the risk rather than the aesthetic.</p>
+
+<p>The direct PDF export keeps a selectable, invisible text layer over the exact layout you designed. Print / Save as PDF produces a fully vector file. Both keep real text; neither creates text from images, icon fonts or text boxes.</p>
+
+<p>What we do not do is claim a pass rate. Fonts, job boards and each vendor's parser change the result, and no tool on the market can honestly promise otherwise. Select the text before you apply, and you will know more than any badge could tell you.</p>
+
+<p><a href="/app" class="site-btn site-btn--primary">Test a template in the editor</a></p>
+
+<p>Next: <a href="/guides/cv-length">how long a CV should be</a>, or <a href="/guides/templates">which of the eight templates fits your sector</a>.</p>

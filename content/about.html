@@ -1,0 +1,58 @@
+<h1>About cv-builder</h1>
+
+<p class="legal-lead">cv-builder is a free resume editor that runs in your browser. It was built on one rule: writing a CV should not require handing your career history to a company you have never met.</p>
+
+<h2>Who runs it</h2>
+
+<p>cv-builder is operated by <strong>LocalCVBuilder</strong>, a sole proprietorship based in Hong Kong. The site is designed, written and maintained by one developer. There is no company behind it, no investors and no growth team — which is also why the product has no paid tier and no upsell screen.</p>
+
+<p>You can reach a person, not a ticket queue, at <a href="mailto:hello@localcvbuilder.com">hello@localcvbuilder.com</a>. Security reports go to <a href="mailto:security@localcvbuilder.com">security@localcvbuilder.com</a>.</p>
+
+<h2>Why it exists</h2>
+
+<p>Most online CV builders work the same way: you create an account, you type your employment history into a form, and the result is stored on their servers. That is a reasonable trade for some people. It is a bad trade for a document that contains your address, your phone number, your date of birth, every employer you have had and, in many countries, your photograph.</p>
+
+<p>The usual justification is that the server copy enables features: cloud sync, sharing, template switching, collaboration. Some of those features are genuinely useful. But the storage model is chosen first and the privacy story is written afterwards, which is why the privacy policy of a typical CV builder is three pages long and the product still cannot tell you where your file actually lives.</p>
+
+<p>cv-builder inverts the order. The document is stored first, in the browser, and everything else is built around that constraint. Parsing a PDF uses pdf.js on your machine. Editing happens in local state. PDF generation happens on your device. If the network drops, the editor keeps working, because nothing in the editing path needs it.</p>
+
+<h2>How it works</h2>
+
+<ul>
+  <li><strong>Storage.</strong> Your CVs live in this browser's IndexedDB. Each account gets its own separate workspace, so signing in does not mix documents between accounts. Nothing is uploaded, and there is no server copy to restore from.</li>
+  <li><strong>Import.</strong> Drop in a PDF, DOCX, TXT or a cv-builder backup file. The text is extracted locally, then a deterministic parser proposes sections, dates and contact details. It is a parser, not a language model: it does not rewrite your sentences, and it does not invent employers.</li>
+  <li><strong>Layout.</strong> Eight templates, each with a stated ATS grade. The canvas is a real A4 page, so the page count you see is the page count you get.</li>
+  <li><strong>Export.</strong> A designed PDF with a selectable text layer, or a print-to-PDF path that produces a fully vector file. Either way the file is written straight to your device.</li>
+  <li><strong>Accounts.</strong> Optional. Signing in with Google gives you a named workspace in this browser. It does not turn the product into a cloud service.</li>
+</ul>
+
+<h2>What it deliberately does not do</h2>
+
+<p>Honesty about limits is part of the product, so here is the short list.</p>
+
+<ul>
+  <li><strong>No AI rewriting.</strong> No "improve with AI" button, no generated bullet points. The writing is yours.</li>
+  <li><strong>No cloud sync or backup.</strong> Your browser is the only copy. If you clear site data, the documents are gone. Download a backup file regularly — it is one click, and it is the only safety net the design allows.</li>
+  <li><strong>No guaranteed ATS pass.</strong> We keep a real text layer, real headings and a single reading order, and we label the template that uses two columns. No tool can promise that a specific parser will read a specific file correctly, and any site that claims a pass rate is guessing.</li>
+  <li><strong>No usage statistics dressed up as social proof.</strong> There are no user counts, testimonials or awards on this site, because we have no way to verify them and no interest in inventing them.</li>
+</ul>
+
+<h2>How it is funded</h2>
+
+<p>cv-builder is free, with every template and every export path included. There is no paid tier and no subscription.</p>
+
+<p>The domain and hosting are paid out of pocket, with optional tips from people who want to help. Advertising through Google AdSense appears on the marketing and legal pages, including this one. The editor runs a Content Security Policy that blocks ad code, so no ad network ever runs inside the page where your CV is open. That distinction is spelled out in the <a href="/privacy">privacy policy</a> rather than buried in a footer.</p>
+
+<p>Tips buy nothing: no features, no priority, no influence over what gets built. If a paid tier is ever added, the site will say so before anything is charged.</p>
+
+<h2>Open source</h2>
+
+<p>The editor, the templates and the importer are published on <a href="https://github.com/ssgterrence/cv-builder" rel="noreferrer noopener" target="_blank">GitHub</a> under the MIT licence. You can read exactly what runs in your browser, report a bug, or run your own copy. The cv-builder name and logo are not covered by that licence.</p>
+
+<h2>Start here</h2>
+
+<p>If you are new to the editor, the <a href="/guides/ats-cv-format">guide to ATS-friendly formatting</a> explains the one thing that matters most: whether a machine can read your file. If you are deciding between this and a cloud builder, <a href="/guides/local-vs-cloud-cv-builder">the comparison</a> sets out the trade honestly, including what you give up.</p>
+
+<p><a href="/app" class="site-btn site-btn--primary">Open the editor</a></p>
+
+<p class="meta">Last updated: 11 December 2026.</p>

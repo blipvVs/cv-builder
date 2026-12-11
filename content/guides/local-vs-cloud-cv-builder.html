@@ -1,0 +1,87 @@
+<h1>Local-first vs cloud CV builders: an honest comparison</h1>
+
+<p class="legal-lead">Cloud CV builders are convenient and they are not evil. But they make a trade most of them do not explain, and it is worth understanding before you type your address into one. This page sets out what each model gives you, including what local-first costs.</p>
+
+<h2>Where a cloud builder keeps your CV</h2>
+
+<p>When you use a typical online CV builder, the document is stored on the vendor's servers. That is what allows editing from any device, autosave you can trust after a crash, sharing links and template changes that apply everywhere. It is also what makes the document part of their data estate.</p>
+
+<p>What that usually implies:</p>
+
+<ul>
+  <li>The file is in a database the vendor controls, under their retention policy and their subprocessors.</li>
+  <li>Account recovery, deletion and export depend on their tooling and their support queue.</li>
+  <li>Employees with the right access can, in principle, read the content. Most vendors restrict this, but you are trusting the restriction.</li>
+  <li>A breach, a misconfigured backup or an acquisition puts the document in play.</li>
+</ul>
+
+<p>None of this makes cloud builders unsafe. It makes them a different bargain: you exchange control for convenience, and the exchange is usually fine. The problem is when the bargain is not stated, and the site's marketing implies the opposite.</p>
+
+<h2>What local-first means here</h2>
+
+<p>In cv-builder, the document is stored in the browser's IndexedDB on your device. Parsing, editing, previewing and PDF generation all run in the same tab. There is no document server: not a database row, not an object-store file, not a backup blob. The privacy policy is short because there is little to describe.</p>
+
+<p>Concretely:</p>
+
+<ul>
+  <li><strong>No upload.</strong> Not at sign-up, not on save, not at export.</li>
+  <li><strong>No sync.</strong> Two devices hold two independent copies, and the editor does not merge them.</li>
+  <li><strong>No server copy after deletion.</strong> Deleting a CV deletes it, because there was never another copy.</li>
+  <li><strong>Works offline.</strong> Once loaded, the editor keeps working without a network.</li>
+</ul>
+
+<p>Advertising is the exception worth naming: Google AdSense runs on the marketing and legal pages, including the one you are reading. The editor itself carries a Content Security Policy that blocks ad code, so the page where your CV is open does not run it. This is a real distinction, not a slogan — and it is why the site does not claim to have zero third-party scripts.</p>
+
+<h2>What you give up</h2>
+
+<p>This is the part most privacy pages skip.</p>
+
+<table>
+  <thead>
+    <tr><th>Cloud builder</th><th>cv-builder</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Open your CV on any device</td><td>Only on the device that holds it, unless you move a backup file</td></tr>
+    <tr><td>Recover after clearing browser data</td><td>Not recoverable — the browser copy is the only copy</td></tr>
+    <tr><td>Real-time collaboration</td><td>None</td></tr>
+    <tr><td>Server-side version history</td><td>Versions live in the browser and can be exported</td></tr>
+    <tr><td>Share a link with a recruiter</td><td>Export a PDF and send the file</td></tr>
+  </tbody>
+</table>
+
+<p>A lost laptop, a cleared cache or a browser "clean-up" feature can take your documents with it. That is the cost of the model, and it is real. The mitigation is simple and boring: download a backup file after each editing session, and keep it somewhere you already trust — a synced folder, an external drive, your own encrypted storage.</p>
+
+<p>If you need multi-device access and automatic recovery more than you need local storage, a cloud builder is the more sensible tool. Choosing local-first for ideology and then losing six months of drafts is a bad outcome.</p>
+
+<h2>Who local-first is actually for</h2>
+
+<ul>
+  <li>People who apply rarely and want a good document without creating an account.</li>
+  <li>People whose CV contains details they would rather not hand to another company: a home address, a date of birth, a photo, a career break.</li>
+  <li>People on unreliable connections, or working on a locked-down machine where installing software is not an option.</li>
+  <li>People who want to check the code. The source is public under the MIT licence.</li>
+</ul>
+
+<h2>The middle ground, and why we did not take it</h2>
+
+<p>Many products offer optional end-to-end encrypted backup: the server stores ciphertext it cannot read. It is a reasonable design, and it is not what this editor does. Encrypted backup still means key management, recovery phrases and an account system — three things that fail in ways users cannot debug. Rather than half-build it, cv-builder keeps export as the backup mechanism, which is a format you can open without us.</p>
+
+<p>The backup file is a plain JSON document. It is not encrypted. Treat it like any other personal file: do not email it to yourself over an unencrypted channel if the content is sensitive, and do not leave it in a shared folder.</p>
+
+<h2>Questions to ask any CV builder</h2>
+
+<p>These work whether or not you choose this one:</p>
+
+<ol>
+  <li>Where is my document stored, exactly, and for how long after I delete it?</li>
+  <li>Does the editor page load third-party scripts, and which ones?</li>
+  <li>Can I export everything in a format that does not need your product to open?</li>
+  <li>If I clear my browser, what is lost?</li>
+  <li>Does the privacy policy describe the product that actually ships?</li>
+</ol>
+
+<p>If a vendor cannot answer the first two plainly, the rest of the answers do not matter much.</p>
+
+<p><a href="/app" class="site-btn site-btn--primary">Try the local editor</a></p>
+
+<p>Read next: <a href="/privacy">the privacy policy</a>, or <a href="/guides/ats-cv-format">how to check the file you export</a>.</p>
